@@ -1,0 +1,28 @@
+name: Testes
+on:
+  push:
+  pull_request:
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci || npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Sintaxe do servidor e do jogo
+        run: |
+          node --check server.js
+          node --check shim.js
+          node -e "const s=require('fs').readFileSync('public/vila-viva.html','utf8');const m=s.match(/<script>([\s\S]*)<\/script>/);require('fs').writeFileSync('/tmp/jogo.js',m[1]);"
+          node --check /tmp/jogo.js
+      - name: Servidor de teste
+        run: |
+          PORT=3111 DATA_DIR=/tmp/vdata node server.js &
+          sleep 2
+          node test/mmo-test.js
+          node test/ui-test.js
+          node test/persist-test.js
+          node test/remote-test.js

@@ -1,0 +1,19 @@
+{
+  "name": "vila-viva-server",
+  "version": "1.0.0",
+  "description": "Servidor MMO da Vila Viva: serve o jogo e retransmite a sala em tempo real por WebSocket",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/mmo-test.js && node test/persist-test.js && node test/remote-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
