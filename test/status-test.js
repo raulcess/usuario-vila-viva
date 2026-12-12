@@ -9,6 +9,10 @@ const ck=(c,m)=>{ if(!c){ fails.push(m); console.log('FALHA',m); } };
   let j=await (await fetch('http://localhost:'+PORT+'/api/status')).json();
   ck(j.ok===true&&j.jogadores===0&&typeof j.onlineHa==='number','status inicial'); ck(!('erros' in j),'status público não expõe erros');
   const h=await (await fetch('http://localhost:'+PORT+'/status')).text(); ck(/saúde do servidor/.test(h),'página /status');
+  { const {chromium}=require('playwright'); const b=await chromium.launch(); const pg=await b.newPage(); const pe=[]; pg.on('pageerror',e=>pe.push(e.message));
+    await pg.goto('http://localhost:'+PORT+'/status'); await pg.waitForFunction(()=>!/carregando/.test(document.getElementById('s').textContent),null,{timeout:5000}).catch(()=>{});
+    const tx=await pg.textContent('#s'); ck(/Tudo certo/.test(tx),'/status renderiza no navegador: '+tx); ck(!pe.length,'/status sem erro de script: '+pe.join('|'));
+    await pg.fill('#k','segredo-teste'); await pg.click('text=ver'); await pg.waitForFunction(()=>document.getElementById('e').textContent.length>0,null,{timeout:3000}).catch(()=>{}); ck(/Nenhum erro|há /.test(await pg.textContent('#e')),'erros com chave: '+await pg.textContent('#e')); await b.close(); }
   let r=await fetch('http://localhost:'+PORT+'/api/admin/saude'); ck(r.status===403,'saude sem chave = 403');
   r=await fetch('http://localhost:'+PORT+'/api/admin/saude',{headers:{'x-admin-key':'errada'}}); ck(r.status===403,'saude chave errada = 403');
   const ws=new WebSocket('ws://localhost:'+PORT+'/ws?sala=teste&id=aaa1&nick=x'); await new Promise(res=>{ ws.on('open',res); ws.on('error',res); ws.on('close',res); }); await sleep(500);
