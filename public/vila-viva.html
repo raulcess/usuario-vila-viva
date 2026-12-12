@@ -21,6 +21,7 @@
 html,body{height:100%;overflow:hidden}
 body{background:var(--night);color:var(--text);font-family:var(--f-body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app{position:fixed;inset:0;overflow:hidden}
+button,.tab,.small-btn,.iconbtn,.act{touch-action:manipulation}
 canvas#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hud{position:absolute;left:0;right:0;top:0;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .bar{display:flex;gap:6px;align-items:stretch}
@@ -63,6 +64,8 @@ canvas#world{position:absolute;inset:0;width:100%;height:100%;display:block;touc
 .btn:disabled{opacity:.4}
 .btn.hot{border-color:var(--lantern);color:var(--lantern)}
 .btn.cancel{border-color:var(--danger);color:var(--danger)}
+.zzbar{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 100px);transform:translateX(-50%);background:rgba(20,28,52,.92);border:1px solid #5b74b8;color:#dbe6ff;border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:700;max-width:min(92vw,460px);text-align:center;z-index:5;pointer-events:none}
+.zzbar[hidden]{display:none}
 .toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 152px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;max-width:min(90vw,420px);text-align:center;pointer-events:none;transition:opacity .25s}
 .toast[data-off]{opacity:0}
 .tut{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 146px);transform:translateX(-50%);width:min(420px,calc(100% - 32px));background:var(--panel);border:1px solid var(--lantern);border-radius:12px;padding:10px 12px;z-index:6;box-shadow:0 6px 20px rgba(0,0,0,.35)}
@@ -283,6 +286,7 @@ kbd{font:700 11px var(--f-body);border:1px solid var(--line);border-bottom-width
     </div>
   </div>
   <div class="toast" id="toast" data-off></div>
+  <div class="zzbar" id="zzBar" hidden></div>
   <div class="placehint" id="placehint" hidden>Ande para escolher o lugar</div>
   <div class="tut" id="tut" hidden><div class="tut-who" id="tutWho"></div><div class="tut-txt" id="tutTxt"></div><div class="tut-foot"><span class="tut-dots" id="tutDots"></span><button class="small-btn ghost" id="tutSkip">Pular dicas</button></div></div>
   <div class="controls">
@@ -1758,7 +1762,9 @@ function ol54(x0,y0,x1,y1){
       if((x+ox>0&&m[q-1])||(x+ox<sw-1&&m[q+1])||(y+oy>0&&m[q-sw])||(y+oy<sh-1&&m[q+sw])){ const k=(y*w+x)*4; o[k]=24; o[k+1]=18; o[k+2]=14; o[k+3]=150; } } }
   olx.putImageData(out,ax,ay); }
 var pcA=document.createElement('canvas'); pcA.width=32; pcA.height=32; var pxA=pcA.getContext('2d',{willReadFrequently:true}); pxA.imageSmoothingEnabled=false;
+var LITE=false, slowN66=0; const liteOn=()=>PREF.perf===2||(!PREF.perf&&LITE);
 function drawPers54(c,e,time){ pxA.setTransform(1,0,0,1,0,0); pxA.clearRect(0,0,32,32); drawPersonAt(pxA,e,time,8,12);
+  if(liteOn()){ c.drawImage(pcA,-8,-12); return; }
   if(!sh57(pxA,32,32,{k:.3,cl:15,hi:14,lo:20,gy:21,gk:.7,rim:8,top:8,oc:[26,20,16,185]})){ c.drawImage(pcA,-8,-12); return; } c.drawImage(pcA,-8,-12); }
 function olSpr54(spr){ const w=spr.width, h=spr.height, c=spr.getContext('2d'); let im; try{ im=c.getImageData(0,0,w,h); }catch(e){ return; } const d=im.data, m=new Uint8Array(w*h); for(let i=0;i<w*h;i++) m[i]=d[i*4+3]>=110?1:0;
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const q=y*w+x; if(m[q]) continue; if((x>0&&m[q-1])||(x<w-1&&m[q+1])||(y>0&&m[q-w])||(y<h-1&&m[q+w])){ const k=q*4; d[k]=22; d[k+1]=28; d[k+2]=16; d[k+3]=150; } }
@@ -2083,7 +2089,7 @@ const PREF_KEY='vila-viva-prefs', ME_KEY='vila-viva-me';
 const PREF=Object.assign({idle:45},(()=>{ try{ return JSON.parse(localStorage.getItem(PREF_KEY))||{}; }catch(e){ return {}; } })());
 function savePref(){ try{ localStorage.setItem(PREF_KEY,JSON.stringify(PREF)); }catch(e){} }
 const idleMs=()=>PREF.idle>0?PREF.idle*1000:Infinity;
-function markInput(){ lastInput=performance.now(); sndInit(); if(lobby) return; if(auto){ auto=false; const p=me(); if(p){ release(p); deposit(p); p.path=[]; p.job=null; p.state='ctrl'; toast(`Você voltou a controlar ${p.name}.`); } hudCache=''; } }
+function markInput(){ lastInput=performance.now(); sndInit(); if(zz66&&lastInput-zzAt>1200){ zz66=false; zzBar66(); } if(lobby) return; if(auto){ auto=false; const p=me(); if(p){ release(p); deposit(p); p.path=[]; p.job=null; p.state='ctrl'; toast(`Você voltou a controlar ${p.name}.`); } hudCache=''; } }
 const DIRV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 function nearStore(e){ return blds().some(b=>b.done&&(b.type==='fogueira'||b.type==='armazem')&&e.x>=b.x-2&&e.x<=b.x+b.w+1&&e.y>=b.y-2&&e.y<=b.y+b.h+1); }
 function targetAt(x,y){
@@ -2163,7 +2169,7 @@ function huntHit59(p,t){ const a=animalGrid.get(idx(t.x,t.y)); if(a){
 // ---- Parte 63: impacto (tremida de tela, partículas, sons) ----
 var PT63=[], SHK63={t:0,d:.2,a:0};
 function fxOn63(){ if(PREF.shake!=null) return PREF.shake!==0; try{ return !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return true; } }
-function shake63(a,d){ if(!fxOn63()||!a) return; const cur=SHK63.t>0?SHK63.a*SHK63.t/SHK63.d:0; if(a>=cur){ SHK63.a=Math.min(10,a); SHK63.d=d||.2; SHK63.t=SHK63.d; } }
+function shake63(a,d){ if(!fxOn63()||!a||PREF.noshk) return; const cur=SHK63.t>0?SHK63.a*SHK63.t/SHK63.d:0; if(a>=cur){ SHK63.a=Math.min(10,a); SHK63.d=d||.2; SHK63.t=SHK63.d; } }
 function shakeNear63(x,y,a,d){ const p=me(); if(!p||lobby) return; const k=Math.max(0,1-Math.hypot(x-p.x,y-p.y)/14); if(k>0) shake63(a*k,d); }
 function burst63(x,y,col,n,spd,o){ if(!fxOn63()||!S||document.hidden) return; o=o||{}; const cs=Array.isArray(col)?col:[col];
   for(let i=0;i<n&&PT63.length<260;i++){ const a=Math.random()*6.283, v=(.4+Math.random())*spd; PT63.push({x:x+.5,y:y+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(o.up||0),t:0,life:o.life||(.35+Math.random()*.3),col:cs[i%cs.length],sz:o.sz||(1.5+Math.random()*2),g:o.g==null?6:o.g}); } }
@@ -2518,6 +2524,8 @@ $('sheetBody').addEventListener('click',ev=>{
   else if(t.dataset.act==='goalhide'){ CAD.hide=!CAD.hide; cadSave(); goalT=0; renderSheet(); }
   else if(t.dataset.wxq!=null){ PREF.wxq=+t.dataset.wxq; wxMul=1; savePref(); renderSheet(); }
   else if(t.dataset.nms!=null){ PREF.names=+t.dataset.nms; savePref(); renderSheet(); }
+  else if(t.dataset.nsk!=null){ PREF.noshk=+t.dataset.nsk?0:1; if(PREF.noshk){ SHK63.t=0; cv.style.transform=''; } savePref(); renderSheet(); }
+  else if(t.dataset.perf!=null){ PREF.perf=+t.dataset.perf; if(PREF.perf!==0) LITE=false; savePref(); renderSheet(); }
   else if(t.dataset.shk!=null){ PREF.shake=+t.dataset.shk; if(!PREF.shake){ PT63.length=0; SHK63.t=0; cv.style.transform=''; } savePref(); renderSheet(); }
   else if(t.dataset.act==='copylink'){ copyLink64(); }
   else if(t.dataset.act==='swroom'){ saveWorldDb(true).finally(()=>window.claude.account.switchRoom()); }
@@ -2646,7 +2654,7 @@ function bldAction(a,p){
   else if(cmd==='tutor'){ const sk=SKILLS.includes(p.prof)?p.prof:'coletor', c=tutorCost(p); if(p.tutorDay!==S.day&&(p.bag.moedas||0)>=c){ p.bag.moedas-=c; p.tutorDay=S.day; gainXP(p,sk,220); toast(`Aula particular: muita experiência em ${(PROF[sk]&&PROF[sk].m||sk).toLowerCase()}.`); } }
   else if(cmd==='seed'||cmd==='seed5'||cmd==='csell'){ farmCmd(p,a); }
   else if(cmd==='buyb'){ const k=arg, pr=BUYB[k], B=BICHO[k]; if(B&&pr&&(p.bag.moedas||0)>=pr){ p.bag.moedas-=pr; const slot=B.m?'mount':'pet'; p[slot]={k,n:pick(B.names)}; if(B.m) p.riding=false; FOL.delete(p.id+':'+slot); colMark('cri','bicho_'+k); sfx('level'); addLog(`${p.name} comprou ${B.n.toLowerCase()} no mercado.`); toast(`${B.n} ${p[slot].n} agora é seu!${B.m?' Aperte R para montar.':''}`); } }
-  else if(cmd==='sleep'){ S.t=Math.ceil(S.t)-.0005; closeSheet(); if(b&&b.own===p.id) homeRest(b,p); else toast('Você dormiu até o amanhecer.'); }
+  else if(cmd==='sleep'){ closeSheet(); sleep66(b,p); }
   else if(cmd==='drink'){ p.buffT=120; closeSheet(); toast('Água fresca! Você está mais rápido.'); }
   else if(cmd==='climb'){ reveal(b.x,b.y,16); closeSheet(); toast('Do alto da torre dá para ver longe.'); }
   else if(cmd==='round'){ pay(p.bag,{moedas:5}); S.joyDay=S.day; relieve(10); p.fame+=1;
@@ -2904,7 +2912,9 @@ function mundoHTML(p){
     h+=`<div class="row"><div class="grow"><b>Volume do clima</b><small>${wp?wp+'%':'Mudo'}</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${wp}" data-rng="wxv" aria-label="Volume do clima"></div><p class="hint">O clima é a chuva e os trovões. Arraste para ajustar; no zero fica mudo.</p>`;
     h+=`<div class="sec">Qualidade do clima</div><div class="seg">${[[3,'Alta'],[2,'Média'],[1,'Baixa'],[0,'Sem partículas']].map(([v,l])=>`<button class="tab" data-wxq="${v}" aria-selected="${wxq()===v}">${l}</button>`).join('')}</div><p class="hint">Chuva, neve e neblina com menos gotas deixam o jogo mais leve. O jogo também reduz sozinho se perceber lentidão.</p>`;
     h+=`<div class="sec">Nomes dos moradores</div><div class="seg">${[[1,'Mostrar'],[0,'Só jogadores']].map(([v,l])=>`<button class="tab" data-nms="${v}" aria-selected="${(PREF.names===0?0:1)===v}">${l}</button>`).join('')}</div><p class="hint">Jogadores aparecem com etiqueta colorida; moradores com o nome pequeno embaixo.</p>`; }
-  h+=`<div class="sec">Tremida e partículas</div><div class="seg">${[[1,'Ligadas'],[0,'Desligadas']].map(([v,l])=>`<button class="tab" data-shk="${v}" aria-selected="${(fxOn63()?1:0)===v}">${l}</button>`).join('')}</div><p class="hint">Tremida de tela, faíscas e arcos de golpe nas ações. Desligue se incomodar.</p>`;
+  h+=`<div class="sec">Tremida da tela</div><div class="seg">${[[1,'Ligada'],[0,'Desligada']].map(([v,l])=>`<button class="tab" data-nsk="${v}" aria-selected="${(PREF.noshk?0:1)===v}">${l}</button>`).join('')}</div><p class="hint">Só afeta a sua tela, nunca a dos outros jogadores. Vale para golpes, trovões e explosões.</p>`;
+  h+=`<div class="sec">Partículas e arcos de golpe</div><div class="seg">${[[1,'Ligadas'],[0,'Desligadas']].map(([v,l])=>`<button class="tab" data-shk="${v}" aria-selected="${(fxOn63()?1:0)===v}">${l}</button>`).join('')}</div>`;
+  h+=`<div class="sec">Desempenho</div><div class="seg">${[[0,'Automático'],[1,'Normal'],[2,'Leve']].map(([v,l])=>`<button class="tab" data-perf="${v}" aria-selected="${(PREF.perf||0)===v}">${l}</button>`).join('')}</div><p class="hint">Leve tira sombreados e efeitos de ambiente (borboletas, sombras de nuvem) para rodar melhor em aparelhos fracos. Automático liga sozinho se o jogo ficar lento.</p>`;
   h+=`<div class="sec">Foto</div><div class="row"><div class="grow"><b>Tirar foto da vila</b><small>Salva uma imagem do que está na tela, com o nome da vila e o dia.${fine()?' Atalho: <kbd>P</kbd>.':''}</small></div><button class="small-btn ghost" data-act="photo">Foto</button></div>`;
   h+=`<div class="sec">Viver sozinho (idle)</div><p class="hint">Tempo sem mexer até o personagem seguir a rotina sozinho. Um anel aparece na metade do tempo.</p><div class="seg">${[[25,'25s'],[45,'45s'],[60,'60s'],[90,'90s'],[0,'Nunca']].map(([v,l])=>`<button class="tab" data-idle="${v}" aria-selected="${PREF.idle===v}">${l}</button>`).join('')}</div>`;
   h+=`<div class="sec">Teclado (PC)</div><div class="keys"><span><kbd>WASD</kbd> <kbd>setas</kbd></span><span>Andar</span><span><kbd>E</kbd> <kbd>Espaço</kbd></span><span>Ação</span><span><kbd>Enter</kbd></span><span>Chat</span><span><kbd>1</kbd>–<kbd>6</kbd></span><span>Reações</span><span><kbd>P</kbd></span><span>Foto</span><span><kbd>C</kbd></span><span>Caderno</span><span><kbd>B</kbd></span><span>Construir</span><span><kbd>G</kbd></span><span>Doar</span><span><kbd>V</kbd> <kbd>Tab</kbd></span><span>Vila</span><span><kbd>I</kbd></span><span>Mochila</span><span><kbd>M</kbd></span><span>Mapa</span><span><kbd>Z</kbd> <kbd>+</kbd> <kbd>−</kbd> roda</span><span>Zoom</span><span><kbd>H</kbd> <kbd>?</kbd></span><span>Guia</span><span><kbd>1</kbd>–<kbd>9</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span>Trocar de aba</span><span><kbd>Esc</kbd></span><span>Fechar</span></div>`;
@@ -3080,16 +3090,32 @@ function onEn(m){ if(role!=='guest'||m.peer!==NET.hostPeer) return; const d=m.da
   if(Array.isArray(d.rm)) d.rm.forEach(id=>{ const e=S.ents.find(o=>o.id===id); if(!e) return; const wasMe=e.id===S.ctrl; S.ents.splice(S.ents.indexOf(e),1); sh.ents.delete(id);
     if(wasMe){ const nx=S.ents.find(o=>!PROF[o.prof].child)||S.ents[0]; if(nx) S.ctrl=nx.id; if(!lobby) openEntry(`${e.name} não está mais na vila.`); } });
 }
+// ---------- sono em grupo ----------
+// A noite só passa quando TODOS os jogadores ativos estiverem deitados; o anfitrião decide (o relógio é dele).
+var zz66=false, zzAt=0, zzT=0;
+function night66(){ const h=hour(); return h>=20||h<5.5; }
+function sleepInfo66(){ let n=0,z=0; const p=me(); if(p&&!lobby&&!auto){ n++; if(zz66) z++; }
+  if(NET&&NET.room){ for(const pe of NET.room.peers()){ if(pe.sameTab||pe.kind!=='viewer') continue; const pr=pe.presence||{}; if(!(pr.c|0)) continue; n++; if(pr.z) z++; } }
+  return {n,z}; }
+function sleepCheck66(){ if(!isSim()||!S||!night66()) return; const i=sleepInfo66(); if(i.z>0&&i.z>=i.n){ S.t=Math.ceil(S.t)-.0005; zz66=false; } }
+function sleep66(b,p){
+  if(b&&b.own===p.id) homeRest(b,p);
+  if(!online()){ S.t=Math.ceil(S.t)-.0005; if(!(b&&b.own===p.id)) toast('Você dormiu até o amanhecer.'); return; }
+  zz66=true; zzAt=performance.now(); presTick(); sleepCheck66();
+  if(zz66){ const i=sleepInfo66(); toast(i.n>1?`Você se deitou: ${i.z}/${i.n} dormindo. A noite passa quando todos dormirem. Mexa-se para levantar.`:'Você se deitou.'); } else toast('Você dormiu até o amanhecer.');
+  zzBar66(); }
+function zzBar66(){ const el=$('zzBar'); if(!el) return; const i=(S&&online()&&night66())?sleepInfo66():{n:0,z:0};
+  if(i.z>0){ el.hidden=false; el.textContent=`🌙 ${i.z}/${i.n} dormindo${zz66?' · você está deitado, mexa-se para levantar':' · deite-se numa cama para a noite passar'}`; } else el.hidden=true; }
 // ---------- presença ----------
 let presJ='';
 function presTick(){
   if(!NET) return; const p=me(); const c=(!lobby&&!auto&&p)?p.id:0;
-  const pr={s:NET.since,r:1,hc:NET.canHost?1:0,h:role==='host'?1:0,c,x:c?p.x:0,y:c?p.y:0,f:c?faceIdx(p.face):2,w:c&&p.swing>0?1:0,sp:c?+(p.speed||.3).toFixed(2):0};
+  const pr={s:NET.since,r:1,hc:NET.canHost?1:0,h:role==='host'?1:0,z:zz66&&c?1:0,c,x:c?p.x:0,y:c?p.y:0,f:c?faceIdx(p.face):2,w:c&&p.swing>0?1:0,sp:c?+(p.speed||.3).toFixed(2):0};
   const j=J(pr); if(j!==presJ){ presJ=j; NET.room.presence(pr).catch(()=>{}); }
 }
 function onPeers(ch){
   scanRemote();
-  if(role==='host'&&ch&&ch.joined) ch.joined.forEach(pe=>{ if(!pe.sameTab&&pe.kind==='viewer'){ needTo.add(pe.peer); if(needT<0) needT=1.2; } });
+  if(role==='host'&&ch&&ch.joined) ch.joined.forEach(pe=>{ if(!pe.sameTab&&pe.kind==='viewer'){ needTo.add(pe.peer); if(needT<0) needT=.5; } });
   if(NET.ready) elect();
   if(lobby&&!$('entry').hidden) renderEntry();
   hudCache='';
@@ -6616,7 +6642,7 @@ function sh57(px,w,h,o){ let im; try{ im=px.getImageData(0,0,w,h); }catch(e){ re
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const q=y*w+x; if(m[q]) continue; if((x>0&&m[q-1])||(x<w-1&&m[q+1])||(y>0&&m[q-w])||(y<h-1&&m[q+w])){ const k=q*4; out[k]=o.oc[0]; out[k+1]=o.oc[1]; out[k+2]=o.oc[2]; out[k+3]=o.oc[3]; } }
   px.putImageData(new ImageData(out,w,h),0,0); return true; }
 var pcB=document.createElement('canvas'); pcB.width=32; pcB.height=32; var pxB=pcB.getContext('2d',{willReadFrequently:true}); pxB.imageSmoothingEnabled=false;
-function drawAnimal57(c,a){ pxB.setTransform(1,0,0,1,0,0); pxB.clearRect(0,0,32,32); drawAnimalAt(pxB,a,8,12); sh57(pxB,32,32,{k:.3,cl:16,hi:16,lo:22,gy:19,gk:.55,rim:9,top:8,oc:[26,20,16,170]}); c.drawImage(pcB,-8,-12); }
+function drawAnimal57(c,a){ pxB.setTransform(1,0,0,1,0,0); pxB.clearRect(0,0,32,32); drawAnimalAt(pxB,a,8,12); if(!liteOn()) sh57(pxB,32,32,{k:.3,cl:16,hi:16,lo:22,gy:19,gk:.55,rim:9,top:8,oc:[26,20,16,170]}); c.drawImage(pcB,-8,-12); }
 function drawPersonAt(c,e,time,X,Y){
   const kid=PROF[e.prof].child;
   const moving=e.moveP<1, bob=moving&&e.moveP>.25&&e.moveP<.75?1:0, stepA=moving&&e.moveP<.5;
@@ -6744,7 +6770,7 @@ function render(time){
   if(work){ ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(pxx*T,pyy*T-4,16,3); ctx.fillStyle='#86b56d'; ctx.fillRect(pxx*T+1,pyy*T-3,14*(work.t/work.dur),1);
     if(work.kind==='fish'){ ctx.fillStyle='#d8d0c0'; const fx=pxx+p.face[0]*1.2, fy=pyy+p.face[1]*1.2; ctx.fillRect(fx*T+8,fy*T+8+Math.sin(time*6),2,2); } }
   hover46Draw(ctx,time);
-  life48w(ctx,time,x0,y0,x1,y1,shA);
+  if(!liteOn()) life48w(ctx,time,x0,y0,x1,y1,shA);
   // névoa
   let fogV=false; for(let y=ry0;y<ry1&&!fogV;y++) for(let x=rx0;x<rx1;x++) if(!S.explored[y*W+x]){ fogV=true; break; }
   if(fogV){ if(RW>0&&RH>0) ctx.drawImage(fogCv,rx0*FS47,ry0*FS47,(rx1-rx0)*FS47,(ry1-ry0)*FS47,rx0*T,ry0*T,RW,RH); }
@@ -6768,7 +6794,7 @@ function render(time){
     if(hh>=16.3&&hh<20){ const k=hh<18.3?(hh-16.3)/2:1-(hh-18.3)/1.7; ctx.fillStyle=`rgba(255,176,110,${(.34*Math.max(0,k)).toFixed(3)})`; ctx.fillRect(0,0,VW,VH); }
     else if(hh>=5&&hh<7.3){ const k=1-(hh-5)/2.3; ctx.fillStyle=`rgba(255,196,180,${(.28*k).toFixed(3)})`; ctx.fillRect(0,0,VW,VH); }
     ctx.globalCompositeOperation='source-over'; if(!P47V.g||P47V.w!==VW||P47V.h!==VH){ const vg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.42,VW/2,VH/2,Math.max(VW,VH)*.78); vg.addColorStop(0,'rgba(8,14,10,0)'); vg.addColorStop(1,'rgba(8,14,10,.30)'); P47V.g=vg; P47V.w=VW; P47V.h=VH; } ctx.fillStyle=P47V.g; ctx.fillRect(0,0,VW,VH); ctx.restore(); }
-  life48n(ctx,time,tp,ox,oy);
+  if(!liteOn()) life48n(ctx,time,tp,ox,oy);
   // clima
   drawWeather(time,tp,ox,oy);
   // nome e textos
@@ -6799,10 +6825,15 @@ function render(time){
 
 // ================= Loop =================
 let last=0, plannerT=0, hudT=0, towerT=0;
-function frame(now){ stepFrame(now,true); requestAnimationFrame(frame); }
+var errN66=0, errRun66=0, errWarn66=0;
+function errFrame66(e){ errN66++; errRun66++; try{ window.__lastErr=String(e&&e.stack||e).slice(0,500); }catch(_){} if(errN66<=5) console.error('Vila Viva:',e);
+  if(errRun66===30){ try{ if(DG) dgExit(); else if(S&&S.inside){ S.inside=null; deco=null; if(sheetOpen) closeSheet(); } toast('Algo deu errado e você foi levado para fora.'); }catch(_){} }
+  if(errRun66===200&&!errWarn66){ errWarn66=1; try{ toast('O jogo encontrou um erro. Se a tela não voltar, recarregue a página: o progresso está salvo.'); }catch(_){} } }
+// um erro em um quadro não pode matar o jogo (antes: tela travada/preta para sempre)
+function frame(now){ try{ stepFrame(now,true); errRun66=0; }catch(e){ errFrame66(e); } requestAnimationFrame(frame); }
 function stepFrame(now,vis){
   const rawDt=(now-last)/1000||0; const dt=Math.min(.05,rawDt); last=now; const time=now/1000;
-  if(vis&&rawDt>0&&rawDt<.5&&!document.hidden){ perfAcc+=rawDt; perfN++; perfT+=rawDt; if(perfT>4){ const avg=perfAcc/perfN; if(avg>.034&&wxP.length&&wxMul>.3) wxMul=Math.max(.3,wxMul*.75); if(avg>.03&&dprCap>1&&(window.devicePixelRatio||1)>1&&now>8000){ dprCap=Math.max(1,Math.min(dprCap,window.devicePixelRatio||1)-.5); resize(); } perfAcc=0; perfN=0; perfT=0; } }
+  if(vis&&rawDt>0&&rawDt<.5&&!document.hidden){ perfAcc+=rawDt; perfN++; perfT+=rawDt; if(perfT>4){ const avg=perfAcc/perfN; if(avg>.034&&wxP.length&&wxMul>.3) wxMul=Math.max(.3,wxMul*.75); if(avg>.04&&now>10000&&!PREF.perf&&!LITE){ if(++slowN66>=2){ LITE=true; try{ toast('Modo leve ligado para o jogo ficar mais fluido. Dá para mudar em Vila > Mundo > Desempenho.'); }catch(e){} } } else if(avg<=.04) slowN66=0; if(avg>.03&&dprCap>1&&(window.devicePixelRatio||1)>1&&now>8000){ dprCap=Math.max(1,Math.min(dprCap,window.devicePixelRatio||1)-.5); resize(); } perfAcc=0; perfN=0; perfT=0; } }
   if(S){
     const sim=isSim(); const prevDay=Math.floor(S.t); S.t+=dt/DAY; if(sim&&Math.floor(S.t)>prevDay) newDay();
     const h=hour(), dayN=Math.floor(S.t);
@@ -6826,12 +6857,13 @@ function stepFrame(now,vis){
     sndTick(dt);
     chatTick(dt); netTick(dt); tutTick(dt); goalTick(dt);
     hudT-=dt; if(hudT<=0){ hudT=.15; updateHUD(); }
+    zzT-=dt; if(zzT<=0){ zzT=.5; if(zz66&&!night66()) zz66=false; sleepCheck66(); zzBar66(); }
     if(!lobby) wildTick(dt);
     if(vis) DG?dgRender(time):S.inside?renderInterior(time):render(time);
   }
 }
 // aba em segundo plano: o navegador pausa o desenho, mas o mundo (e os outros jogadores) não podem parar
-function bgTick(){ if(!document.hidden||!S||!online()) return; const n=performance.now(); let c=0; while(n-last>=50&&c<80){ stepFrame(last+50,false); c++; } }
+function bgTick(){ if(!document.hidden||!S||!online()) return; const n=performance.now(); let c=0; try{ while(n-last>=50&&c<80){ stepFrame(last+50,false); c++; } }catch(e){ errFrame66(e); } }
 (function(){ try{ const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},200)'],{type:'text/javascript'}))); w.onmessage=bgTick; }catch(e){} setInterval(bgTick,1000); })();
 
 // ================= Início =================
@@ -8118,7 +8150,7 @@ GOALS49.push(
   {id:'inv3',n:'Atravessar 3 invernos sem passar frio',cur:()=>Math.min(3,(S.est53&&S.est53.ok)||0),max:3,rew:{tabuas:40,pedra:40}},
   {id:'inv4',n:'Vencer um inverno severo ou glacial',cur:()=>Math.min(1,(S.est53&&S.est53.hard)||0),max:1,rew:{ouro:5,tabuas:40}});
 
-window.__vila={wxSet,wxDaily,wxMidday,wxTick,wxSevOK,WX_SEV,tag66,renderChat,bgTick,stepFrame,shake63,burst63,arc63,tick63,hit63,kill63,chip63,fxOn63,PT63,SHK63,floats,surv62,eat62,consume62,feed62,hun62,thi62,tmp62,stockDaily62,stockCap62,capStock62,pickCampT62,nightMobs62,shoot62,thief62,biteEnt,give,dishNut62,NUT62,RECIPES,RES,far61,zone61,tough61,makeElite61,mbossDaily61,campsDaily61,assaultSpawn61,robbed61,noTool61,hitsFor,applyHit,monDie,monMax,bandRaid,monStep,spawnMon,shootBow59,huntHit59,ARR59,arrowTick59,bowScan59,mkAnimal,giveItem,me,veios59,life48w,life48n,hf48,P53,seasonDaily53,seasonEvent53,winter53,sevD53,sevRoll53,prep53,prepOn53,prepMeta53,estHTML,p53Cmd,yield53,ymul53,fish53,hunt53,tm53,lenhaNeed53,foodMul53,coldSick53,est53,yr53,diy53,dis53,unhoused53,homes53,mob53,P52,staff52,svc52,svcGo52,svcArrive52,svcDone52,servicosHTML,enfHTML,quarHTML,p52Cmd,P51,night51,bedOf51,hid51,owl51,watch51,onWatch51,patrolGo51,lampDaily51,lampsAll51,drawPoste51,joy51,W51,P50,TOWNS50,townOf50,tk50,lvl50,carSpawn50,carPhase50,carPos50,carAt50,carCamp50,carRoute50,carDaily50,carTick50,carLeave50,p50Cmd,carHTML,comercioHTML,drawCar50,joy50,gainRel50,drawMon49,P49,MNT,GOALS49,monFx,metasDaily49,metasHTML,monState49,p49Cmd,P48,fogRegion47,drawAll,P47,shade,vn47,screenOf46,P46,mouse46,click46,hover46,cw46dir,get cw46(){return cw46},reserved,walk,P44,act44,routine44,goSocial44,visit44,social44,needs44,needJob44,surplus44,helpBuild44,reassign44,beautify44,obraDaily44,villageDaily44,regrow43,npcSlow43,npcTalk43,aiStep,profHTML,p43Cmd,drawP43,P43,tPhase42,lojaVender,lojaHead,p42Cmd,P42,VALUE,PROD,P41,guiaHTML,tip41,get S(){return S},P40,bldMarks,villageDaily40,convRecipe,chooseJob,P39,mestTier,mestN,p39Cmd,azulList,MUS,PADK,ferrHTML,carpHTML,padHTML,olarHTML,curtHTML,dblChance,mgZm,wear,P38,OBRA_FX,obraList,obraHTML,p38Cmd,drawP38,upgCostFor,workBld,P37,ERVK,refCost,reinfList,p37Cmd,pedreiraHTML,herbarioHTML,drawP37,p30Loot,p30Bonus,dmgBld,P36,drawCrow,DECO,decList,hortaCharm,crowProtected,crowCover,crowTick,crowEat,crowScare,decCmd,decPlace,penGuard,decoShopHTML,drawDeco,hortaOf,hortaAt,farmTarget,farmAct,waterPlot,cropReady,CROPS,drawBld,THUMBS,P35,farmDaily,penCmd,farmHTML,farmEvict,FARM_B,FAN,fcap,fdCap,guestMul,RECIPES,ING_X,me:()=>me(),W,giveItem,ITEMS,newDay,spawnWolves,addBld,openB:id=>openSheet("bld",null,S.blds[id]),plan:villagePlanner,done:b=>completeBld(b),enter:id=>enterBld(S.blds[id]),exit:exitInside,upg:b=>startUpg(b),cupg:b=>completeUpg(b),act:()=>doAction(),stOpen:k=>openSheet("bld","st:"+k,S.blds[S.inside.id]),enterAs:id=>enterAs(id),born:o=>bornNew(o),entry:m=>openEntry(m),chat:t=>chatSend(t),get lobby(){return lobby},get role(){return role},get remote(){return [...remoteCtrl.keys()]},get auto(){return auto},chatMsgs:()=>chatMsgs,O,fits:(x,y,w,h)=>fits(x,y,w,h,1),BD,bagWeight,carryCap,hitsFor,durOf,durMax,setWish,checkWish,give:()=>give(),bldAction:(a,b)=>{ sheetBld=b; bldAction(a,me()); },render:()=>renderSheet(),openSheet:(k,t,b)=>openSheet(k,t,b),get work(){return work},BD,P30,P31,VAR,MONX,MON,BOSS,MONK,drawMon,mkAnimal,monDie,dgGen,varK,varBite,hpOf,hpMax,eatFx,CAD,O,bandRaid,bloodMoon,slimeRain,meteor,herd,varApply,evtDaily,evtNight,bossDrop,dgBossK,monDaily,monNight,bandStep,P33,P34,PROF,snapshot,loadFrom,afterLoad,npcFall,npcDie,dmgBld,razeBld,invested,repCost,salvage,graveAt,dmgDaily,dmgPlan,repStart,addGrave,removeBldLocal,dmgHTML,workable,dragStart,dragSpawn,dragStep,dragBreath,dragEnd,dragNight,dragDG,dragRelic,dragDie,FLAMES,drawFlames,P32,EGG_R,MINI_T,MINI,CH,eggRoll,eggGive,eggDrop,eggName,miniNew,miniDmg,miniBuff,miniHit,miniTick,chocHTML,miniHTML,miniCmd,chocCmd,chocD,miniOK,GEMK,RELK,p30Loot,p30Bonus,geodoStart,bateiaStart,p30Curio,lerMapa,usarMapa,treasureDig,expMile,exploredPct,MILES,gemRoll,lenhaHTML,minaHTML,explHTML,GAME,GAMEK,FISH,FISHK,BAIT,TRAPS,fishRoll,fishCtx,fishBite,fishLand,gameHit,gameDrop,spawnGame,gameTopUp,gameCount,trapAct,trapAt,trapCollect,rastrear,ostraStart,cabanaHTML,caisHTML,DISH,PROD,LABEL,ITEMS,CROPS,recRun,craftStart,fixStart,ordList,ordDeliver,ordHTML,RMG,RMG_ST,recMg,RECIPES,DISH,UTEN,METH,cookStart,utenBuy,dishEat,dishSell,dishServe,dishDonate,cozHTML,pratosHTML,mgRun,mgFinish,mgPress,get MG(){return MG},mealBonus,MACH,MREC,machCmd,machCollect,adubar,get maqCur(){return maqCur},set maqCur(v){maqCur=v},get machSel(){return machSel},giveSeed,seedPick,wildSpawn,eatFx,FOOD_FX,hortaOf,hortaMake,hortaUpgrade,farmAct,farmTarget,farmCmd,hortaHTML,cropG,qGen,boardList,qEv,questCmd,boardHTML,guildHTML,missionsHTML,qAct,placeGuild,get WILD(){return WILD},tameFeed,toggleRide,BICHO,petBonus,bichosHTML,FOL,get deco(){return deco},houseCmd,comfortOf,myHouse,decoOk,houseHTML,goMyHouse,get DG(){return DG},dgEnter,dgFloor,dgExit,dgAction,dgTarget,seedCaves,caveInfo,wxSet,wxDaily,strike,wxTick,spawnMon,monDaily,monNight,monHit,monDie,MON,BOSS,tal,rankOf,wsCap,prodAdd,producaoHTML,upgInfo,seedMats,shear,spawnSheep,drawFog,reqGen,reqDaily,get CAD(){return CAD},cnt,goalTick,reqDeliver,emote,sfx,SND,takePhoto,sndInit,relAdd,relOf,relDaily,relTick,relApply,relAction:(c,a)=>relAction(c,a,me()),setPid:id=>{sheetPid=id},canDate,isFamily,get tut(){return tut},festAnnounce,festResolve,visitorSpawn,visitorLeave,crisesDaily,crisisTick,visitAction:(c,a)=>visitAction(c,a,me()),healEnt:e=>healEnt(me(),e),douse:b=>douse(me(),b),spawnWolves,raidStart,raidEnd,towersShoot:()=>towersShoot(),applyHit};
+window.__vila={sleep66,sleepInfo66,sleepCheck66,get zz66(){return zz66},get LITE(){return LITE},errFrame66,enterBld,exitInside,dgEnter,caveInfo,INTERIOR,get DG(){return DG},get inside(){return S&&S.inside},wxSet,wxDaily,wxMidday,wxTick,wxSevOK,WX_SEV,tag66,renderChat,bgTick,stepFrame,shake63,burst63,arc63,tick63,hit63,kill63,chip63,fxOn63,PT63,SHK63,floats,surv62,eat62,consume62,feed62,hun62,thi62,tmp62,stockDaily62,stockCap62,capStock62,pickCampT62,nightMobs62,shoot62,thief62,biteEnt,give,dishNut62,NUT62,RECIPES,RES,far61,zone61,tough61,makeElite61,mbossDaily61,campsDaily61,assaultSpawn61,robbed61,noTool61,hitsFor,applyHit,monDie,monMax,bandRaid,monStep,spawnMon,shootBow59,huntHit59,ARR59,arrowTick59,bowScan59,mkAnimal,giveItem,me,veios59,life48w,life48n,hf48,P53,seasonDaily53,seasonEvent53,winter53,sevD53,sevRoll53,prep53,prepOn53,prepMeta53,estHTML,p53Cmd,yield53,ymul53,fish53,hunt53,tm53,lenhaNeed53,foodMul53,coldSick53,est53,yr53,diy53,dis53,unhoused53,homes53,mob53,P52,staff52,svc52,svcGo52,svcArrive52,svcDone52,servicosHTML,enfHTML,quarHTML,p52Cmd,P51,night51,bedOf51,hid51,owl51,watch51,onWatch51,patrolGo51,lampDaily51,lampsAll51,drawPoste51,joy51,W51,P50,TOWNS50,townOf50,tk50,lvl50,carSpawn50,carPhase50,carPos50,carAt50,carCamp50,carRoute50,carDaily50,carTick50,carLeave50,p50Cmd,carHTML,comercioHTML,drawCar50,joy50,gainRel50,drawMon49,P49,MNT,GOALS49,monFx,metasDaily49,metasHTML,monState49,p49Cmd,P48,fogRegion47,drawAll,P47,shade,vn47,screenOf46,P46,mouse46,click46,hover46,cw46dir,get cw46(){return cw46},reserved,walk,P44,act44,routine44,goSocial44,visit44,social44,needs44,needJob44,surplus44,helpBuild44,reassign44,beautify44,obraDaily44,villageDaily44,regrow43,npcSlow43,npcTalk43,aiStep,profHTML,p43Cmd,drawP43,P43,tPhase42,lojaVender,lojaHead,p42Cmd,P42,VALUE,PROD,P41,guiaHTML,tip41,get S(){return S},P40,bldMarks,villageDaily40,convRecipe,chooseJob,P39,mestTier,mestN,p39Cmd,azulList,MUS,PADK,ferrHTML,carpHTML,padHTML,olarHTML,curtHTML,dblChance,mgZm,wear,P38,OBRA_FX,obraList,obraHTML,p38Cmd,drawP38,upgCostFor,workBld,P37,ERVK,refCost,reinfList,p37Cmd,pedreiraHTML,herbarioHTML,drawP37,p30Loot,p30Bonus,dmgBld,P36,drawCrow,DECO,decList,hortaCharm,crowProtected,crowCover,crowTick,crowEat,crowScare,decCmd,decPlace,penGuard,decoShopHTML,drawDeco,hortaOf,hortaAt,farmTarget,farmAct,waterPlot,cropReady,CROPS,drawBld,THUMBS,P35,farmDaily,penCmd,farmHTML,farmEvict,FARM_B,FAN,fcap,fdCap,guestMul,RECIPES,ING_X,me:()=>me(),W,giveItem,ITEMS,newDay,spawnWolves,addBld,openB:id=>openSheet("bld",null,S.blds[id]),plan:villagePlanner,done:b=>completeBld(b),enter:id=>enterBld(S.blds[id]),exit:exitInside,upg:b=>startUpg(b),cupg:b=>completeUpg(b),act:()=>doAction(),stOpen:k=>openSheet("bld","st:"+k,S.blds[S.inside.id]),enterAs:id=>enterAs(id),born:o=>bornNew(o),entry:m=>openEntry(m),chat:t=>chatSend(t),get lobby(){return lobby},get role(){return role},get remote(){return [...remoteCtrl.keys()]},get auto(){return auto},chatMsgs:()=>chatMsgs,O,fits:(x,y,w,h)=>fits(x,y,w,h,1),BD,bagWeight,carryCap,hitsFor,durOf,durMax,setWish,checkWish,give:()=>give(),bldAction:(a,b)=>{ sheetBld=b; bldAction(a,me()); },render:()=>renderSheet(),openSheet:(k,t,b)=>openSheet(k,t,b),get work(){return work},BD,P30,P31,VAR,MONX,MON,BOSS,MONK,drawMon,mkAnimal,monDie,dgGen,varK,varBite,hpOf,hpMax,eatFx,CAD,O,bandRaid,bloodMoon,slimeRain,meteor,herd,varApply,evtDaily,evtNight,bossDrop,dgBossK,monDaily,monNight,bandStep,P33,P34,PROF,snapshot,loadFrom,afterLoad,npcFall,npcDie,dmgBld,razeBld,invested,repCost,salvage,graveAt,dmgDaily,dmgPlan,repStart,addGrave,removeBldLocal,dmgHTML,workable,dragStart,dragSpawn,dragStep,dragBreath,dragEnd,dragNight,dragDG,dragRelic,dragDie,FLAMES,drawFlames,P32,EGG_R,MINI_T,MINI,CH,eggRoll,eggGive,eggDrop,eggName,miniNew,miniDmg,miniBuff,miniHit,miniTick,chocHTML,miniHTML,miniCmd,chocCmd,chocD,miniOK,GEMK,RELK,p30Loot,p30Bonus,geodoStart,bateiaStart,p30Curio,lerMapa,usarMapa,treasureDig,expMile,exploredPct,MILES,gemRoll,lenhaHTML,minaHTML,explHTML,GAME,GAMEK,FISH,FISHK,BAIT,TRAPS,fishRoll,fishCtx,fishBite,fishLand,gameHit,gameDrop,spawnGame,gameTopUp,gameCount,trapAct,trapAt,trapCollect,rastrear,ostraStart,cabanaHTML,caisHTML,DISH,PROD,LABEL,ITEMS,CROPS,recRun,craftStart,fixStart,ordList,ordDeliver,ordHTML,RMG,RMG_ST,recMg,RECIPES,DISH,UTEN,METH,cookStart,utenBuy,dishEat,dishSell,dishServe,dishDonate,cozHTML,pratosHTML,mgRun,mgFinish,mgPress,get MG(){return MG},mealBonus,MACH,MREC,machCmd,machCollect,adubar,get maqCur(){return maqCur},set maqCur(v){maqCur=v},get machSel(){return machSel},giveSeed,seedPick,wildSpawn,eatFx,FOOD_FX,hortaOf,hortaMake,hortaUpgrade,farmAct,farmTarget,farmCmd,hortaHTML,cropG,qGen,boardList,qEv,questCmd,boardHTML,guildHTML,missionsHTML,qAct,placeGuild,get WILD(){return WILD},tameFeed,toggleRide,BICHO,petBonus,bichosHTML,FOL,get deco(){return deco},houseCmd,comfortOf,myHouse,decoOk,houseHTML,goMyHouse,get DG(){return DG},dgEnter,dgFloor,dgExit,dgAction,dgTarget,seedCaves,caveInfo,wxSet,wxDaily,strike,wxTick,spawnMon,monDaily,monNight,monHit,monDie,MON,BOSS,tal,rankOf,wsCap,prodAdd,producaoHTML,upgInfo,seedMats,shear,spawnSheep,drawFog,reqGen,reqDaily,get CAD(){return CAD},cnt,goalTick,reqDeliver,emote,sfx,SND,takePhoto,sndInit,relAdd,relOf,relDaily,relTick,relApply,relAction:(c,a)=>relAction(c,a,me()),setPid:id=>{sheetPid=id},canDate,isFamily,get tut(){return tut},festAnnounce,festResolve,visitorSpawn,visitorLeave,crisesDaily,crisisTick,visitAction:(c,a)=>visitAction(c,a,me()),healEnt:e=>healEnt(me(),e),douse:b=>douse(me(),b),spawnWolves,raidStart,raidEnd,towersShoot:()=>towersShoot(),applyHit};
 requestAnimationFrame(frame);
 })();
 </script>
