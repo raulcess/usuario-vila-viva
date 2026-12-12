@@ -1,34 +1,37 @@
-/* Vila Viva · ponte de rede própria.
-   Faz o jogo falar com um servidor WebSocket usando a mesma interface de "sala" e "banco" do Claude.
+/* Vila Viva · ponte de rede própria + login e lobby.
+   Faz o jogo falar com o servidor WebSocket usando a mesma interface de "sala" e "banco" do Claude.
    Só liga quando a página vem de http(s) e o Claude não está presente. */
 (function(){
   if(window.claude||location.protocol==='file:') return;
-  var P=new URLSearchParams(location.search), SALA=(P.get('sala')||'vila').replace(/[^\w-]/g,'').slice(0,32)||'vila';
-  var ADMIN=''; try{ if(P.get('admin')){ ADMIN=P.get('admin'); localStorage.setItem('vila-admin',ADMIN); } else ADMIN=localStorage.getItem('vila-admin')||''; }catch(e){}
+  var P=new URLSearchParams(location.search);
+  var SALA=(P.get('sala')||'').replace(/[^\w-]/g,'').slice(0,32), ADMIN='', TOK='', NICK='', LINK=0, guestMode=false;
+  try{ if(P.get('admin')){ ADMIN=P.get('admin'); localStorage.setItem('vila-admin',ADMIN); } else ADMIN=localStorage.getItem('vila-admin')||''; TOK=localStorage.getItem('vila-tok')||''; NICK=localStorage.getItem('vila-nick')||''; }catch(e){}
   var SELF='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
-  var URL=window.VILA_WS||((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  var ws=null, open=false, welcomed=false, isAdmin=false, tries=0, lostAt=0, myPres={}, seq=0;
-  var peers=new Map(), handlers={}, peerFns=[], waits=new Map(), firstWelcome=[], notify=0;
+  var WSURL=window.VILA_WS||((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  var ws=null, open=false, welcomed=false, isAdmin=false, tries=0, lostAt=0, myPres={}, seq=0, kicked=false, started=false;
+  var peers=new Map(), handlers={}, peerFns=[], waits=new Map(), ready_cbs=[], notify=0;
   function send(o){ if(ws&&open){ try{ ws.send(JSON.stringify(o)); return true; }catch(e){} } return false; }
   function fire(ch){ peerFns.forEach(function(f){ try{ f(ch); }catch(e){} }); }
   function selfRec(){ return {peer:SELF,kind:'viewer',sameTab:true,presence:myPres}; }
+  function mk(r){ return {peer:r.peer,kind:'viewer',sameTab:false,presence:r.presence||{},nick:r.nick||null}; }
   function applyList(list){ var old=peers, nu=new Map(), joined=[], left=[];
-    list.forEach(function(r){ if(r.peer===SELF) return; var rec={peer:r.peer,kind:'viewer',sameTab:false,presence:r.presence||{}}; nu.set(r.peer,rec); if(!old.has(r.peer)) joined.push(rec); });
+    list.forEach(function(r){ if(r.peer===SELF) return; var rec=mk(r); nu.set(r.peer,rec); if(!old.has(r.peer)) joined.push(rec); });
     old.forEach(function(r,id){ if(!nu.has(id)) left.push(r); }); peers=nu; if(joined.length||left.length) fire({joined:joined,left:left,updated:[]}); }
   function connect(){
-    try{ ws=new WebSocket(URL+'?sala='+encodeURIComponent(SALA)+'&id='+SELF+(ADMIN?'&admin='+encodeURIComponent(ADMIN):'')); }catch(e){ return retry(); }
+    var url=WSURL+'?sala='+encodeURIComponent(SALA)+'&id='+SELF+(TOK&&!guestMode?'&tok='+encodeURIComponent(TOK):'')+(ADMIN?'&admin='+encodeURIComponent(ADMIN):'');
+    try{ ws=new WebSocket(url); }catch(e){ return retry(); }
     ws.onopen=function(){ open=true; tries=0; send({t:'pres',p:myPres}); };
     ws.onmessage=function(ev){ var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
-      if(m.t==='welcome'){ isAdmin=!!m.admin; var back=lostAt&&Date.now()-lostAt>10000; lostAt=0; if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); firstWelcome.splice(0).forEach(function(f){ f(); }); }
-      else if(m.t==='join'){ var rec={peer:m.peer,kind:'viewer',sameTab:false,presence:m.presence||{}}; peers.set(m.peer,rec); fire({joined:[rec],left:[],updated:[]}); }
+      if(m.t==='welcome'){ isAdmin=!!m.admin; if(m.self) SELF=m.self; if(m.nick) NICK=m.nick; LINK=m.link|0; var back=lostAt&&Date.now()-lostAt>10000; lostAt=0; if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); ready_cbs.splice(0).forEach(function(f){ f(true); }); }
+      else if(m.t==='join'){ var rec=mk(m); peers.set(m.peer,rec); fire({joined:[rec],left:[],updated:[]}); }
       else if(m.t==='leave'){ var r=peers.get(m.peer); if(r){ peers.delete(m.peer); fire({joined:[],left:[r],updated:[]}); } }
       else if(m.t==='pres'){ var q=peers.get(m.peer); if(q){ q.presence=m.p||{}; if(!notify){ notify=setTimeout(function(){ notify=0; fire({joined:[],left:[],updated:[]}); },250); } } }
       else if(m.t==='m'){ var hs=handlers[m.topic]; if(hs) hs.forEach(function(f){ try{ f({topic:m.topic,peer:m.peer,data:m.data,sameTab:false}); }catch(e){} }); }
       else if(m.t==='dr'){ var w=waits.get(m.id); if(w){ waits.delete(m.id); w(m); } } };
-    ws.onclose=function(){ open=false; if(!lostAt) lostAt=Date.now(); retry(); };
+    ws.onclose=function(ev){ open=false; if(ev&&ev.code===4001){ kicked=true; return showKicked(); } if(ev&&(ev.code===4002||ev.code===4003)){ try{ localStorage.removeItem('vila-tok'); }catch(e){} location.reload(); return; } if(ev&&ev.code===1013){ return fatal('Esta sala está cheia. Tente outra sala.'); } if(!lostAt) lostAt=Date.now(); retry(); };
     ws.onerror=function(){ try{ ws.close(); }catch(e){} };
   }
-  function retry(){ tries++; setTimeout(connect,Math.min(8000,500*tries)); }
+  function retry(){ if(kicked) return; tries++; setTimeout(connect,Math.min(8000,500*tries)); }
   var room={
     emit:function(topic,data){ send({t:'e',topic:String(topic).slice(0,16),data:data}); return Promise.resolve(); },
     on:function(topic,fn){ (handlers[topic]=handlers[topic]||[]).push(fn); },
@@ -42,10 +45,71 @@
       waits.set(id,function(m){ clearTimeout(to); res({exists:!!m.exists,data:function(){ return m.data; }}); }); if(!send({t:'dg',path:path,id:id})){ clearTimeout(to); waits.delete(id); rej(new Error('offline')); } }); } }; }
   var db={doc:doc,collection:function(){ throw new Error('nao suportado'); }};
   var user={ can:function(){ return Promise.resolve(true); }, canEdit:function(){ return Promise.resolve(isAdmin); }, isOwner:function(){ return Promise.resolve(isAdmin); }, id:function(){ return Promise.resolve(SELF); } };
-  var ready=new Promise(function(res){ var done=false; firstWelcome.push(function(){ if(!done){ done=true; res(true); } }); setTimeout(function(){ if(!done){ done=true; res(false); } },5000); });
-  var LINK=location.origin+location.pathname+(SALA!=='vila'?'?sala='+SALA:'');
-  window.claude={ own:true, link:LINK, use:function(name){
+  var ready=new Promise(function(res){ ready_cbs.push(res); });
+  var account={ get nick(){ return guestMode?'':NICK; }, get ent(){ return LINK; }, get guest(){ return guestMode; }, sala:function(){ return SALA; },
+    switchRoom:function(){ try{ sessionStorage.setItem('vila-lobby','1'); }catch(e){} location.href=location.pathname; },
+    logout:function(){ try{ localStorage.removeItem('vila-tok'); localStorage.removeItem('vila-nick'); sessionStorage.setItem('vila-lobby','1'); }catch(e){} location.href=location.pathname; } };
+  window.claude={ own:true, account:account, link:function(){ return location.origin+location.pathname+(SALA?'?sala='+encodeURIComponent(SALA):''); }, use:function(name){
     if(name==='room'||name==='db'||name==='user') return ready.then(function(ok){ if(!ok) return null; return name==='room'?room:name==='db'?db:user; });
     return Promise.resolve(null); } };
-  connect();
+
+  // ---------- interface: login e lobby ----------
+  var ov=null, css=null, salasT=0;
+  function h(tag,attrs,kids){ var e=document.createElement(tag); if(attrs) for(var k in attrs){ if(k==='text') e.textContent=attrs[k]; else if(k==='on') for(var ev in attrs.on) e.addEventListener(ev,attrs.on[ev]); else if(k==='class') e.className=attrs[k]; else e.setAttribute(k,attrs[k]); } (kids||[]).forEach(function(c){ if(c) e.appendChild(typeof c==='string'?document.createTextNode(c):c); }); return e; }
+  function ensureUi(){ if(ov) return; css=h('style',{text:
+    '#vv{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#1d3a2c 0%,#0b1511 70%);font-family:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#ecf1e8}'+
+    '#vv .card{width:min(560px,100%);background:linear-gradient(180deg,rgba(32,46,39,.96),rgba(17,27,23,.97));border:2px solid #3e5748;border-radius:14px;box-shadow:0 0 0 1px #070c09,0 18px 50px rgba(0,0,0,.55);padding:22px 22px 18px}'+
+    '#vv h1{margin:0 0 4px;font:700 30px "Pixelify Sans","Courier New",monospace;color:#f8cf74;letter-spacing:.5px}'+
+    '#vv p{margin:6px 0;color:#9db1a5;font-size:14px;line-height:1.45} #vv .tabs{display:flex;gap:6px;margin:14px 0 10px}'+
+    '#vv button{font:700 14px inherit;font-family:inherit;color:#ecf1e8;background:#22352b;border:1px solid #3e5748;border-radius:8px;padding:10px 14px;cursor:pointer}'+
+    '#vv button:hover{background:#2b4336} #vv button.pri{background:linear-gradient(180deg,#f5c457,#d99a2b);color:#1a120a;border-color:#8a5f14} #vv button.pri:hover{filter:brightness(1.08)} #vv button[disabled]{opacity:.5;cursor:default}'+
+    '#vv .tab{flex:1} #vv .tab[aria-selected=true]{background:#33503f;border-color:#86b56d}'+
+    '#vv label{display:block;font-size:12px;color:#9db1a5;margin:10px 0 4px} #vv input{width:100%;box-sizing:border-box;font:600 16px inherit;font-family:inherit;color:#ecf1e8;background:#0f1914;border:1px solid #3e5748;border-radius:8px;padding:10px 12px}'+
+    '#vv input:focus{outline:2px solid #86b56d} #vv .err{color:#e0705a;min-height:20px;margin:8px 0 0;font-size:14px} #vv .ok{color:#86b56d}'+
+    '#vv .row{display:flex;gap:8px;align-items:center} #vv .grow{flex:1;min-width:0} #vv .linkb{background:none;border:none;color:#9db1a5;text-decoration:underline;padding:6px 0;font-weight:600}'+
+    '#vv .room{display:flex;gap:10px;align-items:center;background:#0f1914;border:1px solid #2e4238;border-radius:10px;padding:10px 12px;margin:8px 0} #vv .room.sel{border-color:#f0b54a}'+
+    '#vv .room b{font-size:16px} #vv .room small{display:block;color:#9db1a5;font-size:12.5px;margin-top:2px} #vv .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}'+
+    '#vv .chip{background:#1b2c23;border:1px solid #33503f;border-radius:99px;padding:2px 9px;font-size:12px;color:#cfe3c4} #vv .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#86b56d;margin-right:5px}'+
+    '#vv .top{display:flex;align-items:center;gap:8px;justify-content:space-between} #vv .sec{font:700 12px inherit;font-family:inherit;letter-spacing:.08em;text-transform:uppercase;color:#9db1a5;margin:16px 0 4px}'});
+    document.head.appendChild(css); ov=h('div',{id:'vv',role:'dialog','aria-modal':'true'}); document.body.appendChild(ov); }
+  function closeUi(){ if(ov){ ov.remove(); ov=null; } if(css){ css.remove(); css=null; } clearInterval(salasT); }
+  function card(){ ensureUi(); ov.textContent=''; var c=h('div',{class:'card'}); ov.appendChild(c); return c; }
+  function api(path,body){ return fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.err||'Erro de conexão.'); return j; }); }); }
+  function fatal(msg){ var c=card(); c.appendChild(h('h1',{text:'Vila Viva'})); c.appendChild(h('p',{text:msg})); c.appendChild(h('button',{class:'pri',text:'Voltar ao lobby',on:{click:function(){ account.switchRoom(); }}})); }
+  function showKicked(){ var c=card(); c.appendChild(h('h1',{text:'Vila Viva'})); c.appendChild(h('p',{text:'Sua conta entrou em outro lugar (outra aba ou aparelho). Só uma sessão por conta fica aberta.'})); c.appendChild(h('button',{class:'pri',text:'Entrar aqui de novo',on:{click:function(){ location.reload(); }}})); }
+  var guestOk=true;
+  function viewLogin(msg){ var tab='entrar', c=card(), err=h('p',{class:'err',text:msg||''});
+    var nick=h('input',{id:'vvn',maxlength:'16',autocomplete:'username',autocapitalize:'off',spellcheck:'false',placeholder:'Seu apelido'}), pw=h('input',{id:'vvp',type:'password',maxlength:'72',autocomplete:'current-password',placeholder:'Senha'});
+    var go=h('button',{class:'pri',text:'Entrar'}), t1=h('button',{class:'tab',text:'Entrar','aria-selected':'true'}), t2=h('button',{class:'tab',text:'Criar conta','aria-selected':'false'});
+    var hint=h('p',{text:'Entre para guardar seu personagem e continuar de onde parou, em qualquer aparelho.'});
+    function setTab(t){ tab=t; t1.setAttribute('aria-selected',t==='entrar'); t2.setAttribute('aria-selected',t==='criar'); go.textContent=t==='entrar'?'Entrar':'Criar conta e entrar'; pw.autocomplete=t==='entrar'?'current-password':'new-password'; hint.textContent=t==='entrar'?'Entre para guardar seu personagem e continuar de onde parou, em qualquer aparelho.':'Apelido de 3 a 16 letras ou números. Senha com pelo menos 6 caracteres. Não use a senha de outros sites.'; err.textContent=''; }
+    t1.onclick=function(){ setTab('entrar'); }; t2.onclick=function(){ setTab('criar'); };
+    function submit(){ var n=nick.value.trim(), s=pw.value; if(!n||!s){ err.textContent='Preencha o apelido e a senha.'; return; } go.disabled=true; err.textContent='';
+      api(tab==='entrar'?'/api/entrar':'/api/registrar',{nick:n,senha:s}).then(function(r){ TOK=r.tok; NICK=r.nick; guestMode=false; try{ localStorage.setItem('vila-tok',TOK); localStorage.setItem('vila-nick',NICK); }catch(e){} viewLobby(); }).catch(function(e){ err.textContent=e.message; go.disabled=false; }); }
+    go.onclick=submit; pw.addEventListener('keydown',function(e){ if(e.key==='Enter') submit(); }); nick.addEventListener('keydown',function(e){ if(e.key==='Enter') pw.focus(); });
+    c.appendChild(h('h1',{text:'Vila Viva'})); c.appendChild(h('p',{text:'Uma vila que vive sozinha. Entre e viva nela com outros jogadores.'}));
+    c.appendChild(h('div',{class:'tabs'},[t1,t2])); c.appendChild(hint); c.appendChild(h('label',{for:'vvn',text:'Apelido'})); c.appendChild(nick); c.appendChild(h('label',{for:'vvp',text:'Senha'})); c.appendChild(pw); c.appendChild(err); c.appendChild(h('div',{class:'row'},[go]));
+    if(guestOk) c.appendChild(h('button',{class:'linkb',text:'Jogar sem conta (o personagem não fica salvo)',on:{click:function(){ guestMode=true; viewLobby(); }}}));
+    setTimeout(function(){ nick.focus(); },50); }
+  var ERAS=['Acampamento','Pequena vila','Vila','Vilarejo','Pequena cidade','Cidade','Grande cidade','Metrópole'];
+  function enter(sala){ SALA=sala; try{ history.replaceState(null,'',location.pathname+'?sala='+encodeURIComponent(sala)+(P.get('admin')?'&admin='+encodeURIComponent(P.get('admin')):'')); }catch(e){} closeUi(); started=true; connect(); setTimeout(function(){ ready_cbs.splice(0).forEach(function(f){ f(false); }); },9000); }
+  function viewLobby(){ var c=card(); var listEl=h('div',{}), err=h('p',{class:'err'}), nameIn=h('input',{maxlength:'32',placeholder:'nome-da-sala',autocapitalize:'off',spellcheck:'false'});
+    c.appendChild(h('div',{class:'top'},[h('h1',{text:'Lobby'}),h('div',{class:'row'},[h('span',{class:'chip',text:guestMode?'Visitante':NICK}), guestMode?h('button',{text:'Criar conta',on:{click:function(){ guestMode=false; viewLogin(); }}}):h('button',{text:'Sair da conta',on:{click:function(){ account.logout(); }}})])]));
+    c.appendChild(h('p',{text:guestMode?'Você está como visitante: o personagem não fica salvo na conta.':'Escolha uma vila para entrar. Seu personagem fica guardado nela.'}));
+    c.appendChild(h('div',{class:'sec',text:'Vilas'})); c.appendChild(listEl);
+    c.appendChild(h('div',{class:'sec',text:'Criar ou entrar por nome'})); c.appendChild(h('div',{class:'row'},[h('div',{class:'grow'},[nameIn]),h('button',{class:'pri',text:'Entrar',on:{click:function(){ var n=nameIn.value.trim().toLowerCase().replace(/[^\w-]/g,'').slice(0,32); if(!n){ err.textContent='Digite um nome de sala (letras, números, - ou _).'; return; } enter(n); }}})])); c.appendChild(err);
+    function render(d){ listEl.textContent=''; var rs=d.salas||[]; if(!rs.length) listEl.appendChild(h('p',{text:'Nenhuma vila criada ainda. Crie a primeira abaixo, ou entre em "vila".'}));
+      rs.forEach(function(r){ var meta=[]; if(r.dia) meta.push('Dia '+r.dia); if(r.era>=0&&r.dia) meta.push(ERAS[r.era]||''); if(r.pop) meta.push(r.pop+' moradores'); if(r.dia) meta.push('Felicidade '+r.joy);
+        var chips=h('div',{class:'chips'}); (r.jogadores||[]).slice(0,8).forEach(function(j){ chips.appendChild(h('span',{class:'chip',text:j.nick+(j.pers?' · '+j.pers:'')})); }); if(r.online>(r.jogadores||[]).length) chips.appendChild(h('span',{class:'chip',text:'+'+(r.online-(r.jogadores||[]).length)+' visitante(s)'}));
+        var full=d.limite&&r.online>=d.limite;
+        listEl.appendChild(h('div',{class:'room'+(r.sala===SALA?' sel':'')},[h('div',{class:'grow'},[h('b',{text:r.vila||r.sala}),h('small',{text:'sala: '+r.sala+(meta.length?' · '+meta.join(' · '):'')}),h('small',{},[h('span',{class:'dot',style:'background:'+(r.online?'#86b56d':'#55655b')}),r.online+' online'+(d.limite?' / '+d.limite:'')]),r.online?chips:null]),h('button',{class:'pri',text:full?'Cheia':'Entrar',disabled:full?'':null,on:{click:function(){ enter(r.sala); }}})])); }); }
+    function load(){ api('/api/salas').then(function(d){ guestOk=d.visitante!==false; render(d); }).catch(function(){ listEl.textContent=''; listEl.appendChild(h('p',{class:'err',text:'Não consegui falar com o servidor. Tentando de novo…'})); }); }
+    load(); clearInterval(salasT); salasT=setInterval(load,6000); }
+  function boot(){ ensureUi(); card().appendChild(h('p',{text:'Conectando…'}));
+    api('/api/salas').then(function(d){ guestOk=d.visitante!==false; }).catch(function(){}).then(function(){
+      var skip=false; try{ skip=sessionStorage.getItem('vila-lobby')==='1'; sessionStorage.removeItem('vila-lobby'); }catch(e){}
+      if(P.get('visitante')==='1'&&guestOk&&!TOK){ guestMode=true; enter(SALA||'vila'); return; }
+      if(TOK){ api('/api/eu?tok='+encodeURIComponent(TOK)).then(function(r){ NICK=r.nick; if(SALA&&!skip) enter(SALA); else viewLobby(); }).catch(function(){ try{ localStorage.removeItem('vila-tok'); }catch(e){} TOK=''; viewLogin('Sua sessão expirou. Entre de novo.'); }); }
+      else viewLogin(); }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();

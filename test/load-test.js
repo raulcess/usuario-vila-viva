@@ -1,5 +1,5 @@
 // Carga: N clientes simulados entram na mesma sala, se movem e chateiam; mede banda e fps.
-const {chromium}=require('playwright'); const N=+process.env.N||10; const URL_=process.env.URL||'http://localhost:3111/?sala=carga'+Date.now(); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const {chromium}=require('playwright'); const N=+process.env.N||10; const URL_=process.env.URL||'http://localhost:3111/?visitante=1&sala=carga'+Date.now(); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{ const b=await chromium.launch(); const errs=[], pages=[];
   for(let i=0;i<N;i++){ const c=await b.newContext({viewport:{width:480,height:320}}); const p=await c.newPage(); p.on('pageerror',e=>errs.push(i+': '+e.message)); await p.addInitScript(()=>{localStorage.setItem('vila-viva-tut','1');}); await p.goto(URL_); pages.push(p); await sleep(6000);
     await p.evaluate(i=>window.__vila.born({name:'J'+i,fem:i%2===0,hair:'#222',skin:'#c68642',prof:['lenhador','cacador','pescador','mineiro'][i%4]}),i); }

@@ -2513,6 +2513,8 @@ $('sheetBody').addEventListener('click',ev=>{
   else if(t.dataset.act==='goalhide'){ CAD.hide=!CAD.hide; cadSave(); goalT=0; renderSheet(); }
   else if(t.dataset.shk!=null){ PREF.shake=+t.dataset.shk; if(!PREF.shake){ PT63.length=0; SHK63.t=0; cv.style.transform=''; } savePref(); renderSheet(); }
   else if(t.dataset.act==='copylink'){ copyLink64(); }
+  else if(t.dataset.act==='swroom'){ saveWorldDb(true).finally(()=>window.claude.account.switchRoom()); }
+  else if(t.dataset.act==='logout'){ saveWorldDb(true).finally(()=>window.claude.account.logout()); }
   else if(t.dataset.act==='photo'){ closeSheet(); setTimeout(takePhoto,120); }
   else if(t.dataset.vol!=null){ const v=+t.dataset.vol; if(v===0) PREF.snd=0; else { PREF.snd=1; PREF.vol=v; } savePref(); sndInit(); sndSetVol(); if(v) sfx('coin'); renderSheet(); }
   else if(t.dataset.act==='tut'){ closeSheet(); tut=null; tutMaybeStart(true); }
@@ -2820,7 +2822,7 @@ function drawBubble(c,txt,x,yb,a){
 // ================= Entrada no mundo =================
 let entryTab='assumir', entryMsg='', born=null;
 function rememberMe(){ try{ localStorage.setItem(ME_KEY,JSON.stringify({seed:S.seed,id:S.ctrl})); }catch(e){} }
-function lastMe(){ try{ const d=JSON.parse(localStorage.getItem(ME_KEY)); return d&&d.seed===S.seed?S.ents.find(e=>e.id===d.id&&!PROF[e.prof].child):null; }catch(e){ return null; } }
+function lastMe(){ const A=ownSrv64()?window.claude.account:null; if(A&&A.nick){ const e=A.ent?S.ents.find(x=>x.id===A.ent&&!PROF[x.prof].child):null; return e||null; } try{ const d=JSON.parse(localStorage.getItem(ME_KEY)); return d&&d.seed===S.seed?S.ents.find(e=>e.id===d.id&&!PROF[e.prof].child):null; }catch(e){ return null; } }
 function portrait(e){ const c=document.createElement('canvas'); c.width=16; c.height=16; const x=c.getContext('2d'); x.imageSmoothingEnabled=false; drawPersonAt(x,Object.assign({},e,{moveP:1,swing:0,face:[0,1],fx:0,fy:0,x:0,y:0}),0,0,0); return c.toDataURL(); }
 function newBorn(){ const fem=Math.random()<.5; return {fem,name:pick(fem?NAMES_F:NAMES_M),hair:pick(HAIR),skin:pick(SKIN),prof:'coletor',equip:{},items:[],carry:{type:null,n:0},bag:emptyBag(),age:17,trait:0,sk:{}}; }
 function openEntry(msg){
@@ -2845,6 +2847,7 @@ function entryState(e){ return e.state==='sleep'?'dormindo':e.state==='work'?'tr
 function renderEntry(){
   const lm=lastMe(); let h=`<h1>${esc(S.name)}</h1><p class="lead">${ERAS[S.era].n} · Dia ${S.day} · ${pop()} moradores · ${SE().n}. A vila segue a própria rotina. Escolha como entrar nela.</p>`;
   if(NET||netStatus) h+=`<p class="lead" style="color:#8fc8ff">${netStatus?esc(netStatus):role==='guest'||role==='host'?`Mundo compartilhado · ${onlineCount()} ${onlineCount()>1?'jogadores':'jogador'} online agora`:'Jogando sozinho neste navegador'}</p>`;
+  if(ownSrv64()&&window.claude.account&&window.claude.account.nick) h+=`<p class="lead">Conta: <b>${esc(window.claude.account.nick)}</b>${lm?'':' · você ainda não tem personagem nesta vila: assuma um morador ou nasça'}</p>`;
   if(entryMsg) h+=`<p class="note">${esc(entryMsg)}</p>`;
   if(lm&&!remoteCtrl.has(lm.id)) h+=`<button class="small-btn wide" data-cont="${lm.id}">Continuar como ${esc(lm.name)} · ${profLabel(lm)}</button>`;
   h+=`<div class="seg" role="tablist"><button class="tab" data-etab="assumir" aria-selected="${entryTab==='assumir'}">Assumir um morador</button><button class="tab" data-etab="nascer" aria-selected="${entryTab==='nascer'}">Nascer na vila</button></div>`;
@@ -2880,7 +2883,7 @@ $('ecard').addEventListener('keydown',ev=>{ if(ev.target.id==='bornName'&&ev.key
 // ================= Mundo: preferências e saves =================
 let pendingImport=null, pasteOpen=false, exportTxt=null;
 function mundoHTML(p){
-  let h=online()?`<div class="sec">Mundo compartilhado</div><p class="hint">${onlineCount()} ${onlineCount()>1?'jogadores':'jogador'} online. ${role==='host'?'Seu navegador está rodando a simulação agora; se você sair, outro jogador assume.':'Outro jogador está rodando a simulação; você recebe o mundo em tempo real.'} ${ownSrv64()?'Para chamar amigos, mande o link da sala: quem abrir já entra na mesma vila.':'Para chamar amigos, compartilhe este artifact com eles (precisam poder interagir).'}</p>${ownSrv64()?`<div class="row"><div class="grow"><b>Link da sala</b><small>${esc(linkSrv64())}</small></div><button class="small-btn ghost" data-act="copylink">Copiar link</button></div>`:''}`:'';
+  let h=online()?`<div class="sec">Mundo compartilhado</div><p class="hint">${onlineCount()} ${onlineCount()>1?'jogadores':'jogador'} online. ${role==='host'?'Seu navegador está rodando a simulação agora; se você sair, outro jogador assume.':'Outro jogador está rodando a simulação; você recebe o mundo em tempo real.'} ${ownSrv64()?'Para chamar amigos, mande o link da sala: quem abrir já entra na mesma vila.':'Para chamar amigos, compartilhe este artifact com eles (precisam poder interagir).'}</p>${ownSrv64()?accHTML64():''}${ownSrv64()?`<div class="row"><div class="grow"><b>Link da sala</b><small>${esc(linkSrv64())}</small></div><button class="small-btn ghost" data-act="copylink">Copiar link</button></div>`:''}`:'';
   h+=`<div class="sec">Seu personagem</div><div class="row"><div class="grow"><b>Sair de ${esc(p.name)}</b><small>Volta para a tela de entrada. ${esc(p.name)} continua vivendo como morador.</small></div><button class="small-btn ghost" data-act="leave">Sair</button></div>`;
   h+=`<div class="row"><div class="grow"><b>Dicas de chegada</b><small>Um vizinho explica o básico de novo.</small></div><button class="small-btn ghost" data-act="tut">Ver dicas</button></div>`;
   h+=`<div class="sec">Som</div><div class="seg">${[[0,'Mudo'],[.25,'Baixo'],[.5,'Médio'],[.85,'Alto']].map(([v,l])=>`<button class="tab" data-vol="${v}" aria-selected="${v===0?PREF.snd===0:PREF.snd!==0&&(PREF.vol??.5)===v}">${l}</button>`).join('')}</div>`;
@@ -3147,8 +3150,9 @@ function onChatMsg(m){ if(m.sameTab) return; const d=m.data||{}; if(typeof d.em=
   say(e,txt,'player'); if(role==='host') queueReply(e,txt);
 }
 function ownSrv64(){ return !!(window.claude&&window.claude.own); }
-function linkSrv64(){ return (window.claude&&window.claude.link)||location.href; }
+function linkSrv64(){ const l=window.claude&&window.claude.link; return typeof l==='function'?l():(l||location.href); }
 function copyLink64(){ const l=linkSrv64(); const ok=()=>toast('Link copiado! Mande para os amigos.'); try{ navigator.clipboard.writeText(l).then(ok,()=>toast(l)); }catch(e){ toast(l); } }
+function accHTML64(){ const A=window.claude.account; if(!A) return ''; return `<div class="row"><div class="grow"><b>${A.nick?'Conta: '+esc(A.nick):'Visitante'}</b><small>Sala: ${esc(A.sala())}. ${A.nick?'Seu personagem fica guardado nesta vila e você continua de onde parou.':'Como visitante o personagem não fica guardado na conta.'}</small></div><button class="small-btn ghost" data-act="swroom">Trocar de sala</button>${A.nick?'<button class="small-btn ghost" data-act="logout">Sair da conta</button>':''}</div>`; }
 function onlineCount(){ if(!NET) return 1; return NET.room.peers().filter(p=>p.kind==='viewer').length||1; }
 function logLocal(txt,mk){ const c=catOf(txt); S.log.unshift({d:S.day||1,txt,c}); if(S.log.length>150) S.log.pop();
   let m=mk||null; if(!m&&isSim()) m=marcoOf(txt); if(m) addMarco(m); remember(txt);

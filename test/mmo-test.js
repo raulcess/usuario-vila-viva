@@ -1,6 +1,6 @@
 // Teste com vários clientes (navegadores simulados) contra o servidor local.
 const {chromium}=require('/usr/lib/node_modules/playwright'.replace('/usr/lib/node_modules/playwright','playwright'));
-const URL_=process.env.URL||'http://localhost:3111/?sala=teste'+Date.now();
+const URL_=process.env.URL||'http://localhost:3111/?visitante=1&sala=teste'+Date.now();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
   const b=await chromium.launch(); const errs=[]; const out={};

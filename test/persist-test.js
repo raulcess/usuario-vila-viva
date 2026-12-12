@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'); const {spawn}=require('child_process'); const fs=require('fs');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const PORT=3222, DIR='/tmp/vdata-persist'; fs.rmSync(DIR,{recursive:true,force:true});
 const start=()=>spawn('node',['server.js'],{env:Object.assign({},process.env,{PORT,DATA_DIR:DIR}),stdio:'ignore'});
-(async()=>{ let srv=start(); await sleep(1200); const URL_=`http://localhost:${PORT}/?sala=p`;
+(async()=>{ let srv=start(); await sleep(1200); const URL_=`http://localhost:${PORT}/?visitante=1&sala=p`;
   const b=await chromium.launch(); const errs=[]; const out={};
   const mk=async()=>{ const c=await b.newContext({viewport:{width:800,height:500}}); const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.addInitScript(()=>{localStorage.setItem('vila-viva-tut','1');}); await p.goto(URL_); return p; };
   const A=await mk(); await sleep(4500); await A.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#f1c9a0',prof:'lenhador'})); await sleep(5000);
