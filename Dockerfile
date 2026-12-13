@@ -2,7 +2,7 @@ FROM node:20-alpine
 WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev
-COPY server.js shim.js ./
+COPY server.js accounts.js shim.js report.js ./
 COPY public ./public
 ENV PORT=3000 DATA_DIR=/data
 VOLUME /data

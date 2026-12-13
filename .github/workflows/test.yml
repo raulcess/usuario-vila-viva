@@ -28,5 +28,6 @@ jobs:
           node test/remote-test.js
           node test/backup-test.js
           node test/status-test.js
+          node test/report-test.js
           node test/auth-test.js
           node test/login-test.js

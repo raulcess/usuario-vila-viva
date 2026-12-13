@@ -18,7 +18,7 @@ const _ce=console.error.bind(console);
 console.error=(...a)=>{ try{ HEALTH.nErr++; HEALTH.errs.push({t:Date.now(),m:a.map(x=>x&&x.message||String(x)).join(' ').slice(0,200)}); if(HEALTH.errs.length>30) HEALTH.errs.shift(); }catch(e){} _ce(...a); };
 process.on('unhandledRejection',e=>console.error('promessa sem tratamento',e&&e.message||e));
 process.on('uncaughtException',e=>console.error('erro não tratado',e&&e.stack||e));
-const shimSrc=fs.readFileSync(path.join(__dirname,'shim.js'),'utf8');
+const shimSrc=fs.readFileSync(path.join(__dirname,'report.js'),'utf8').replace('__REL__',String(process.env.RENDER_GIT_COMMIT||'dev').slice(0,7))+'\n'+fs.readFileSync(path.join(__dirname,'shim.js'),'utf8');
 let htmlCache={m:0,body:null};
 function gameHtml(){ const st=fs.statSync(GAME); if(!htmlCache.body||st.mtimeMs!==htmlCache.m){ let h=fs.readFileSync(GAME,'utf8');
     if(!/<!doctype/i.test(h)) h='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><script>'+shimSrc+'</script></head><body>'+h+'</body></html>';
