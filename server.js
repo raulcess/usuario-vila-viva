@@ -116,6 +116,23 @@ function statusInfo(adm){ const now=Date.now(), ago=t=>t?Math.round((now-t)/1000
   const o={ok:!alerts.length,alertas:alerts,onlineHa:Math.round((now-HEALTH.start)/1000),jogadores:players,maxJogadores:MAX_PEERS,salas:rooms_,salasMax:MAX_ROOMS,remoto:REMOTE,errosTotal:HEALTH.nErr,errosUltimos10min:recent,memoriaMB:Math.round(mem.rss/1048576),rede:{enviado:STAT.out,recebido:STAT.inn,msgs:STAT.msgs},conexoes:HEALTH.conn,desconexoes:HEALTH.desc,salaCheia:HEALTH.full};
   if(adm) o.erros=HEALTH.errs.slice(-30).map(e=>({haS:Math.round((now-e.t)/1000),msg:e.m}));
   return o; }
+
+// ---- moderação mínima (M31): denúncias, silêncio automático, expulsão e log social ----
+const URL_RE=/(https?:\/\/|www\.)\S+/gi, CH_MIN_MS=600, RP_MIN_MS=15000, MUTE_MIN=10, BAN_MAX_MIN=1440, SLOG_MAX=200;
+const cleanTxt=(t,n)=>String(t==null?'':t).replace(/[<>]/g,'').replace(URL_RE,'[link]').slice(0,n);
+function slogGet(r){ if(!r.slog){ r.slog=[]; readDoc(r,'modlog').then(a=>{ if(Array.isArray(a)) r.slog=a.concat(r.slog).slice(-SLOG_MAX); }).catch(()=>{}); } return r.slog; }
+function slogAdd(r,o){ const L=slogGet(r); o.at=Date.now(); L.push(o); while(L.length>SLOG_MAX) L.shift(); writeDoc(r,'modlog',L); }
+function modCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; const now=Date.now();
+  if(d.k==='rp'){ if(now-(pe.lastRp||0)<RP_MIN_MS) return; const tid=String(d.p||'').replace(/[^\w]/g,'').slice(0,24); if(!tid||tid===id) return; pe.lastRp=now;
+    const w=['ofensa','spam','outro'].includes(d.w)?d.w:'outro'; slogAdd(r,{k:'rp',by:id,byNick:pe.nick||id.slice(0,6),p:tid,pn:cleanTxt(d.n,14),t:cleanTxt(d.t,120),w});
+    const L=slogGet(r), who=new Set(L.filter(x=>x.k==='rp'&&x.p===tid&&now-x.at<600000).map(x=>x.by)); const need=r.peers.size<=5?2:3; const tp=r.peers.get(tid);
+    if(tp&&who.size>=need&&!(tp.muteUntil>now)){ tp.muteUntil=now+MUTE_MIN*60000; slogAdd(r,{k:'am',p:tid,pn:cleanTxt(d.n,14),min:MUTE_MIN}); sendTo(tp.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'muted',min:MUTE_MIN}}); } return; }
+  if(!pe.admin) return;
+  if(d.k==='list'){ sendTo(pe.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'list',online:[...r.peers].map(([k,v])=>({p:k,n:v.nick||k.slice(0,6),mu:(v.muteUntil>now)?Math.ceil((v.muteUntil-now)/60000):0})),log:slogGet(r).slice(-60).reverse(),bans:[...(r.bans||[])].filter(([k,u])=>u>now).map(([k,u])=>({p:k,min:Math.ceil((u-now)/60000)}))}}); return; }
+  if(d.k==='kick'){ const tid=String(d.p||'').replace(/[^\w]/g,'').slice(0,24), tp=r.peers.get(tid); if(!tp||tid===id) return; const min=Math.max(1,Math.min(BAN_MAX_MIN,d.min|0||30)); (r.bans||(r.bans=new Map())).set(tid,now+min*60000);
+    slogAdd(r,{k:'kk',by:id,byNick:pe.nick||id.slice(0,6),p:tid,pn:tp.nick||tid.slice(0,6),min}); try{ tp.ws.close(4011,'removido'); }catch(e){} return; }
+  if(d.k==='unban'){ const tid=String(d.p||'').replace(/[^\w]/g,'').slice(0,24); if(r.bans&&r.bans.delete(tid)) slogAdd(r,{k:'ub',by:id,byNick:pe.nick||id.slice(0,6),p:tid}); const tp=r.peers.get(tid); if(tp&&tp.muteUntil>now){ tp.muteUntil=0; slogAdd(r,{k:'um',by:id,p:tid}); } }
+}
 const STATUS_HTML='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vila Viva · saúde</title><style>body{font:15px system-ui;background:#1b2418;color:#eaf0dc;margin:0;padding:16px;max-width:760px;margin:auto}h1{font-size:20px}.b{padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:600}.ok{background:#2f5d2a}.ruim{background:#7a2a22}.c{background:#26321f;border-radius:10px;padding:10px 14px;margin:8px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:3px 6px;font-size:13px}pre{white-space:pre-wrap;font-size:12px}input{padding:6px;border-radius:6px;border:0}button{padding:6px 12px;border-radius:6px;border:0;background:#c9a24a}</style></head><body><h1>Vila Viva · saúde do servidor</h1><div id=s class=b>carregando…</div><div id=d></div><div class=c><b>Erros recentes</b> (precisa da chave de administrador)<br><input id=k type=password placeholder=chave> <button onclick=er()>ver</button><pre id=e></pre></div><script>function t(s){if(s==null)return"—";if(s<90)return s+" s";if(s<5400)return Math.round(s/60)+" min";return Math.round(s/3600)+" h"}async function ld(){try{const j=await(await fetch("/api/status")).json();const b=document.getElementById("s");b.className="b "+(j.ok?"ok":"ruim");b.textContent=j.ok?"Tudo certo":"Atenção: "+j.alertas.join(" ");let h="<div class=c>No ar há "+t(j.onlineHa)+" · jogadores "+j.jogadores+"/"+j.maxJogadores+" · memória "+j.memoriaMB+" MB · erros (10 min) "+j.errosUltimos10min+" · Redis "+(j.remoto?"ligado":"desligado")+"</div><div class=c><table><tr><th>Sala<th>Jogando<th>Pop.<th>Salvo (redis)<th>Backup<th>Falhas</tr>";for(const n in j.salas){const r=j.salas[n];h+="<tr><td>"+n.replace(/[<&]/g,"")+"<td>"+r.jogadores+"<td>"+(r.populacao==null?"—":r.populacao)+"<td>"+t(r.salvoRemotoHa)+"<td>"+t(r.backupHa)+"<td>"+(r.falhasRemoto+r.falhasLocal)}document.getElementById("d").innerHTML=h+"</table></div>"}catch(x){document.getElementById("s").className="b ruim";document.getElementById("s").textContent="Servidor não respondeu."}}async function er(){const r=await fetch("/api/admin/saude",{headers:{"x-admin-key":document.getElementById("k").value}});const j=await r.json();document.getElementById("e").textContent=r.ok?(j.erros.length?j.erros.map(e=>"há "+t(e.haS)+": "+e.msg).join("\\n"):"Nenhum erro registrado."):(j.err||"Chave inválida.")}ld();setInterval(ld,10000)</script></body></html>';
 const srv=http.createServer((req,res)=>{ const u=req.url.split('?')[0];
   try{
@@ -139,18 +156,21 @@ async function onConn(ws,req,early,col){
   if(ws.readyState!==1) return;
   if(r.peers.size>=MAX_PEERS&&!r.peers.has(id)){ HEALTH.full++; ws.close(1013,'sala cheia'); return; }
   const old=r.peers.get(id); if(old){ try{ old.ws.close(nick?4001:1000,'outra sessao'); setTimeout(()=>{ try{ old.ws.terminate(); }catch(e){} },300); }catch(e){} r.peers.delete(id); bcast(r,{t:'leave',peer:id}); }
-  const admin=!!ADMIN_KEY&&q.get('admin')===ADMIN_KEY; const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true}; r.peers.set(id,pe); HEALTH.conn++;
+  { const bn=r.bans&&r.bans.get(id); if(bn&&bn>Date.now()){ ws.close(4012,'removido'); return; } }
+  const admin=!!ADMIN_KEY&&q.get('admin')===ADMIN_KEY; const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true}; r.peers.set(id,pe); HEALTH.conn++; slogAdd(r,{k:'j',by:id,byNick:nick||id.slice(0,6),adm:admin?1:0});
   sendTo(ws,{t:'welcome',self:id,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});
   bcast(r,{t:'join',peer:id,presence:{},nick},id);
   ws.on('pong',()=>{ pe.alive=true; });
   const handle=buf=>{ pe.alive=true; STAT.inn+=buf.length; STAT.msgs++; const now=Date.now(); pe.tok=Math.min(RATE*2,pe.tok+(now-pe.tt)/1000*RATE); pe.tt=now; if(pe.tok<1) return; pe.tok--;
     let m; try{ m=JSON.parse(buf.toString()); }catch(e){ return; } if(!m||typeof m.t!=='string') return;
+    if(m.t==='e'&&m.topic==='mod'){ modCmd(r,id,pe,m.data); return; }
+    if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&!m.data.n&&typeof m.data.em!=='string'){ if(pe.muteUntil>now) return; if(now-(pe.lastCh||0)<CH_MIN_MS) return; pe.lastCh=now; if(typeof m.data.t==='string') m.data.t=cleanTxt(m.data.t,120); }
     if(m.t==='e'){ if(typeof m.topic!=='string') return; bcast(r,{t:'m',topic:m.topic.slice(0,16),peer:id,data:m.data},id); }
     else if(m.t==='pres'){ pe.presence=(m.p&&typeof m.p==='object')?m.p:{}; bcast(r,{t:'pres',peer:id,p:pe.presence},id); const c=pe.presence.c|0; if(pe.nick&&c>0&&c!==pe.link){ pe.link=c; ACC.setLink(pe.nick,name,c).catch(()=>{}); } }
     else if(m.t==='ds'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; writeDoc(r,m.path,m.data); }
     else if(m.t==='dg'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; readDoc(r,m.path).then(d=>sendTo(ws,{t:'dr',id:m.id,exists:d!=null,data:d})).catch(()=>sendTo(ws,{t:'dr',id:m.id,exists:false,data:null})); } };
   ws.removeListener('message',col); ws.on('message',handle); early.splice(0).forEach(handle);
-  ws.on('close',()=>{ if(r.peers.get(id)===pe){ HEALTH.desc++; r.peers.delete(id); bcast(r,{t:'leave',peer:id}); } });
+  ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); bcast(r,{t:'leave',peer:id}); } });
 }
 setInterval(()=>{ wss.clients.forEach(ws=>{ if(ws.isAlive===false) return; }); rooms.forEach(r=>r.peers.forEach(pe=>{ if(!pe.alive){ try{ pe.ws.terminate(); }catch(e){} return; } pe.alive=false; try{ pe.ws.ping(); }catch(e){} })); },20000);
 for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); flushAll().finally(()=>{ clearTimeout(t); process.exit(0); }); });
