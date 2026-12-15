@@ -2198,7 +2198,10 @@ function drawFloats63(c,tp,ox,oy){ const base=Math.max(11,tp*.32); c.textAlign='
   floats.forEach(f=>{ const a=Math.max(0,1-f.t/1.2), pop=f.big?1+Math.max(0,.3-f.t)*2.2:1, sz=(f.big?base*1.5:base)*pop; c.font=`700 ${sz|0}px "Nunito Sans", system-ui, sans-serif`;
     c.fillStyle=`rgba(${f.col||'255,240,200'},${a})`; c.strokeStyle=`rgba(0,0,0,${a*.75})`; c.lineWidth=f.big?4:3; const sx=(f.x+.5)*tp+ox, sy=f.y*tp+oy-f.t*tp*(f.big?1:.8); c.strokeText(f.txt,sx,sy); c.fillText(f.txt,sx,sy); }); }
 function hit63(a,p,crit){ const x=a.x, y=a.y; burst63(x,y,crit?['#ffd24a','#fff6c0','#fff']:['#c0392b','#e8e0d0','#8a1f1f'],crit?11:5,crit?4.2:3); arc63(x,y,x-p.x,y-p.y,crit?'#ffd24a':'#fff'); shakeNear63(x,y,crit?4:1.6,crit?.22:.1); if(crit) sfx('crit',x,y); }
-function kill63(a){ const x=a.x, y=a.y, big=a.boss||a.dragon?1:a.elite||a.mboss?.5:0; burst63(x,y,big?['#ffd24a','#fff','#c0392b']:['#e8e0d0','#c0392b','#6a5a4a'],big?30:14,big?5:3.6,{up:1.2}); shakeNear63(x,y,a.boss||a.dragon?9:a.elite||a.mboss?4.5:2.6,a.boss||a.dragon?.55:.16); sfx('kill',x,y); }
+function kill63(a){ const x=a.x, y=a.y, big=a.boss||a.dragon?1:a.elite||a.mboss?.5:0;
+  if(big===1) burst63(x,y,['#ffd24a','#fff','#c0392b'],30,5,{up:1.2});
+  else if(big) burst63(x,y,['#e8e0d0','#d8c070','#8a7a5a'],8,1.6,{up:.7,g:-1.5,life:.55,sz:2});
+  else burst63(x,y,['#d9d3c7','#b9b1a2'],4,.9,{up:.4,g:-2,life:.5,sz:2}); if(big) shakeNear63(x,y,a.boss||a.dragon?9:4.5,a.boss||a.dragon?.55:.1); sfx('kill',x,y); }
 function chip63(o,t,done){ const cols=WOODN.has(o)?['#8a5a2b','#a8743c','#5e3b1c']:HARV_N.has(o)?['#5fae4a','#8fd06a','#3f8a3a']:['#cfcfcf','#ffd27a','#8a8a8a']; burst63(t.x,t.y,cols,done?14:5,done?3.6:2.6,{up:1.4}); if(done){ shakeNear63(t.x,t.y,WOODN.has(o)||STONEN.has(o)?2.4:.8,.14); if(!HARV_N.has(o)) sfx('crack',t.x,t.y); } else if(!HARV_N.has(o)) shakeNear63(t.x,t.y,.7,.07); }
 function lvl63(p){ if(p) burst63(p.x,p.y,['#ffd24a','#fff6c0','#8fc8ff'],18,3.8,{up:2.4,g:3,life:.7}); }
 // ---- Parte 60: arco e flechas ----
