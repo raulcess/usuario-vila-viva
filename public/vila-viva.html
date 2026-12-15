@@ -365,6 +365,14 @@ kbd{ background:#150d07; border-color:#5c3b1f }
 .ecard .lead{ color:var(--muted) }
 .entry{ background:linear-gradient(180deg,rgba(18,11,6,.35),rgba(18,11,6,.85)) }
 #sheet:not([hidden]) ~ .hint66{display:none}
+#tabs:has(.grp94){ flex-direction:column; align-items:stretch; gap:0 }
+.grp94{ display:flex; gap:4px; flex-wrap:wrap }
+.grp94 .tab{ font-size:15px; padding:6px 14px }
+.grp94 .tab[aria-pressed="true"]{ background:linear-gradient(180deg,#f1e2bd,#d6bf8e); color:var(--ink); border-color:#6a4a20; box-shadow:inset 0 -2px 0 rgba(120,80,30,.25),0 2px 0 rgba(0,0,0,.45) }
+.sub94{ display:flex; gap:2px; flex-wrap:wrap; margin-top:8px; padding:6px 2px 0; border-top:1px solid rgba(201,154,69,.3) }
+.sub94 .tab{ background:transparent; border:0; box-shadow:none; color:var(--muted); padding:4px 10px; border-radius:2px; border-bottom:2px solid transparent }
+.sub94 .tab:hover{ color:var(--text); filter:none }
+.sub94 .tab[aria-selected="true"]{ background:transparent; color:#fff3d6; border-bottom-color:var(--ember); box-shadow:none }
 details.how93{ margin-top:6px; border-top:1px solid rgba(255,222,170,.1); padding-top:8px }
 details.how93 summary{ cursor:pointer; font-family:var(--f-pixel); color:var(--brass); font-size:14px }
 details.how93 .hint{ margin-top:6px }
@@ -2554,8 +2562,10 @@ function renderSheet(){
   else if(sheetOpen==='caderno'){ $('sheetTitle').textContent='Caderno'; tabList=[['pedidos','Missões'],['conquistas','Conquistas'],['album','Álbum']]; }
   else if(sheetOpen==='pessoa'){ const e=entOf(sheetPid); $('sheetTitle').textContent=e?fullName74(e):'Morador'; tabList=[]; tab='pessoa'; }
   else if(sheetOpen==='bld'){ $('sheetTitle').textContent=tab&&tab.startsWith('st:')?FURN[tab.slice(3)].n:BD[sheetBld.type].n; tabList=[]; }
-  else { $('sheetTitle').textContent=S.name; tabList=[['moradores','Moradores'],['governo','Governo'],['armazem','Armazém'],['producao','Produção'],['metas','Metas'],['comercio','Comércio'],['servicos','Serviços'],['estacoes','Estações'],['clima','Clima social'],['diario','Diário'],['guia','Guia'],['mundo','Mundo']]; }
-  $('tabs').innerHTML=tabList.map(([id,l])=>`<button class="tab" role="tab" data-tab="${id}" aria-selected="${tab===id}">${l}</button>`).join('');
+  else { $('sheetTitle').textContent=S.name; tabList=[['moradores','Moradores'],['governo','Governo'],['armazem','Armazém'],['producao','Produção'],['metas','Metas'],['comercio','Comércio'],['servicos','Serviços'],['estacoes','Estações'],['clima','Clima social'],['diario','Diário'],['guia','Guia'],['mundo','Ajustes']]; }
+  if(sheetOpen==='vila'&&tabList.length>6){ const g=VGRP94.find(G=>G[2].includes(tab))||VGRP94[0];
+    $('tabs').innerHTML=`<div class="grp94">${VGRP94.map(G=>`<button class="tab g94" data-grp="${G[0]}" aria-pressed="${G===g}">${G[1]}</button>`).join('')}</div><div class="sub94">${tabList.filter(([id])=>g[2].includes(id)).map(([id,l])=>`<button class="tab s94" role="tab" data-tab="${id}" aria-selected="${tab===id}">${l}</button>`).join('')}</div>`; }
+  else $('tabs').innerHTML=tabList.map(([id,l])=>`<button class="tab" role="tab" data-tab="${id}" aria-selected="${tab===id}">${l}</button>`).join('');
   let h='';
   if(tab==='obras'){
     h+=`<p class="hint">Escolha uma obra e depois ande e vire para posicionar. O material sai da mochila de ${p.name}.</p>`;
@@ -2625,7 +2635,7 @@ function renderSheet(){
   body.innerHTML=h;
 }
 $('sheetBody').addEventListener('click',ev=>{ const f=ev.target.closest('[data-dfil]'); if(f){ diaryF=f.dataset.dfil; renderSheet(); } const m=ev.target.closest('[data-mem]'); if(m){ memOpen=memOpen===+m.dataset.mem?0:+m.dataset.mem; renderSheet(); } });
-$('tabs').addEventListener('click',ev=>{ const b=ev.target.closest('[data-tab]'); if(b){ tab=b.dataset.tab; confirmReset=false; renderSheet(); } });
+$('tabs').addEventListener('click',ev=>{ const gb=ev.target.closest('[data-grp]'); if(gb){ const G=VGRP94.find(x=>x[0]===gb.dataset.grp); if(G&&!G[2].includes(tab)){ tab=G[2][0]; confirmReset=false; renderSheet(); } return; } const b=ev.target.closest('[data-tab]'); if(b){ tab=b.dataset.tab; confirmReset=false; renderSheet(); } });
 $('sheetBody').addEventListener('click',ev=>{
   const p=me(), t=ev.target.closest('button'); if(!t) return;
   if(t.dataset.horta){ if(t.dataset.horta==='open') openSheet('horta'); else { startPlacing('horta',false); placing.horta=1; $('placehint').textContent=`Sua horta: precisa ficar a ${HORTA_MIN}+ casas do centro da vila`; } return; }
@@ -8535,6 +8545,8 @@ function rdTick91(budget){ if(!rdQ91.length||!S) return 0; const t0=performance.
   rdQ91.sort((a,b)=>d(a)-d(b)); let n=0; while(rdQ91.length&&(n===0||performance.now()-t0<(budget||10))){ const r=rdQ91.shift(); rdSet91.delete(r[1]*W+r[0]); redrawArea(r[0],r[1],r[2],r[3]); n++; } return n; }
 // ===== PARTE 92: sala nova ganha vila nova (antes copiava a vila da última sala jogada) =====
 function freshWorld91(){ try{ newWorld((Math.random()*1e9)>>>0); try{ makeThumbs(); }catch(e){} updateHUD(); hudCache=''; openEntry('Esta sala ainda não tinha vila: uma vila nova foi fundada aqui.'); }catch(e){ console.error('vila nova falhou',e); } }
+// ===== PARTE 94: menu Vila em grupos =====
+var VGRP94=[['pessoas','Pessoas',['moradores','clima','diario']],['governo','Governo',['governo','metas']],['economia','Economia',['armazem','producao','comercio','servicos']],['mundo','Mundo e ajuda',['estacoes','guia','mundo']]];
 const P48=1;
 // ===== Parte 48: vida no mapa (borboletas, vaga-lumes, folhas, brilho na água, névoa, sombras de nuvens, marolas) =====
 function hf48(a){ a=Math.sin(a*127.1+311.7)*43758.5453; return a-Math.floor(a); }
