@@ -122,13 +122,21 @@ const URL_RE=/(https?:\/\/|www\.)\S+/gi, CH_MIN_MS=600, RP_MIN_MS=15000, MUTE_MI
 const cleanTxt=(t,n)=>String(t==null?'':t).replace(/[<>]/g,'').replace(URL_RE,'[link]').slice(0,n);
 function slogGet(r){ if(!r.slog){ r.slog=[]; readDoc(r,'modlog').then(a=>{ if(Array.isArray(a)) r.slog=a.concat(r.slog).slice(-SLOG_MAX); }).catch(()=>{}); } return r.slog; }
 function slogAdd(r,o){ const L=slogGet(r); o.at=Date.now(); L.push(o); while(L.length>SLOG_MAX) L.shift(); writeDoc(r,'modlog',L); }
+// ponto de volta (Parte 89): o anfitrião grava ckpt/state e ckpt/tiles antes de decisões grandes; o moderador pode restaurar
+async function restoreCk(r,id,pe){ const now=Date.now(); if(now-(r.lastCkr||0)<60000) return; const s=await readDoc(r,'ckpt/state'), t=await readDoc(r,'ckpt/tiles');
+  if(!s||!t||s.rev!==t.rev||!Array.isArray(s.ents)||!s.ents.length||!t.ground||!t.obj){ sendTo(pe.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'ckerr'}}); return; }
+  r.lastCkr=now; const rev=now, s2=Object.assign({},s,{rev}), t2=Object.assign({},t,{rev}); delete s2.ckw; delete s2.ckd;
+  writeDoc(r,'world/tiles',t2); writeDoc(r,'world/state',s2); slogAdd(r,{k:'ck',by:id,byNick:pe.nick||id.slice(0,6),w:String(s.ckw||'').slice(0,40),d:s.ckd|0});
+  flush(r); for(const [,v] of r.peers){ try{ v.ws.close(4030,'restaurado'); }catch(e){} } }
 function modCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; const now=Date.now();
   if(d.k==='rp'){ if(now-(pe.lastRp||0)<RP_MIN_MS) return; const tid=String(d.p||'').replace(/[^\w]/g,'').slice(0,24); if(!tid||tid===id) return; pe.lastRp=now;
     const w=['ofensa','spam','outro'].includes(d.w)?d.w:'outro'; slogAdd(r,{k:'rp',by:id,byNick:pe.nick||id.slice(0,6),p:tid,pn:cleanTxt(d.n,14),t:cleanTxt(d.t,120),w});
     const L=slogGet(r), who=new Set(L.filter(x=>x.k==='rp'&&x.p===tid&&now-x.at<600000).map(x=>x.by)); const need=r.peers.size<=5?2:3; const tp=r.peers.get(tid);
     if(tp&&who.size>=need&&!(tp.muteUntil>now)){ tp.muteUntil=now+MUTE_MIN*60000; slogAdd(r,{k:'am',p:tid,pn:cleanTxt(d.n,14),min:MUTE_MIN}); sendTo(tp.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'muted',min:MUTE_MIN}}); } return; }
   if(!pe.admin) return;
-  if(d.k==='list'){ sendTo(pe.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'list',online:[...r.peers].map(([k,v])=>({p:k,n:v.nick||k.slice(0,6),mu:(v.muteUntil>now)?Math.ceil((v.muteUntil-now)/60000):0})),log:slogGet(r).slice(-60).reverse(),bans:[...(r.bans||[])].filter(([k,u])=>u>now).map(([k,u])=>({p:k,min:Math.ceil((u-now)/60000)}))}}); return; }
+  if(d.k==='list'&&!r.docs.has('ckpt/state')&&!pe.ckLoad){ pe.ckLoad=1; readDoc(r,'ckpt/state').catch(()=>null).then(()=>{ pe.ckLoad=0; modCmd(r,id,pe,d); }); return; }
+  if(d.k==='ckr'){ restoreCk(r,id,pe).catch(e=>console.error('restaurar ponto falhou',e.message)); return; }
+  if(d.k==='list'){ const ck=r.docs.get('ckpt/state'); sendTo(pe.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'list',ck:ck&&ck.ckw?{w:String(ck.ckw).slice(0,40),d:ck.ckd|0,at:ck.rev|0}:null,online:[...r.peers].map(([k,v])=>({p:k,n:v.nick||k.slice(0,6),mu:(v.muteUntil>now)?Math.ceil((v.muteUntil-now)/60000):0})),log:slogGet(r).slice(-60).reverse(),bans:[...(r.bans||[])].filter(([k,u])=>u>now).map(([k,u])=>({p:k,min:Math.ceil((u-now)/60000)}))}}); return; }
   if(d.k==='kick'){ const tid=String(d.p||'').replace(/[^\w]/g,'').slice(0,24), tp=r.peers.get(tid); if(!tp||tid===id) return; const min=Math.max(1,Math.min(BAN_MAX_MIN,d.min|0||30)); (r.bans||(r.bans=new Map())).set(tid,now+min*60000);
     slogAdd(r,{k:'kk',by:id,byNick:pe.nick||id.slice(0,6),p:tid,pn:tp.nick||tid.slice(0,6),min}); try{ tp.ws.close(4011,'removido'); }catch(e){} return; }
   if(d.k==='unban'){ const tid=String(d.p||'').replace(/[^\w]/g,'').slice(0,24); if(r.bans&&r.bans.delete(tid)) slogAdd(r,{k:'ub',by:id,byNick:pe.nick||id.slice(0,6),p:tid}); const tp=r.peers.get(tid); if(tp&&tp.muteUntil>now){ tp.muteUntil=0; slogAdd(r,{k:'um',by:id,p:tid}); } }
