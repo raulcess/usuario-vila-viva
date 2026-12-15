@@ -3181,9 +3181,10 @@ async function saveWorldDb(force){
   saving=true; const rev=Date.now(); tiles.rev=rev; snap.rev=rev;
   try{ await NET.db.doc('world/tiles').set(tiles); await NET.db.doc('world/state').set(snap); lastSavedJ=j; return rev; }catch(e){ return 0; } finally{ saving=false; }
 }
+var rwMiss91=false;
 async function readWorldDb(){
-  let last=null;
-  for(let k=0;k<3;k++){ try{ const [st,ti]=await Promise.all([NET.db.doc('world/state').get(),NET.db.doc('world/tiles').get()]); if(!st.exists||!ti.exists) return null;
+  let last=null; rwMiss91=false;
+  for(let k=0;k<3;k++){ try{ const [st,ti]=await Promise.all([NET.db.doc('world/state').get(),NET.db.doc('world/tiles').get()]); if(!st.exists||!ti.exists){ rwMiss91=!st.exists&&!ti.exists; return null; }
     const s=st.data(), t=ti.data(); last=[s,t]; if(s.rev===t.rev) return Object.assign({},s,{ground:t.ground,obj:t.obj,amt:t.amt,traffic:t.traffic}); }catch(e){}
     await new Promise(r=>setTimeout(r,900)); }
   // Parte 77: se uma gravação foi interrompida (aba fechada no meio), usa mesmo assim o par mais recente em vez de abrir uma vila nova; tiles órfãos são corrigidos no carregamento
@@ -3213,6 +3214,7 @@ async function netInit(){
   try{ const c=user&&user.can?await user.can('data.write'):null; NET.canHost=c!==false; }catch(e){}
   try{ NET.canEdit=user&&user.canEdit?await user.canEdit():false; }catch(e){ NET.canEdit=false; }
   const had=await loadWorldDb();
+  if(!had&&rwMiss91&&ownSrv64()) freshWorld91();
   if(!had&&lobby&&!$('entry').hidden) renderEntry();
   room.on('st',onSt); room.on('dt',onDt); room.on('bd',onBd); room.on('en',onEn); room.on('gd',m=>{ if(role==='host'&&!m.sameTab) onGuestDiff(m); });
   room.on('lg',m=>{ if(role==='guest'&&m.peer===NET.hostPeer&&m.data&&typeof m.data.t==='string') logLocal(String(m.data.t).slice(0,240),typeof m.data.m==='string'?m.data.m.slice(0,240):null); });
@@ -8420,6 +8422,8 @@ function rdTile91(x,y){ const bx=(x>>3)<<3, by=(y>>3)<<3, k=by*W+bx; if(rdSet91.
 function rdAllProg91(){ for(let y=0;y<H;y+=8) for(let x=0;x<W;x+=8) rdTile91(x,y); }
 function rdTick91(budget){ if(!rdQ91.length||!S) return 0; const t0=performance.now(), cx=cam.x, cy=cam.y, d=r=>Math.abs((r[0]+r[2])/2-cx)+Math.abs((r[1]+r[3])/2-cy);
   rdQ91.sort((a,b)=>d(a)-d(b)); let n=0; while(rdQ91.length&&(n===0||performance.now()-t0<(budget||10))){ const r=rdQ91.shift(); rdSet91.delete(r[1]*W+r[0]); redrawArea(r[0],r[1],r[2],r[3]); n++; } return n; }
+// ===== PARTE 92: sala nova ganha vila nova (antes copiava a vila da última sala jogada) =====
+function freshWorld91(){ try{ newWorld((Math.random()*1e9)>>>0); try{ makeThumbs(); }catch(e){} updateHUD(); hudCache=''; openEntry('Esta sala ainda não tinha vila: uma vila nova foi fundada aqui.'); }catch(e){ console.error('vila nova falhou',e); } }
 const P48=1;
 // ===== Parte 48: vida no mapa (borboletas, vaga-lumes, folhas, brilho na água, névoa, sombras de nuvens, marolas) =====
 function hf48(a){ a=Math.sin(a*127.1+311.7)*43758.5453; return a-Math.floor(a); }

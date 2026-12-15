@@ -1,0 +1,18 @@
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const PORT=3721; const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/t'+Date.now()}),stdio:'ignore'}); await sleep(1300);
+ const reg=await (await fetch('http://localhost:'+PORT+'/api/registrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nick:'raul91',senha:'senha12345'})})).json();
+ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1000,height:800}}); const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(t=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-tok',t.tok); localStorage.setItem('vila-nick',t.nick); },reg);
+ const out={reg:!!reg.tok}; const W=()=>pg.evaluate(()=>({seed:window.__vila.S.seed,name:window.__vila.S.name}));
+ await pg.goto('http://localhost:'+PORT+'/?sala=vila1'); await sleep(6000); out.w1=await W();
+ await pg.evaluate(()=>window.__vila.born({name:'Eva',sn:'Lima',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(4000);
+ await pg.goto('http://localhost:'+PORT+'/'); await sleep(3000);
+ out.lobbyBtns=await pg.evaluate(()=>[...document.querySelectorAll('.room button')].map(x=>({t:x.textContent,dis:x.disabled})));
+ await pg.screenshot({path:'/tmp/claude-0/-home-claude/4eb15357-253f-5a1e-9286-fdd904f1ac26/scratchpad/lobby92.png'});
+ await pg.fill('#vv input','vila1'); await pg.click('button:has-text("Criar vila")'); await sleep(500); out.dupErr=await pg.evaluate(()=>document.querySelector('#vv .err').textContent); await pg.fill('#vv input','Nova Vila 91'); await pg.click('button:has-text("Criar vila")'); await sleep(7000);
+ out.w2=await W(); out.msg=await pg.evaluate(()=>{ const n=document.querySelector('#ecard .note'); return n?n.textContent:''; });
+ await pg.goto('http://localhost:'+PORT+'/'); await sleep(3000);
+ out.rooms=await pg.evaluate(()=>[...document.querySelectorAll('.room b')].map(x=>x.textContent));
+ await pg.click('.room:has-text("vila1") button'); await sleep(6000); out.w1again=await W();
+ out.ok=out.w2.seed!==out.w1.seed&&out.w1again.seed===out.w1.seed&&out.lobbyBtns.every(x=>!x.dis);
+ console.log(JSON.stringify(out,null,1)); console.log('erros',JSON.stringify(errs)); await b.close(); srv.kill(); process.exit(0); })();

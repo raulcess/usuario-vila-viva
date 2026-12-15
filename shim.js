@@ -55,7 +55,7 @@
 
   // ---------- interface: login e lobby ----------
   var ov=null, css=null, salasT=0;
-  function h(tag,attrs,kids){ var e=document.createElement(tag); if(attrs) for(var k in attrs){ if(k==='text') e.textContent=attrs[k]; else if(k==='on') for(var ev in attrs.on) e.addEventListener(ev,attrs.on[ev]); else if(k==='class') e.className=attrs[k]; else e.setAttribute(k,attrs[k]); } (kids||[]).forEach(function(c){ if(c) e.appendChild(typeof c==='string'?document.createTextNode(c):c); }); return e; }
+  function h(tag,attrs,kids){ var e=document.createElement(tag); if(attrs) for(var k in attrs){ if(k==='text') e.textContent=attrs[k]; else if(k==='on') for(var ev in attrs.on) e.addEventListener(ev,attrs.on[ev]); else if(k==='class') e.className=attrs[k]; else if(attrs[k]!=null&&attrs[k]!==false) e.setAttribute(k,attrs[k]); } (kids||[]).forEach(function(c){ if(c) e.appendChild(typeof c==='string'?document.createTextNode(c):c); }); return e; }
   function ensureUi(){ if(ov) return; css=h('style',{text:
     '#vv{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#1d3a2c 0%,#0b1511 70%);font-family:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#ecf1e8}'+
     '#vv .card{width:min(560px,100%);background:linear-gradient(180deg,rgba(32,46,39,.96),rgba(17,27,23,.97));border:2px solid #3e5748;border-radius:14px;box-shadow:0 0 0 1px #070c09,0 18px 50px rgba(0,0,0,.55);padding:22px 22px 18px}'+
@@ -65,7 +65,7 @@
     '#vv button:hover{background:#2b4336} #vv button.pri{background:linear-gradient(180deg,#f5c457,#d99a2b);color:#1a120a;border-color:#8a5f14} #vv button.pri:hover{filter:brightness(1.08)} #vv button[disabled]{opacity:.5;cursor:default}'+
     '#vv .tab{flex:1} #vv .tab[aria-selected=true]{background:#33503f;border-color:#86b56d}'+
     '#vv label{display:block;font-size:12px;color:#9db1a5;margin:10px 0 4px} #vv input{width:100%;box-sizing:border-box;font:600 16px inherit;font-family:inherit;color:#ecf1e8;background:#0f1914;border:1px solid #3e5748;border-radius:8px;padding:10px 12px}'+
-    '#vv input:focus{outline:2px solid #86b56d} #vv .err{color:#e0705a;min-height:20px;margin:8px 0 0;font-size:14px} #vv .ok{color:#86b56d}'+
+    '#vv input:focus{outline:2px solid #86b56d} #vv .err{color:#e0705a;min-height:20px;margin:8px 0 0;font-size:14px} #vv .hint{opacity:.75;font-size:13px;margin:0 0 8px} #vv .ok{color:#86b56d}'+
     '#vv .row{display:flex;gap:8px;align-items:center} #vv .grow{flex:1;min-width:0} #vv .linkb{background:none;border:none;color:#9db1a5;text-decoration:underline;padding:6px 0;font-weight:600}'+
     '#vv .room{display:flex;gap:10px;align-items:center;background:#0f1914;border:1px solid #2e4238;border-radius:10px;padding:10px 12px;margin:8px 0} #vv .room.sel{border-color:#f0b54a}'+
     '#vv .room b{font-size:16px} #vv .room small{display:block;color:#9db1a5;font-size:12.5px;margin-top:2px} #vv .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}'+
@@ -94,11 +94,15 @@
   var ERAS=['Acampamento','Pequena vila','Vila','Vilarejo','Pequena cidade','Cidade','Grande cidade','Metrópole'];
   function enter(sala){ SALA=sala; try{ history.replaceState(null,'',location.pathname+'?sala='+encodeURIComponent(sala)+(P.get('admin')?'&admin='+encodeURIComponent(P.get('admin')):'')); }catch(e){} closeUi(); started=true; connect(); setTimeout(function(){ ready_cbs.splice(0).forEach(function(f){ f(false); }); },9000); }
   function viewLobby(){ var c=card(); var listEl=h('div',{}), err=h('p',{class:'err'}), nameIn=h('input',{maxlength:'32',placeholder:'nome-da-sala',autocapitalize:'off',spellcheck:'false'});
-    c.appendChild(h('div',{class:'top'},[h('h1',{text:'Lobby'}),h('div',{class:'row'},[h('span',{class:'chip',text:guestMode?'Visitante':NICK}), guestMode?h('button',{text:'Criar conta',on:{click:function(){ guestMode=false; viewLogin(); }}}):h('button',{text:'Sair da conta',on:{click:function(){ account.logout(); }}})])]));
+    c.appendChild(h('div',{class:'top'},[h('h1',{text:'Escolha uma vila'}),h('div',{class:'row'},[h('span',{class:'chip',text:guestMode?'Visitante':NICK}), guestMode?h('button',{text:'Criar conta',on:{click:function(){ guestMode=false; viewLogin(); }}}):h('button',{text:'Sair da conta',on:{click:function(){ account.logout(); }}})])]));
     c.appendChild(h('p',{text:guestMode?'Você está como visitante: o personagem não fica salvo na conta.':'Escolha uma vila para entrar. Seu personagem fica guardado nela.'}));
     c.appendChild(h('div',{class:'sec',text:'Vilas'})); c.appendChild(listEl);
-    c.appendChild(h('div',{class:'sec',text:'Criar ou entrar por nome'})); c.appendChild(h('div',{class:'row'},[h('div',{class:'grow'},[nameIn]),h('button',{class:'pri',text:'Entrar',on:{click:function(){ var n=nameIn.value.trim().toLowerCase().replace(/[^\w-]/g,'').slice(0,32); if(!n){ err.textContent='Digite um nome de sala (letras, números, - ou _).'; return; } enter(n); }}})])); c.appendChild(err);
-    function render(d){ listEl.textContent=''; var rs=d.salas||[]; if(!rs.length) listEl.appendChild(h('p',{text:'Nenhuma vila criada ainda. Crie a primeira abaixo, ou entre em "vila".'}));
+    nameIn.setAttribute('placeholder','ex.: vila-dos-amigos'); nameIn.addEventListener('keydown',function(ev){ if(ev.key==='Enter') criar(); });
+    c.appendChild(h('div',{class:'sec',text:'Fundar uma vila nova'})); c.appendChild(h('p',{class:'hint',text:'Dê um nome curto para a sala. Uma vila nova nasce nela, e você pode mandar o link para os amigos.'}));
+    c.appendChild(h('div',{class:'row'},[h('div',{class:'grow'},[nameIn]),h('button',{class:'pri',text:'Criar vila',on:{click:function(){ criar(); }}})])); c.appendChild(err);
+    var known=[]; function criar(){ var n=nameIn.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-').replace(/[^\w-]/g,'').slice(0,32); if(!n){ err.textContent='Digite um nome para a sala (letras, números, - ou _).'; return; }
+      var ex=known.filter(function(r){ return r.sala===n; })[0]; if(ex){ err.textContent='Já existe uma vila nessa sala ('+(ex.vila||n)+'). Para jogar nela, use o botão Entrar na lista acima, ou escolha outro nome.'; return; } err.textContent=''; enter(n); }
+    var lastJ=''; function render(d){ known=d.salas||[]; var j=JSON.stringify(d); if(j===lastJ) return; lastJ=j; listEl.textContent=''; var rs=d.salas||[]; if(!rs.length) listEl.appendChild(h('p',{text:'Nenhuma vila ainda. Funde a primeira logo abaixo.'}));
       rs.forEach(function(r){ var meta=[]; if(r.dia) meta.push('Dia '+r.dia); if(r.era>=0&&r.dia) meta.push(ERAS[r.era]||''); if(r.pop) meta.push(r.pop+' moradores'); if(r.dia) meta.push('Felicidade '+r.joy);
         var chips=h('div',{class:'chips'}); (r.jogadores||[]).slice(0,8).forEach(function(j){ chips.appendChild(h('span',{class:'chip',text:j.nick+(j.pers?' · '+j.pers:'')})); }); if(r.online>(r.jogadores||[]).length) chips.appendChild(h('span',{class:'chip',text:'+'+(r.online-(r.jogadores||[]).length)+' visitante(s)'}));
         var full=d.limite&&r.online>=d.limite;
