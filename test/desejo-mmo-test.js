@@ -1,0 +1,20 @@
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const PORT=3780; const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/t'+Date.now()}),stdio:'ignore'}); await sleep(1300);
+ const b=await chromium.launch(); const init=()=>localStorage.setItem('vila-viva-tut','1'); const errs=[];
+ const H=await (await b.newContext()).newPage(); H.on('pageerror',e=>errs.push('H '+e.message)); await H.addInitScript(init); await H.goto('http://localhost:'+PORT+'/?visitante=1&sala=t980'); await sleep(3500);
+ await H.evaluate(()=>window.__vila.born({name:'Ana',sn:'Reis',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(2000);
+ const G=await (await b.newContext()).newPage(); G.on('pageerror',e=>errs.push('G '+e.message)); await G.addInitScript(init); await G.goto('http://localhost:'+PORT+'/?visitante=1&sala=t980'); await sleep(5000);
+ await G.evaluate(()=>window.__vila.born({name:'Beto',sn:'Lima',fem:false,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(3000);
+ const out={}; out.roles=[await H.evaluate(()=>String(window.__vila.role)),await G.evaluate(()=>String(window.__vila.role))];
+ // anfitrião: narrador brincalhão, desejos preenchidos; NPC vai para perto do convidado
+ const gid=await G.evaluate(()=>window.__vila.S.ctrl);
+ const npc=await H.evaluate(gid=>{ const V=window.__vila,S=V.S; S.narr='bobo'; V.dsFill97(); const g=S.ents.find(e=>e.id===gid), e=S.ents.find(x=>x.id!==S.ctrl&&x.id!==gid&&x.age>=14&&x.ds); e.x=g.x+1; e.y=g.y; e.fx=e.x; e.fy=e.y; e.state='idle'; e.path=[]; e.job=null; return {id:e.id,k:e.ds.k,name:e.name}; },gid);
+ await sleep(4000);
+ out.guestSees=await G.evaluate(n=>{ const S=window.__vila.S, e=S.ents.find(x=>x.id===n.id); return {narr:S.narr,ds:e&&e.ds?e.ds.k:null}; },npc);
+ await G.evaluate(n=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); p.bag[n.k]=(p.bag[n.k]||0)+10; V.openPerson95(n.id); },npc); await sleep(600);
+ out.click=await G.evaluate(n=>{ const bt=[...document.querySelectorAll('#sheetBody button')].find(x=>(x.dataset.b||x.dataset.cmd||'').includes('rgift:'+n.k)); if(bt){ bt.click(); return bt.textContent; } return null; },npc);
+ await sleep(5000);
+ out.host=await H.evaluate(n=>{ const S=window.__vila.S, e=S.ents.find(x=>x.id===n.id); return {d:e.ds.d,log:S.log.slice(0,4).map(l=>l.txt).find(t=>t.includes('desejo'))||null}; },npc);
+ out.guestAfter=await G.evaluate(n=>{ const e=window.__vila.S.ents.find(x=>x.id===n.id); return e.ds.d; },npc);
+ out.ok=out.guestSees.narr==='bobo'&&out.guestSees.ds===npc.k&&out.host.d===1&&out.guestAfter===1;
+ console.log(JSON.stringify(out,null,1)); console.log('erros',JSON.stringify(errs)); await b.close(); srv.kill(); process.exit(0); })();
