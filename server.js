@@ -77,7 +77,11 @@ let ACC=null, SECRET='';
 const accReady=(async()=>{ SECRET=process.env.SESSION_SECRET||await kvGet('vila:secret'); if(!SECRET){ SECRET=crypto.randomBytes(32).toString('hex'); await kvSet('vila:secret',SECRET); }
   ACC=createAccounts({kvGet,kvSet,secret:SECRET}); try{ const t=await kvGet('vila:rooms'); if(t) Object.assign(META,JSON.parse(t)); }catch(e){} })();
 const META={}; let metaDirty=false, metaT=null;
-function noteMeta(r,d){ if(!d||typeof d!=='object') return; META[r.name]={vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,at:Date.now()}; metaDirty=true; if(!metaT) metaT=setTimeout(saveMeta,45000); }
+// notícias de outras vilas (Parte 101): os marcos mais recentes de cada sala, só texto limpo
+const cleanNews=t=>String(t==null?'':t).replace(/<[^>]*>/g,'').replace(/(https?:\/\/|www\.)\S+/gi,'[link]').replace(/\s+/g,' ').trim().slice(0,140);
+function newsOf(d){ const M=Array.isArray(d.marcos)?d.marcos:[]; return M.slice(-4).map(m=>({d:Math.max(0,(m&&m.d)|0),t:cleanNews(m&&m.txt)})).filter(x=>x.t); }
+function noticias(exceto){ return Object.entries(META).filter(([n,m])=>n!==exceto&&m&&Array.isArray(m.nw)&&m.nw.length).map(([n,m])=>({sala:n,vila:m.vn||n,dia:m.dia||0,era:m.era||0,pop:m.pop||0,itens:m.nw.slice(-4),em:m.at||0})).sort((a,b)=>b.em-a.em).slice(0,12); }
+function noteMeta(r,d){ if(!d||typeof d!=='object') return; META[r.name]={vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),at:Date.now()}; metaDirty=true; if(!metaT) metaT=setTimeout(saveMeta,45000); }
 async function saveMeta(){ metaT=null; if(!metaDirty) return; metaDirty=false; try{ await kvSet('vila:rooms',JSON.stringify(META)); }catch(e){ metaDirty=true; } }
 const roomCount=()=>new Set([...rooms.keys(),...Object.keys(META)]).size;
 const accId=nick=>'a'+crypto.createHash('sha1').update(nick.toLowerCase()).digest('hex').slice(0,12);
@@ -97,6 +101,7 @@ function jsonRes(res,code,o){ res.writeHead(code,{'content-type':'application/js
 function readBody(req){ return new Promise((ok,no)=>{ let b=''; req.on('data',d=>{ b+=d; if(b.length>4096){ req.destroy(); no(new Error('grande')); } }); req.on('end',()=>{ try{ ok(JSON.parse(b||'{}')); }catch(e){ no(e); } }); req.on('error',no); }); }
 async function api(req,res,u){
   await accReady;
+  if(u==='/api/noticias'&&req.method==='GET'){ const ex=String(new URL(req.url,'http://x').searchParams.get('exceto')||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32); return jsonRes(res,200,{noticias:noticias(ex)}); }
   if(u==='/api/salas'&&req.method==='GET') return jsonRes(res,200,{salas:listaSalas(),max:MAX_ROOMS,limite:MAX_PEERS,visitante:ALLOW_GUESTS});
   if(u==='/api/eu'&&req.method==='GET'){ const tok=new URL(req.url,'http://x').searchParams.get('tok'); const nick=ACC.verify(tok); return nick&&await ACC.exists(nick)?jsonRes(res,200,{nick}):jsonRes(res,401,{err:'Sessão inválida.'}); }
   if((u==='/api/registrar'||u==='/api/entrar')&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
