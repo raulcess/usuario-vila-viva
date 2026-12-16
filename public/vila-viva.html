@@ -3948,12 +3948,15 @@ function cadReqHTML_old(p){ const R=S.reqs||[]; let h=`<p class="hint">Os morado
 function cadAchHTML(p){ let h=`<p class="hint">Suas conquistas seguem você em qualquer personagem. Cada nível dá moedas e um título, que aparece em cima do seu nome para os outros jogadores.</p>`;
   const opts=[['','Sem título']]; ACH.forEach(A=>{ for(let i=0;i<(CAD.a[A[0]]||0);i++) opts.push([`${A[0]}:${i}`,A[3][i]]); }); COLS.forEach(C=>{ if(CAD.a['col_'+C[0]]) opts.push(['col:'+C[0],C[3]]); });
   h+=`<div class="sec">Título</div><div class="chips">${opts.map(([k,l])=>`<button class="tab" data-title="${k}" aria-selected="${CAD.title===k}">${esc(l)}</button>`).join('')}</div><div class="sec">Conquistas</div>`;
-  ACH.forEach(A=>{ const t=CAD.a[A[0]]||0, v=CAD.c[A[0]]||0, done=t>=A[2].length, goal=done?A[2][A[2].length-1]:A[2][t], pin=CAD.pin==='a'+A[0];
+  const ord120=ACH.map(A=>{ const t=CAD.a[A[0]]||0, v=CAD.c[A[0]]||0, done=t>=A[2].length, goal=done?1:A[2][t]; return [A,done?-1:(v>0?1+v/goal:0)]; }).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+  ord120.forEach(A=>{ const t=CAD.a[A[0]]||0, v=CAD.c[A[0]]||0, done=t>=A[2].length, goal=done?A[2][A[2].length-1]:A[2][t], pin=CAD.pin==='a'+A[0];
     h+=`<div class="row"><div class="grow"><b>${A[1]} <span class="stars">${'★'.repeat(t)}${'☆'.repeat(A[2].length-t)}</span></b><small>${done?'Completa! Todos os títulos ganhos.':`${v}/${goal} · próximo título: ${A[3][t]} (+${ACH_PAY[t]} moedas)`}</small><div class="xpbar"><i style="width:${Math.min(100,v/goal*100)}%"></i></div></div>${done?'':`<button class="small-btn ${pin?'':'ghost'}" data-pin="a${A[0]}">${pin?'Fixado':'Fixar'}</button>`}</div>`; });
   h+=`<div class="sec">Objetivo na tela</div><div class="row"><div class="grow"><b>Mostrar objetivo</b><small>Um cartão no topo mostra o pedido ou a conquista mais perto de sair.${fine()?' <kbd>C</kbd> abre o caderno.':''}</small></div><button class="small-btn ghost" data-act="goalhide">${CAD.hide?'Mostrar':'Esconder'}</button></div>`;
   return h; }
 function cadAlbumHTML(p){ let h=`<p class="hint">Tudo o que você já encontrou, em qualquer personagem. Completar uma página dá um título e 40 moedas.</p>`;
-  COLS.forEach(C=>{ const all=C[2](), c=CAD.col[C[0]]||{}, n=all.filter(([k])=>c[k]).length; h+=`<div class="sec">${C[1]} · ${n}/${all.length}${CAD.a['col_'+C[0]]?' ★':''}</div><div class="album">${all.map(([k,l])=>c[k]?`<span class="al on">${esc(l)}</span>`:'<span class="al">???</span>').join('')}</div>`; });
+  COLS.forEach(C=>{ const all=C[2](), c=CAD.col[C[0]]||{}, got=all.filter(([k])=>c[k]), n=got.length, miss=all.length-n; h+=`<div class="sec">${C[1]} · ${n}/${all.length}${CAD.a['col_'+C[0]]?' ★':''}</div><div class="xpbar" style="margin:2px 0 6px"><i style="width:${Math.round(n/Math.max(1,all.length)*100)}%"></i></div>`;
+    h+=n?`<div class="album">${got.map(([k,l])=>`<span class="al on">${ICONS[k]?`<img src="${ICONS[k]}" alt="" style="width:14px;height:14px;image-rendering:pixelated;vertical-align:-2px;margin-right:4px">`:''}${esc(l)}</span>`).join('')}</div>`:'<p class="hint">Nada ainda nesta página.</p>';
+    if(miss) h+=`<details class="how93"><summary>Faltam ${miss} para descobrir</summary><div class="album">${'<span class="al">???</span>'.repeat(Math.min(miss,120))}</div></details>`; });
   return h; }
 
 // ================= Materiais novos no mapa =================
@@ -5421,7 +5424,7 @@ function cozHTML(b,p,k){ const L=chefLv(p); let h='';
   h+=`<p class="hint">${k==='caldeirao'?'Banquetes para servir a vila. ':''}Cada prato tem um processo com minijogo: quanto melhor, mais estrelas e mais pratos. Errar feio vira gororoba. Seu nível de chef: ${L}.</p>`;
   if(!ms.some(m=>METH[m].u.some(u=>uTier(p,u)))) h+=`<p class="hint"><b>Você ainda não tem os utensílios daqui.</b> Compre no armário do chef: ${[...new Set(ms.flatMap(m=>METH[m].u))].map(u=>UTEN[u].n.toLowerCase()).join(', ')}.</p>`;
   if(can.length){ h+=`<div class="sec">Dá para fazer agora · ${can.length}</div>`; srt(can).forEach(id=>h+=dishRow(p,DISH[id],id)); }
-  if(need.length){ const nl=srt(need); h+=`<div class="sec">Receitas · ${need.length}</div>`; nl.slice(0,24).forEach(id=>h+=dishRow(p,DISH[id],id)); if(nl.length>24) h+=`<p class="hint">E mais ${nl.length-24} receitas daqui. Elas aparecem na lista quando você tiver os ingredientes ou subir de nível.</p>`; }
+  if(need.length){ const nl=srt(need); h+=`<div class="sec">Faltam ingredientes ou utensílio · ${need.length}</div>`; nl.slice(0,4).forEach(id=>h+=dishRow(p,DISH[id],id)); if(nl.length>4) h+=`<details class="how93"><summary>Ver mais ${Math.min(nl.length,24)-4} receitas</summary>${nl.slice(4,24).map(id=>dishRow(p,DISH[id],id)).join('')}${nl.length>24?`<p class="hint">E mais ${nl.length-24}. Elas sobem na lista quando você junta os ingredientes.</p>`:''}</details>`; }
   if(lock) h+=`<p class="hint">Mais ${lock} receita${lock>1?'s':''} aparecem quando você subir de nível como chef.</p>`;
   return h; }
 function pratosHTML(p){ const ds=Object.keys(p.dish||{}).filter(x=>p.dish[x]>0&&DISH[x]), act=mealOn(p)?p.meal:null; if(!ds.length&&!act) return '';
