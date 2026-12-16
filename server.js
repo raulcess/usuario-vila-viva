@@ -90,6 +90,35 @@ function listaSalas(){ const names=new Set([...Object.keys(META),...rooms.keys()
   names.forEach(n=>{ const r=rooms.get(n), m=META[n]||{}; const on=[]; if(r) r.peers.forEach(pe=>{ if(pe.nick){ const ch=charOf(r,pe.presence&&pe.presence.c); on.push({nick:pe.nick,pers:ch?ch.nome:null,prof:ch?ch.prof:null}); } });
     out.push({sala:n,vila:m.vn||null,dia:m.dia||0,era:m.era||0,pop:m.pop||0,joy:m.joy||0,online:r?r.peers.size:0,jogadores:on,em:m.at||0}); });
   out.sort((a,b)=>b.online-a.online||b.em-a.em); return out; }
+// ---- vilas amigas por convite e caravanas entre salas (Parte 102) ----
+const LINKS={pares:[],conv:[]}; let linksT=null; const CAR_MIN_MS=+process.env.CAR_MIN_MS||300000, CAR_LAST=new Map();
+const linksReady=(async()=>{ await accReady; try{ const t=await kvGet('vila:links'); if(t){ const o=JSON.parse(t); if(Array.isArray(o.pares)) LINKS.pares=o.pares.filter(p=>Array.isArray(p)&&p.length===2); if(Array.isArray(o.conv)) LINKS.conv=o.conv.filter(c=>c&&c.de&&c.para); } }catch(e){} })();
+function saveLinks(){ if(linksT) return; linksT=setTimeout(()=>{ linksT=null; kvSet('vila:links',JSON.stringify(LINKS)).catch(()=>{}); },1500); }
+const linked=(a,b)=>LINKS.pares.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a));
+const partnersOf=a=>LINKS.pares.filter(p=>p[0]===a||p[1]===a).map(p=>p[0]===a?p[1]:p[0]);
+const vnOf=n=>(META[n]&&META[n].vn)||n;
+function lkSend(ws,data){ sendTo(ws,{t:'m',topic:'lk',peer:'srv',data}); }
+function lkBroadcast(name,data){ const r=rooms.get(name); if(r) r.peers.forEach(pe=>lkSend(pe.ws,data)); }
+function lkState(n){ return {k:'list',sala:n,pares:partnersOf(n).map(s=>({sala:s,vila:vnOf(s)})),conv:LINKS.conv.filter(c=>c.para===n).map(c=>({sala:c.de,vila:vnOf(c.de)})),env:LINKS.conv.filter(c=>c.de===n).map(c=>({sala:c.para,vila:vnOf(c.para)}))}; }
+async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; await linksReady; const me=r.name, now=Date.now(), okUser=!!(pe.nick||pe.admin), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32);
+  if(d.k==='list'){ lkSend(pe.ws,lkState(me)); return; }
+  if(d.k==='inv'){ const to=sl(d.to); if(!okUser){ lkSend(pe.ws,{k:'erro',t:'Entre com uma conta para convidar outra vila.'}); return; }
+    if(!to||to===me||!(to in META)||linked(me,to)){ lkSend(pe.ws,{k:'erro',t:'Não dá para convidar essa vila.'}); return; }
+    if(partnersOf(me).length>=5||partnersOf(to).length>=5){ lkSend(pe.ws,{k:'erro',t:'Cada vila pode ter no máximo 5 vilas amigas.'}); return; }
+    if(LINKS.conv.some(c=>c.de===to&&c.para===me)){ LINKS.conv=LINKS.conv.filter(c=>!(c.de===to&&c.para===me)); LINKS.pares.push([me,to]); lkBroadcast(to,{k:'aceito',sala:me,vila:vnOf(me)}); lkBroadcast(me,{k:'aceito',sala:to,vila:vnOf(to)}); }
+    else if(!LINKS.conv.some(c=>c.de===me&&c.para===to)){ LINKS.conv.push({de:me,para:to,at:now}); while(LINKS.conv.length>200) LINKS.conv.shift(); lkBroadcast(to,{k:'convite',sala:me,vila:vnOf(me)}); }
+    saveLinks(); lkBroadcast(me,lkState(me)); lkBroadcast(to,lkState(to)); return; }
+  if(d.k==='ok'||d.k==='no'){ const de=sl(d.de); if(!okUser){ lkSend(pe.ws,{k:'erro',t:'Entre com uma conta para responder convites.'}); return; } const i=LINKS.conv.findIndex(c=>c.de===de&&c.para===me); if(i<0) return; LINKS.conv.splice(i,1);
+    if(d.k==='ok'&&!linked(me,de)&&partnersOf(me).length<5&&partnersOf(de).length<5){ LINKS.pares.push([de,me]); lkBroadcast(de,{k:'aceito',sala:me,vila:vnOf(me)}); lkBroadcast(me,{k:'aceito',sala:de,vila:vnOf(de)}); }
+    saveLinks(); lkBroadcast(me,lkState(me)); lkBroadcast(de,lkState(de)); return; }
+  if(d.k==='cut'){ const o=sl(d.outra); if(!okUser) return; LINKS.pares=LINKS.pares.filter(p=>!((p[0]===me&&p[1]===o)||(p[0]===o&&p[1]===me))); saveLinks(); lkBroadcast(me,lkState(me)); lkBroadcast(o,lkState(o)); return; }
+  if(d.k==='car'){ const to=sl(d.to); if(!linked(me,to)) return; const key=me+'>'+to; if(now-(CAR_LAST.get(key)||0)<CAR_MIN_MS) return;
+    const bens={}; let tot=0; if(d.bens&&typeof d.bens==='object') for(const k of Object.keys(d.bens).slice(0,12)){ if(!/^\w{1,20}$/.test(k)) continue; const n=Math.max(0,Math.min(30-tot,d.bens[k]|0)); if(n>0){ bens[k]=n; tot+=n; } }
+    if(!tot) return; const tr=getRoom(to); if(!tr) return; CAR_LAST.set(key,now);
+    const L=await readDoc(tr,'mail/caravanas'), arr=Array.isArray(L)?L.slice(-19):[]; arr.push({de:me,vila:vnOf(me),bens,at:now}); writeDoc(tr,'mail/caravanas',arr);
+    lkSend(pe.ws,{k:'carok',to,vila:vnOf(to),bens}); lkBroadcast(to,{k:'avisa'}); return; }
+  if(d.k==='pega'){ const L=await readDoc(r,'mail/caravanas'); if(Array.isArray(L)&&L.length){ writeDoc(r,'mail/caravanas',[]); lkSend(pe.ws,{k:'chegou',lista:L}); } return; }
+}
 function sendTo(ws,o){ if(ws.readyState===1){ try{ ws.send(JSON.stringify(o)); }catch(e){} } }
 const STAT={out:0,inn:0,msgs:0};
 function bcast(r,o,except){ const s=JSON.stringify(o); r.peers.forEach((pe,id)=>{ if(id!==except&&pe.ws.readyState===1){ STAT.out+=s.length; try{ pe.ws.send(s); }catch(e){} } }); }
@@ -177,6 +206,7 @@ async function onConn(ws,req,early,col){
   const handle=buf=>{ pe.alive=true; STAT.inn+=buf.length; STAT.msgs++; const now=Date.now(); pe.tok=Math.min(RATE*2,pe.tok+(now-pe.tt)/1000*RATE); pe.tt=now; if(pe.tok<1) return; pe.tok--;
     let m; try{ m=JSON.parse(buf.toString()); }catch(e){ return; } if(!m||typeof m.t!=='string') return;
     if(m.t==='e'&&m.topic==='mod'){ modCmd(r,id,pe,m.data); return; }
+    if(m.t==='e'&&m.topic==='lk'){ linkCmd(r,id,pe,m.data).catch(e=>console.error('vilas amigas',e.message)); return; }
     if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&!m.data.n&&typeof m.data.em!=='string'){ if(pe.muteUntil>now) return; if(now-(pe.lastCh||0)<CH_MIN_MS) return; pe.lastCh=now; if(typeof m.data.t==='string') m.data.t=cleanTxt(m.data.t,120); }
     if(m.t==='e'){ if(typeof m.topic!=='string') return; bcast(r,{t:'m',topic:m.topic.slice(0,16),peer:id,data:m.data},id); }
     else if(m.t==='pres'){ pe.presence=(m.p&&typeof m.p==='object')?m.p:{}; bcast(r,{t:'pres',peer:id,p:pe.presence},id); const c=pe.presence.c|0; if(pe.nick&&c>0&&c!==pe.link){ pe.link=c; ACC.setLink(pe.nick,name,c).catch(()=>{}); } }
