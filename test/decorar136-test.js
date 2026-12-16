@@ -2,14 +2,14 @@
 const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{ const b=await chromium.launch(); const pg=await (await b.newContext({viewport:{width:1280,height:900}})).newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message)); await pg.addInitScript(()=>localStorage.setItem('vila-viva-tut','1'));
  await pg.goto(process.env.URL||'file:///home/claude/vila/vila-viva.html'); await sleep(1500); await pg.evaluate(()=>window.__vila.born({name:'Ana',sn:'Reis',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(800);
- const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,D=V.d136,p=S.ents.find(e=>e.id===S.ctrl); Object.assign(p.bag,{pedra:60,tabuas:30,madeira:30,minerio:10,frutas:20,argila:20,vidro:5,ouro:5});
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,D=V.d136,p=S.ents.find(e=>e.id===S.ctrl); Object.assign(p.bag,{pedra:60,tabuas:30,madeira:30,minerio:10,frutas:20,argila:20,vidro:5,ouro:5}); p.dc137={bloco:10,lampiao:2,piso_xadrez:2};
   // achar área livre 3x1 a leste
   let x=-1,y=-1; for(let dy=-6;dy<=6&&x<0;dy++) for(let dx=2;dx<=6;dx++){ const a=p.x+dx,bq=p.y+dy; if(!D.dec136Can(p,a,bq,'bloco')&&!D.dec136Can(p,a+1,bq,'bloco')&&!D.dec136Can(p,a+2,bq,'bloco')){ x=a;y=bq; break; } }
   D.dec136Start('bloco'); const st=!!D.DM(); const ped0=p.bag.pedra;
   D.dec136Place(x,y); D.dec136Place(x,y); D.dec136Place(x,y); D.dec136Place(x,y); const err5=D.dec136Can(p,x,y,'bloco'); const stack=S.dec136[y*112+x].s.length;
   window.__vila.d136.DM().k='lampiao'; D.dec136Place(x+1,y); window.__vila.d136.DM().k='piso_xadrez'; D.dec136Place(x+2,y); const pis=!!S.dec136[y*112+x+2].f;
-  const blocked=!V.walkable(x,y), floorWalk=V.walkable(x+2,y); const ped1=p.bag.pedra;
-  D.dec136Remove(x,y); const ref=p.bag.pedra-ped1, stack2=S.dec136[y*112+x].s.length;
+  const blocked=!V.walkable(x,y), floorWalk=V.walkable(x+2,y); const ped1=0;
+  D.dec136Remove(x,y); const ref=p.dc137.bloco-6, stack2=S.dec136[y*112+x].s.length;
   const snap=JSON.parse(JSON.stringify(V.snapshot())); const saved=!!snap.dec136&&Object.keys(snap.dec136).length===3;
   const clean=D.cleanDec136({'5':{f:['bloco',1,1],s:[['xx',1,1],['bloco',99,2]]},'abc':{s:[['bloco',0,1]]}});
   V.p106.openSheet('build','decorar'); const ui=document.querySelectorAll('#sheetBody [data-dec136]').length;
