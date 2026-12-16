@@ -17,5 +17,5 @@ const {chromium,devices}=require('playwright'); const sleep=ms=>new Promise(r=>s
   out[nm]=o; }
  const P=out.pc, C=out.cel; console.log(JSON.stringify({pc:Object.fromEntries(Object.entries(P).map(([k,v])=>[k,v.t+' | '+v.tabs+' | '+v.on])),cel:Object.fromEntries(Object.entries(C).map(([k,v])=>[k,v.t+' | '+v.tabs+' | '+v.on]))},null,1)); console.log('erros',errs);
  const mo='itens,equip,bichos', pe='ficha,prof,familia';
- const ok=P.teclaI.tabs===mo&&P.teclaI.on==='itens'&&/Moedas/i.test(P.teclaI.body)&&P.teclaK.tabs===pe&&/Ana Reis/.test(P.teclaK.t)&&/Fama/.test(P.teclaK.body)&&P.botao.on==='itens'&&C.cartao.tabs===pe&&C.link.tabs===mo&&/bichos|domar/i.test(C.bichos.body)&&C.familia.on==='familia'&&/Se eu morrer hoje/i.test(C.familia.body)&&C.antigoProf.tabs===pe&&C.antigoProf.on==='prof'&&!errs.length;
+ const ok=P.teclaI.tabs===mo&&P.teclaI.on==='itens'&&/Moedas/i.test(P.teclaI.body)&&P.teclaK.tabs===pe&&/Ana Reis/.test(P.teclaK.t)&&/Fama/.test(P.teclaK.body)&&P.botao.on==='itens'&&C.cartao.tabs===pe&&C.link.tabs===mo&&/bichos|domar/i.test(C.bichos.body)&&C.familia.on==='familia'&&/Se eu morrer hoje/i.test(C.familia.body)&&C.antigoProf.tabs===pe&&C.antigoProf.on==='prof'&&/Carga/.test(P.teclaI.body)&&!errs.length;
  console.log(ok?'OK mochila perso':'FALHOU mochila perso'); await b.close(); })();
