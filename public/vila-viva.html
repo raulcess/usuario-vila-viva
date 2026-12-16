@@ -416,7 +416,7 @@ details.how93 .hint{ margin-top:6px }
       <button class="iconbtn" id="zoomBtn" data-kb="Z" aria-label="Mudar zoom">+/−</button>
     </div>
     <div class="bar">
-      <div class="chip me" id="meChip" role="button" tabindex="0" aria-label="Abrir mochila" title="Mochila (I)">
+      <div class="chip me" id="meChip" role="button" tabindex="0" aria-label="Abrir personagem" title="Personagem (K)">
         <div class="who"><b id="meName">—</b><span id="meProf">—</span></div>
         <div class="bag" id="bag"></div>
         <div id="survBars"></div>
@@ -442,6 +442,7 @@ details.how93 .hint{ margin-top:6px }
         <button class="btn" id="giveBtn" data-kb="G">Doar</button>
         <button class="btn" id="villageBtn" data-kb="V">Vila</button>
         <button class="btn dk" id="bagBtn" data-kb="I">Mochila</button>
+        <button class="btn dk" id="persoBtn" data-kb="K">Personagem</button>
         <button class="btn dk" id="cadBtn" data-kb="C">Caderno</button>
         <button class="btn dk" id="guiaBtn" data-kb="H">Guia</button>
         <button class="btn" id="rideBtn" data-kb="R" style="display:none">Montar</button>
@@ -2569,13 +2570,14 @@ function makeThumbs(){
 }
 let sheetOpen=null, tab=null, confirmReset=false, sheetBld=null;
 let lojaTab=null;
-function openSheet(kind,t,b){ lojaTab=null; if(placing) endPlacing(); sheetOpen=kind; sheetBld=b||null; tab=t||(kind==='bld'?'main':kind==='mochila'?'equip':null); confirmReset=false; $('sheet').hidden=false; renderSheet(); }
+function openSheet(kind,t,b){ lojaTab=null; if(placing) endPlacing(); sheetOpen=kind; sheetBld=b||null; tab=t||(kind==='bld'?'main':kind==='mochila'?'itens':kind==='perso'?'ficha':null); if(kind==='mochila'&&(tab==='prof'||tab==='recursos')){ if(tab==='prof') sheetOpen='perso'; else tab='itens'; } confirmReset=false; $('sheet').hidden=false; renderSheet(); }
 function closeSheet(){ sheetOpen=null; $('sheet').hidden=true; }
 const costHTML=(cost,bag)=>'<div class="cost">'+Object.entries(cost).map(([k,n])=>resHTML(k,n,(bag[k]||0)<n?'miss':'')).join('')+'</div>';
 function renderSheet(){
   const p=me(), body=$('sheetBody'); let tabList=[];
   if(sheetOpen==='build'){ $('sheetTitle').textContent='Construir'; tabList=[['obras','Obras'],['enfeites','Cercas e caminhos']]; }
-  else if(sheetOpen==='mochila'){ $('sheetTitle').textContent=`Mochila de ${p.name}`; tabList=[['equip','Equipamento'],['prof','Profissões'],['recursos','Recursos']]; }
+  else if(sheetOpen==='mochila'){ $('sheetTitle').textContent=`Mochila de ${p.name}`; tabList=[['itens','Itens'],['equip','Equipamento'],['bichos','Bichos']]; if(!tabList.some(x=>x[0]===tab)) tab='itens'; }
+  else if(sheetOpen==='perso'){ $('sheetTitle').textContent=fullName74(p); tabList=[['ficha','Ficha'],['prof','Profissões'],['familia','Família']]; if(!tabList.some(x=>x[0]===tab)) tab='ficha'; }
   else if(sheetOpen==='car'){ const cc=carCampOn50(), TT=cc&&townOf50(cc.town); $('sheetTitle').textContent=cc?`${TT.ic} Caravana de ${TT.n}`:'Caravana'; tabList=[['c50buy','Comprar'],['c50sell','Vender'],['c50ord','Pedidos']]; if(!tab||!tab.startsWith('c50')) tab='c50buy'; }
   else if(sheetOpen==='visit'){ const v=S.visitor; $('sheetTitle').textContent=v?`${v.fem?VIS[v.k].f:VIS[v.k].n} ${v.name}`:'Visita'; tabList=[]; tab='visit'; }
   else if(sheetOpen==='board'){ $('sheetTitle').textContent=`Quadro de missões · dia ${S.day}`; tabList=[]; tab='board'; }
@@ -2609,10 +2611,12 @@ function renderSheet(){
       h+=`<div class="sec">${lab}</div>`;
       own.forEach(k=>{ const it=ITEMS[k], dm=hasDur(k)?durMax(k):0, dv=dm?durOf(p,k):0; h+=`<div class="row"><div class="grow"><b>${it.n}</b>${it.rare?' <span class="tag">raro</span>':''}${dm&&dv<=0?' <span class="tag warn">gasto</span>':''}<small>${bonusText(it.b)}</small>${dm?`<div class="xpbar dur"><i style="width:${Math.round(dv/dm*100)}%;background:${dv/dm>.5?'#7fbf6a':dv/dm>.2?'#e0b040':'#d0503a'}"></i></div><small>Durabilidade ${dv}/${dm}${dv<dm?' · conserte na forja':''}</small>`:''}</div>${cur===k?`<button class="small-btn ghost" data-unequip="${sl}">Tirar</button>`:`<button class="small-btn" data-equip="${k}">Usar</button>`}</div>`; }); });
     if(tab==='equip'){ const pb=!!(p.pet||p.mount), mh0=!!(p.mini||(p.minis||[]).length||(p.eggs||[]).length);
-      h=H093+`<p class="hint">Carga: <b>${bagWeight(p)}/${carryCap(p)}</b></p>`+(empty93.length===SLOTS.length?`<p class="hint">Nenhum equipamento ainda. Faça na Forja e na Alfaiataria, compre no Mercado ou ache em baús.</p>`:empty93.length?`<p class="hint">Ainda sem: ${empty93.map(x=>x.toLowerCase()).join(', ')}.</p>`:'')+h+foodFxHTML(p)+pratosHTML(p)+(pb?bichosHTML0(p):'')+(mh0?miniHTML(p):'')+house93
-        +`<details class="how93"><summary>Como funcionam equipamentos, bichos e mini-bosses</summary>${how93.replace(/<p class="hint">Carga:[\s\S]*$/,'')}<p class="hint">Procure bichos soltos pelo mundo e dê a comida certa algumas vezes para domar. Um de estimação segue você e dá bônus; uma montaria deixa você mais rápido (tecla R).</p><p class="hint">Bosses largam ovos raros. Coloque o ovo na chocadeira (um móvel que você faz na sua casa pela placa) e ele vira um mini-boss que luta ao seu lado.</p></details>`; }
-  } else if(tab==='recursos'){
-    h+=`<div class="stats">${[...RES,'moedas'].map(k=>`<div class="stat"><div class="n">${p.bag[k]}</div><div class="l">${LABEL[k]}</div></div>`).join('')}</div><p class="hint">Fama: ${Math.round(p.fame)}. Fama vem de doar, construir, cumprir pedidos e enfrentar lobos, e conta votos na eleição.</p>${previewHTML75(p)}${promHTML82(p)}${rhHTML82(p)}${eatHTML(p)}<p class="hint">Carga: <b>${bagWeight(p)}/${carryCap(p)}</b>. Peso de cada um: madeira 2, pedra e minério 3, argila 2, peixe e carne 1, frutas e trigo meio, gema quase nada. Acima do limite você não coleta mais e anda devagar.</p>`;
+      h=H093+`<p class="hint">Carga: <b>${bagWeight(p)}/${carryCap(p)}</b></p>`+(empty93.length===SLOTS.length?`<p class="hint">Nenhum equipamento ainda. Faça na Forja e na Alfaiataria, compre no Mercado ou ache em baús.</p>`:empty93.length?`<p class="hint">Ainda sem: ${empty93.map(x=>x.toLowerCase()).join(', ')}.</p>`:'')+h+`<details class="how93"><summary>Como funcionam os equipamentos</summary>${how93.replace(/<p class="hint">Carga:[\s\S]*$/,'')}</details>`; }
+  } else if(tab==='bichos'){ h+=bichos111(p);
+  } else if(tab==='ficha'){ h+=ficha111(p);
+  } else if(tab==='familia'){ h+=link111('mochila')+`<div class="sec" style="margin-top:0">Sua família</div>`+famHTML(p)+previewHTML75(p)+promHTML82(p)+rhHTML82(p);
+  } else if(tab==='itens'||tab==='recursos'){
+    const has111=RES.filter(k=>(p.bag[k]||0)>0); h+=link111('perso')+`<p class="hint" style="margin-top:0">Carga: <b>${bagWeight(p)}/${carryCap(p)}</b>${has111.length?'':' · mochila vazia. Colete com Espaço perto de árvores, pedras e arbustos.'}</p><div class="stats">${['moedas',...has111].map(k=>`<div class="stat"><div class="n">${p.bag[k]|0}</div><div class="l">${LABEL[k]}</div></div>`).join('')}</div>${eatHTML(p)}${foodFxHTML(p)}${pratosHTML(p)}<p class="hint">Peso de cada um: madeira 2, pedra e minério 3, argila 2, peixe e carne 1, frutas e trigo meio, gema quase nada. Acima do limite você não coleta mais e anda devagar.</p>`;
   } else if(tab==='pedidos'){ h+=disc108HTML(false)+cadReqHTML(p);
   } else if(tab==='conquistas'){ h+=cadAchHTML(p);
   } else if(tab==='album'){ h+=cadAlbumHTML(p);
@@ -2861,7 +2865,7 @@ function takeControl(id){ const old=me(), e=S.ents.find(x=>x.id===id); if(!e) re
 function give(){ const p=me(); if(!nearStore(p)) return; const parts=[], full=[]; RES.forEach(k=>{ const keep=NUT62[k]?(k==='agua'?4:3):0, have=p.bag[k]-keep; if(have>0){ const room=Math.max(0,stockCap62(k)-S.stock[k]), n=Math.min(have,room); if(n<have) full.push(LABEL[k].toLowerCase()); if(n>0){ S.stock[k]+=n; p.fame+=n*(VALUE[k]||1)/6; parts.push(`${n} ${LABEL[k].toLowerCase()}`); p.bag[k]-=n; } } }); if(full.length) toast(`Armazém lotado de ${full.join(', ')}. Construa ou melhore armazéns.`); if(parts.length){ sfx('coin'); cnt('doar',parts.reduce((a,t)=>a+(parseInt(t)||0),0)); } if(!full.length) toast(parts.length?`Doou ${parts.join(', ')} ao armazém.`:'Sua mochila está vazia (você guarda um pouco de comida e água para si).'); if(parts.length&&tut) tut.gave=true; updateHUD(); }
 $('buildBtn').addEventListener('click',()=>{ if(placing){ endPlacing(); updateHUD(); } else openSheet('build','obras'); });
 $('villageBtn').addEventListener('click',()=>openSheet('vila','moradores'));
-$('meChip').addEventListener('click',()=>openSheet('mochila','equip'));
+$('meChip').addEventListener('click',()=>openSheet('perso','ficha'));
 $('goalChip').addEventListener('click',()=>openSheet('caderno',goalCur&&goalCur.a?'conquistas':'pedidos'));
 $('app').addEventListener('pointerdown',markInput,true);
 $('giveBtn').addEventListener('click',give);
@@ -2901,7 +2905,7 @@ act.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); 
 const KEYS={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 const held=[];
 const typing=ev=>{ const t=ev.target; return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'); };
-const SHEET_KEYS={KeyB:'build',KeyV:'vila',KeyI:'mochila'};
+const SHEET_KEYS={KeyB:'build',KeyV:'vila',KeyI:'mochila',KeyK:'perso'};
 addEventListener('keydown',ev=>{ markInput(); if(MG){ mgKey(ev,true); return; } if(typing(ev)) return; if(lobby&&!$('entry').hidden&&navList66(ev,'#ecard')) return; if(lobby||ev.ctrlKey||ev.metaKey||ev.altKey) return;
   if(sheetOpen){ if(ev.key==='Escape'||SHEET_KEYS[ev.code]===sheetOpen||(ev.code==='KeyH'&&sheetOpen==='vila'&&tab==='guia')||(ev.code==='Tab'&&sheetOpen==='vila')||(ev.code==='KeyC'&&sheetOpen==='caderno')){ ev.preventDefault(); closeSheet(); } else { if(navList66(ev,'#sheetBody')) return; const SW=ev.code==='KeyC'?['caderno','pedidos']:ev.code==='KeyB'?['build','obras']:ev.code==='KeyV'?['vila','moradores']:ev.code==='KeyI'?['mochila','equip']:ev.code==='KeyH'?['vila','guia']:null; if(SW&&!ev.repeat&&['build','vila','mochila','caderno'].includes(sheetOpen)){ ev.preventDefault(); openSheet(SW[0],SW[1]); } else sheetKey42(ev); } return; }
   if(!$('mapwrap').hidden){ $('mapwrap').hidden=true; return; }
@@ -2917,7 +2921,8 @@ addEventListener('keydown',ev=>{ markInput(); if(MG){ mgKey(ev,true); return; } 
   else if(ev.code==='KeyT'){ trapAct(); }
   else if(ev.code==='KeyB'){ if(placing){ endPlacing(); updateHUD(); } else openSheet('build','obras'); }
   else if(ev.code==='KeyV'||ev.code==='Tab'){ ev.preventDefault(); openSheet('vila','moradores'); }
-  else if(ev.code==='KeyI') openSheet('mochila','equip');
+  else if(ev.code==='KeyI') openSheet('mochila','itens');
+  else if(ev.code==='KeyK') openSheet('perso','ficha');
   else if(ev.code==='KeyH'||ev.key==='?'||ev.code==='F1'){ ev.preventDefault(); openSheet('vila','guia'); }
   else if(ev.code==='KeyG'||ev.code==='KeyF') give();
   else if(ev.code==='KeyX') shootBow59();
@@ -7743,7 +7748,7 @@ function sheetKey42(ev){ if(ev.repeat) return; let tb=[...document.querySelector
   if(/^Digit[1-9]$/.test(ev.code)) j=+ev.code.slice(5)-1; else if(ev.code==='ArrowRight') j=Math.min(tb.length-1,i+1); else if(ev.code==='ArrowLeft') j=Math.max(0,i-1);
   if(j>=0&&j<tb.length&&j!==i){ ev.preventDefault(); tb[j].click(); } }
 TIPS41.mercado='Mercado: use as abas Comprar e Vender. Matéria-prima não se vende: doe no armazém para a vila crescer.';
-$('bagBtn').addEventListener('click',()=>openSheet('mochila','equip'));
+$('bagBtn').addEventListener('click',()=>openSheet('mochila','itens')); $('persoBtn').addEventListener('click',()=>openSheet('perso','ficha'));
 $('cadBtn').addEventListener('click',()=>openSheet('caderno','pedidos'));
 $('guiaBtn').addEventListener('click',()=>openSheet('vila','guia'));
 const P43=1;
@@ -7906,7 +7911,7 @@ function path46(p,tiles,exact){
 function click46(tx,ty){
   const p=me(); if(!p||p.moveP<1&&!cw46&&false) return;
   const h=hover46(tx,ty);
-  if(h&&h.kind==='self'){ openSheet('mochila','equip'); return; }
+  if(h&&h.kind==='self'){ openSheet('perso','ficha'); return; }
   if(!h){ if(!inb(tx,ty)||!S.explored[idx(tx,ty)]) return; const r=path46(p,[[tx,ty]],true); if(r&&(r.path.length||(p.x!==tx||p.y!==ty))){ cw46={path:r.path,tgt:null,goal:[tx,ty]}; mouse46.mark={x:tx,y:ty,t:.7}; } return; }
   const tiles=tiles46(h), r=path46(p,tiles,false);
   if(!r){ toast('Não consigo chegar lá.'); return; }
@@ -8024,7 +8029,7 @@ function ctxMenu66(mx,my,cx,cy){ cmClose66(); const items=[];
     if(S.inside) items.push({t:'Sair do prédio',f:()=>{ const I=S.inside; goCtx66(I.door,I.h,false); }});
     if(DG) items.push({t:'Voltar à superfície',f:()=>{ const D=DG; const u=[...D.obj.entries()].find(([i,o])=>o.k==='up'||o.k==='portal'); if(u){ const x=u[0]%D.w, y=(u[0]/D.w)|0; goCtx66(x,y,true); } else toast('A saída ainda não foi vista.'); }});
   } else if(mouseOK46()){ const [tx,ty]=tileOfMouse46(mx,my), h=hover46(tx,ty);
-    if(h&&h.kind==='self'){ items.push({t:'Mochila',k:'I',f:()=>openSheet('mochila','equip')},{t:'Caderno de missões',k:'C',f:()=>openSheet('caderno','pedidos')},{t:'Vila',k:'V',f:()=>openSheet('vila','moradores')},{t:'Construir',k:'B',f:()=>openSheet('build','obras')},{t:'Comer ou beber',k:'Q',f:()=>eat62()},{t:'Tirar foto',k:'P',f:()=>takePhoto()}); }
+    if(h&&h.kind==='self'){ items.push({t:'Personagem',k:'K',f:()=>openSheet('perso','ficha')},{t:'Mochila',k:'I',f:()=>openSheet('mochila','itens')},{t:'Caderno de missões',k:'C',f:()=>openSheet('caderno','pedidos')},{t:'Vila',k:'V',f:()=>openSheet('vila','moradores')},{t:'Construir',k:'B',f:()=>openSheet('build','obras')},{t:'Comer ou beber',k:'Q',f:()=>eat62()},{t:'Tirar foto',k:'P',f:()=>takePhoto()}); }
     else if(h){ items.push({t:h.kind==='person'?h.sub:h.label,f:()=>click46(tx,ty)}); items.push({t:'Ir até lá',f:()=>walkTo66(tx,ty)}); items.push({t:'Examinar',f:()=>examine66(h)}); }
     else if(inb(tx,ty)&&S.explored[idx(tx,ty)]) items.push({t:'Ir até aqui',f:()=>walkTo66(tx,ty)}); }
   if(!items.length) return; cmOpen66(items,mx,my,cx,cy); }
@@ -8889,6 +8894,18 @@ function elect109(ps){ const qOf=p=>{ const q=+p.presence.q; return q===0||q===1
   let alt=null; for(const p of ps){ if(cur&&p===cur) continue; if(!alt||qOf(p)<qOf(alt)||(qOf(p)===qOf(alt)&&old(p,alt))) alt=p; }
   const ten=Date.now()-(+cur?.presence?.ha||0); if(cur&&!(qOf(cur)===2&&alt&&qOf(alt)===0&&+cur.presence.ha>0&&ten>=TEN109)) return cur;
   let best=null; for(const p of ps){ if(!best||qOf(p)<qOf(best)||(qOf(p)===qOf(best)&&old(p,best))) best=p; } return best; }
+// ===== PARTE 111: mochila (o que você carrega) separada do personagem (quem você é) =====
+function link111(to){ return to==='perso'?'<div class="row"><div class="grow"><small>Nome, profissões, família e herança ficam no Personagem.</small></div><button class="small-btn ghost" data-go111="perso">Personagem (K)</button></div>':'<div class="row"><div class="grow"><small>Recursos, equipamento e bichos ficam na Mochila.</small></div><button class="small-btn ghost" data-go111="mochila">Mochila (I)</button></div>'; }
+function bichos111(p){ const pb=!!(p.pet||p.mount), mh0=!!(p.mini||(p.minis||[]).length||(p.eggs||[]).length); let h='';
+  if(pb) h+=bichosHTML0(p); if(mh0) h+=miniHTML(p);
+  if(!pb&&!mh0) h+='<p class="hint" style="margin-top:0">Você ainda não tem bichos. Procure bichos soltos pelo mundo e dê a comida certa algumas vezes para domar.</p>';
+  return h+'<details class="how93"><summary>Como funcionam bichos e mini-bosses</summary><p class="hint">Procure bichos soltos pelo mundo e dê a comida certa algumas vezes para domar. Um de estimação segue você e dá bônus; uma montaria deixa você mais rápido (tecla R).</p><p class="hint">Bosses largam ovos raros. Coloque o ovo na chocadeira (um móvel que você faz na sua casa pela placa) e ele vira um mini-boss que luta ao seu lado.</p></details>'; }
+function ficha111(p){ const t=traitOf(p); let h=link111('mochila');
+  h+=`<div class="row"><div class="grow"><b>${esc(fullName74(p))}</b><small>${esc(profLabel(p))} · ${p.age} anos · ${esc(t.n)} (${esc(t.d)})</small>${titHTML81(p)}</div></div>`;
+  h+=`<div class="row"><div class="grow"><b>Fama ${Math.round(p.fame)}</b><small>Vem de doar, construir, cumprir pedidos e enfrentar perigos. Conta votos na eleição.</small></div></div>`;
+  const mh=myHouse(p); h+=mh&&mh.done?`<div class="row"><div class="grow"><b>Sua casa</b><small>${houseTierN(mh)} · conforto ${comfortOf(mh)}. Volte para a porta de casa de qualquer lugar.</small></div><button class="small-btn ghost" data-home="1">Ir para casa</button></div>`:'<div class="row"><div class="grow"><b>Sem casa ainda</b><small>Construa uma casa em Construir → Para você.</small></div></div>';
+  return h; }
+$('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-go111]'); if(t) openSheet(t.dataset.go111); });
 const P48=1;
 // ===== Parte 48: vida no mapa (borboletas, vaga-lumes, folhas, brilho na água, névoa, sombras de nuvens, marolas) =====
 function hf48(a){ a=Math.sin(a*127.1+311.7)*43758.5453; return a-Math.floor(a); }
