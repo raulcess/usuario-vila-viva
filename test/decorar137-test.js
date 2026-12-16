@@ -9,7 +9,7 @@ const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeou
   const R=Math.random; Math.random=()=>0; const rk=E.rare137Give(p,1,'teste'); Math.random=R; const rare=E.dc137Have(p,rk);
   const noCraftRare=!Object.values(E.wk137()).some(L=>L.some(x=>E.RARE137.includes(x[0])));
   let x=-1,y=-1; for(let dy=-5;dy<=5&&x<0;dy++) for(let dx=-5;dx<=5;dx++) if(!D.dec136Can(p,p.x+dx,p.y+dy,'caixote')){ x=p.x+dx; y=p.y+dy; break; }
-  document.getElementById('sheet')&&V.p106&&0; D.dec136Start('caixote'); const dm=D.DM(); dm.fl=true; D.dec136Place(x,y); const after=E.dc137Have(p,'caixote'), fl=S.dec136[y*112+x].s[0][3]===1;
+  document.getElementById('sheet')&&V.p106&&0; D.dec136Start('caixote'); const dm=D.DM(); dm.r=1; D.dec136Place(x,y); const after=E.dc137Have(p,'caixote'), fl=S.dec136[y*112+x].s[0][3]===1;
   D.dec136Place(x,y); D.dec136Place(x,y); const none=E.dc137Have(p,'caixote'), stack=S.dec136[y*112+x].s.length;
   D.dec136Remove(x,y); const back=E.dc137Have(p,'caixote');
   dm.k='bloco'; p.face=[x-p.x,y-p.y]; window.__vila.d137.dc137Pick&&0; D.dec136End();
