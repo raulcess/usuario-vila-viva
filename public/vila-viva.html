@@ -8982,6 +8982,8 @@ function stock114(st){ const keys=[...RES,'ferramentas'].filter(k=>(st[k]||0)>0)
 // ===== PARTE 116: singular para 1 unidade ("1 barra de ferro") =====
 function sing115w(w){ if(/-/.test(w)||/^picles$/i.test(w)) return w; if(/ões$/.test(w)) return w.replace(/ões$/,'ão'); if(/ães$/.test(w)) return w.replace(/ães$/,'ão'); if(/óis$/.test(w)) return w.replace(/óis$/,'ol'); if(/éis$/.test(w)) return w.replace(/éis$/,'el'); if(/ais$/.test(w)) return w.replace(/ais$/,'al'); if(/eis$/.test(w)) return w.replace(/eis$/,'el'); if(/[aeiou]s$/i.test(w)&&w.length>3) return w.slice(0,-1); return w; }
 function sing115(l){ const W=String(l||'').split(' '); const f=sing115w(W[0]); if(f===W[0]) return W.join(' '); W[0]=f; if(W[1]&&!/^(de|do|da|dos|das|na|no|nas|nos|em|com|ao|à)$/i.test(W[1])) W[1]=sing115w(W[1]); return W.join(' '); }
+// ===== PARTE 118: névoa da manhã pré-desenhada (um gradiente só, esticado), em vez de 5 gradientes por quadro =====
+var MIST118=null; function mist118(){ if(MIST118) return MIST118; const c=document.createElement('canvas'); c.width=128; c.height=128; const x=c.getContext('2d'); const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(232,240,246,.36)'); g.addColorStop(1,'rgba(232,240,246,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); return MIST118=c; }
 const P48=1;
 // ===== Parte 48: vida no mapa (borboletas, vaga-lumes, folhas, brilho na água, névoa, sombras de nuvens, marolas) =====
 function hf48(a){ a=Math.sin(a*127.1+311.7)*43758.5453; return a-Math.floor(a); }
@@ -9019,7 +9021,7 @@ function life48n(c,time,tp,ox,oy){
     c.restore(); }
   // névoa da manhã
   if(hh>=4.6&&hh<9.6&&wx!=='chuva'&&wx!=='tempestade'&&wx!=='neblina'&&wx!=='nevasca'){ const k=hh<6.6?Math.min(1,(hh-4.6)/1):Math.max(0,1-(hh-6.6)/3); if(k>.02){ c.save();
-      for(let i=0;i<5;i++){ const cx=(((i*.27+time*.0035)%1.5)-.25)*VW, cy=VH*(.18+.17*i)+Math.sin(time*.2+i*2)*10, rr=Math.max(VW,VH)*.3; c.save(); c.translate(cx,cy); c.scale(2.2,.5); const g=c.createRadialGradient(0,0,0,0,0,rr); g.addColorStop(0,`rgba(232,240,246,${(.36*k).toFixed(3)})`); g.addColorStop(1,'rgba(232,240,246,0)'); c.fillStyle=g; c.fillRect(-rr,-rr,rr*2,rr*2); c.restore(); }
+      for(let i=0;i<5;i++){ const cx=(((i*.27+time*.0035)%1.5)-.25)*VW, cy=VH*(.18+.17*i)+Math.sin(time*.2+i*2)*10, rr=Math.max(VW,VH)*.3; c.save(); c.translate(cx,cy); c.scale(2.2,.5); c.globalAlpha=Math.min(1,k); c.imageSmoothingEnabled=true; c.drawImage(mist118(),-rr,-rr,rr*2,rr*2); c.restore(); }
       c.restore(); } }
 }
 
