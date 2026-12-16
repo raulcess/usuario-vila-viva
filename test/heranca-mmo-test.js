@@ -1,0 +1,15 @@
+// Herança de personagem de convidado: o filho recebe as moedas, o armazém os recursos, e o convidado vê o legado e o herdeiro.
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const PORT=3782; const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/th'+Date.now()}),stdio:'ignore'}); await sleep(1300);
+ const b=await chromium.launch(); const init=()=>localStorage.setItem('vila-viva-tut','1'); const errs=[];
+ const H=await (await b.newContext()).newPage(); H.on('pageerror',e=>errs.push('H '+e.message)); await H.addInitScript(init); await H.goto(`http://localhost:${PORT}/?visitante=1&sala=her`); await sleep(3500);
+ await H.evaluate(()=>window.__vila.born({name:'Ana',sn:'Reis',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(2000);
+ const G=await (await b.newContext()).newPage(); G.on('pageerror',e=>errs.push('G '+e.message)); await G.addInitScript(init); await G.goto(`http://localhost:${PORT}/?visitante=1&sala=her`); await sleep(5000);
+ await G.evaluate(()=>window.__vila.born({name:'Beto',sn:'Lima',fem:false,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(3000);
+ const gid=await G.evaluate(()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); p.bag.moedas=100; p.bag.madeira=20; return S.ctrl; }); await sleep(3000);
+ const kid=await H.evaluate(gid=>{ const S=window.__vila.S; const k=S.ents.find(e=>e.id!==S.ctrl&&e.id!==gid&&e.age>=18&&e.age<40); k.par=[gid]; k.sn=(S.ents.find(e=>e.id===gid)||{}).sn; const g=S.ents.find(e=>e.id===gid); return {id:k.id,name:k.name,coins0:k.bag.moedas|0,hostSeesGuestCoins:g.bag.moedas, stock0:S.stock.madeira|0}; },gid); await sleep(2500);
+ console.log('antes',JSON.stringify(kid));
+ await H.evaluate(gid=>{ const V=window.__vila,S=V.S; const e=S.ents.find(o=>o.id===gid); e.age=80; V.addGrave(e,'de velhice'); V.removeVillager(e); },gid); await sleep(5000);
+ const after=await H.evaluate(k=>{ const S=window.__vila.S, kk=S.ents.find(e=>e.id===k.id); const g=S.graves[S.graves.length-1]; return {kidCoins:kk.bag.moedas|0, stock:S.stock.madeira|0, inh:g.inh}; },kid);
+ const gs=await G.evaluate(()=>{ const V=window.__vila,S=V.S; const ov=document.getElementById('lg75'); const en=document.getElementById('entry'); return {role:String(V.role),ctrl:S.ctrl,ctrlAlive:!!S.ents.find(e=>e.id===S.ctrl),legado:!!ov,legadoTxt:ov?ov.innerText.slice(0,200):null,entry:en&&!en.hidden,entryTxt:en&&!en.hidden?(document.querySelector('#ecard')||{}).innerText.slice(0,200):null}; });
+ console.log('depois host',JSON.stringify(after)); console.log('convidado',JSON.stringify(gs)); console.log('erros',errs); const ok=after.kidCoins===kid.coins0+100&&after.stock>=kid.stock0+20&&new RegExp(kid.name).test(after.inh||'')&&gs.legado&&gs.ctrl===kid.id&&gs.ctrlAlive&&!errs.length; console.log(ok?'OK heranca convidado':'FALHOU heranca convidado'); await b.close(); srv.kill(); process.exit(0); })();
