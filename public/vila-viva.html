@@ -2583,7 +2583,7 @@ let sheetOpen=null, tab=null, confirmReset=false, sheetBld=null;
 let lojaTab=null;
 function openSheet(kind,t,b){ lojaTab=null; if(placing) endPlacing(); sheetOpen=kind; sheetBld=b||null; tab=t||(kind==='bld'?'main':kind==='mochila'?'itens':kind==='perso'?'ficha':null); if(kind==='mochila'&&(tab==='prof'||tab==='recursos')){ if(tab==='prof') sheetOpen='perso'; else tab='itens'; } confirmReset=false; $('sheet').hidden=false; renderSheet(); }
 function closeSheet(){ sheetOpen=null; $('sheet').hidden=true; }
-const costHTML=(cost,bag)=>'<div class="cost">'+Object.entries(cost).map(([k,n])=>resHTML(k,n,(bag[k]||0)<n?'miss':'')).join('')+'</div>';
+const costHTML=(cost,bag)=>'<div class="cost">'+Object.entries(cost).map(([k,n])=>{ const hv=Math.floor((bag&&bag[k])||0); return hv<n?resHTML(k,`${hv}/${n}`,'miss'):resHTML(k,n,''); }).join('')+'</div>';
 function renderSheet(){
   const p=me(), body=$('sheetBody'); let tabList=[];
   if(sheetOpen==='build'){ $('sheetTitle').textContent='Construir'; tabList=[['obras','Obras'],['enfeites','Cercas e caminhos']]; }
@@ -2606,9 +2606,10 @@ function renderSheet(){
     h+=`<p class="hint">Escolha uma obra e depois ande e vire para posicionar. O material sai da mochila de ${p.name}.</p>`;
     const own95=(()=>{ let o=''; if(!myHouse(p)){ const b=BD.casa; o+=`<div class="row"><img class="thumb" src="${THUMBS.casa}" alt=""><div class="grow"><b>Sua casa própria</b> <span class="tag">2×2</span><small>Uma casa só sua, para dormir, guardar coisas e decorar do seu jeito.</small>${costHTML(b.cost,p.bag)}</div><button class="small-btn" data-own="1" ${has(p.bag,b.cost)?'':'disabled'}>Escolher</button></div>`; } return o+hortaBuildRow(p); })();
     if(own95) h+='<div class="sec">Para você</div>'+own95;
-    const ok95=[], no95=[];
-    PLAYER_BUILDS.forEach(id=>{ const b=BD[id], can=has(p.bag,b.cost)&&(!b.fz||fzLv(p)>=b.fz); (can?ok95:no95).push(`<div class="row"><img class="thumb" src="${THUMBS[id]}" alt=""><div class="grow"><b>${b.n}</b> <span class="tag">${b.w}×${b.h}</span><small>${b.d}</small>${costHTML(b.cost,p.bag)}</div><button class="small-btn" data-place="${id}" ${has(p.bag,b.cost)&&(!b.fz||fzLv(p)>=b.fz)?'':'disabled'}>${b.fz&&fzLv(p)<b.fz?'Fazendeiro nv '+b.fz:'Escolher'}</button></div>`); });
-    h+='<div class="sec">Para a vila</div>'+(ok95.length?ok95.join(''):'<p class="hint">Ainda falta material para todas as obras da vila. Junte madeira e pedra e volte aqui.</p>')+(no95.length?'<div class="sec">Faltam materiais</div>'+no95.join(''):'');
+    const ok95=[], no95=[], pr113=[];
+    PLAYER_BUILDS.forEach(id=>{ const b=BD[id], can=has(p.bag,b.cost)&&(!b.fz||fzLv(p)>=b.fz); const row113=`<div class="row"><img class="thumb" src="${THUMBS[id]}" alt=""><div class="grow"><b>${b.n}</b> <span class="tag">${b.w}×${b.h}</span><small>${b.d}</small>${costHTML(b.cost,p.bag)}</div><button class="small-btn" data-place="${id}" ${has(p.bag,b.cost)&&(!b.fz||fzLv(p)>=b.fz)?'':'disabled'}>${b.fz&&fzLv(p)<b.fz?'Fazendeiro nv '+b.fz:'Escolher'}</button></div>`; if(can) ok95.push(row113); else { let tn=0,th=0; for(const k in b.cost){ tn+=b.cost[k]; th+=Math.min(b.cost[k],(p.bag[k]||0)); } no95.push(row113); pr113.push(b.fz&&fzLv(p)<b.fz?-1:(tn?th/tn:0)); } });
+    const ord113=no95.map((r,i)=>[r,pr113[i]]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); no95.length=0; no95.push(...ord113);
+    h+='<div class="sec">Para a vila</div>'+(ok95.length?ok95.join(''):'<p class="hint">Ainda falta material para todas as obras da vila. Junte madeira e pedra e volte aqui.</p>')+(no95.length?'<div class="sec">Faltam materiais</div><p class="hint">As mais perto de ficar prontas aparecem primeiro. O número vermelho mostra quanto você tem e quanto precisa.</p>'+no95.slice(0,4).join('')+(no95.length>4?`<details class="how93"><summary>Ver mais ${no95.length-4} obras</summary>${no95.slice(4).join('')}</details>`:''):'');
   } else if(tab==='enfeites'){
     h+=signHTML100(p);
     h+=`<div class="sec">Cercas e enfeites</div><p class="hint">Coloque quantos quiser: depois de escolher, cada toque em Colocar põe mais um. Toque em Cancelar para parar.</p>`;
@@ -6803,8 +6804,8 @@ function cropSellHTML(p){ const ks=Object.keys(CROPS).concat(Object.keys(PROD)).
   ks.forEach(k=>{ const C=CROPS[k]||PROD[k]; h+=`<div class="row"><div class="grow">${resHTML(k,p.bag[k])} <small>${C.n} · ${C.v} moeda${C.v>1?'s':''} cada</small></div><button class="small-btn ghost" data-b="csell:${k}" ${left>=C.v?'':'disabled'}>Vender</button></div>`; });
   return h; }
 function hortaBuildRow(p){ const b=hortaOf(p), d=BD.horta;
-  if(b) return `<div class="row"><div class="grow"><b>Sua horta</b> <span class="tag">${b.w}×${b.h}</span><small>Ampliar, escolher sementes e ver as plantas.</small></div><button class="small-btn" data-horta="open">Abrir</button></div>`;
-  return `<div class="row"><div class="grow"><b>Sua horta</b> <span class="tag">2×2</span><small>Uma horta só sua para plantar. Precisa ficar longe da cidade (${HORTA_MIN}+ casas do centro). Amplia até 12×12.</small>${costHTML(d.cost,p.bag)}</div><button class="small-btn" data-horta="new" ${has(p.bag,d.cost)?'':'disabled'}>Escolher</button></div>`; }
+  if(b) return `<div class="row"><img class="thumb" src="${THUMBS.horta||THUMBS.fazenda}" alt=""><div class="grow"><b>Sua horta</b> <span class="tag">${b.w}×${b.h}</span><small>Ampliar, escolher sementes e ver as plantas.</small></div><button class="small-btn" data-horta="open">Abrir</button></div>`;
+  return `<div class="row"><img class="thumb" src="${THUMBS.horta||THUMBS.fazenda}" alt=""><div class="grow"><b>Sua horta</b> <span class="tag">2×2</span><small>Uma horta só sua para plantar. Precisa ficar longe da cidade (${HORTA_MIN}+ casas do centro). Amplia até 12×12.</small>${costHTML(d.cost,p.bag)}</div><button class="small-btn" data-horta="new" ${has(p.bag,d.cost)?'':'disabled'}>Escolher</button></div>`; }
 function seedImg(k){ return `<img src="${ICONS['sem_'+k]}" alt="" style="width:16px;height:16px;image-rendering:pixelated;vertical-align:middle">`; }
 function hortaHTML(p,tab){ const b=hortaOf(p), L=fzLv(p); p.seeds=p.seeds||{}; let h='';
   if(tab==='canteiros'){ if(!b) return '<p class="hint">Você ainda não tem horta. Abra o menu Construir e escolha "Sua horta".</p>';

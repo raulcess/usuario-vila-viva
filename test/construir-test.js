@@ -1,0 +1,9 @@
+// Parte 113: Construir mostra tem/precisa, ordena as obras mais perto de ficar prontas e esconde o resto.
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await chromium.launch(); const pg=await (await b.newContext({viewport:{width:1280,height:900}})).newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message)); await pg.addInitScript(()=>localStorage.setItem('vila-viva-tut','1'));
+ await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(1500); await pg.evaluate(()=>window.__vila.born({name:'Ana',sn:'Reis',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(1000);
+ await pg.evaluate(()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); Object.assign(p.bag,{madeira:12,pedra:6}); }); await pg.click('#buildBtn'); await sleep(400);
+ const r=await pg.evaluate(()=>{ const B=document.getElementById('sheetBody'); const secs=[...B.querySelectorAll('.sec')].map(x=>x.textContent); const miss=[...B.querySelectorAll('.res.miss')].map(x=>x.textContent.trim()); const det=B.querySelector('details.how93 summary'); const fl=[...B.querySelectorAll('.sec')].find(x=>/Faltam/.test(x.textContent)); let first=null, el=fl&&fl.nextElementSibling; while(el&&!first){ if(el.classList.contains('row')) first=el.querySelector('b').textContent; el=el.nextElementSibling; } const horta=[...B.querySelectorAll('.row')].find(x=>/Sua horta/.test(x.textContent)); return {secs,miss:miss.slice(0,4),det:det&&det.textContent,first,hortaImg:!!(horta&&horta.querySelector('img.thumb'))}; });
+ console.log(JSON.stringify(r)); console.log('erros',errs);
+ const ok=r.miss.length&&r.miss.every(t=>/^\d+\/\d+$/.test(t))&&/Ver mais \d+ obras/.test(r.det||'')&&r.first&&!/Galinheiro|Apiário/.test(r.first)&&r.hortaImg&&!errs.length;
+ console.log(ok?'OK construir':'FALHOU construir'); await b.close(); })();
