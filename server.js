@@ -186,6 +186,8 @@ const srv=http.createServer((req,res)=>{ const u=req.url.split('?')[0];
   }catch(e){ res.writeHead(500); return res.end('erro'); }
   res.writeHead(404); res.end('nao encontrado'); });
 const wss=new WebSocketServer({server:srv,path:'/ws',maxPayload:MAX_DOC,perMessageDeflate:{threshold:512}});
+// Parte 103: a chave de moderador pode vir no cabeçalho de protocolo (fora do endereço e do histórico)
+function protoKey(req){ try{ const h=String(req.headers['sec-websocket-protocol']||''); const t=h.split(',').map(x=>x.trim()).find(x=>x.startsWith('vv-adm-')); return t?Buffer.from(t.slice(7),'hex').toString('utf8'):''; }catch(e){ return ''; } }
 wss.on('connection',(ws,req)=>{
   ws.on('error',()=>{}); const early=[], col=b=>{ if(early.length<200) early.push(b); }; ws.on('message',col);
   accReady.then(()=>onConn(ws,req,early,col)).catch(()=>{ try{ ws.close(1011,'erro'); }catch(e){} }); });
@@ -199,7 +201,7 @@ async function onConn(ws,req,early,col){
   if(r.peers.size>=MAX_PEERS&&!r.peers.has(id)){ HEALTH.full++; ws.close(1013,'sala cheia'); return; }
   const old=r.peers.get(id); if(old){ try{ old.ws.close(nick?4001:1000,'outra sessao'); setTimeout(()=>{ try{ old.ws.terminate(); }catch(e){} },300); }catch(e){} r.peers.delete(id); bcast(r,{t:'leave',peer:id}); }
   { const bn=r.bans&&r.bans.get(id); if(bn&&bn>Date.now()){ ws.close(4012,'removido'); return; } }
-  const admin=!!ADMIN_KEY&&q.get('admin')===ADMIN_KEY; const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true}; r.peers.set(id,pe); HEALTH.conn++; slogAdd(r,{k:'j',by:id,byNick:nick||id.slice(0,6),adm:admin?1:0});
+  const admin=!!ADMIN_KEY&&(q.get('admin')===ADMIN_KEY||protoKey(req)===ADMIN_KEY); const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true}; r.peers.set(id,pe); HEALTH.conn++; slogAdd(r,{k:'j',by:id,byNick:nick||id.slice(0,6),adm:admin?1:0});
   sendTo(ws,{t:'welcome',self:id,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});
   bcast(r,{t:'join',peer:id,presence:{},nick},id);
   ws.on('pong',()=>{ pe.alive=true; });
