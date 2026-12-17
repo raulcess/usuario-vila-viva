@@ -29,5 +29,5 @@ o.ocFim=await A.evaluate(()=>(window.__vila.u148.OC()||[]).map(x=>x.done+':'+JSO
 o.oc148A=await A.evaluate(()=>window.__vila.u148.oc148()); o.oc148B=await Bt.evaluate(()=>window.__vila.u148.oc148());
 o.oc148C=await C.evaluate(()=>window.__vila.u148.oc148());
 // tela do comércio
-await A.evaluate(()=>window.__vila.ne146('lk',{k:'encs'})); await A.keyboard.press('v'); await sleep(400); await A.evaluate(()=>{ const t=document.querySelector('[data-tab="comercio"]'); if(t) t.click(); }); await sleep(700); await A.screenshot({path:'s148com.png'});
+await A.evaluate(()=>window.__vila.ne146('lk',{k:'encs'})); await A.keyboard.press('v'); await sleep(400); await A.evaluate(()=>{ const t=document.querySelector('[data-tab="comercio"]'); if(t) t.click(); }); await sleep(700); await A.screenshot({path:'/tmp/s148com.png'});
 console.log(JSON.stringify(o,null,1),'ERROS',JSON.stringify(errs));await b.close();})();

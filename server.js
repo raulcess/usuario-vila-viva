@@ -86,9 +86,10 @@ async function saveMeta(){ metaT=null; if(!metaDirty) return; metaDirty=false; t
 const roomCount=()=>new Set([...rooms.keys(),...Object.keys(META)]).size;
 const accId=nick=>'a'+crypto.createHash('sha1').update(nick.toLowerCase()).digest('hex').slice(0,12);
 function charOf(r,c){ const st=r.docs.get('world/state'); const e=st&&Array.isArray(st.ents)?st.ents.find(x=>x.id===c):null; return e?{nome:e.name,prof:e.prof}:null; }
-function isOwner(n,acc,kh){ const o=(META[n]&&META[n].own)||(rooms.get(n)&&rooms.get(n).owner); if(!o) return false; return !!((acc&&o.acc===acc)||(kh&&o.kh===kh)); }
+const PRACA='praca';
+function isOwner(n,acc,kh){ if(n===PRACA) return false; const o=(META[n]&&META[n].own)||(rooms.get(n)&&rooms.get(n).owner); if(!o) return false; return !!((acc&&o.acc===acc)||(kh&&o.kh===kh)); }
 // ---- cargos: dono e ajudantes (Parte 146) ----
-const ownObj=n=>(META[n]&&META[n].own)||(rooms.get(n)&&rooms.get(n).owner)||null;
+const ownObj=n=>n===PRACA?null:(META[n]&&META[n].own)||(rooms.get(n)&&rooms.get(n).owner)||null;
 function cargoOf(n,pe){ if(pe.dono) return 'dono'; const o=ownObj(n); if(pe.nick&&o&&Array.isArray(o.aj)&&o.aj.some(h=>h.a===accId(pe.nick))) return 'aj'; return ''; }
 const podeDecidir=(n,pe)=>!!(pe.admin||cargoOf(n,pe));
 function cgState(r,pe){ const o=ownObj(r.name)||{}, aj=(o.aj||[]).map(h=>h.n), cand=[]; r.peers.forEach(p=>{ if(p.nick&&!p.dono&&!(o.aj||[]).some(h=>h.a===accId(p.nick))&&!cand.includes(p.nick)) cand.push(p.nick); });
@@ -105,9 +106,9 @@ function cgCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; const o=ownObj(r.
   if(d.k==='rem'){ if(!o||!Array.isArray(o.aj)) return; const self=pe.nick&&pe.nick.toLowerCase()===nk.toLowerCase(); if(!pe.dono&&!self){ cgSend(pe.ws,{k:'erro',t:'Só o dono tira ajudantes.'}); return; }
     const n0=o.aj.length; o.aj=o.aj.filter(h=>h.n.toLowerCase()!==nk.toLowerCase()); if(o.aj.length!==n0){ metaDirty=true; saveMeta().catch(()=>{}); slogAdd(r,{k:'aj-',by:id,byNick:pe.nick||'dono',pn:nk}); } cgBroadcast(r); return; } }
 const khOf=k=>{ k=String(k||'').slice(0,80); return k.length>=16?crypto.createHash('sha256').update('own:'+k).digest('hex').slice(0,32):null; };
-function listaSalas(acc,kh){ const names=new Set([...Object.keys(META),...rooms.keys()]); const out=[];
+function listaSalas(acc,kh){ const names=new Set([PRACA,...Object.keys(META),...rooms.keys()]); const out=[];
   names.forEach(n=>{ const r=rooms.get(n), m=META[n]||{}; const on=[]; if(r) r.peers.forEach(pe=>{ if(pe.nick){ const ch=charOf(r,pe.presence&&pe.presence.c); on.push({nick:pe.nick,pers:ch?ch.nome:null,prof:ch?ch.prof:null}); } });
-    out.push({meu:isOwner(n,acc,kh)||undefined,am:partnersOf(n),sala:n,vila:m.vn||null,dia:m.dia||0,era:m.era||0,pop:m.pop||0,joy:m.joy||0,online:r?r.peers.size:0,jogadores:on,em:m.at||0}); });
+    out.push({meu:isOwner(n,acc,kh)||undefined,praca:n===PRACA?1:undefined,am:partnersOf(n),sala:n,vila:n===PRACA?'Praça do Mundo':(m.vn||null),dia:m.dia||0,era:m.era||0,pop:m.pop||0,joy:m.joy||0,online:r?r.peers.size:0,jogadores:on,em:m.at||0}); });
   out.sort((a,b)=>b.online-a.online||b.em-a.em); return out; }
 // ---- vilas amigas por convite e caravanas entre salas (Parte 102) ----
 const LINKS={pares:[],conv:[]}; let linksT=null; const CAR_MIN_MS=+process.env.CAR_MIN_MS||300000, CAR_LAST=new Map();
@@ -136,6 +137,7 @@ async function encCmd(r,id,pe,d){ await encReady; const me=r.name, now=Date.now(
   const err=t=>lkSend(pe.ws,{k:'erro',t});
   if(d.k==='encs'){ lkSend(pe.ws,encState(me)); return; }
   if(d.k==='ocs'){ lkSend(pe.ws,ocState(me)); return; }
+  if(d.k==='ocall'){ lkSend(pe.ws,{k:'ocall',lista:OC.list.filter(o=>!o.done).slice(-30).map(o=>({id:o.id,n:o.n,va:vnOf(o.a),vb:vnOf(o.b),need:o.need,got:o.got}))}); return; }
   if(d.k==='encnova'){ if(!pode) return err('Só o dono ou um ajudante publica encomendas.'); const w=d.want||{}, f=d.offer||{};
     if(!ITEM_RE.test(w.k||'')||!ITEM_RE.test(f.k||'')||w.k===f.k) return err('Escolha itens diferentes para pedir e oferecer.');
     if(ENC.list.filter(o=>o.de===me).length>=3) return err('Cada vila pode ter até 3 encomendas abertas.');
@@ -205,6 +207,7 @@ async function api(req,res,u){
   if(u==='/api/sala/excluir'&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
     const n=slug(b.sala), nk=b.tok?ACC.verify(b.tok):null, acc=nk?accId(nk):null, kh=khOf(b.own), adm=adminOk(req);
     if(!(n in META)&&!rooms.has(n)) return jsonRes(res,404,{err:'Essa vila não existe mais.'});
+    if(n===PRACA&&!adm) return jsonRes(res,403,{err:'A Praça do Mundo é de todas as vilas e não pode ser excluída.'});
     if(!adm&&!isOwner(n,acc,kh)) return jsonRes(res,403,{err:'Só quem criou a vila pode excluir.'});
     if(String(b.confirma||'')!==n) return jsonRes(res,400,{err:'Confirme digitando o nome da sala.'});
     await deleteRoom(n); return jsonRes(res,200,{ok:true}); }
@@ -270,7 +273,7 @@ async function onConn(ws,req,early,col){
   if(tok){ nick=ACC.verify(tok); if(!nick||!(await ACC.exists(nick))){ ws.close(4002,'sessao invalida'); return; } id=accId(nick); link=await ACC.getLink(nick,name); }
   else if(!ALLOW_GUESTS){ ws.close(4003,'login necessario'); return; }
   const r=getRoom(name); if(!r||!id){ ws.close(1008,'sala indisponivel'); return; }
-  if(!r.owner&&!(META[name]&&META[name].own)){ const kh=khOf(q.get('own')); if(nick||kh){ r.owner={acc:nick?accId(nick):null,kh,nick:nick||null}; if(META[name]){ META[name].own=r.owner; metaDirty=true; saveMeta().catch(()=>{}); } } }
+  if(name!==PRACA&&!r.owner&&!(META[name]&&META[name].own)){ const kh=khOf(q.get('own')); if(nick||kh){ r.owner={acc:nick?accId(nick):null,kh,nick:nick||null}; if(META[name]){ META[name].own=r.owner; metaDirty=true; saveMeta().catch(()=>{}); } } }
   if(ws.readyState!==1) return;
   if(r.peers.size>=MAX_PEERS&&!r.peers.has(id)){ HEALTH.full++; ws.close(1013,'sala cheia'); return; }
   const old=r.peers.get(id); if(old){ try{ old.ws.close(nick?4001:1000,'outra sessao'); setTimeout(()=>{ try{ old.ws.terminate(); }catch(e){} },300); }catch(e){} r.peers.delete(id); bcast(r,{t:'leave',peer:id}); }

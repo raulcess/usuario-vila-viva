@@ -20,5 +20,5 @@ await A.evaluate(()=>{ window.__vila.openSheet&&window.__vila.openSheet('vila','
 // lobby com mapa
 const L=await (await b.newContext({...devices['iPhone 13']})).newPage(); L.on('pageerror',e=>errs.push('L: '+e.message)); const tk=await reg('lobbyT'); await L.addInitScript(([t])=>{localStorage.setItem('vila-tok',t);localStorage.setItem('vila-nick','lobbyT');localStorage.setItem('vila-lobbyview','mapa');},[tk]);
 await L.goto(B+'/'); await sleep(4000); const vp=L.locator('.wmap .vp'); o.pontos=await vp.count(); if(o.pontos){ await vp.first().click(); await sleep(400); } o.card=await L.evaluate(()=>{const c=document.querySelector('.wmap+div'); return c&&c.innerText.slice(0,160);});
-await L.screenshot({path:'s146map.png',fullPage:false});
+await L.screenshot({path:'/tmp/s146map.png',fullPage:false});
 console.log(JSON.stringify(o,null,1),'ERROS',JSON.stringify(errs));await b.close();})();

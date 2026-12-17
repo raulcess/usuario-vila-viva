@@ -15,7 +15,7 @@ process.on('exit',()=>{ try{ srvG&&srvG.kill(); }catch(e){} }); let srvG=null;
  await sleep(1500); R.mine=await A.evaluate(()=>{ const t=document.getElementById('vv').textContent; return /Suas vilas/.test(t)&&/criada por você/.test(t)&&!![...document.querySelectorAll('#vv button')].find(x=>x.textContent==='Excluir'); });
  // outra pessoa entra na vila e não vê "Excluir"
  const B=await mk(); await B.click('text=Jogar sem conta'); await sleep(2500); R.otherNoDel=await B.evaluate(()=>!/criada por você/.test(document.getElementById('vv').textContent)&&![...document.querySelectorAll('#vv button')].find(x=>x.textContent==='Excluir'));
- await B.click('#vv .room button.pri'); await sleep(6000); await B.evaluate(()=>window.__vila.born({name:'Beto',sn:'Lima',fem:false,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(3000);
+ await B.click('#vv .room:not(.praca) button.pri'); await sleep(6000); await B.evaluate(()=>window.__vila.born({name:'Beto',sn:'Lima',fem:false,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(3000);
  // B tenta excluir pela API com a chave dela: proibido
  R.otherApi=await B.evaluate(()=>fetch('/api/sala/excluir',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sala:'teste-dono',confirma:'teste-dono',own:localStorage.getItem('vila-own')})}).then(r=>r.status));
  // A: excluir exige digitar o nome
