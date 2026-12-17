@@ -119,7 +119,49 @@ const vnOf=n=>(META[n]&&META[n].vn)||n;
 function lkSend(ws,data){ sendTo(ws,{t:'m',topic:'lk',peer:'srv',data}); }
 function lkBroadcast(name,data){ const r=rooms.get(name); if(r) r.peers.forEach(pe=>lkSend(pe.ws,data)); }
 function lkState(n){ return {k:'list',sala:n,pares:partnersOf(n).map(s=>({sala:s,vila:vnOf(s)})),conv:LINKS.conv.filter(c=>c.para===n).map(c=>({sala:c.de,vila:vnOf(c.de)})),env:LINKS.conv.filter(c=>c.de===n).map(c=>({sala:c.para,vila:vnOf(c.para)}))}; }
-async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; await linksReady; const me=r.name, now=Date.now(), okUser=podeDecidir(me,pe), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32);
+// ---- encomendas entre vilas e obras conjuntas (Parte 148) ----
+const ENC={list:[],seq:1}, OC={list:[],seq:1}; let encT=null, ocT=null;
+const encReady=(async()=>{ await accReady; try{ const t=await kvGet('vila:enc'); if(t){ const o=JSON.parse(t); if(Array.isArray(o.list)){ ENC.list=o.list; ENC.seq=o.seq|0||1; } } }catch(e){} try{ const t=await kvGet('vila:oc'); if(t){ const o=JSON.parse(t); if(Array.isArray(o.list)){ OC.list=o.list; OC.seq=o.seq|0||1; } } }catch(e){} })();
+function saveEnc(){ if(encT) return; encT=setTimeout(()=>{ encT=null; kvSet('vila:enc',JSON.stringify(ENC)).catch(()=>{}); },1500); }
+function saveOc(){ if(ocT) return; ocT=setTimeout(()=>{ ocT=null; kvSet('vila:oc',JSON.stringify(OC)).catch(()=>{}); },1500); }
+const ITEM_RE=/^[a-z_]{2,24}$/, ENC_DAYS=3;
+async function mailTo(sala,item){ const tr=getRoom(sala); if(!tr) return; const L=await readDoc(tr,'mail/caravanas'), arr=Array.isArray(L)?L.slice(-29):[]; arr.push(Object.assign({at:Date.now()},item)); writeDoc(tr,'mail/caravanas',arr); lkBroadcast(sala,{k:'avisa'}); }
+function encExpire(){ const now=Date.now(); let ch=false; ENC.list=ENC.list.filter(o=>{ if(now-o.at<ENC_DAYS*86400000) return true; if(o.de in META) mailTo(o.de,{de:o.de,vila:'Encomenda vencida',bens:{[o.offer.k]:o.offer.n},enc:1,msg:`Ninguém entregou a encomenda de ${o.want.n} ${o.want.k}. A oferta voltou para o armazém.`}).catch(()=>{}); ch=true; return false; }); if(ch) saveEnc(); }
+function encState(me){ encExpire(); return {k:'encs',lista:ENC.list.slice(-60).map(o=>({id:o.id,de:o.de,vila:vnOf(o.de),want:o.want,offer:o.offer,at:o.at,meu:o.de===me?1:0,amiga:linked(o.de,me)?1:0}))}; }
+function ocPair(a,b){ return OC.list.filter(o=>(o.a===a&&o.b===b)||(o.a===b&&o.b===a)); }
+function ocNeed(n){ const m=1+.5*n, base={madeira:240,pedra:240,tabuas:90,tijolo:70,barras:25}, q={}; for(const k in base) q[k]=Math.round(base[k]*m/5)*5; return q; }
+function ocState(me){ return {k:'ocs',sala:me,lista:OC.list.filter(o=>o.a===me||o.b===me).slice(-20).map(o=>({id:o.id,a:o.a,b:o.b,va:vnOf(o.a),vb:vnOf(o.b),n:o.n,need:o.need,got:o.got,done:o.done?1:0,ga:o.g&&o.g[o.a]||{},gb:o.g&&o.g[o.b]||{}}))}; }
+function ocBroadcast(o){ lkBroadcast(o.a,ocState(o.a)); lkBroadcast(o.b,ocState(o.b)); }
+async function encCmd(r,id,pe,d){ await encReady; const me=r.name, now=Date.now(), pode=podeDecidir(me,pe), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32), num=(x,a,b)=>Math.max(a,Math.min(b,Math.floor(+x||0)));
+  const err=t=>lkSend(pe.ws,{k:'erro',t});
+  if(d.k==='encs'){ lkSend(pe.ws,encState(me)); return; }
+  if(d.k==='ocs'){ lkSend(pe.ws,ocState(me)); return; }
+  if(d.k==='encnova'){ if(!pode) return err('Só o dono ou um ajudante publica encomendas.'); const w=d.want||{}, f=d.offer||{};
+    if(!ITEM_RE.test(w.k||'')||!ITEM_RE.test(f.k||'')||w.k===f.k) return err('Escolha itens diferentes para pedir e oferecer.');
+    if(ENC.list.filter(o=>o.de===me).length>=3) return err('Cada vila pode ter até 3 encomendas abertas.');
+    const o={id:'e'+(ENC.seq++),de:me,want:{k:w.k,n:num(w.n,5,200)},offer:{k:f.k,n:num(f.n,1,200)},at:now}; ENC.list.push(o); while(ENC.list.length>300) ENC.list.shift(); saveEnc();
+    lkBroadcast(me,{k:'enctira',item:o.offer.k,n:o.offer.n,txt:`📦 A vila publicou uma encomenda: pede ${o.want.n} e oferece ${o.offer.n} do armazém.`}); lkBroadcast(me,encState(me)); return; }
+  if(d.k==='encx'){ const i=ENC.list.findIndex(o=>o.id===d.id&&o.de===me); if(i<0) return; if(!pode) return err('Só o dono ou um ajudante cancela encomendas.'); const o=ENC.list.splice(i,1)[0]; saveEnc();
+    await mailTo(me,{de:me,vila:'Encomenda cancelada',bens:{[o.offer.k]:o.offer.n},enc:1,msg:'A encomenda foi cancelada e a oferta voltou para o armazém.'}); lkBroadcast(me,encState(me)); return; }
+  if(d.k==='encdar'){ if(!pode) return err('Só o dono ou um ajudante entrega encomendas do armazém.'); const i=ENC.list.findIndex(o=>o.id===d.id); if(i<0) return err('Essa encomenda já foi entregue ou venceu.'); const o=ENC.list[i]; if(o.de===me) return;
+    ENC.list.splice(i,1); saveEnc(); lkBroadcast(me,{k:'enctira',item:o.want.k,n:o.want.n,txt:`📦 A vila entregou uma encomenda para ${vnOf(o.de)}.`});
+    await mailTo(o.de,{de:me,vila:vnOf(me),bens:{[o.want.k]:o.want.n},enc:1,msg:`📦 ${vnOf(me)} entregou a encomenda: chegaram ${o.want.n} ${o.want.k}.`});
+    await mailTo(me,{de:o.de,vila:vnOf(o.de),bens:{[o.offer.k]:o.offer.n},enc:1,msg:`📦 ${vnOf(o.de)} pagou a encomenda com ${o.offer.n} ${o.offer.k}.`});
+    lkBroadcast(o.de,encState(o.de)); lkBroadcast(me,encState(me)); return; }
+  if(d.k==='ocnova'){ if(!pode) return err('Só o dono ou um ajudante começa uma obra conjunta.'); const com=sl(d.com); await linksReady; if(!linked(me,com)) return err('A obra conjunta só pode ser feita com uma vila amiga.');
+    const P=ocPair(me,com); if(P.some(o=>!o.done)) return err('Já existe uma obra conjunta com essa vila.'); const n=P.length+1;
+    const o={id:'o'+(OC.seq++),a:me,b:com,n,need:ocNeed(n-1),got:{},g:{},at:now,done:0}; OC.list.push(o); while(OC.list.length>400) OC.list.shift(); saveOc();
+    lkBroadcast(me,{k:'ocmsg',t:`🌉 ${vnOf(me)} e ${vnOf(com)} começaram juntas o Marco da Amizade ${n}.`}); lkBroadcast(com,{k:'ocmsg',t:`🌉 ${vnOf(me)} e ${vnOf(com)} começaram juntas o Marco da Amizade ${n}.`}); ocBroadcast(o); return; }
+  if(d.k==='ocdoa'){ const o=OC.list.find(x=>x.id===d.id); const item=String(d.item||''); const asked=num(d.n,0,500), arm=d.de==='arm';
+    if(!o||o.done||(o.a!==me&&o.b!==me)||!(item in o.need)){ if(!arm&&asked) lkSend(pe.ws,{k:'ocvolta',item,n:asked}); return; }
+    if(arm&&!pode) return err('Só o dono ou um ajudante doa do armazém.');
+    const rest=Math.max(0,o.need[item]-(o.got[item]||0)), n=Math.min(rest,asked); if(!arm&&asked>n) lkSend(pe.ws,{k:'ocvolta',item,n:asked-n}); if(!n) return;
+    if(arm) lkBroadcast(me,{k:'enctira',item,n,txt:`🌉 A vila doou ${n} do armazém para o Marco da Amizade.`});
+    o.got[item]=(o.got[item]||0)+n; (o.g[me]||(o.g[me]={}))[item]=((o.g[me]||{})[item]||0)+n;
+    if(Object.keys(o.need).every(k=>(o.got[k]||0)>=o.need[k])){ o.done=1; o.fim=now; const t=`🌉 O Marco da Amizade ${o.n} de ${vnOf(o.a)} e ${vnOf(o.b)} ficou pronto!`;
+      await mailTo(o.a,{de:o.b,vila:vnOf(o.b),bens:{},oc:{n:o.n,com:vnOf(o.b)},msg:t}); await mailTo(o.b,{de:o.a,vila:vnOf(o.a),bens:{},oc:{n:o.n,com:vnOf(o.a)},msg:t}); lkBroadcast(o.a,{k:'ocmsg',t}); lkBroadcast(o.b,{k:'ocmsg',t}); }
+    saveOc(); ocBroadcast(o); return; } }
+async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(typeof d.k==='string'&&/^(enc|oc)/.test(d.k)) return encCmd(r,id,pe,d); await linksReady; const me=r.name, now=Date.now(), okUser=podeDecidir(me,pe), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32);
   if(d.k==='list'){ lkSend(pe.ws,lkState(me)); return; }
   if(d.k==='inv'){ const to=sl(d.to); if(!okUser){ lkSend(pe.ws,{k:'erro',t:'Só o dono ou um ajudante da vila pode convidar outra vila.'}); return; }
     if(!to||to===me||!(to in META)||linked(me,to)){ lkSend(pe.ws,{k:'erro',t:'Não dá para convidar essa vila.'}); return; }
@@ -138,7 +180,7 @@ async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; await lin
     lkSend(pe.ws,{k:'carok',to,vila:vnOf(to),bens}); lkBroadcast(to,{k:'avisa'}); return; }
   if(d.k==='pega'){ const L=await readDoc(r,'mail/caravanas'); if(Array.isArray(L)&&L.length){ writeDoc(r,'mail/caravanas',[]); lkSend(pe.ws,{k:'chegou',lista:L}); } return; }
 }
-async function deleteRoom(n){ const r=rooms.get(n);
+async function deleteRoom(n){ const r=rooms.get(n); try{ await encReady; const e0=ENC.list.length, o0=OC.list.length; ENC.list=ENC.list.filter(o=>o.de!==n); OC.list=OC.list.filter(o=>o.a!==n&&o.b!==n); if(ENC.list.length!==e0) saveEnc(); if(OC.list.length!==o0) saveOc(); }catch(e){}
   if(r){ if(r.timer){ clearTimeout(r.timer); r.timer=null; } if(r.rtimer){ clearTimeout(r.rtimer); r.rtimer=null; } r.dirty.clear(); r.rdirty.clear(); r.deleted=true; for(const [,pe] of r.peers){ try{ pe.ws.close(4040,'vila excluida'); }catch(e){} } rooms.delete(n); }
   try{ for(const f of fs.readdirSync(DATA)){ if(f.startsWith(n+'__')&&f[n.length+2]!=='_'){ try{ fs.unlinkSync(path.join(DATA,f)); }catch(e){} } } }catch(e){}
   if(REMOTE){ try{ let cur='0', keys=[]; for(let i=0;i<50;i++){ const rs=await rcmd(['SCAN',cur,'MATCH','vila:'+n+':*','COUNT','200']); cur=String(rs[0]); keys=keys.concat(rs[1]||[]); if(cur==='0') break; } for(let i=0;i<keys.length;i+=50) await rcmd(['DEL',...keys.slice(i,i+50)]); }catch(e){ console.error('excluir remoto falhou',e.message); } }
