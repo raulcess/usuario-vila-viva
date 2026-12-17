@@ -40,7 +40,7 @@ async function readDoc(r,p){ if(r.docs.has(p)) return r.docs.get(p); let v=null;
   if(REMOTE){ try{ const t=await rcmd(['GET',rkey(r,p)]); if(t) v=JSON.parse(t); }catch(e){ console.error('leitura remota falhou',p,e.message); } }
   if(v==null){ try{ v=JSON.parse(fs.readFileSync(roomFile(r,p),'utf8')); }catch(e){} }
   if(r.docs.has(p)) return r.docs.get(p); r.docs.set(p,v); return v; }
-function writeDoc(r,p,data){ if(p==='world/state') noteMeta(r,data); r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
+function writeDoc(r,p,data){ if(r.deleted) return; if(p==='world/state') noteMeta(r,data); r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
 function flush(r){ r.timer=null; for(const p of r.dirty){ const f=roomFile(r,p), tmp=f+'.tmp'; try{ fs.writeFileSync(tmp,JSON.stringify(r.docs.get(p))); fs.renameSync(tmp,f); r.lastLocal=Date.now(); }catch(e){ r.localFails=(r.localFails||0)+1; console.error('falha ao salvar',p,e.message); } } r.dirty.clear(); }
 async function flushRemote(r){ r.rtimer=null; if(!REMOTE) return; const ps=[...r.rdirty]; r.rdirty.clear();
   for(const p of ps){ try{ await rcmd(['SET',rkey(r,p),JSON.stringify(r.docs.get(p))]); r.lastRemote=Date.now(); r.remoteFails=0; }catch(e){ r.remoteFails=(r.remoteFails||0)+1; console.error('salvar remoto falhou',p,e.message); r.rdirty.add(p); } }
@@ -81,14 +81,16 @@ const META={}; let metaDirty=false, metaT=null;
 const cleanNews=t=>String(t==null?'':t).replace(/<[^>]*>/g,'').replace(/(https?:\/\/|www\.)\S+/gi,'[link]').replace(/\s+/g,' ').trim().slice(0,140);
 function newsOf(d){ const M=Array.isArray(d.marcos)?d.marcos:[]; return M.slice(-4).map(m=>({d:Math.max(0,(m&&m.d)|0),t:cleanNews(m&&m.txt)})).filter(x=>x.t); }
 function noticias(exceto){ return Object.entries(META).filter(([n,m])=>n!==exceto&&m&&Array.isArray(m.nw)&&m.nw.length).map(([n,m])=>({sala:n,vila:m.vn||n,dia:m.dia||0,era:m.era||0,pop:m.pop||0,itens:m.nw.slice(-4),em:m.at||0})).sort((a,b)=>b.em-a.em).slice(0,12); }
-function noteMeta(r,d){ if(!d||typeof d!=='object') return; META[r.name]={vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),at:Date.now()}; metaDirty=true; if(!metaT) metaT=setTimeout(saveMeta,45000); }
+function noteMeta(r,d){ if(!d||typeof d!=='object') return; const own=(META[r.name]&&META[r.name].own)||r.owner||null; META[r.name]={own,vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),at:Date.now()}; metaDirty=true; if(!metaT) metaT=setTimeout(saveMeta,45000); }
 async function saveMeta(){ metaT=null; if(!metaDirty) return; metaDirty=false; try{ await kvSet('vila:rooms',JSON.stringify(META)); }catch(e){ metaDirty=true; } }
 const roomCount=()=>new Set([...rooms.keys(),...Object.keys(META)]).size;
 const accId=nick=>'a'+crypto.createHash('sha1').update(nick.toLowerCase()).digest('hex').slice(0,12);
 function charOf(r,c){ const st=r.docs.get('world/state'); const e=st&&Array.isArray(st.ents)?st.ents.find(x=>x.id===c):null; return e?{nome:e.name,prof:e.prof}:null; }
-function listaSalas(){ const names=new Set([...Object.keys(META),...rooms.keys()]); const out=[];
+function isOwner(n,acc,kh){ const o=(META[n]&&META[n].own)||(rooms.get(n)&&rooms.get(n).owner); if(!o) return false; return !!((acc&&o.acc===acc)||(kh&&o.kh===kh)); }
+const khOf=k=>{ k=String(k||'').slice(0,80); return k.length>=16?crypto.createHash('sha256').update('own:'+k).digest('hex').slice(0,32):null; };
+function listaSalas(acc,kh){ const names=new Set([...Object.keys(META),...rooms.keys()]); const out=[];
   names.forEach(n=>{ const r=rooms.get(n), m=META[n]||{}; const on=[]; if(r) r.peers.forEach(pe=>{ if(pe.nick){ const ch=charOf(r,pe.presence&&pe.presence.c); on.push({nick:pe.nick,pers:ch?ch.nome:null,prof:ch?ch.prof:null}); } });
-    out.push({sala:n,vila:m.vn||null,dia:m.dia||0,era:m.era||0,pop:m.pop||0,joy:m.joy||0,online:r?r.peers.size:0,jogadores:on,em:m.at||0}); });
+    out.push({meu:isOwner(n,acc,kh)||undefined,sala:n,vila:m.vn||null,dia:m.dia||0,era:m.era||0,pop:m.pop||0,joy:m.joy||0,online:r?r.peers.size:0,jogadores:on,em:m.at||0}); });
   out.sort((a,b)=>b.online-a.online||b.em-a.em); return out; }
 // ---- vilas amigas por convite e caravanas entre salas (Parte 102) ----
 const LINKS={pares:[],conv:[]}; let linksT=null; const CAR_MIN_MS=+process.env.CAR_MIN_MS||300000, CAR_LAST=new Map();
@@ -119,6 +121,12 @@ async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; await lin
     lkSend(pe.ws,{k:'carok',to,vila:vnOf(to),bens}); lkBroadcast(to,{k:'avisa'}); return; }
   if(d.k==='pega'){ const L=await readDoc(r,'mail/caravanas'); if(Array.isArray(L)&&L.length){ writeDoc(r,'mail/caravanas',[]); lkSend(pe.ws,{k:'chegou',lista:L}); } return; }
 }
+async function deleteRoom(n){ const r=rooms.get(n);
+  if(r){ if(r.timer){ clearTimeout(r.timer); r.timer=null; } if(r.rtimer){ clearTimeout(r.rtimer); r.rtimer=null; } r.dirty.clear(); r.rdirty.clear(); r.deleted=true; for(const [,pe] of r.peers){ try{ pe.ws.close(4040,'vila excluida'); }catch(e){} } rooms.delete(n); }
+  try{ for(const f of fs.readdirSync(DATA)){ if(f.startsWith(n+'__')&&f[n.length+2]!=='_'){ try{ fs.unlinkSync(path.join(DATA,f)); }catch(e){} } } }catch(e){}
+  if(REMOTE){ try{ let cur='0', keys=[]; for(let i=0;i<50;i++){ const rs=await rcmd(['SCAN',cur,'MATCH','vila:'+n+':*','COUNT','200']); cur=String(rs[0]); keys=keys.concat(rs[1]||[]); if(cur==='0') break; } for(let i=0;i<keys.length;i+=50) await rcmd(['DEL',...keys.slice(i,i+50)]); }catch(e){ console.error('excluir remoto falhou',e.message); } }
+  delete META[n]; metaDirty=true; await saveMeta();
+  LINKS.pares=LINKS.pares.filter(p=>p[0]!==n&&p[1]!==n); LINKS.conv=LINKS.conv.filter(c=>c.de!==n&&c.para!==n); saveLinks(); }
 function sendTo(ws,o){ if(ws.readyState===1){ try{ ws.send(JSON.stringify(o)); }catch(e){} } }
 const STAT={out:0,inn:0,msgs:0};
 function bcast(r,o,except){ const s=JSON.stringify(o); r.peers.forEach((pe,id)=>{ if(id!==except&&pe.ws.readyState===1){ STAT.out+=s.length; try{ pe.ws.send(s); }catch(e){} } }); }
@@ -131,10 +139,16 @@ function readBody(req){ return new Promise((ok,no)=>{ let b=''; req.on('data',d=
 async function api(req,res,u){
   await accReady;
   if(u==='/api/noticias'&&req.method==='GET'){ const ex=String(new URL(req.url,'http://x').searchParams.get('exceto')||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32); return jsonRes(res,200,{noticias:noticias(ex)}); }
-  if(u==='/api/salas'&&req.method==='GET') return jsonRes(res,200,{salas:listaSalas(),max:MAX_ROOMS,limite:MAX_PEERS,visitante:ALLOW_GUESTS});
+  if(u==='/api/salas'&&req.method==='GET'){ const q=new URL(req.url,'http://x').searchParams, nk=q.get('tok')?ACC.verify(q.get('tok')):null; return jsonRes(res,200,{salas:listaSalas(nk?accId(nk):null,khOf(q.get('own'))),max:MAX_ROOMS,limite:MAX_PEERS,visitante:ALLOW_GUESTS}); }
   if(u==='/api/eu'&&req.method==='GET'){ const tok=new URL(req.url,'http://x').searchParams.get('tok'); const nick=ACC.verify(tok); return nick&&await ACC.exists(nick)?jsonRes(res,200,{nick}):jsonRes(res,401,{err:'Sessão inválida.'}); }
   if((u==='/api/registrar'||u==='/api/entrar')&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
     const r=u==='/api/registrar'?await ACC.register(b.nick,b.senha,clientIp(req)):await ACC.login(b.nick,b.senha,clientIp(req)); return r.err?jsonRes(res,r.code||400,{err:r.err}):jsonRes(res,200,{nick:r.nick,tok:r.tok}); }
+  if(u==='/api/sala/excluir'&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
+    const n=slug(b.sala), nk=b.tok?ACC.verify(b.tok):null, acc=nk?accId(nk):null, kh=khOf(b.own), adm=adminOk(req);
+    if(!(n in META)&&!rooms.has(n)) return jsonRes(res,404,{err:'Essa vila não existe mais.'});
+    if(!adm&&!isOwner(n,acc,kh)) return jsonRes(res,403,{err:'Só quem criou a vila pode excluir.'});
+    if(String(b.confirma||'')!==n) return jsonRes(res,400,{err:'Confirme digitando o nome da sala.'});
+    await deleteRoom(n); return jsonRes(res,200,{ok:true}); }
   if(u.startsWith('/api/admin/')){ if(!adminOk(req)) return jsonRes(res,403,{err:'Proibido.'}); if(u==='/api/admin/saude'&&req.method==='GET') return jsonRes(res,200,statusInfo(true)); if(!REMOTE) return jsonRes(res,501,{err:'Sem armazenamento remoto.'});
     if(u==='/api/admin/backups'&&req.method==='GET'){ const out={}; for(const n of new Set([...rooms.keys(),...Object.keys(META)])){ const r=getRoom(n); if(!r) continue; try{ out[n]=(await bakIndex(r)).map(e=>({dia:e.d,docs:e.ps.length,em:e.at})); }catch(e){ out[n]='erro'; } } return jsonRes(res,200,{backups:out}); }
     if(u==='/api/admin/backup'&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); } const r=rooms.get(b.sala); if(!r||!r.docs.get('world/state')) return jsonRes(res,404,{err:'Sala não carregada.'}); await bakSave(r,'manual-'+Date.now()); return jsonRes(res,200,{ok:true}); }
@@ -197,6 +211,7 @@ async function onConn(ws,req,early,col){
   if(tok){ nick=ACC.verify(tok); if(!nick||!(await ACC.exists(nick))){ ws.close(4002,'sessao invalida'); return; } id=accId(nick); link=await ACC.getLink(nick,name); }
   else if(!ALLOW_GUESTS){ ws.close(4003,'login necessario'); return; }
   const r=getRoom(name); if(!r||!id){ ws.close(1008,'sala indisponivel'); return; }
+  if(!r.owner&&!(META[name]&&META[name].own)){ const kh=khOf(q.get('own')); if(nick||kh){ r.owner={acc:nick?accId(nick):null,kh}; if(META[name]){ META[name].own=r.owner; metaDirty=true; saveMeta().catch(()=>{}); } } }
   if(ws.readyState!==1) return;
   if(r.peers.size>=MAX_PEERS&&!r.peers.has(id)){ HEALTH.full++; ws.close(1013,'sala cheia'); return; }
   const old=r.peers.get(id); if(old){ try{ old.ws.close(nick?4001:1000,'outra sessao'); setTimeout(()=>{ try{ old.ws.terminate(); }catch(e){} },300); }catch(e){} r.peers.delete(id); bcast(r,{t:'leave',peer:id}); }
