@@ -78,7 +78,7 @@ const accReady=(async()=>{ SECRET=process.env.SESSION_SECRET||await kvGet('vila:
   ACC=createAccounts({kvGet,kvSet,secret:SECRET}); try{ const t=await kvGet('vila:rooms'); if(t) Object.assign(META,JSON.parse(t)); }catch(e){} })();
 const META={}; let metaDirty=false, metaT=null;
 // notícias de outras vilas (Parte 101): os marcos mais recentes de cada sala, só texto limpo
-const cleanNews=t=>String(t==null?'':t).replace(/<[^>]*>/g,'').replace(/(https?:\/\/|www\.)\S+/gi,'[link]').replace(/\s+/g,' ').trim().slice(0,140);
+const cleanNews=t=>typeof t!=='string'||t==='true'?'':String(t==null?'':t).replace(/<[^>]*>/g,'').replace(/(https?:\/\/|www\.)\S+/gi,'[link]').replace(/\s+/g,' ').trim().slice(0,140);
 function newsOf(d){ const M=Array.isArray(d.marcos)?d.marcos:[]; return M.slice(-4).map(m=>({d:Math.max(0,(m&&m.d)|0),t:cleanNews(m&&m.txt)})).filter(x=>x.t); }
 function noticias(exceto){ return Object.entries(META).filter(([n,m])=>n!==exceto&&m&&Array.isArray(m.nw)&&m.nw.length).map(([n,m])=>({sala:n,vila:m.vn||n,dia:m.dia||0,era:m.era||0,pop:m.pop||0,itens:m.nw.slice(-4),em:m.at||0})).sort((a,b)=>b.em-a.em).slice(0,12); }
 function noteMeta(r,d){ if(!d||typeof d!=='object') return; const own=(META[r.name]&&META[r.name].own)||r.owner||null; META[r.name]={own,vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),go:Math.max(0,Math.min(999,d.goH131n|0)),at:Date.now()}; metaDirty=true; if(!metaT) metaT=setTimeout(saveMeta,45000); }

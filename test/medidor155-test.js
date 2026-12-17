@@ -1,0 +1,10 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const errs=[];const o={};
+const p=await (await b.newContext({viewport:{width:1100,height:760}})).newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{localStorage.setItem('vila-viva-tut','1');localStorage.setItem('vila-tips144','{"dt":1,"obra":1,"oficina":1,"troca":1,"cais":1,"noite":1}');}); await p.goto('file://'+(process.env.HTML||require('path').resolve(__dirname,'../public/vila-viva.html'))); await sleep(1500); await p.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(1000);
+o.r=await p.evaluate(()=>{ const u=window.__vila.u155; return [u.r155(0.488541),u.r155(1.26),u.r155(1.74),u.r155(2.3),u.fmt155(1.5),u.fmt155(2)]; });
+o.hit=await p.evaluate(()=>{ const v=window.__vila,S=v.S,me=S.ents.find(e=>e.id===S.ctrl); me.hp=undefined; v.applyHit(0.488541); return me.hp; });
+o.float=await p.evaluate(()=>window.__vila.u155.ft('-0.488541 e 2.71',1,1));
+await p.click('#cfgBtn'); await sleep(300); o.btn=await p.evaluate(()=>!!document.querySelector('[data-pf155]')); await p.click('[data-pf155]'); await sleep(6000);
+await p.evaluate(()=>window.__vila.u155.pf155End()); await sleep(300); o.res=await p.evaluate(()=>window.__vila.u155.res()); await p.screenshot({path:'/tmp/s155.png'});
+console.log(JSON.stringify(o,null,1),'ERROS',JSON.stringify(errs)); await b.close(); })();
