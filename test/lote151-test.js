@@ -1,0 +1,24 @@
+const {chromium,devices}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const errs=[];const o={};
+const p=await (await b.newContext(process.env.MOB?{...devices['iPhone 13']}:{viewport:{width:1100,height:800}})).newPage(); p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{localStorage.setItem('vila-viva-tut','1');localStorage.setItem('vila-tips144','{"dt":1,"obra":1,"oficina":1,"troca":1,"cais":1,"noite":1}');});
+await p.goto('file://'+require('path').resolve(__dirname,'../public/vila-viva.html')+''); await sleep(1500); await p.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(1500);
+o.fam=await p.evaluate(()=>{ const v=window.__vila,S=v.S,me=S.ents.find(e=>e.id===S.ctrl); const npc=S.ents.filter(e=>e.id!==me.id);
+  const [mae,pai,par,k1,k2]=npc; me.par=[mae.id,pai.id]; me.partner=par.id; me.wed=1; par.partner=me.id; k1.par=[me.id,par.id]; k2.par=[me.id,par.id]; k1.age=20; k2.age=12;
+  S.graves=S.graves||[]; S.graves.push({n:'Vovó Rosa',f:1,a:80,d:S.day,c:'velhice',x:1,y:1,id:9901,p:[],pt:0},{n:'Vovô Zé',f:0,a:84,d:S.day-10,c:'velhice',x:1,y:2,id:9902,p:[],pt:9901}); mae.par=[9901,9902];
+  const neto=npc[5]; neto.par=[k1.id,9903]; neto.age=1; return [mae.name,pai.name,par.name,k1.name,k2.name,neto.name]; });
+await p.evaluate(()=>window.__vila.openSheet('perso','familia')); await sleep(600); await p.evaluate(()=>{ const t=document.querySelector('.tree151w'); if(t) t.scrollIntoView(); }); await sleep(200); await p.screenshot({path:'/tmp/s151tree.png'});
+o.nodes=await p.evaluate(()=>[...document.querySelectorAll('.tree151 .tn151')].map(t=>t.textContent));
+await p.keyboard.press('Escape');
+o.falas=await p.evaluate(()=>{ const v=window.__vila,S=v.S; const out=new Set(); const mae=S.ents.find(e=>e.par&&e.par.includes(9901)); for(let i=0;i<60;i++){ const e=i<20?mae:S.ents[2+(i%8)]; const l=v.u151.live151(e); if(l) out.add(l); } return [...out].slice(0,12); });
+o.why=await p.evaluate(()=>{ const v=window.__vila,S=v.S,me=S.ents.find(e=>e.id===S.ctrl); const par=S.ents.find(e=>e.id===me.partner); const s=new Set(); for(let i=0;i<20;i++) s.add(v.u151.why151(par,'frutas')); return [...s]; });
+// festa
+await p.evaluate(()=>{ const S=window.__vila.S; S.fest={k:'arraial',n:'Arraial de Verão',day:S.day,need:{},got:{},st:'on'}; S.party={until:S.t+30/24,kind:'festival'}; }); await sleep(2500);
+o.pill=await p.evaluate(()=>{ const e=document.getElementById('fest151'); return e&&e.textContent; });
+await p.click('#fest151'); await sleep(300); await p.screenshot({path:'/tmp/s151fest.png'}); await p.click('#fest151p [data-x151]');
+const tel=(x,y)=>p.evaluate(([x,y])=>{ const S=window.__vila.S,me=S.ents.find(e=>e.id===S.ctrl); me.x=x; me.y=y; me.fx=x; me.fy=y; me.path=[]; },[x,y]);
+const f=await p.evaluate(()=>{ const b=Object.values(window.__vila.S.blds).find(b=>b.type==='fogueira'); return [b.x,b.y]; }); await tel(f[0]+1,f[1]+3);
+await p.evaluate(()=>{ const S=window.__vila.S,me=S.ents.find(e=>e.id===S.ctrl); let k=0; S.ents.forEach(e=>{ if(e.id!==me.id&&e.age>=14&&k<3){ e.x=me.x+(k-1); e.y=me.y+1; e.fx=e.x; e.fy=e.y; e.path=[]; e.state='idle'; e.timer=99; k++; } }); });
+await sleep(4000); const sp=await p.evaluate(()=>window.__vila.u151.spots()); for(const q of sp){ await tel(q[0],q[1]); await sleep(1300); } await tel(f[0]+1,f[1]+3); await sleep(27000);
+o.fst=await p.evaluate(()=>{ const F=window.__vila.u151.fest151Load(); const S=window.__vila.S,me=S.ents.find(e=>e.id===S.ctrl); return [F.done,F.d,F.t.length,F.b.length,me.bag.moedas,me.dc137]; });
+console.log(JSON.stringify(o,null,1),'ERROS',JSON.stringify(errs)); await b.close(); })();
