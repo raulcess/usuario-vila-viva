@@ -8,4 +8,4 @@ const {chromium}=require('playwright'); const {spawn}=require('child_process'); 
  await G.evaluate(()=>window.__vila.born({name:'Beto',sn:'Lima',fem:false,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(3000);
  const g=await G.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); p.bag.moedas=0; const T=V.e127.dt127Get(); T.ks.forEach(x=>V.e127.cnt(x.k,x.n)); return {role:String(V.role),id:S.ctrl,m:p.bag.moedas,all:T.all}; }); await sleep(4000);
  const h=await H.evaluate(id=>{ const S=window.__vila.S,e=S.ents.find(o=>o.id===id); return {m:e&&e.bag.moedas}; },g.id);
- console.log(JSON.stringify({g,h}),errs); const ok=g.role==='guest'&&g.m===50&&g.all&&h.m===50&&!errs.length; console.log(ok?'OK tarefas-mmo':'FALHOU tarefas-mmo'); await b.close(); srv.kill(); process.exit(0); })();
+ console.log(JSON.stringify({g,h}),errs); const ok=g.role==='guest'&&g.m===33&&g.all&&h.m===33&&!errs.length; console.log(ok?'OK tarefas-mmo':'FALHOU tarefas-mmo'); await b.close(); srv.kill(); process.exit(0); })();

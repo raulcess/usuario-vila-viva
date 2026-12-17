@@ -11,5 +11,5 @@ const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeou
   const d0=S.day; S.day=14; const fe=E.feira127(), pr=V.e126.price126({sold:{d:14}},'trigo'); S.day=15; const nf=E.feira127(), pr2=V.e126.price126({sold:{d:15}},'trigo'); S.day=d0;
   return {ks,same,one,m0,m1,m2,all,shown,fe,nf,pr,pr2}; });
  console.log(JSON.stringify(r),errs);
- const ok=r.ks.length===3&&new Set(r.ks).size===3&&r.same&&r.one&&r.m1-r.m0===10&&r.m2-r.m0===50&&r.all&&r.shown&&r.fe&&!r.nf&&r.pr>r.pr2&&!errs.length;
+ const ok=r.ks.length===3&&new Set(r.ks).size===3&&r.same&&r.one&&r.m1-r.m0===6&&r.m2-r.m0===33&&r.all&&r.shown&&r.fe&&!r.nf&&r.pr>r.pr2&&!errs.length;
  console.log(ok?'OK tarefas':'FALHOU tarefas'); await b.close(); })();

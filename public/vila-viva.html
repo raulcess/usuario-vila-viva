@@ -2442,7 +2442,7 @@ function doAction(){ if(document.getElementById('ask134')||performance.now()<ASK
       if(o===O.OAK) firstTime(p,'carvalho'); else if(o===O.GOLD) firstTime(p,'ouro'); else if(o===O.CRYSTAL) firstTime(p,'cristal'); else if(o===O.MITHRIL) firstTime(p,'mithril'); else if(o===O.HIVE) firstTime(p,'mel'); else if(o===O.MARBLE) firstTime(p,'marmore');
       if((o===O.ORE||o===O.GOLD)&&Math.random()<.04+bonus(p,'luck')*.03+lvlOf(p,'mineiro')*.002){ p.bag.gema++; floatText('Uma gema!',t.x,t.y-.6); toast('Você achou uma gema brilhante!'); firstTime(p,'gema'); } } }
   else if(t.kind==='hunt'){ huntHit59(p,t); }
-  else if(t.kind==='chest'){ sfx('chest'); cnt('baus'); S.obj[idx(t.x,t.y)]=O.NONE; redrawArea(t.x,t.y,t.x,t.y); try{ rare137Give(p,inIsle132(t.x,t.y)?1:.14,'baú'); }catch(e){} const loot=openChest(p); floatText('Baú aberto!',t.x,t.y); addLog(`${p.name} encontrou um baú antigo: ${loot}.`); toast(`Baú: ${loot}`); firstTime(p,'bau'); }
+  else if(t.kind==='chest'){ sfx('chest'); cnt('baus'); S.obj[idx(t.x,t.y)]=O.NONE; redrawArea(t.x,t.y,t.x,t.y); try{ rare137Give(p,inIsle132(t.x,t.y)?1:.10,'baú'); }catch(e){} const loot=openChest(p); floatText('Baú aberto!',t.x,t.y); addLog(`${p.name} encontrou um baú antigo: ${loot}.`); toast(`Baú: ${loot}`); firstTime(p,'bau'); }
   else if(t.kind==='build'){ sfx('hammer',t.x,t.y); burst63(t.x,t.y,['#d9c9a0','#a8743c','#fff'],3,2.4,{up:1}); cnt('obra'); workBld(t.b,1+lvlOf(p,'construtor')*.04); gainXP(p,'construtor',1); p.fame+=.2; floatText(t.b.done?'Pronto!':`${Math.floor(t.b.prog)}/${t.b.need}`,t.x,t.y); if(t.b.done) firstTime(p,'obra'); }
   else if(t.kind==='wildp'){ wildHarvest(p,t); }
   else if(t.kind==='remove'){ S.obj[idx(t.x,t.y)]=O.NONE; p.bag.madeira+=1; redrawArea(t.x,t.y,t.x,t.y); }
@@ -3186,7 +3186,8 @@ const FACES=[[0,-1],[1,0],[0,1],[-1,0]];
 const faceIdx=f=>{ const k=FACES.findIndex(d=>f&&d[0]===f[0]&&d[1]===f[1]); return k<0?2:k; };
 function newId(){ return role==='guest'?1e6+Math.floor(Math.random()*1e9):S.nextId++; }
 function newBid(){ return role==='guest'?1e6+Math.floor(Math.random()*1e9):S.nextB++; }
-function entRec(e){ const r={id:e.id}; PFIELDS.forEach(k=>{ if(e[k]!==undefined) r[k]=e[k]; }); return r; }
+function entRec(e){ const r={id:e.id}; PFIELDS.forEach(k=>{ if(e[k]!==undefined) r[k]=e[k]; }); if(r.bag&&typeof r.bag==='object'){ const b={}; for(const k in r.bag) if(r.bag[k]) b[k]=r.bag[k]; r.bag=b; } return r; }
+function recDiff142(r,F){ const out={id:r.id}; let n=0; for(const k in r){ if(k==='id') continue; const j=J(r[k]); if(F[k]!==j){ F[k]=j; out[k]=r[k]; n++; } } for(const k in F) if(!(k in r)){ delete F[k]; } return n?out:null; }
 function metaRec(){ const m={}; META.forEach(k=>m[k]=S[k]??null); return m; }
 const J=JSON.stringify;
 function resetShadow(){
@@ -3204,7 +3205,7 @@ function packSend(topic,key,items,extra){ // empacota listas abaixo de 3,5 KB po
 // ---------- diferenças ----------
 function tileDiffs(){ const out=[]; for(let i=0;i<N;i++){ if(S.obj[i]!==sh.o[i]||S.amt[i]!==sh.a[i]||S.ground[i]!==sh.g[i]){ out.push([i,S.ground[i],S.obj[i],S.amt[i]]); sh.g[i]=S.ground[i]; sh.o[i]=S.obj[i]; sh.a[i]=S.amt[i]; } } return out; }
 function bldDiffs(){ const ch=[]; for(const b of blds()){ const j=J(b); if(sh.blds.get(b.id)!==j){ sh.blds.set(b.id,j); ch.push(b); } } return ch; }
-function entDiffs(){ const ch=[], rm=[], seen=new Set(); for(const e of S.ents){ seen.add(e.id); const r=entRec(e), j=J(r); if(sh.ents.get(e.id)!==j){ sh.ents.set(e.id,j); ch.push(r); } } for(const id of [...sh.ents.keys()]) if(!seen.has(id)){ sh.ents.delete(id); rm.push(id); } return {ch,rm}; }
+function entDiffs(){ const ch=[], rm=[], seen=new Set(); if(!sh.entF||(sh.entN=(sh.entN|0)+1)>=15){ sh.entN=0; sh.entF=new Map(); } for(const e of S.ents){ seen.add(e.id); const r=entRec(e); sh.ents.set(e.id,1); let F=sh.entF.get(e.id); if(!F){ F={}; sh.entF.set(e.id,F); recDiff142(r,F); ch.push(r); continue; } const d=recDiff142(r,F); if(d) ch.push(d); } for(const id of [...sh.ents.keys()]) if(!seen.has(id)){ sh.ents.delete(id); if(sh.entF) sh.entF.delete(id); rm.push(id); } return {ch,rm}; }
 // ---------- aplicar o que chega ----------
 const clampB=v=>Math.max(0,Math.min(255,v|0));
 function applyTiles(list,keepShadow){
@@ -3247,12 +3248,12 @@ function cleanRec(r){ if(!r||typeof r.id!=='number') return null; r=Object.assig
   if(r.parN!=null) r.parN=String(r.parN).slice(0,60); if(r.wed!=null) r.wed=Math.max(0,+r.wed||0); if(r.dateDay!=null) r.dateDay=+r.dateDay||0;
   return r; }
 function applyEnt(raw,keepShadow,fromGuest){
-  const r=cleanRec(raw); if(!r) return; let e=S.ents.find(o=>o.id===r.id);
+  const r=cleanRec(raw); if(!r) return; let e=S.ents.find(o=>o.id===r.id); if(!e&&!r.prof) return; if(r.bag&&typeof r.bag==='object') fixBag(r.bag);
   const mine=e&&e.id===S.ctrl&&!auto&&!lobby;
   if(!e){ if(r.x==null){ r.x=S.center.x; r.y=S.center.y+2; } e=mkEntFromRec(r); S.ents.push(e); }
   else { const keys=fromGuest?OWN:mine?PFIELDS.filter(k=>!OWN.includes(k)):PFIELDS; keys.forEach(k=>{ if(k in r) e[k]=r[k]; }); }
   if(fromGuest&&r.x!=null&&walk(r.x|0,r.y|0)&&!remoteCtrl.has(e.id)){ e.x=r.x|0; e.y=r.y|0; e.fx=e.x; e.fy=e.y; }
-  if(keepShadow) sh.ents.set(e.id,J(entRec(e)));
+  if(keepShadow){ sh.ents.set(e.id,1); if(sh.entF){ const F=sh.entF.get(e.id)||{}; recDiff142(entRec(e),F); sh.entF.set(e.id,F); } }
 }
 function setPos(e,x,y,sp){ if(e.x===x&&e.y===y) return; const [cx,cy]=entPos(e); if(Math.abs(cx-x)+Math.abs(cy-y)>2.5){ e.fx=x; e.fy=y; e.moveP=1; } else { e.fx=cx; e.fy=cy; e.moveP=0; e.speed=sp||.3; } e.x=x; e.y=y; }
 // ---------- host ----------
@@ -3261,16 +3262,20 @@ function hostTick(dt){
   stT-=dt; if(stT<=0){ stT=.25; sendSt(); }
   dtT-=dt; if(dtT<=0){ dtT=1; const bch=bldDiffs(); if(bch.length) packSend('bd','bs',bch); const gone=[...sh.blds.keys()].filter(id=>!S.blds[id]); if(gone.length){ gone.forEach(id=>sh.blds.delete(id)); netEmit('bd',{rm:gone}); } retryPend(true);
     const tl=tileDiffs(); const sj=J(S.stock), mj=J(metaRec()); const ex={};
-    if(sj!==sh.stockJ){ sh.stockJ=sj; ex.s=S.stock; } if(mj!==sh.meta){ sh.meta=mj; ex.m=metaRec(); } const fj=J(S.fam129||{}); if(fj!==sh.famJ){ sh.famJ=fj; ex.f=S.fam129||{}; } if((S.decV|0)!==(sh.decV|0)){ sh.decV=S.decV|0; ex.dc=S.dec136||{}; }
+    if(sj!==sh.stockJ){ sh.stockJ=sj; ex.s=S.stock; } if((sh.metaN=(sh.metaN|0)+1)>=15||needT>0){ sh.metaN=0; sh.metaK={}; sh.meta=''; } if(mj!==sh.meta){ sh.meta=mj; const mk=sh.metaK||(sh.metaK={}), dm={}; let nk=0; META.forEach(k=>{ const v=J(S[k]??null); if(mk[k]!==v){ mk[k]=v; dm[k]=S[k]??null; nk++; } }); if(nk) ex.m=dm; } const fj=J(S.fam129||{}); if(fj!==sh.famJ){ sh.famJ=fj; ex.f=S.fam129||{}; } if((S.decV|0)!==(sh.decV|0)){ sh.decV=S.decV|0; ex.dc=S.dec136||{}; }
     if(tl.length) packSend('dt','ti',tl,ex); else if(ex.s||ex.m||ex.f||ex.dc) netEmit('dt',ex); }
   enT-=dt; if(enT<=0){ enT=2; const d=entDiffs(); if(d.ch.length) packSend('en','ch',d.ch); if(d.rm.length) netEmit('en',{rm:d.rm}); }
-  saveT-=dt; if(saveT<=0){ saveT=ownSrv64()?15:30; saveWorldDb(false); }
+  saveT-=dt; if(saveT<=0){ saveT=ownSrv64()?20:30; saveWorldDb(false); }
   if(needT>0){ needT-=dt; if(needT<=0){ needT=-1; const to=[...needTo]; needTo.clear(); saveWorldDb(true).then(rev=>{ if(rev) netEmit('snap',{rev,to}); }); } }
 }
 function sendSt(){
   const e=[]; for(const o of S.ents){ if(remoteCtrl.has(o.id)||(o.id===S.ctrl&&!auto)) continue; e.push([o.id,o.x,o.y,o.state==='sleep'?1:o.state==='work'?2:0,o.swing>0?1:0,faceIdx(o.face),o.carry&&o.carry.n>0?RES.indexOf(o.carry.type)+1:0]); }
   const a=S.animals.map(o=>[o.id,o.x,o.y,GAME[o.kind]?200+GAMEK.indexOf(o.kind):MON[o.kind]?(o.v?varK(o):monK(o)):o.kind==='ovelha'?4:o.kind==='lobo'?(o.alpha?3:2):o.kind==='alce'?1:0,o.hp]);
-  const msg={t:S.t,e,a}; if(hitQ.length){ msg.hit=hitQ; hitQ=[]; } if(J(msg).length<3800) netEmit('st',msg); else { packSend('st','e',e,{t:S.t}); netEmit('st',{t:S.t,a:a.slice(0,120)}); }
+  const full=((sh.stN=(sh.stN|0)+1)%12===1)||!sh.stE; if(full){ sh.stE=new Map(); sh.stA=new Map(); }
+  const e2=[], a2=[], rm=[]; for(const r of e){ const j=r.join(','); if(full||sh.stE.get(r[0])!==j){ sh.stE.set(r[0],j); e2.push(r); } }
+  const live=new Set(); for(const r of a){ live.add(r[0]); const j=r.join(','); if(full||sh.stA.get(r[0])!==j){ sh.stA.set(r[0],j); a2.push(r); } }
+  if(!full) for(const id of [...sh.stA.keys()]) if(!live.has(id)){ sh.stA.delete(id); rm.push(id); }
+  const msg=full?{t:S.t,e,a}:{t:S.t,e:e2,a:a2,d:1}; if(rm.length) msg.rm=rm; if(hitQ.length){ msg.hit=hitQ; hitQ=[]; } if(J(msg).length<3800) netEmit('st',msg); else { packSend('st','e',e,{t:S.t}); netEmit('st',{t:S.t,a:a.slice(0,120)}); }
 }
 function onGuestDiff(m){ const d=m.data||{};
   if(Array.isArray(d.b)) d.b.forEach(b=>applyBld(b,false));
@@ -3300,7 +3305,7 @@ function guestTick(dt){
   gdT-=dt; if(gdT>0) return; gdT=.5;
   const d={}; const bch=bldDiffs(); if(bch.length) d.b=bch; const tl=tileDiffs(); if(tl.length) d.ti=tl;
   const sd={}; let any=0; for(const k in S.stock){ const v=S.stock[k]-(sh.stock[k]||0); if(v){ sd[k]=v; any=1; sh.stock[k]=S.stock[k]; } } if(any) d.s=sd;
-  const p=me(); if(p&&!auto&&!lobby){ const r=entRec(p); r.x=p.x; r.y=p.y; const j=J(r); if(j!==sh.me){ sh.me=j; d.me=r; } }
+  const p=me(); if(p&&!auto&&!lobby){ const r=entRec(p); r.x=p.x; r.y=p.y; if(!sh.meF||sh.meId!==p.id||(sh.meN=(sh.meN|0)+1)>=60){ sh.meF={}; sh.meId=p.id; sh.meN=0; } const dm=recDiff142(r,sh.meF); if(dm) d.me=dm; }
   const k=[], h=[], here=new Set(); for(const a of S.animals){ here.add(a.id); if(sh.ani.has(a.id)&&a.hp<sh.ani.get(a.id)){ h.push([a.id,a.hp]); sh.ani.set(a.id,a.hp); } }
   for(const id of [...sh.ani.keys()]) if(!here.has(id)){ sh.ani.delete(id); k.push(id); recentKills.set(id,performance.now()); } if(k.length) d.k=k; if(h.length) d.h=h;
   const sc=GSCAL.map(x=>S[x]??null), scj=J(sc); if(scj!==sh.scal){ const old=JSON.parse(sh.scal); sh.scal=scj; d.v={}; GSCAL.forEach((x,i)=>{ if(J(old[i])!==J(sc[i])) d.v[x]=sc[i]; }); }
@@ -3318,7 +3323,8 @@ function onSt(m){ if(role!=='guest'||m.peer!==NET.hostPeer) return; const d=m.da
     for(const r of d.a){ const [id,x,y,k,hp]=r; seen.add(id); if(recentKills.has(id)&&now-recentKills.get(id)<3000) continue;
       let a=S.animals.find(o=>o.id===id); if(!a){ a=mkAnimal(k>=1000?(MONK[Math.floor((k-1000)/20)-5]||'slime'):k>=200?(GAMEK[k-200]||'lebre'):k>=5?MONK[(k%50)-5]||'slime':k===4?'ovelha':k>=2?'lobo':k===1?'alce':'cervo',x|0,y|0); a.id=id; if(k>=1000){ const L=VAR[a.kind], vi=(k-1000)%20-1; if(L&&L[vi]) a.v=L[vi][0]; } if(k===3) a.alpha=true; if(k>=50&&k<100) a.boss=true; if(k>=100&&k<200) a.mini=true; a.hp=hp; S.animals.push(a); }
       setPos(a,x|0,y|0,.45); if(a.kind==='ovelha'){ if(!(a.shornT>performance.now())) a.hp=hp; } else if(hp<a.hp) a.hp=hp; sh.ani.set(id,hp); }
-    for(let i=S.animals.length-1;i>=0;i--){ const a=S.animals[i]; if(!seen.has(a.id)){ S.animals.splice(i,1); sh.ani.delete(a.id); } } }
+    if(!d.d) for(let i=S.animals.length-1;i>=0;i--){ const a=S.animals[i]; if(!seen.has(a.id)){ S.animals.splice(i,1); sh.ani.delete(a.id); } } }
+  if(Array.isArray(d.rm)) for(const id of d.rm){ const i=S.animals.findIndex(o=>o.id===id); if(i>=0){ S.animals.splice(i,1); sh.ani.delete(id); } }
 }
 function onDt(m){ if(role!=='guest'||m.peer!==NET.hostPeer) return; const d=m.data||{};
   if(d.s){ for(const k in S.stock) if(k in d.s){ const pend=S.stock[k]-(sh.stock[k]||0), hv=Math.max(0,+d.s[k]||0); S.stock[k]=Math.max(0,hv+pend); sh.stock[k]=hv; } }
@@ -4396,14 +4402,14 @@ function dgAction(p){ const D=DG, t=dgTarget(p); if(!t) return; p.swing=.25;
     t.o.h=(t.o.h==null?hitsFor(p,o):t.o.h)-1; if(t.o.h>0){ floatText('·'.repeat(Math.min(5,t.o.h)),t.x,t.y-.2); return; }
     const sk=NODE_SKILL[o], r={type:NODE_RES[o],n:2+Math.floor(lvlOf(p,sk)/8)+bonus(p,'stone')}; talentLoot(p,o,r); const L={[r.type]:r.n,...(r.extra||{})}; if(Math.random()<.05+bonus(p,'luck')*.02) L.gema=(L.gema||0)+1;
     floatText(dgGive(p,L).slice(0,2).join(' '),t.x,t.y); D.obj.delete(dgI(t.x,t.y)); gainXP(p,sk,5); cntNode(o); if(o===O.MITHRIL) firstTime(p,'mithril'); updateHUD(); return; }
-  if(t.k==='chest'){ const tt=D.ci.t; try{ rare137Give(p,.08+tt*.05,'caverna'); }catch(e){} if(Math.random()<.18+tt*.06){ const k=seedPick(tt>=3&&Math.random()<.5?3:2); giveSeed(p,k,1); setTimeout(()=>toast(`Você achou semente de ${CROPS[k].n.toLowerCase()}!`),700); } const L={moedas:1+tt*2+((Math.random()*4)|0)}; const ores=DG_ORES[tt]; const ro=NODE_RES[pick(ores)]; L[ro]=(L[ro]||0)+2+tt; if(Math.random()<.25+tt*.08) L.gema=1+(tt>=3?1:0); if(Math.random()<.3) L.remedio=1;
+  if(t.k==='chest'){ const tt=D.ci.t; try{ rare137Give(p,.06+tt*.04,'caverna'); }catch(e){} if(Math.random()<.18+tt*.06){ const k=seedPick(tt>=3&&Math.random()<.5?3:2); giveSeed(p,k,1); setTimeout(()=>toast(`Você achou semente de ${CROPS[k].n.toLowerCase()}!`),700); } const L={moedas:1+tt*2+((Math.random()*4)|0)}; const ores=DG_ORES[tt]; const ro=NODE_RES[pick(ores)]; L[ro]=(L[ro]||0)+2+tt; if(Math.random()<.25+tt*.08) L.gema=1+(tt>=3?1:0); if(Math.random()<.3) L.remedio=1;
     sfx('chest'); t.o.k='chesto'; floatText(dgGive(p,L).slice(0,3).join(' '),t.x,t.y); cnt('baus'); gainXP(p,'explorador',6);
     if(tt>=3&&Math.random()<.12){ const pool=Object.keys(ITEMS).filter(k=>ITEMS[k].rare&&!p.items.includes(k)); if(pool.length){ const it=pick(pool); giveItem(p,it); toast(`Relíquia no baú: ${ITEMS[it].n}!`); colMark('itens',it); } } updateHUD(); return; }
   if(t.k==='mush'){ D.obj.delete(dgI(t.x,t.y)); const L={ervas:1}; if(Math.random()<.15) L.remedio=1; const hl=hpOf(p)<hpMax(p); if(hl){ p.hp=Math.min(hpMax(p),hpOf(p)+1); if(p.hp>=hpMax(p)) delete p.hp; } floatText(dgGive(p,L).join(' ')+(hl?' +1 vida':''),t.x,t.y); sfx('rustle'); gainXP(p,'coletor',2); return; }
   if(t.k==='down'){ sfx('pop'); dgFloor(D.floor+1); return; }
   if(t.k==='up'){ const got=Object.entries(D.loot).filter(([k,n])=>n>0).map(([k,n])=>`${n} ${LABEL[k].toLowerCase()}`); dgExit(got.length?`De volta à superfície com ${got.slice(0,4).join(', ')}.`:'De volta à superfície.'); return; } }
 function dgKill(m,p){ const D=DG; D.mon.splice(D.mon.indexOf(m),1); const M=MON[m.kind]; burst63(m.x,m.y,m.boss?['#ffd24a','#fff','#c0392b']:['#e8e0d0','#c0392b','#6a5a4a'],m.boss?28:14,m.boss?5:3.6,{up:1.2}); shake63(m.boss?8:2.6,m.boss?.5:.16); sfx('kill');
-  if(m.boss){ try{ rare137Give(p,.5,'chefe'); }catch(e){} qEv('kill','boss_'+m.kind); bossSeed(p,m.kind,.6); const B=BOSS[m.kind]; floatText(dgGive(p,Object.assign({},B.loot)).slice(0,3).join(' '),m.x,m.y); gainXP(p,'cacador',50); p.fame=(p.fame||0)+15; cnt('monstros'); cnt('chefes'); colMark('cri','chefe_'+m.kind); colMark('cri',m.kind);
+  if(m.boss){ try{ rare137Give(p,.35,'chefe'); }catch(e){} qEv('kill','boss_'+m.kind); bossSeed(p,m.kind,.6); const B=BOSS[m.kind]; floatText(dgGive(p,Object.assign({},B.loot)).slice(0,3).join(' '),m.x,m.y); gainXP(p,'cacador',50); p.fame=(p.fame||0)+15; cnt('monstros'); cnt('chefes'); colMark('cri','chefe_'+m.kind); colMark('cri',m.kind);
     if(!p.items.includes(B.item)&&bossDrop(B,p,m.kind)){ giveItem(p,B.item); colMark('itens',B.item); toast(`Você derrotou ${bossArt(m.kind)} e ganhou: ${ITEMS[B.item].n}!`); } else toast(`Você derrotou ${bossArt(m.kind)}!`);
     eggDrop(p,m.kind,D.ci.t); dragRelic(p,m.kind);
     sfx('level'); D.obj.set(dgI(m.x,m.y),{k:'portal'}); const cs=DIRS.map(([dx,dy])=>[m.x+dx,m.y+dy]).find(([x,y])=>dgWalk(x,y)&&!D.obj.has(dgI(x,y))); if(cs) D.obj.set(dgI(cs[0],cs[1]),{k:'chest'});
@@ -7010,7 +7016,7 @@ function render(time){
   const ox=Math.round(VW/2-cam.x*tp), oy=Math.round(VH/2-cam.y*tp);
   ctx.setTransform(DPR*s,0,0,DPR*s,DPR*ox,DPR*oy);
   const x0=Math.floor(-ox/tp)-1, y0=Math.floor(-oy/tp)-1, x1=x0+Math.ceil(VW/tp)+2, y1=y0+Math.ceil(VH/tp)+4;
-  const rx0=Math.max(0,x0-1), ry0=Math.max(0,y0-1), rx1=Math.min(W,x1+2), ry1=Math.min(H,y1+2), RW=(rx1-rx0)*T, RH=(ry1-ry0)*T, blitV=cv2=>{ if(RW>0&&RH>0) ctx.drawImage(cv2,rx0*T,ry0*T,RW,RH,rx0*T,ry0*T,RW,RH); };
+  const rx0=Math.max(0,x0-1), ry0=Math.max(0,y0-1), rx1=Math.min(W,x1+2), ry1=Math.min(H,y1+2), RW=(rx1-rx0)*T, RH=(ry1-ry0)*T, cx0=Math.max(0,Math.floor(-ox/s)-1), cy0=Math.max(0,Math.floor(-oy/s)-1), cx1=Math.min(W*T,Math.ceil((VW-ox)/s)+1), cy1=Math.min(H*T,Math.ceil((VH-oy)/s)+1), CW=cx1-cx0, CH=cy1-cy0, blitV=cv2=>{ if(CW>0&&CH>0) ctx.drawImage(cv2,cx0,cy0,CW,CH,cx0,cy0,CW,CH); };
   blitV(groundCv);
   const vis=(x,y)=>x>=x0-3&&x<=x1+1&&y>=y0&&y<=y1+3;
   const sunS=Math.max(-1,Math.min(1,(hour()-13)/5.5)), shA=Math.max(0,1-darkness()*1.7), wxk=S.weather==='ventania'?2.2:S.weather==='tempestade'?2.8:S.weather==='chuva'?1.4:1, gSnow=se.snow, tuL=shade(se.grass[1],.2,1);
@@ -7076,7 +7082,7 @@ function render(time){
   if(!liteOn()) life48w(ctx,time,x0,y0,x1,y1,shA);
   // névoa
   let fogV=false; for(let y=ry0;y<ry1&&!fogV;y++) for(let x=rx0;x<rx1;x++) if(!S.explored[y*W+x]){ fogV=true; break; }
-  if(fogV){ if(RW>0&&RH>0) ctx.drawImage(fogCv,rx0*FS47,ry0*FS47,(rx1-rx0)*FS47,(ry1-ry0)*FS47,rx0*T,ry0*T,RW,RH); }
+  if(fogV){ const fx0=Math.floor(cx0/T), fy0=Math.floor(cy0/T), fx1=Math.min(W,Math.ceil(cx1/T)), fy1=Math.min(H,Math.ceil(cy1/T)); if(fx1>fx0&&fy1>fy0) ctx.drawImage(fogCv,fx0*FS47,fy0*FS47,(fx1-fx0)*FS47,(fy1-fy0)*FS47,fx0*T,fy0*T,(fx1-fx0)*T,(fy1-fy0)*T); }
   // noite
   const dk=darkness(); const c=S.center;
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -9187,12 +9193,12 @@ function dt127Get(){ if(!S||!S.day||lobby||!me()) return null; const id=(S.seed|
   const first=!CAD.dt127; T=CAD.dt127={id,ks,all:0}; cadDirty=true; if(!first) setTimeout(()=>{ try{ toast(`Novas tarefas do dia no caderno (${fine()?'C':'Caderno'}).`); }catch(e){} },1500); return T; }
 function dt127Prog(x){ return Math.min(x.n,Math.floor(((CAD.c[x.k]||0)-x.b)*10+1e-6)/10); }
 function dt127Check(){ const T=dt127Get(); if(!T) return; const p=me(); let any=false;
-  T.ks.forEach(x=>{ if(!x.ok&&dt127Prog(x)>=x.n){ x.ok=1; any=true; bagAdd(p,'moedas',10); p.fame=(p.fame||0)+.5; toast(`Tarefa do dia feita: ${x.t}. +10 moedas.`); } });
-  if(any&&!T.all&&T.ks.every(x=>x.ok)){ T.all=1; try{ rare137Give(p,.15,'tarefas do dia'); }catch(e){} bagAdd(p,'moedas',20); p.fame=(p.fame||0)+1; sfx('level'); toast('Todas as tarefas do dia feitas! +20 moedas de bônus.'); } else if(any) sfx('coin');
+  T.ks.forEach(x=>{ if(!x.ok&&dt127Prog(x)>=x.n){ x.ok=1; any=true; bagAdd(p,'moedas',6); p.fame=(p.fame||0)+.5; toast(`Tarefa do dia feita: ${x.t}. +6 moedas.`); } });
+  if(any&&!T.all&&T.ks.every(x=>x.ok)){ T.all=1; try{ rare137Give(p,.15,'tarefas do dia'); }catch(e){} bagAdd(p,'moedas',15); p.fame=(p.fame||0)+1; sfx('level'); toast('Todas as tarefas do dia feitas! +15 moedas de bônus.'); } else if(any) sfx('coin');
   if(any){ cadDirty=true; try{ updateHUD(); }catch(e){} } }
 function dt127HTML(){ const T=dt127Get(); if(!T||!T.ks.length) return ''; const done=T.ks.filter(x=>x.ok).length;
-  let h=`<div class="sec">Tarefas do dia · ${done}/${T.ks.length}</div><p class="hint">Três tarefas curtas que mudam todo dia. Cada uma dá 10 moedas; fazer as três dá mais 20.</p>`;
-  T.ks.forEach(x=>{ const v=x.ok?x.n:dt127Prog(x); h+=`<div class="row"><div class="grow"><b>${x.ok?'✓ ':''}${esc(x.t)}</b><div class="xpbar"><i style="width:${Math.round(100*v/x.n)}%"></i></div><small>${x.ok?'Feita':`${String(v).replace('.',',')} de ${x.n}`}</small></div><span class="tag${x.ok?' on':''}">+10 🪙</span></div>`; });
+  let h=`<div class="sec">Tarefas do dia · ${done}/${T.ks.length}</div><p class="hint">Três tarefas curtas que mudam todo dia. Cada uma dá 6 moedas; fazer as três dá mais 15 e uma chance de peça rara.</p>`;
+  T.ks.forEach(x=>{ const v=x.ok?x.n:dt127Prog(x); h+=`<div class="row"><div class="grow"><b>${x.ok?'✓ ':''}${esc(x.t)}</b><div class="xpbar"><i style="width:${Math.round(100*v/x.n)}%"></i></div><small>${x.ok?'Feita':`${String(v).replace('.',',')} de ${x.n}`}</small></div><span class="tag${x.ok?' on':''}">+6 🪙</span></div>`; });
   return h; }
 // ===== PARTE 129: histórias da família (jeito herdado e livro da família) =====
 function inherit129(c,a,b){ if(Math.random()>=.6) return ''; const fr=Math.random()<.5?a:b; if(fr.trait==null||!TRAITS[fr.trait]) return ''; c.trait=fr.trait; return ` Puxou o jeito ${TRAITS[fr.trait].n.toLowerCase()} ${fr.fem?'da mãe':'do pai'}.`; }
@@ -9248,7 +9254,7 @@ function go131Defs(){ return [
 function cleanGo131(o){ if(!o||typeof o!=='object') return null; const D=go131Defs().find(x=>x.k===o.k); if(!D) return null; const q={k:D.k,d0:Math.max(1,o.d0|0),need:{},got:{},by:{},n:Math.max(0,Math.min(200,o.n|0)),rw:Math.max(25,Math.min(5000,o.rw|0))};
   for(const k in (o.need||{})) if(RES.includes(k)) q.need[k]=Math.max(1,Math.min(500000,o.need[k]|0)); for(const k in q.need) q.got[k]=Math.max(0,Math.min(q.need[k],(o.got||{})[k]|0));
   Object.keys(o.by||{}).slice(0,40).forEach(id=>{ const r=o.by[id]; if(r&&typeof r==='object'&&/^\d{1,10}$/.test(id)) q.by[id]={n:String(r.n||'').replace(/[<>]/g,'').slice(0,30),v:Math.max(0,r.v|0)}; }); return Object.keys(q.need).length?q:null; }
-function cleanGoH131(a){ return Array.isArray(a)?a.slice(-60).filter(r=>r&&typeof r==='object').map(r=>({k:String(r.k||'').slice(0,12),n:String(r.n||'').replace(/[<>]/g,'').slice(0,40),d:Math.max(1,r.d|0),ids:Array.isArray(r.ids)?r.ids.filter(x=>typeof x==='number').slice(0,40):[],top:String(r.top||'').replace(/[<>]/g,'').slice(0,120),rw:Math.max(25,Math.min(5000,r.rw|0))})):[]; }
+function cleanGoH131(a){ return Array.isArray(a)?a.slice(-60).filter(r=>r&&typeof r==='object').map(r=>({k:String(r.k||'').slice(0,12),n:String(r.n||'').replace(/[<>]/g,'').slice(0,40),d:Math.max(1,r.d|0),ids:Array.isArray(r.ids)?r.ids.filter(x=>typeof x==='number').slice(0,40):[],top:String(r.top||'').replace(/[<>]/g,'').slice(0,120),rw:Math.max(25,Math.min(5000,r.rw|0)),sh:(r.sh&&typeof r.sh==='object')?Object.fromEntries(Object.entries(r.sh).slice(0,40).map(([k,v])=>[k,Math.max(0,Math.min(1,+v||0))])):null})):[]; }
 function go131Def(k){ return go131Defs().find(x=>x.k===k); }
 function go131Done(){ return S.goH131n||(S.goH131||[]).length; }
 const ROM131=['','',' II',' III',' IV',' V',' VI',' VII',' VIII',' IX',' X'];
@@ -9268,7 +9274,7 @@ function go131Add(p,k,n){ const G=S.go131; if(!G||!G.need[k]||!(n>0)) return 0; 
   if(role!=='guest') go131Check(); return n; }
 function go131Check(){ const G=S.go131; if(!G) return; for(const k in G.need) if((G.got[k]||0)<G.need[k]) return; const D=go131Def(G.k);
   const tops=Object.entries(G.by).sort((a,b)=>b[1].v-a[1].v).slice(0,5).map(([,r])=>r.n); const H=S.goH131||(S.goH131=[]);
-  const nm=go131Name(G.k,G.n|0); S.goH131n=go131Done()+1; H.push({k:G.k,n:nm,d:S.day,ids:Object.keys(G.by).map(Number).filter(x=>x>0),top:tops.join(', '),rw:G.rw||25}); while(H.length>60) H.shift(); S.go131=null; S.joyDay=S.day;
+  const nm=go131Name(G.k,G.n|0); S.goH131n=go131Done()+1; const tot=Object.values(G.need).reduce((a,b)=>a+b,0)||1, sh={}; Object.keys(G.by).forEach(id=>{ if(+id>0) sh[id]=Math.round(G.by[id].v/tot*1000)/1000; }); H.push({k:G.k,n:nm,d:S.day,ids:Object.keys(sh).map(Number).filter(id=>sh[id]>=.03),sh,top:tops.join(', '),rw:G.rw||25}); while(H.length>60) H.shift(); S.go131=null; S.joyDay=S.day;
   addLog(`A vila terminou a ${nm}! Gravados na pedra: ${tops.join(', ')}.`); try{ computeJoy(); }catch(e){} }
 function go131Day(){ if(!S.go131){ if((S.day-1)%SEASON_DAYS===0&&S.day>=3) go131Start(); return; } const G=S.go131; let gave=0;
   for(const k in G.need){ const rem=G.need[k]-(G.got[k]||0), cap=stockCap62(k)||1, spare=Math.floor((S.stock[k]||0)-cap*.4); const n=Math.min(rem,Math.ceil(G.need[k]*.05/go131Lv(G.n|0)),spare); if(n>0){ S.stock[k]-=n; gave+=go131Add(null,k,n); } }
@@ -9276,9 +9282,9 @@ function go131Day(){ if(!S.go131){ if((S.day-1)%SEASON_DAYS===0&&S.day>=3) go131
 function go131Give(p,k){ const G=S.go131; if(!G||!p||!G.need[k]) return; const rem=G.need[k]-(G.got[k]||0), n=Math.min(p.bag[k]||0,rem); if(n<=0){ toast((p.bag[k]||0)>0?'Esse material já está completo.':`Você não tem ${LABEL[k].toLowerCase()}.`); return; }
   p.bag[k]-=n; if(role==='guest'){ reqQ.push(['go',k,n]); G.got[k]=(G.got[k]||0)+n; const r=G.by[p.id]||(G.by[p.id]={n:fullName74(p),v:0}); r.v+=n; } else go131Add(p,k,n);
   sfx('pop'); toast(`Você doou ${n} ${(n===1?sing115(LABEL[k]):LABEL[k]).toLowerCase()} para a ${go131Name(G.k,G.n|0)}.`); }
-function go131Claim(){ const p=me(); if(!p||lobby) return; const H=S.goH131||[]; CAD.go131c=CAD.go131c||{}; H.forEach(r=>{ const key=r.k+':'+r.d; if(CAD.go131c[key]||!r.ids.includes(p.id)) return; CAD.go131c[key]=1; cadDirty=true; const rw=r.rw||25; try{ rare137Give(p,1,'grande obra'); }catch(e){} bagAdd(p,'moedas',rw); p.fame=(p.fame||0)+2+Math.floor(rw/50); sfx('level'); toast(`A ${r.n} ficou pronta! Seu nome foi gravado. +${rw} moedas.`); }); }
+function go131Claim(){ const p=me(); if(!p||lobby) return; const H=S.goH131||[]; CAD.go131c=CAD.go131c||{}; H.forEach(r=>{ const key=r.k+':'+r.d; if(CAD.go131c[key]||!r.ids.includes(p.id)) return; CAD.go131c[key]=1; cadDirty=true; const rw=r.rw||25, part=r.sh?(r.sh[p.id]||0):1; try{ rare137Give(p,Math.min(1,part*5),'grande obra'); }catch(e){} bagAdd(p,'moedas',rw); p.fame=(p.fame||0)+2+Math.floor(rw/50); sfx('level'); toast(`A ${r.n} ficou pronta! Seu nome foi gravado. +${rw} moedas.`); }); }
 function go131HTML(p,full){ const G=S.go131; let h='';
-  if(G){ const D=go131Def(G.k), n=G.n|0, L=go131Lv(n), nx=go131Defs()[(n+1)%6]; h+=`<div class="sec" style="margin-top:0">Grande obra nº ${n+1}: ${esc(go131Name(G.k,n))}</div><p class="hint">${esc(D.l)} Começou no dia ${G.d0}. Quando ficar pronta, a vila ganha ${2+L} de felicidade para sempre, +1% de experiência para todos${L>=2?` e o trabalho fica mais rápido`:''}, e quem ajudou tem o nome gravado e ganha ${G.rw||25} moedas.</p>${go131BuffHTML135()}<div class="row"><div class="grow"><b>Nível ${L} · ${n?`${Math.round(go131Mult(n)*10)/10}× o material da primeira obra`:'a primeira obra'}</b><small>Cada obra pede 45% a mais que a anterior. A cada 6 obras elas voltam num nível acima, pedindo materiais mais raros, e os moradores ajudam menos. Próxima: ${esc(go131Name(nx.k,n+1))}, ${Math.round(go131Mult(n+1)*10)/10}×.</small></div></div>`;
+  if(G){ const D=go131Def(G.k), n=G.n|0, L=go131Lv(n), nx=go131Defs()[(n+1)%6]; h+=`<div class="sec" style="margin-top:0">Grande obra nº ${n+1}: ${esc(go131Name(G.k,n))}</div><p class="hint">${esc(D.l)} Começou no dia ${G.d0}. Quando ficar pronta, a vila ganha ${2+L} de felicidade para sempre, +1% de experiência para todos${L>=2?` e o trabalho fica mais rápido`:''}, e quem doou pelo menos 3% tem o nome gravado e ganha ${G.rw||25} moedas; quem doou 20% ou mais ganha uma peça rara (menos que isso, uma chance).</p>${go131BuffHTML135()}<div class="row"><div class="grow"><b>Nível ${L} · ${n?`${Math.round(go131Mult(n)*10)/10}× o material da primeira obra`:'a primeira obra'}</b><small>Cada obra pede 45% a mais que a anterior. A cada 6 obras elas voltam num nível acima, pedindo materiais mais raros, e os moradores ajudam menos. Próxima: ${esc(go131Name(nx.k,n+1))}, ${Math.round(go131Mult(n+1)*10)/10}×.</small></div></div>`;
     for(const k in G.need){ const got=G.got[k]||0, need=G.need[k], have=p&&p.bag[k]||0, n=Math.min(have,need-got);
       h+=`<div class="row">${ICONS[k]?`<img class="ic111" src="${ICONS[k]}" alt="">`:''}<div class="grow"><b>${LABEL[k]}</b><div class="xpbar"><i style="width:${Math.round(100*got/need)}%"></i></div><small>${got} de ${need}${have?` · você tem ${have}`:''}</small></div><button class="small-btn" data-b="go131:${k}" ${n>0?'':'disabled'}>${got>=need?'Completo':n>0?`Doar ${n}`:'Doar'}</button></div>`; }
     const by=Object.values(G.by).sort((a,b)=>b.v-a.v); h+=`<p class="hint">${by.length?`Quem já ajudou: ${by.slice(0,6).map(r=>`${esc(r.n)} (${r.v})`).join(', ')}.`:'Ninguém doou ainda. Seja o primeiro nome na placa.'}</p>`; }
@@ -9334,7 +9340,7 @@ function ask134(where,verb,go,extra){ if(PREF.ask134===0) return false; if(docum
   const kd=ev=>{ if(ev.key==='Escape'){ ev.preventDefault(); ev.stopPropagation(); close(); } else if(ev.key==='Enter'||ev.code==='KeyE'||ev.code==='Space'){ ev.preventDefault(); ev.stopPropagation(); if(!ev.repeat) yes(); } else if(KEYS[ev.code]){ ev.stopPropagation(); close(); } };
   ok.onclick=yes; no.onclick=close; o.addEventListener('click',ev=>{ if(ev.target===o) close(); }); document.addEventListener('keydown',kd,true); document.body.appendChild(o); setTimeout(()=>{ try{ ok.focus(); }catch(e){} },30); sfx('pop'); return true; }
 // ===== PARTE 135: bônus da grande obra crescem com o nível =====
-function go131Joy135(){ const n=go131Done(); let j=0; for(let i=0;i<n;i++) j+=2+go131Lv(i); return Math.min(60,j); }
+function go131Joy135(){ const n=go131Done(); let j=0; for(let i=0;i<n;i++) j+=2+go131Lv(i); return Math.min(25,j); }
 function go131BuffHTML135(){ const n=go131Done(); if(!n) return ''; const b=go131Buff135(); return `<div class="row"><div class="grow"><b>Bônus de ${n} ${n===1?'obra feita':'obras feitas'}</b><small>+${go131Joy135()} de felicidade · +${Math.round(b.xp*100)}% de experiência${b.work?` · trabalho ${Math.round(b.work*100)}% mais rápido`:''}. Obras de nível maior dão bônus maiores.</small></div></div>`; }
 function go131Buff135(){ const n=go131Done(), L=n?go131Lv(n-1):0; return {xp:Math.min(.15,n*.01),work:Math.max(0,L-1)*.03}; }
 // ===== PARTE 136: decoração livre (blocos empilháveis, pisos, estradas, luzes, estátuas, plantas, móveis, cercas) =====
@@ -9691,7 +9697,7 @@ function life48n(c,time,tp,ox,oy){
     c.restore(); }
   // névoa da manhã
   if(hh>=4.6&&hh<9.6&&wx!=='chuva'&&wx!=='tempestade'&&wx!=='neblina'&&wx!=='nevasca'){ const k=hh<6.6?Math.min(1,(hh-4.6)/1):Math.max(0,1-(hh-6.6)/3); if(k>.02){ c.save();
-      for(let i=0;i<5;i++){ const cx=(((i*.27+time*.0035)%1.5)-.25)*VW, cy=VH*(.18+.17*i)+Math.sin(time*.2+i*2)*10, rr=Math.max(VW,VH)*.3; c.save(); c.translate(cx,cy); c.scale(2.2,.5); c.globalAlpha=Math.min(1,k); c.imageSmoothingEnabled=true; c.drawImage(mist118(),-rr,-rr,rr*2,rr*2); c.restore(); }
+      for(let i=0;i<3;i++){ const cx=(((i*.45+time*.0035)%1.5)-.25)*VW, cy=VH*(.2+.28*i)+Math.sin(time*.2+i*2)*10, rr=Math.max(VW,VH)*.32; c.save(); c.translate(cx,cy); c.scale(2.2,.55); c.globalAlpha=Math.min(1,k*1.25); c.imageSmoothingEnabled=true; c.drawImage(mist118(),-rr,-rr,rr*2,rr*2); c.restore(); }
       c.restore(); } }
 }
 
