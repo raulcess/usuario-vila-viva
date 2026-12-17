@@ -81,7 +81,7 @@ const META={}; let metaDirty=false, metaT=null;
 const cleanNews=t=>String(t==null?'':t).replace(/<[^>]*>/g,'').replace(/(https?:\/\/|www\.)\S+/gi,'[link]').replace(/\s+/g,' ').trim().slice(0,140);
 function newsOf(d){ const M=Array.isArray(d.marcos)?d.marcos:[]; return M.slice(-4).map(m=>({d:Math.max(0,(m&&m.d)|0),t:cleanNews(m&&m.txt)})).filter(x=>x.t); }
 function noticias(exceto){ return Object.entries(META).filter(([n,m])=>n!==exceto&&m&&Array.isArray(m.nw)&&m.nw.length).map(([n,m])=>({sala:n,vila:m.vn||n,dia:m.dia||0,era:m.era||0,pop:m.pop||0,itens:m.nw.slice(-4),em:m.at||0})).sort((a,b)=>b.em-a.em).slice(0,12); }
-function noteMeta(r,d){ if(!d||typeof d!=='object') return; const own=(META[r.name]&&META[r.name].own)||r.owner||null; META[r.name]={own,vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),at:Date.now()}; metaDirty=true; if(!metaT) metaT=setTimeout(saveMeta,45000); }
+function noteMeta(r,d){ if(!d||typeof d!=='object') return; const own=(META[r.name]&&META[r.name].own)||r.owner||null; META[r.name]={own,vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),go:Math.max(0,Math.min(999,d.goH131n|0)),at:Date.now()}; metaDirty=true; if(!metaT) metaT=setTimeout(saveMeta,45000); }
 async function saveMeta(){ metaT=null; if(!metaDirty) return; metaDirty=false; try{ await kvSet('vila:rooms',JSON.stringify(META)); }catch(e){ metaDirty=true; } }
 const roomCount=()=>new Set([...rooms.keys(),...Object.keys(META)]).size;
 const accId=nick=>'a'+crypto.createHash('sha1').update(nick.toLowerCase()).digest('hex').slice(0,12);
@@ -108,7 +108,7 @@ function cgCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; const o=ownObj(r.
 const khOf=k=>{ k=String(k||'').slice(0,80); return k.length>=16?crypto.createHash('sha256').update('own:'+k).digest('hex').slice(0,32):null; };
 function listaSalas(acc,kh){ const names=new Set([PRACA,...Object.keys(META),...rooms.keys()]); const out=[];
   names.forEach(n=>{ const r=rooms.get(n), m=META[n]||{}; const on=[]; if(r) r.peers.forEach(pe=>{ if(pe.nick){ const ch=charOf(r,pe.presence&&pe.presence.c); on.push({nick:pe.nick,pers:ch?ch.nome:null,prof:ch?ch.prof:null}); } });
-    out.push({meu:isOwner(n,acc,kh)||undefined,praca:n===PRACA?1:undefined,am:partnersOf(n),sala:n,vila:n===PRACA?'Praça do Mundo':(m.vn||null),dia:m.dia||0,era:m.era||0,pop:m.pop||0,joy:m.joy||0,online:r?r.peers.size:0,jogadores:on,em:m.at||0}); });
+    out.push({meu:isOwner(n,acc,kh)||undefined,praca:n===PRACA?1:undefined,am:partnersOf(n),sala:n,vila:n===PRACA?'Praça do Mundo':(m.vn||null),dia:m.dia||0,era:m.era||0,pop:m.pop||0,joy:m.joy||0,online:r?r.peers.size:0,jogadores:on,em:m.at||0,go:m.go||0,oc:OC.list.filter(o=>o.done&&(o.a===n||o.b===n)).length,ocv:OC.list.filter(o=>!o.done&&(o.a===n||o.b===n)).length,dono:n===PRACA?null:((m.own&&m.own.nick)||null),nw:(m.nw||[]).slice(-3)}); });
   out.sort((a,b)=>b.online-a.online||b.em-a.em); return out; }
 // ---- vilas amigas por convite e caravanas entre salas (Parte 102) ----
 const LINKS={pares:[],conv:[]}; let linksT=null; const CAR_MIN_MS=+process.env.CAR_MIN_MS||300000, CAR_LAST=new Map();
