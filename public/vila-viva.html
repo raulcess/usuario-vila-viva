@@ -8638,7 +8638,8 @@ function ptq86(){ if(PREF.ptq!=null) return PREF.ptq; return fxOn63()?2:0; }
 function lobbyRow143(){ const A=window.claude&&window.claude.account; if(!A||!A.switchRoom) return ''; return `<div class="row" style="margin-bottom:6px"><div class="grow"><b>Sala: ${esc(A.sala?A.sala():'')}</b><small>Volte ao lobby para trocar de vila ou criar outra. Seu progresso é salvo antes.</small></div><button class="small-btn" data-lobby143="1">Voltar ao lobby</button></div>`; }
 function cfgHTML86(){ const vp=Math.round((PREF.snd===0?0:(PREF.vol??.5))*100), wp=Math.round(wxVol()*100), fp=Math.round(fxVol108()*100), mp=Math.round(musVol130()*100);
   const seg=(att,cur,L)=>`<div class="seg">${L.map(([v,l])=>`<button class="tab" data-${att}="${v}" aria-selected="${cur===v}">${l}</button>`).join('')}</div>`;
-  return (lobby?'':lobbyRow143())+`<div class="sec" style="margin-top:0">Som</div>
+  return (lobby?'':lobbyRow143())+`<div class="sec" style="margin-top:0">Tamanho da interface</div>${seg('ui154',PREF.ui154||'auto',[['auto','Automático'],['72','Pequena'],['85','Média'],['100','Normal'],['115','Grande']])}<p class="hint">Muda o tamanho das barras e botões em volta do jogo. No automático fica Média no computador e Normal no celular.</p>
+<div class="sec">Som</div>
 <div class="row"><div class="grow"><b>Volume geral</b><small>${vp?vp+'%':'Mudo'}</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${vp}" data-rng="vol" aria-label="Volume geral"></div>
 <div class="row"><div class="grow"><b>Música</b><small>${mp?mp+'%':'Desligada'} · trilha calma que muda com a estação, a noite e a caverna</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${mp}" data-rng="muv" aria-label="Volume da música"></div><div class="row"><div class="grow"><b>Volume dos efeitos</b><small>${fp?fp+'%':'Mudo'} · ações, golpes, coleta e avisos</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${fp}" data-rng="fxv" aria-label="Volume dos efeitos"></div><div class="row"><div class="grow"><b>Volume do ambiente</b><small>${wp?wp+'%':'Mudo'} · chuva, trovões, pássaros, grilos e fogueira</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${wp}" data-rng="wxv" aria-label="Volume do ambiente"></div>
 <div class="sec">Partículas de efeitos</div>${seg('ptq',ptq86(),[[2,'Completas'],[1,'Reduzidas'],[0,'Desligadas']])}
@@ -8659,6 +8660,7 @@ function cfgToggle86(on){ let o=document.getElementById('cfg86'); if(o&&on!==tru
     else if(d.wxq!=null){ PREF.wxq=+d.wxq; wxMul=1; }
     else if(d.nsk!=null){ PREF.noshk=+d.nsk?0:1; if(PREF.noshk){ SHK63.t=0; cv.style.transform=''; } }
     else if(d.ask134!=null){ PREF.ask134=+d.ask134?1:0; }
+    else if(d.ui154!=null){ PREF.ui154=String(d.ui154); ap154(); }
     else if(d.txt145!=null){ PREF.txt145=+d.txt145; ap145(); }
     else if(d.hc145!=null){ PREF.hc145=+d.hc145; ap145(); }
     else if(d.rep145){ o.remove(); rep145Open(); return; }
@@ -10091,6 +10093,10 @@ setInterval(()=>{ try{ const p=me(); if(!p||lobby) return; CAD.tw153=CAD.tw153||
 // --- receitas novas ---
 (function(){ try{ if(!RECIPES.some(r=>r.id==='kit_reparo')){ RECIPES.push({id:'kit_reparo',st:'fornalha',bld:'ferraria',sk:'ferreiro',n:'Montar kit de reparo de ferramentas',in:{barras:1,couro:1,madeira:1},out:{kit_reparo:1},max:20},{id:'torta_frutas',st:'forno_pao',bld:'padaria',sk:'padeiro',n:'Assar torta de frutas',in:{farinha:1,frutas:3,mel:1},out:{torta_frutas:2},max:30},{id:'sopa_forte',st:'forno_pao',bld:'padaria',sk:'padeiro',n:'Cozinhar sopa forte',in:{peixe:1,ervas:1,agua:1},out:{sopa_forte:2},max:30}); }
   FOOD_FX.torta_frutas={b:{carry:10,luck:1},d:1,t:'+10 de carga e +1 de sorte por 1 dia'}; FOOD_FX.sopa_forte={b:{warm:1,def:1},d:1,t:'esquenta e +1 de defesa por 1 dia'}; if(typeof NUT62!=='undefined'){ if(!NUT62.torta_frutas) NUT62.torta_frutas=[26,2,0]; if(!NUT62.sopa_forte) NUT62.sopa_forte=[18,10,0]; } }catch(e){} })();
+// ===== PARTE 154: tamanho da interface (barras de cima e de baixo) =====
+function ui154Z(){ const v=PREF.ui154||'auto'; if(v==='auto') return innerWidth<=600?1:.85; const n=+v/100; return n>=.6&&n<=1.3?n:1; }
+function ap154(){ try{ document.documentElement.style.setProperty('--ui154',ui154Z()); }catch(e){} }
+(function(){ try{ const st=document.createElement('style'); st.textContent='.hud,.controls{zoom:var(--ui154,1)}'; document.head.appendChild(st); ap154(); addEventListener('resize',ap154); }catch(e){} })();
 const P48=1;
 // ===== Parte 48: vida no mapa (borboletas, vaga-lumes, folhas, brilho na água, névoa, sombras de nuvens, marolas) =====
 function hf48(a){ a=Math.sin(a*127.1+311.7)*43758.5453; return a-Math.floor(a); }
