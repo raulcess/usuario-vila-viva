@@ -1,10 +1,18 @@
 /* Vila Viva · envio de erros do navegador para o Sentry (sem SDK). Só liga no site publicado (onrender.com). */
 (function(){
   try{
-    var H=location.hostname; if(!/\.onrender\.com$/.test(H)) return;
+    var H=location.hostname, LIVE=/\.onrender\.com$/.test(H), repN=0;
     var KEY='4946a78b41bd9868945f7cf787dabd3a', ORG='o4512592051044352', PROJ='4512592126279680';
     var URL_='https://'+ORG+'.ingest.us.sentry.io/api/'+PROJ+'/envelope/?sentry_version=7&sentry_key='+KEY;
     var REL='__REL__', sent=0, seen={}, sala=(new URLSearchParams(location.search).get('sala')||'').replace(/[^\w-]/g,'').slice(0,32);
+    // relato escrito pelo jogador (botão "Relatar problema"); fora do site publicado só guarda localmente
+    window.__vvReport=function(txt,ex){ try{ txt=String(txt||'').trim().slice(0,1000); if(!txt||repN>=5) return false; repN++;
+      if(!LIVE){ (window.__vvRepLog=window.__vvRepLog||[]).push({txt:txt,ex:ex||{}}); return true; }
+      var ev={event_id:id(),timestamp:Date.now()/1000,platform:'javascript',level:'info',release:REL,environment:'production',tags:{sala:sala||'?',origem:'relato',papel:String((ex&&ex.papel)||'?').slice(0,10)},
+        message:{formatted:'Relato: '+txt},extra:ex||{}};
+      var body=JSON.stringify({event_id:ev.event_id,sent_at:new Date().toISOString()})+'\n'+JSON.stringify({type:'event'})+'\n'+JSON.stringify(ev);
+      fetch(URL_,{method:'POST',body:body,keepalive:true,headers:{'content-type':'text/plain;charset=UTF-8'}}).catch(function(){}); return true; }catch(e){ return false; } };
+    if(!LIVE) return;
     function id(){ var s=''; for(var i=0;i<32;i++) s+=Math.floor(Math.random()*16).toString(16); return s; }
     function frames(stack){ var out=[]; String(stack||'').split('\n').forEach(function(l){ var m=/at (?:(.*?) \()?(.*?):(\d+):(\d+)\)?$/.exec(l.trim()); if(m) out.push({function:m[1]||'?',filename:m[2].replace(/\?.*$/,''),lineno:+m[3],colno:+m[4]}); }); return out.reverse(); }
     function send(type,msg,stack,extra){

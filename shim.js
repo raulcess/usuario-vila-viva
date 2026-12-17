@@ -28,10 +28,14 @@
       else if(m.t==='leave'){ var r=peers.get(m.peer); if(r){ peers.delete(m.peer); fire({joined:[],left:[r],updated:[]}); } }
       else if(m.t==='pres'){ var q=peers.get(m.peer); if(q){ q.presence=m.p||{}; if(!notify){ notify=setTimeout(function(){ notify=0; fire({joined:[],left:[],updated:[]}); },250); } } }
       else if(m.t==='m'){ var hs=handlers[m.topic]; if(hs) hs.forEach(function(f){ try{ f({topic:m.topic,peer:m.peer,data:m.data,sameTab:false}); }catch(e){} }); }
+      else if(m.t==='po'){ if(typeof m.k==='number'){ NETQ.rtt=Math.max(0,Date.now()-m.k); NETQ.at=Date.now(); } }
       else if(m.t==='dr'){ var w=waits.get(m.id); if(w){ waits.delete(m.id); w(m); } } };
     ws.onclose=function(ev){ open=false; if(ev&&ev.code===4001){ kicked=true; return showKicked(); } if(ev&&ev.code===4040){ kicked=true; return fatal('Esta vila foi excluída por quem a criou. Escolha outra vila no lobby.'); } if(ev&&(ev.code===4011||ev.code===4012)){ kicked=true; return fatal('Você foi removido desta sala por um moderador. Tente de novo mais tarde.'); } if(ev&&ev.code===4030){ kicked=true; try{ fatal('A vila voltou a um ponto salvo por um moderador. Recarregando…'); }catch(e){} setTimeout(function(){ location.reload(); },2500); return; } if(ev&&(ev.code===4002||ev.code===4003)){ try{ localStorage.removeItem('vila-tok'); }catch(e){} location.reload(); return; } if(ev&&ev.code===1013){ return fatal('Esta sala está cheia. Tente outra sala.'); } if(!lostAt) lostAt=Date.now(); retry(); };
     ws.onerror=function(){ try{ ws.close(); }catch(e){} };
   }
+  // qualidade da conexão para o jogo mostrar (Parte 145)
+  var NETQ=window.__vvNet={rtt:null,at:0,open:function(){ return !!open; }};
+  setInterval(function(){ if(open&&!document.hidden) send({t:'pi',k:Date.now()}); },5000);
   function retry(){ if(kicked) return; tries++; netBar(true); setTimeout(connect,Math.min(8000,500*tries)); }
   var nbT=0; function netBar(on){ var el=document.getElementById('vvnet'); if(!on){ clearTimeout(nbT); nbT=0; if(el) el.remove(); return; } if(el||nbT) return; nbT=setTimeout(function(){ nbT=0; if(open||kicked||!started) return; var d=document.createElement('div'); d.id='vvnet'; d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99998;background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:1px solid #8a6a3a;border-radius:2px;padding:8px 14px;font:600 14px "Nunito Sans",system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center'; d.textContent='Conexão perdida. Reconectando… Se o servidor reiniciou, a vila volta sozinha em alguns segundos.'; document.body.appendChild(d); },1500); }
   var room={
