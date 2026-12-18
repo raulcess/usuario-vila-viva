@@ -1,0 +1,9 @@
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT=3805, SALA='gd'+Date.now(); const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/gd'+Date.now()}),stdio:'ignore'});
+(async()=>{ await sleep(1500); const b=await chromium.launch(); const mk=async(nm,i)=>{ const c=await b.newContext(); const pg=await c.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message)); pg.errs=errs; await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=${SALA}`); await sleep(4000); await pg.evaluate(a=>window.__vila.born({name:a[0],fem:!!a[1],hair:'#222',skin:'#c68642',prof:'lenhador'}),[nm,i]); await sleep(2500); return pg; };
+ const h=await mk('Host',0), g=await mk('Guest',1); await sleep(1500);
+ const id=await h.evaluate(()=>{ const V=window.__vila,S=V.S,U=V.u170; const c=S.center; for(let r=4;r<16;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ const x=c.x+dx,y=c.y+dy; let ok=true; for(let yy=0;yy<2;yy++) for(let xx=0;xx<2;xx++) if(!V.walkable(x+xx,y+yy)) ok=false; if(ok) return U.placeBld('mon_guardiao',x,y); } return null; });
+ await sleep(4000); const seen=await g.evaluate(()=>{ const b=window.__vila.u170.gdB170(); return !!b; });
+ await g.evaluate(()=>{ const V=window.__vila,S=V.S,U=V.u170,b=U.gdB170(),p=S.ents.find(e=>e.id===S.ctrl); p.bag.mel=2; U.gdS170(b).xp=30; U.gdCmd(p,'of:mel',b); U.gdCmd(p,'bl:alegria',b); });
+ await sleep(5000); const hs=await h.evaluate(()=>{ const b=window.__vila.u170.gdB170(); return b&&b.gd170?{xp:b.gd170.xp,bl:b.gd170.bl&&b.gd170.bl.k}:null; });
+ console.log(JSON.stringify({id,convidadoVe:seen,anfitriao:hs,erros:[...h.errs,...g.errs]})); await b.close(); srv.kill(); process.exit(0); })();
