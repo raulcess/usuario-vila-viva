@@ -206,8 +206,40 @@ function mkSnap(){ mkDecay(); const now=Date.now(); if(now-MK.ht>3600e3){ MK.h={
   const p={}, tr={}; for(const k in MK.r){ const v=mkMult(k); if(v===1) continue; p[k]=v; const o=MK.h[k]==null?1:MK.h[k]; tr[k]=v>o+.02?1:v<o-.02?-1:0; }
   for(const s in MK.salas) if(now-MK.salas[s]>86400e3) delete MK.salas[s]; return {precos:p,tend:tr,vilas:Object.keys(MK.salas).length,em:now}; }
 setInterval(async()=>{ const now=Date.now(); for(const [ip,L] of mkRate) if(!L.some(t=>now-t<60000)) mkRate.delete(ip); if(!mkDirty) return; mkDirty=false; try{ await kvSet('vila:mercado',JSON.stringify(MK)); }catch(e){} },120000);
+// ---- Parte 178: modo live (espectadores mandam comandos pela página /live/<sala>) ----
+const LV_CMDS=new Set(['entrar','dancar','sentar','dormir','praca','casa','trabalho','falar','acenar','presente','sair']), lvRate=new Map();
+const lvName=t=>String(t==null?'':t).replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
+function lvOn(r){ return !!(r&&r.live&&r.live.on&&Date.now()-r.live.t<200000); }
+function lvCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(d.k==='on'){ const ok=!!(pe.admin||podeDecidir(r.name,pe)||(!ownObj(r.name)&&r.name!==PRACA)); if(ok) r.live={on:!!d.on,t:Date.now(),by:id}; sendTo(pe.ws,{t:'m',topic:'lv',peer:'srv',data:{k:'st',on:ok&&!!d.on,ok}}); } }
+setInterval(()=>{ const now=Date.now(); for(const [k,t] of lvRate) if(now-t>60000) lvRate.delete(k); },60000).unref();
+const LIVE_HTML=sala=>`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vila Viva ao vivo</title><style>
+body{margin:0;font-family:system-ui,sans-serif;background:#1f2a1c;color:#f3ead2;min-height:100vh;display:flex;justify-content:center}main{max-width:460px;width:100%;padding:18px 16px 40px}
+h1{font-size:24px;margin:6px 0 2px}p{margin:6px 0;line-height:1.45}.st{font-size:14px;color:#cfe3b8}.off{color:#f0b9a0}label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;box-sizing:border-box;font-size:17px;padding:11px 12px;border-radius:8px;border:2px solid #6b7d4f;background:#fbf6e6;color:#1f2a1c}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}button{font-size:16px;font-weight:800;padding:12px 8px;border-radius:8px;border:0;background:#e8c35a;color:#2a210c;cursor:pointer;min-height:48px}
+button.big{grid-column:1/-1;background:#9fd16a}button:disabled{opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{min-height:24px;font-weight:700;margin-top:12px}.row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}.row button{flex:none;padding:0 16px}</style></head><body><main>
+<h1>Vila Viva ao vivo</h1><p class="st" id="st">Conectando…</p><p>Entre na vila como morador e mande comandos. Seu morador vive lá de verdade: trabalha, conversa e anda pela vila.</p>
+<label for="nm">Seu nome na vila</label><input id="nm" maxlength="16" autocomplete="nickname" placeholder="Ex.: Lia">
+<div class="g"><button class="big" data-c="entrar">Entrar na vila</button><button data-c="dancar">Dançar</button><button data-c="acenar">Acenar</button><button data-c="sentar">Sentar</button><button data-c="dormir">Cochilar</button><button data-c="praca">Ir à praça</button><button data-c="casa">Ir para casa</button><button data-c="presente">Dar presente</button><button data-c="sair">Sair da vila</button></div>
+<label for="tx">Falar algo na vila</label><div class="row"><input id="tx" maxlength="80" placeholder="Oi, vizinhos!"><button data-c="falar">Falar</button></div>
+<label for="tb">Mudar de trabalho</label><div class="row"><input id="tb" maxlength="16" placeholder="lenhador, pescador, mineiro…"><button data-c="trabalho">Trocar</button></div>
+<p id="msg" role="status"></p></main><script>
+const S=${JSON.stringify(sala)}, $=i=>document.getElementById(i); try{ $('nm').value=localStorage.getItem('vv-live-nome')||''; }catch(e){}
+async function st(){ try{ const r=await fetch('/api/live?sala='+encodeURIComponent(S)); const j=await r.json(); $('st').textContent=j.on?('Ao vivo: '+(j.vila||'vila')+' está recebendo moradores.'):'A live desta vila não está ligada agora.'; $('st').className='st'+(j.on?'':' off'); }catch(e){ $('st').textContent='Sem conexão.'; } }
+st(); setInterval(st,20000);
+document.addEventListener('click',async ev=>{ const b=ev.target.closest('[data-c]'); if(!b) return; const n=$('nm').value.trim(); if(n.length<2){ $('msg').textContent='Escreva seu nome primeiro.'; $('nm').focus(); return; } try{ localStorage.setItem('vv-live-nome',n); }catch(e){}
+  const c=b.dataset.c, a=c==='falar'?$('tx').value.trim():c==='trabalho'?$('tb').value.trim():''; if((c==='falar'||c==='trabalho')&&!a){ $('msg').textContent='Escreva primeiro.'; return; }
+  b.disabled=true; try{ const r=await fetch('/api/live',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sala:S,n,c,a})}); const j=await r.json(); $('msg').textContent=j.ok?'Enviado!':(j.err||'Não foi.'); if(j.ok&&c==='falar') $('tx').value=''; }catch(e){ $('msg').textContent='Sem conexão.'; } setTimeout(()=>{ b.disabled=false; },2500); });
+</script></body></html>`;
 async function api(req,res,u){
   await accReady;
+  if(u==='/api/live'&&req.method==='GET'){ const sl=slug(new URL(req.url,'http://x').searchParams.get('sala')), r=rooms.get(sl); return jsonRes(res,200,{on:lvOn(r),vila:sl===PRACA?'Praça do Mundo':vnOf(sl),online:r?r.peers.size:0}); }
+  if(u==='/api/live'&&req.method==='POST'){ const ip=clientIp(req), now=Date.now(); if(now-(lvRate.get(ip)||0)<2500) return jsonRes(res,429,{err:'Espere um pouquinho.'}); lvRate.set(ip,now);
+    let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); } const r=rooms.get(slug(b.sala)); if(!lvOn(r)) return jsonRes(res,200,{err:'A live desta vila não está ligada agora.'});
+    const n=lvName(b.n), c=String(b.c||''); if(n.length<2) return jsonRes(res,200,{err:'Nome curto demais.'}); if(!LV_CMDS.has(c)) return jsonRes(res,200,{err:'Comando desconhecido.'});
+    const a=c==='falar'?cleanTxt(String(b.a||'').replace(/\s+/g,' ').trim(),80):c==='trabalho'?lvName(b.a).toLowerCase():''; const v=crypto.createHash('sha1').update(ip+'|'+n.toLowerCase()).digest('hex').slice(0,10);
+    bcast(r,{t:'m',topic:'lv',peer:'srv',data:{k:'cmd',v,n,c,a}}); return jsonRes(res,200,{ok:true}); }
   if(u==='/api/mercado'&&req.method==='GET') return jsonRes(res,200,mkSnap());
   if(u==='/api/mercado'&&req.method==='POST'){ const ip=clientIp(req), now=Date.now(), rl=(mkRate.get(ip)||[]).filter(t=>now-t<60000); if(rl.length>=12) return jsonRes(res,429,{err:'Devagar.'}); rl.push(now); mkRate.set(ip,rl);
     let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); } const ops=Array.isArray(b.ops)?b.ops.slice(0,60):[]; mkDecay(); let n=0;
@@ -270,6 +302,7 @@ const STATUS_HTML='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"
 const srv=http.createServer((req,res)=>{ const u=req.url.split('?')[0];
   try{
     if(u==='/'||u==='/index.html'||u==='/vila-viva.html'){ const b=gameHtml(); res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}); return res.end(b); }
+    if(u.startsWith('/live/')&&req.method==='GET'){ res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}); return res.end(LIVE_HTML(slug(decodeURIComponent(u.slice(6)))).replace('</title>','</title>')); }
     if(u==='/health'){ res.writeHead(200,{'content-type':'text/plain'}); return res.end('ok'); }
     if(u.startsWith('/api/')&&u!=='/api/status'){ api(req,res,u).catch(e=>{ console.error('api',e.message); try{ jsonRes(res,500,{err:'Erro no servidor.'}); }catch(x){} }); return; }
     if(u==='/api/status'){ res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}); return res.end(JSON.stringify(statusInfo(false))); }
@@ -302,6 +335,7 @@ async function onConn(ws,req,early,col){
     let m; try{ m=JSON.parse(buf.toString()); }catch(e){ return; } if(!m||typeof m.t!=='string') return;
     if(m.t==='e'&&m.topic==='mod'){ modCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='cg'){ cgCmd(r,id,pe,m.data); return; }
+    if(m.t==='e'&&m.topic==='lv'){ lvCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='lk'){ linkCmd(r,id,pe,m.data).catch(e=>console.error('vilas amigas',e.message)); return; }
     if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&!m.data.n&&typeof m.data.em!=='string'){ if(pe.muteUntil>now) return; if(now-(pe.lastCh||0)<CH_MIN_MS) return; pe.lastCh=now; if(typeof m.data.t==='string') m.data.t=cleanTxt(m.data.t,120); }
     if(m.t==='e'){ if(typeof m.topic!=='string') return; bcast(r,{t:'m',topic:m.topic.slice(0,16),peer:id,data:m.data},id); }
