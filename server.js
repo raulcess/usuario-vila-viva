@@ -197,8 +197,23 @@ const ALLOW_GUESTS=process.env.ALLOW_GUESTS!=='0';
 const clientIp=req=>String((req.headers['x-forwarded-for']||'').split(',')[0]||req.socket.remoteAddress||'?').trim();
 function jsonRes(res,code,o){ res.writeHead(code,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}); res.end(JSON.stringify(o)); }
 function readBody(req){ return new Promise((ok,no)=>{ let b=''; req.on('data',d=>{ b+=d; if(b.length>4096){ req.destroy(); no(new Error('grande')); } }); req.on('end',()=>{ try{ ok(JSON.parse(b||'{}')); }catch(e){ no(e); } }); req.on('error',no); }); }
+// ---- mercado entre vilas: oferta e procura de todas as vilas, esquecendo aos poucos (meia-vida de 6 h) ----
+const MK={r:{},h:{},ht:0,salas:{},t:Date.now()}; let mkDirty=false; const MKHL=6*3600e3, mkRate=new Map();
+(async()=>{ try{ const v=await kvGet('vila:mercado'); if(v){ const o=JSON.parse(v); if(o&&o.r&&typeof o.r==='object'){ MK.r=o.r; MK.h=o.h||{}; MK.ht=+o.ht||0; MK.salas=o.salas||{}; MK.t=+o.t||Date.now(); } } }catch(e){} })();
+function mkDecay(){ const now=Date.now(), f=Math.pow(.5,(now-MK.t)/MKHL); if(f<.9999){ for(const k in MK.r){ const x=MK.r[k]; x.s*=f; x.d*=f; if(x.s+x.d<.5) delete MK.r[k]; } MK.t=now; } }
+function mkMult(k){ const x=MK.r[k]; if(!x) return 1; const m=1+.4*(x.d-x.s)/(x.d+x.s+600); return Math.max(.6,Math.min(1.4,Math.round(m*100)/100)); }
+function mkSnap(){ mkDecay(); const now=Date.now(); if(now-MK.ht>3600e3){ MK.h={}; for(const k in MK.r) MK.h[k]=mkMult(k); MK.ht=now; mkDirty=true; }
+  const p={}, tr={}; for(const k in MK.r){ const v=mkMult(k); if(v===1) continue; p[k]=v; const o=MK.h[k]==null?1:MK.h[k]; tr[k]=v>o+.02?1:v<o-.02?-1:0; }
+  for(const s in MK.salas) if(now-MK.salas[s]>86400e3) delete MK.salas[s]; return {precos:p,tend:tr,vilas:Object.keys(MK.salas).length,em:now}; }
+setInterval(async()=>{ const now=Date.now(); for(const [ip,L] of mkRate) if(!L.some(t=>now-t<60000)) mkRate.delete(ip); if(!mkDirty) return; mkDirty=false; try{ await kvSet('vila:mercado',JSON.stringify(MK)); }catch(e){} },120000);
 async function api(req,res,u){
   await accReady;
+  if(u==='/api/mercado'&&req.method==='GET') return jsonRes(res,200,mkSnap());
+  if(u==='/api/mercado'&&req.method==='POST'){ const ip=clientIp(req), now=Date.now(), rl=(mkRate.get(ip)||[]).filter(t=>now-t<60000); if(rl.length>=12) return jsonRes(res,429,{err:'Devagar.'}); rl.push(now); mkRate.set(ip,rl);
+    let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); } const ops=Array.isArray(b.ops)?b.ops.slice(0,60):[]; mkDecay(); let n=0;
+    for(const o of ops){ if(!Array.isArray(o)) continue; const k=String(o[0]||''), q=Math.round(+o[1]||0); if(!/^[a-z_]{2,24}$/.test(k)||!q||Math.abs(q)>300) continue; const x=MK.r[k]||(MK.r[k]={s:0,d:0}); if(q>0) x.s+=q; else x.d+=-q; n++; }
+    const ks=Object.keys(MK.r); if(ks.length>300){ ks.sort((a,c)=>(MK.r[a].s+MK.r[a].d)-(MK.r[c].s+MK.r[c].d)).slice(0,ks.length-300).forEach(k=>delete MK.r[k]); }
+    const sl=slug(b.sala); if(sl&&n) MK.salas[sl]=now; if(n) mkDirty=true; return jsonRes(res,200,mkSnap()); }
   if(u==='/api/noticias'&&req.method==='GET'){ const ex=String(new URL(req.url,'http://x').searchParams.get('exceto')||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32); return jsonRes(res,200,{noticias:noticias(ex)}); }
   if(u==='/api/salas'&&req.method==='GET'){ const q=new URL(req.url,'http://x').searchParams, nk=q.get('tok')?ACC.verify(q.get('tok')):null; return jsonRes(res,200,{salas:listaSalas(nk?accId(nk):null,khOf(q.get('own'))),max:MAX_ROOMS,limite:MAX_PEERS,visitante:ALLOW_GUESTS}); }
   if(u==='/api/eu'&&req.method==='GET'){ const tok=new URL(req.url,'http://x').searchParams.get('tok'); const nick=ACC.verify(tok); return nick&&await ACC.exists(nick)?jsonRes(res,200,{nick}):jsonRes(res,401,{err:'Sessão inválida.'}); }
@@ -298,7 +313,7 @@ async function onConn(ws,req,early,col){
   ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); bcast(r,{t:'leave',peer:id}); } });
 }
 setInterval(()=>{ wss.clients.forEach(ws=>{ if(ws.isAlive===false) return; }); rooms.forEach(r=>r.peers.forEach(pe=>{ if(!pe.alive){ try{ pe.ws.terminate(); }catch(e){} return; } pe.alive=false; try{ pe.ws.ping(); }catch(e){} })); },20000);
-for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); flushAll().finally(()=>{ clearTimeout(t); process.exit(0); }); });
+for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
 setInterval(()=>{ flushAll().catch(()=>{}); },60000);
 if(require.main===module) srv.listen(PORT,()=>console.log('Vila Viva em http://localhost:'+PORT+' (dados em '+DATA+(REMOTE?', espelhado no armazenamento remoto':'')+')'));
 module.exports={srv,flushAll,rooms};
