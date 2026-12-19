@@ -212,7 +212,24 @@ function lsCmd(r,id,pe,d){ if(!d||typeof d!=='object'||d.k!=='cmd'||!LS_CMDS.has
   const ok=!!(pe.admin||podeDecidir(r.name,pe)||!ownObj(r.name)); if(!ok){ sendTo(pe.ws,{t:'m',topic:'ls',peer:'srv',data:{k:'no'}}); return; }
   const now=Date.now(), last=lsRate.get(id)||0; if(now-last<120) return; lsRate.set(id,now); if(lsRate.size>500) lsRate.clear();
   let a=null; if(d.c==='struct') a=['portao','torre','balista','barricada','enfermaria','lanterna'].includes(d.a)?d.a:null; else if(d.c==='def'&&d.a&&typeof d.a==='object') a={id:(+d.a.id|0),po:['seg','portao','livre'].includes(d.a.po)?d.a.po:'livre'}; else if(d.c==='apoio'&&d.a&&typeof d.a==='object') a={id:(+d.a.id|0),on:!!d.a.on}; else if(d.c==='alvo'&&d.a&&typeof d.a==='object') a={x:(+d.a.x|0),y:(+d.a.y|0)};
+  if(d.c==='marcar') r.lsMk=Date.now();
   bcast(r,{t:'m',topic:'ls',peer:'srv',data:{k:'cmd',c:d.c,a,by:String(pe.nick||'').slice(0,24)}}); }
+// ---- Parte 194: ranking da Lua de Sangue por liga (melhor noite da temporada; sem pontos por abate) ----
+const LR={s:{}}; let lrT=null;
+(async()=>{ try{ await accReady; const v=await kvGet('vila:lua'); if(v){ const o=JSON.parse(v); if(o&&o.s&&typeof o.s==='object') LR.s=o.s; } }catch(e){} })();
+function lrSave(){ if(lrT) return; lrT=setTimeout(()=>{ lrT=null; kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{}); },3000); }
+const lrSeason=()=>new Date().toISOString().slice(0,7);
+const lrLiga=pop=>pop<12?'pequena':pop<30?'media':'grande';
+function lrCmd(r,id,pe,d){ if(!d||typeof d!=='object'||r.name===PRACA) return; const ok=!!(pe.admin||podeDecidir(r.name,pe)||!ownObj(r.name)); if(!ok) return;
+  const now=Date.now(); if(!r.lsMk||now-r.lsMk>4*3600e3) return; if(r.lrLast&&now-r.lrLast<60000) return;
+  const w=Math.max(0,Math.min(300,d.w|0)), ch=Math.max(0,Math.min(Math.floor(w/10),d.ch|0)), st=Math.max(0,Math.min(13,d.st|0)), pop=Math.max(1,Math.min(400,d.pop|0)), res=d.res==='sino'?'sino':'caiu';
+  if(w>Math.floor((now-r.lsMk)/7000)+3) return; r.lrLast=now;
+  const pts=w*10+ch*40+(res==='sino'&&w>=5?10:0)+st*2, se=lrSeason(), T=LR.s[se]||(LR.s[se]={}), cur=T[r.name];
+  if(!cur||pts>cur.pts){ T[r.name]={pts,w,ch,res,liga:lrLiga(pop),d:now}; lrSave(); }
+  const ks=Object.keys(LR.s).sort(); while(ks.length>6){ delete LR.s[ks.shift()]; }
+  sendTo(pe.ws,{t:'m',topic:'lsr',peer:'srv',data:{k:'ok',pts,best:(T[r.name]||{}).pts|0}}); }
+function lrList(liga,sala){ const se=lrSeason(), T=LR.s[se]||{}; const L=Object.keys(T).map(n=>Object.assign({sala:n,vila:vnOf(n)},T[n])).filter(x=>!liga||x.liga===liga).sort((a,b)=>b.pts-a.pts||a.d-b.d);
+  const pos=L.findIndex(x=>x.sala===sala); return {temporada:se,liga:liga||null,top:L.slice(0,10).map((x,i)=>({pos:i+1,vila:x.vila,pts:x.pts,w:x.w,ch:x.ch,res:x.res,meu:x.sala===sala?1:undefined})),eu:pos>=0?{pos:pos+1,pts:L[pos].pts,w:L[pos].w}:null}; }
 // ---- Parte 184: festa aberta (visitas entre vilas) ----
 const FEST=new Map();
 function festOn(n){ const f=FEST.get(n); return !!(f&&f.until>Date.now()); }
@@ -247,6 +264,7 @@ document.addEventListener('click',async ev=>{ const b=ev.target.closest('[data-c
 </script></body></html>`;
 async function api(req,res,u){
   await accReady;
+  if(u==='/api/lua'&&req.method==='GET'){ const q=new URL(req.url,'http://x').searchParams, lg=q.get('liga'); return jsonRes(res,200,lrList(['pequena','media','grande'].includes(lg)?lg:null,slug(q.get('sala')||''))); }
   if(u==='/api/live'&&req.method==='GET'){ const sl=slug(new URL(req.url,'http://x').searchParams.get('sala')), r=rooms.get(sl); return jsonRes(res,200,{on:lvOn(r),vila:sl===PRACA?'Praça do Mundo':vnOf(sl),online:r?r.peers.size:0}); }
   if(u==='/api/live'&&req.method==='POST'){ const ip=clientIp(req), now=Date.now(); if(now-(lvRate.get(ip)||0)<2500) return jsonRes(res,429,{err:'Espere um pouquinho.'}); lvRate.set(ip,now);
     let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); } const r=rooms.get(slug(b.sala)); if(!lvOn(r)) return jsonRes(res,200,{err:'A live desta vila não está ligada agora.'});
@@ -351,6 +369,7 @@ async function onConn(ws,req,early,col){
     if(m.t==='e'&&m.topic==='lv'){ lvCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='fv'){ fvCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='ls'){ lsCmd(r,id,pe,m.data); return; }
+    if(m.t==='e'&&m.topic==='lsr'){ lrCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='lk'){ linkCmd(r,id,pe,m.data).catch(e=>console.error('vilas amigas',e.message)); return; }
     if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&!m.data.n&&typeof m.data.em!=='string'){ if(pe.muteUntil>now) return; if(now-(pe.lastCh||0)<CH_MIN_MS) return; pe.lastCh=now; if(typeof m.data.t==='string') m.data.t=cleanTxt(m.data.t,120); }
     if(m.t==='e'){ if(typeof m.topic!=='string') return; bcast(r,{t:'m',topic:m.topic.slice(0,16),peer:id,data:m.data},id); }
@@ -362,7 +381,7 @@ async function onConn(ws,req,early,col){
   ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); bcast(r,{t:'leave',peer:id}); } });
 }
 setInterval(()=>{ wss.clients.forEach(ws=>{ if(ws.isAlive===false) return; }); rooms.forEach(r=>r.peers.forEach(pe=>{ if(!pe.alive){ try{ pe.ws.terminate(); }catch(e){} return; } pe.alive=false; try{ pe.ws.ping(); }catch(e){} })); },20000);
-for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
+for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>lrT?(clearTimeout(lrT),lrT=null,kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{})):null).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
 setInterval(()=>{ flushAll().catch(()=>{}); },60000);
 if(require.main===module) srv.listen(PORT,()=>console.log('Vila Viva em http://localhost:'+PORT+' (dados em '+DATA+(REMOTE?', espelhado no armazenamento remoto':'')+')'));
 module.exports={srv,flushAll,rooms};
