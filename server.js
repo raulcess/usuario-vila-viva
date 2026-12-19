@@ -211,7 +211,7 @@ const LS_CMDS=new Set(['marcar','struct','def','sino','ja','apoio','alvo']), lsR
 function lsCmd(r,id,pe,d){ if(!d||typeof d!=='object'||d.k!=='cmd'||!LS_CMDS.has(d.c)) return; if(r.name===PRACA) return;
   const ok=!!(pe.admin||podeDecidir(r.name,pe)||!ownObj(r.name)); if(!ok){ sendTo(pe.ws,{t:'m',topic:'ls',peer:'srv',data:{k:'no'}}); return; }
   const now=Date.now(), last=lsRate.get(id)||0; if(now-last<120) return; lsRate.set(id,now); if(lsRate.size>500) lsRate.clear();
-  let a=null; if(d.c==='struct') a=d.a==='portao'||d.a==='torre'?d.a:null; else if(d.c==='def'&&d.a&&typeof d.a==='object') a={id:(+d.a.id|0),po:['seg','portao','livre'].includes(d.a.po)?d.a.po:'livre'}; else if(d.c==='apoio'&&d.a&&typeof d.a==='object') a={id:(+d.a.id|0),on:!!d.a.on}; else if(d.c==='alvo'&&d.a&&typeof d.a==='object') a={x:(+d.a.x|0),y:(+d.a.y|0)};
+  let a=null; if(d.c==='struct') a=['portao','torre','balista','barricada','enfermaria','lanterna'].includes(d.a)?d.a:null; else if(d.c==='def'&&d.a&&typeof d.a==='object') a={id:(+d.a.id|0),po:['seg','portao','livre'].includes(d.a.po)?d.a.po:'livre'}; else if(d.c==='apoio'&&d.a&&typeof d.a==='object') a={id:(+d.a.id|0),on:!!d.a.on}; else if(d.c==='alvo'&&d.a&&typeof d.a==='object') a={x:(+d.a.x|0),y:(+d.a.y|0)};
   bcast(r,{t:'m',topic:'ls',peer:'srv',data:{k:'cmd',c:d.c,a,by:String(pe.nick||'').slice(0,24)}}); }
 // ---- Parte 184: festa aberta (visitas entre vilas) ----
 const FEST=new Map();
