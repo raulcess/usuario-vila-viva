@@ -206,6 +206,13 @@ function mkSnap(){ mkDecay(); const now=Date.now(); if(now-MK.ht>3600e3){ MK.h={
   const p={}, tr={}; for(const k in MK.r){ const v=mkMult(k); if(v===1) continue; p[k]=v; const o=MK.h[k]==null?1:MK.h[k]; tr[k]=v>o+.02?1:v<o-.02?-1:0; }
   for(const s in MK.salas) if(now-MK.salas[s]>86400e3) delete MK.salas[s]; return {precos:p,tend:tr,vilas:Object.keys(MK.salas).length,em:now}; }
 setInterval(async()=>{ const now=Date.now(); for(const [ip,L] of mkRate) if(!L.some(t=>now-t<60000)) mkRate.delete(ip); if(!mkDirty) return; mkDirty=false; try{ await kvSet('vila:mercado',JSON.stringify(MK)); }catch(e){} },120000);
+// ---- Parte 186: Lua de Sangue (só dono/ajudante comanda; o anfitrião executa) ----
+const LS_CMDS=new Set(['marcar','struct','def','sino','ja']), lsRate=new Map();
+function lsCmd(r,id,pe,d){ if(!d||typeof d!=='object'||d.k!=='cmd'||!LS_CMDS.has(d.c)) return; if(r.name===PRACA) return;
+  const ok=!!(pe.admin||podeDecidir(r.name,pe)||!ownObj(r.name)); if(!ok){ sendTo(pe.ws,{t:'m',topic:'ls',peer:'srv',data:{k:'no'}}); return; }
+  const now=Date.now(), last=lsRate.get(id)||0; if(now-last<120) return; lsRate.set(id,now); if(lsRate.size>500) lsRate.clear();
+  let a=null; if(d.c==='struct') a=d.a==='portao'||d.a==='torre'?d.a:null; else if(d.c==='def'&&d.a&&typeof d.a==='object') a={id:(+d.a.id|0),po:['seg','portao','livre'].includes(d.a.po)?d.a.po:'livre'};
+  bcast(r,{t:'m',topic:'ls',peer:'srv',data:{k:'cmd',c:d.c,a,by:String(pe.nick||'').slice(0,24)}}); }
 // ---- Parte 184: festa aberta (visitas entre vilas) ----
 const FEST=new Map();
 function festOn(n){ const f=FEST.get(n); return !!(f&&f.until>Date.now()); }
@@ -343,6 +350,7 @@ async function onConn(ws,req,early,col){
     if(m.t==='e'&&m.topic==='cg'){ cgCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='lv'){ lvCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='fv'){ fvCmd(r,id,pe,m.data); return; }
+    if(m.t==='e'&&m.topic==='ls'){ lsCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='lk'){ linkCmd(r,id,pe,m.data).catch(e=>console.error('vilas amigas',e.message)); return; }
     if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&!m.data.n&&typeof m.data.em!=='string'){ if(pe.muteUntil>now) return; if(now-(pe.lastCh||0)<CH_MIN_MS) return; pe.lastCh=now; if(typeof m.data.t==='string') m.data.t=cleanTxt(m.data.t,120); }
     if(m.t==='e'){ if(typeof m.topic!=='string') return; bcast(r,{t:'m',topic:m.topic.slice(0,16),peer:id,data:m.data},id); }
