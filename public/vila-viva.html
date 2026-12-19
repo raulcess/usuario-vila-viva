@@ -11246,9 +11246,13 @@ function lsTick186(){ const L=S.ls186; if(!L||role==='guest'||lobby) return; con
   const B=lsBanner186(); if(B&&B.hp<=0&&lsWave186()){ lsEnd186('caiu'); return; }
   if(L.ph==='aviso'||L.ph==='respiro'){ if(now>=L.u){ L.w++; L.ph='onda'; L.q=lsPlan186(L.w); L.ws=now; L.u=now+180000; addLog(`Onda ${L.w} da Lua de Sangue: ${L.q.length} criaturas avançam ${dirName(Math.cos(L.ang),Math.sin(L.ang))}!`); lsPing186(`Onda ${L.w} de ${L.mw} começou!`); try{ sfx('hurt'); }catch(e){} } return; }
   if(L.ph==='onda'){ const alive=S.animals.filter(isLs186).length;
-    if(L.q.length&&alive<20&&now-(LS186.sp||0)>700){ LS186.sp=now; for(let i=0;i<2&&L.q.length;i++){ const k=L.q.shift(); const ang=L.ang+(Math.random()-.5)*.9; for(let t=0;t<40;t++){ const dd=24+Math.random()*7, x=Math.round(S.center.x+Math.cos(ang)*dd), y=Math.round(S.center.y+Math.sin(ang)*dd); if(!inb(x,y)||!walk(x,y)||bldAt(x,y)||S.obj[idx(x,y)]!==O.NONE||S.animals.some(o=>o.x===x&&o.y===y)) continue; const a=mkAnimal(k,x,y); a.hx=x; a.hy=y; a.mode='wild'; a.raid61=1; a.life61=999; a.repath=0; a.path=[]; S.animals.push(a); break; } } }
+    if(L.q.length&&alive<20&&now-(LS186.sp||0)>700){ LS186.sp=now; for(let i=0;i<2&&L.q.length;i++){ const k=L.q.shift(); const sp=lsSpawnPt186(22+Math.random()*7,L.ang+(Math.random()-.5)*.9); if(sp){ const a=mkAnimal(k,sp.x,sp.y); a.hx=sp.x; a.hy=sp.y; a.mode='wild'; a.raid61=1; a.life61=999; a.repath=0; a.path=[]; S.animals.push(a); } } }
     if(!L.q.length&&!alive){ if(L.w>=L.mw){ lsEnd186('resistiu'); return; } L.ph='respiro'; L.u=now+35000; addLog(`A vila segurou a onda ${L.w}. Respiro: reparem, curem e decidam se continuam.`); lsPing186(`Onda ${L.w} vencida! Respiro de 35 segundos.`); return; }
     if(now>L.u){ S.animals.filter(isLs186).forEach(a=>killAnimal(a)); L.q=[]; } } }
+// ponto alcançável: busca a partir do estandarte, assim nenhuma criatura nasce presa
+function lsSpawnPt186(dist,ang){ const B=lsBanner186()||{x:S.center.x,y:S.center.y}; const ca=Math.cos(ang), sa=Math.sin(ang); let best=null, bs=-1e9;
+  const r=bfs(B.x,B.y,(x,y)=>{ const dx=x-B.x, dy=y-B.y, d=Math.hypot(dx,dy); if(d<dist) return null; const al=(dx*ca+dy*sa)/d; if(al>.8&&!bldAt(x,y)&&S.obj[idx(x,y)]===O.NONE&&!S.animals.some(o=>o.x===x&&o.y===y)) return {x,y}; return null; },20000);
+  if(r&&r.target) return r.target; const r2=bfs(B.x,B.y,(x,y)=>Math.hypot(x-B.x,y-B.y)>=Math.min(dist,14)&&!S.animals.some(o=>o.x===x&&o.y===y)?{x,y}:null,20000); return r2?r2.target:null; }
 function lsEnd186(res){ const L=S.ls186; if(!L||L.ph==='fim') return; const min=Math.max(1,Math.round((Date.now()-L.t0)/60000)), wv=res==='resistiu'?L.mw:res==='caiu'?Math.max(0,L.w-1):L.w;
   S.animals.filter(isLs186).forEach(a=>killAnimal(a));
   const defs=Object.keys(L.df).map(id=>S.ents.find(e=>e.id===+id)).filter(Boolean); defs.forEach(e=>{ e.lsDown=0; e.hp=hpMax(e); e.hurt=0; e.state='idle'; e.timer=.5; e.path=[]; });
@@ -11270,7 +11274,7 @@ function lsStep186(a,dt){ const M=MON[a.kind], L=S.ls186; a.repath=(a.repath||0)
   else { a.tgt=null; const live=L.st.filter(s=>s.hp>0); const adj=live.find(s=>Math.abs(s.x-a.x)+Math.abs(s.y-a.y)===1);
     if(adj){ a.path=[]; if(adj.x!==a.x) a.face=Math.sign(adj.x-a.x); if(a.bite<=0){ a.bite=M.bite*1.3; adj.hp=Math.max(0,adj.hp-M.dmg); floatText(`-${M.dmg}`,adj.x,adj.y-.6,{col:'255,150,120'}); if(adj.hp<=0&&adj.k!=='estandarte') addLog(`${LSC186[adj.k].n} caiu durante a Lua de Sangue (vai ser restaurado depois).`); } return; }
     const gate=live.find(s=>s.k==='portao'), ban=live.find(s=>s.k==='estandarte'), goal=a.kind==='ls_enxame'?ban||gate:gate||ban;
-    if(goal&&(a.repath<=0||!a.path.length)){ a.repath=1.2; const r=bfs(a.x,a.y,nbGoal((x,y)=>x===goal.x&&y===goal.y),9000); a.path=r?r.path:[]; } }
+    if(goal&&(a.repath<=0||!a.path.length)){ a.repath=1.2; const r=bfs(a.x,a.y,nbGoal((x,y)=>x===goal.x&&y===goal.y),20000); a.path=r?r.path:[]; if(!r){ a.nf=(a.nf|0)+1; if(a.nf>=3){ const sp=lsSpawnPt186(12,Math.atan2(a.y-goal.y,a.x-goal.x)); if(sp){ a.x=sp.x; a.y=sp.y; a.fx=sp.x; a.fy=sp.y; a.moveP=1; } a.nf=0; } } else a.nf=0; } }
   if(a.path.length){ const [nx,ny]=a.path[0]; const blk=L.st.some(s=>s.hp>0&&s.x===nx&&s.y===ny); if(!blk&&walk(nx,ny)&&!bldAt(nx,ny)&&!S.animals.some(o=>o!==a&&o.x===nx&&o.y===ny)){ a.path.shift(); moveAnimal(a,nx,ny,M.run); } else { a.path=[]; a.repath=0; } } }
 (function(){ try{ const r0=raidStep61; raidStep61=function(a,dt){ if(isLs186(a)) return lsStep186(a,dt); return r0(a,dt); }; }catch(e){} })();
 // sem prêmio por abate: criaturas da lua não dão moedas, itens nem fama

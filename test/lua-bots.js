@@ -1,0 +1,22 @@
+// uso: node tlsbots.js <cenario: nada|estruturas|completo|afk> <porta> <minMax>
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CEN=process.argv[2]||'completo', PORT=+process.argv[3]||3860, MAXMIN=+process.argv[4]||8, SALA='lsb'+CEN+Date.now();
+const srv=spawn('node',['server.js'],{cwd:require('path').resolve(__dirname,'..'),env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/lsb'+Date.now()}),stdio:'ignore'});
+(async()=>{ await sleep(1500); const b=await chromium.launch(); const mk=async(nm,i)=>{ const c=await b.newContext({viewport:{width:900,height:650}}); const pg=await c.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message)); pg.errs=errs; await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-viva-prefs','{"ae167":0}'); }); await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=${SALA}`); await sleep(4000); await pg.evaluate(a=>window.__vila.born({name:a[0],fem:!!a[1],hair:'#222',skin:'#c68642',prof:'cacador'}),[nm,i]); await sleep(2500); await pg.evaluate(()=>{ ['jr71','mm160'].forEach(i=>{ const e=document.getElementById(i); if(e) e.remove(); }); }); return pg; };
+ const h=await mk('Dona',1), g=await mk('Amigo',0); await sleep(2000); const H=(f,a)=>h.evaluate(f,a);
+ const info=await H(()=>{ const S=window.__vila.S; let n=0; S.ents.forEach(e=>{ if(n<4&&e.id!==S.ctrl&&!window.__vila.remoteCtrl&&e.age>=18&&e.age<60&&e.prof!=='guarda'&&e.prof!=='cacador'){ e.prof='guarda'; n++; } }); S.stock.tabuas=(S.stock.tabuas|0)+80; S.stock.pedra=(S.stock.pedra|0)+40; return {pop:S.ents.length}; });
+ await H(()=>window.__vila.u186.lsCmd186('marcar')); await sleep(800); await H(()=>{ window.__vila.S.ls186.mw=40; });
+ if(CEN!=='nada'){ for(const c of [['struct','portao'],['struct','torre'],['struct','torre']]){ await H(c=>window.__vila.u186.lsCmd186(c[0],c[1]),c); await sleep(400); } }
+ if(CEN==='completo'||CEN==='afk'){ const ids=await H(()=>window.__vila.S.ents.filter(window.__vila.u186.lsElig186).slice(0,4).map(e=>e.id)); for(const [i,id] of ids.entries()){ await H(([id,i])=>window.__vila.u186.lsCmd186('def',{id,po:i%2?'seg':'portao'}),[id,i]); await sleep(300); } }
+ const setup=await H(()=>{ const L=window.__vila.S.ls186; return {st:L.st.map(s=>s.k).join('+'),df:Object.keys(L.df).length}; });
+ // robôs jogadores: defendem o estandarte (andam até a criatura mais perto dentro de 7 casas e batem)
+ if(CEN!=='afk') for(const pg of [h,g]) await pg.evaluate(()=>{ window.__bot=setInterval(()=>{ const V=window.__vila,S=V.S,L=S.ls186; if(!L||L.ph!=='onda') return; const p=S.ents.find(e=>e.id===S.ctrl); if(!p||(p.hp!=null&&p.hp<=0)) return; const B=L.st.find(s=>s.k==='estandarte'); if(!B) return;
+   let best=null,bd=99; for(const a of S.animals){ if(!/^ls_/.test(a.kind)) continue; if(Math.hypot(a.x-B.x,a.y-B.y)>7) continue; const d=Math.abs(a.x-p.x)+Math.abs(a.y-p.y); if(d<bd){ bd=d; best=a; } }
+   if(!best){ return; } if(bd>1){ for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){ const x=best.x+dx,y=best.y+dy; if(V.walkable(x,y)){ p.x=x;p.y=y;p.fx=x;p.fy=y;p.moveP=1;p.path=[]; p.face=[-dx,-dy]; break; } } } else p.face=[Math.sign(best.x-p.x),Math.sign(best.y-p.y)]; V.act(); },700); });
+ await H(()=>window.__vila.u186.lsCmd186('ja'));
+ const t0=Date.now(), W=[]; let last=null, wPrev=0, ja={};
+ while(Date.now()-t0<MAXMIN*60000){ await sleep(2000); const s=await H(()=>{ const S=window.__vila.S,L=S.ls186; if(!L) return null; const B=L.st.find(x=>x.k==='estandarte'); return {ph:L.ph,w:L.w,res:L.res,ban:B?Math.round(B.hp):0,st:L.st.filter(x=>x.k!=='estandarte').map(x=>Math.round(x.hp)).join('/'),v:S.animals.filter(a=>/^ls_/.test(a.kind)).length,k:L.k|0,down:Object.keys(L.df).filter(id=>{ const e=S.ents.find(x=>x.id===+id); return e&&e.lsDown; }).length}; });
+   if(!s) break; last=s; if(s.ph==='respiro'&&!ja[s.w]){ ja[s.w]=1; W.push({onda:s.w,estandarte:s.ban,estruturas:s.st,feridos:s.down,min:+((Date.now()-t0)/60000).toFixed(1)}); await H(()=>window.__vila.u186.lsApplyCmd186('ja',null,'bot')); }
+   if(s.ph==='fim') break; }
+ console.log(JSON.stringify({cenario:CEN,setup,resultado:last,ondas:W,min:+((Date.now()-t0)/60000).toFixed(1),erros:[...h.errs,...g.errs].slice(0,3)}));
+ await b.close(); srv.kill(); process.exit(0); })().catch(e=>{ console.log('FAIL',e.message); srv.kill(); process.exit(1); });
