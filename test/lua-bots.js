@@ -16,7 +16,7 @@ const srv=spawn('node',['server.js'],{cwd:require('path').resolve(__dirname,'..'
  await H(()=>window.__vila.u186.lsCmd186('ja'));
  const t0=Date.now(), W=[]; let last=null, wPrev=0, ja={};
  while(Date.now()-t0<MAXMIN*60000){ await sleep(2000); const s=await H(()=>{ const S=window.__vila.S,L=S.ls186; if(!L) return null; const B=L.st.find(x=>x.k==='estandarte'); return {ph:L.ph,w:L.w,res:L.res,ban:B?Math.round(B.hp):0,st:L.st.filter(x=>x.k!=='estandarte').map(x=>Math.round(x.hp)).join('/'),v:S.animals.filter(a=>/^ls_/.test(a.kind)).length,k:L.k|0,down:Object.keys(L.df).filter(id=>{ const e=S.ents.find(x=>x.id===+id); return e&&e.lsDown; }).length}; });
-   if(!s) break; last=s; if(s.ph==='respiro'&&!ja[s.w]){ ja[s.w]=1; W.push({onda:s.w,estandarte:s.ban,estruturas:s.st,feridos:s.down,min:+((Date.now()-t0)/60000).toFixed(1)}); await H(()=>window.__vila.u186.lsApplyCmd186('ja',null,'bot')); }
+   if(!s) break; last=s; if(s.ph==='respiro'&&!ja[s.w]){ ja[s.w]=1; if(CEN!=='afk') for(const pg of [h,g]) for(let r=0;r<4;r++){ await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl),L=S.ls186; if(!L) return; p.bag.tabuas=Math.max(p.bag.tabuas|0,6); const i=L.st.findIndex(x=>x.hp>0&&x.hp<x.mx); if(i>=0) V.u186.lsRep186(i); }); await sleep(250); } W.push({onda:s.w,estandarte:s.ban,estruturas:s.st,feridos:s.down,min:+((Date.now()-t0)/60000).toFixed(1)}); await H(()=>window.__vila.u186.lsApplyCmd186('ja',null,'bot')); }
    if(s.ph==='fim') break; }
  console.log(JSON.stringify({cenario:CEN,setup,resultado:last,ondas:W,min:+((Date.now()-t0)/60000).toFixed(1),erros:[...h.errs,...g.errs].slice(0,3)}));
  await b.close(); srv.kill(); process.exit(0); })().catch(e=>{ console.log('FAIL',e.message); srv.kill(); process.exit(1); });
