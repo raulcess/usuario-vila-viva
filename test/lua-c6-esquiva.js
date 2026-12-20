@@ -1,0 +1,21 @@
+const {chromium,devices}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(3000);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'guarda'})); await sleep(1500);
+ await pg.keyboard.press('Shift');
+ const a=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const x0=p.x,y0=p.y; const hp0=V.hpOf(p); V.u240.STA.v=100;
+   const r=V.u240.dodge240([1,0]); const moved=Math.abs(p.x-x0)+Math.abs(p.y-y0); V.u240.hit(2); const hp1=V.hpOf(p); return {r,moved,hp0,hp1,sta:V.u240.STA.v}; });
+ chk(a.r&&a.moved>=1&&a.moved<=2&&a.sta===75,'esquiva move 1–2 casas e gasta 25 de fôlego',a);
+ chk(a.hp1===a.hp0,'golpe logo após a esquiva não pega',a);
+ const c=await pg.evaluate(()=>window.__vila.u240.dodge240([1,0])); chk(c===false,'tem recarga curta (não dá para emendar)');
+ await sleep(1000); const d=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const h=V.hpOf(p); V.u240.hit(1); return [h,V.hpOf(p)]; }); chk(d[1]<d[0],'depois da janela o golpe volta a pegar',d);
+ const e=await pg.evaluate(()=>{ const V=window.__vila; V.u240.STA.v=10; return V.u240.dodge240([1,0]); }); chk(e===false,'sem fôlego não esquiva');
+ const k=await pg.evaluate(()=>{ const V=window.__vila; V.u240.STA.v=100; V.u240.STA.tired=false; return V.u240.DG240.n; }); await sleep(1000); await pg.keyboard.press('f'); await sleep(200);
+ const k2=await pg.evaluate(()=>window.__vila.u240.DG240.n); chk(k2===k+1,'tecla F esquiva',[k,k2]);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ // celular: botão aparece na Lua
+ const m=await b.newContext({...devices['Pixel 7']}); const q=await m.newPage(); await q.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await q.goto('file:///home/claude/vila/vila-viva.html'); await sleep(3000);
+ await q.evaluate(()=>window.__vila.born({name:'Bia',fem:true,hair:'#222',skin:'#c68642',prof:'guarda'})); await sleep(1500); await q.evaluate(()=>window.__vila.u186.lsCmd186('marcar')); await sleep(1200);
+ const vis=await q.evaluate(()=>{ const x=document.getElementById('dg240'); return x&&!x.hidden&&x.getBoundingClientRect().width>0; }); chk(vis,'botão 💨 aparece no celular durante a Lua'); await q.screenshot({path:'/home/claude/work/t240m.png'});
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
