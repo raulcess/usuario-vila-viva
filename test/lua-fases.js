@@ -1,0 +1,23 @@
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT=3904, SALA='f'+Date.now(); const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/f'+Date.now()}),stdio:'ignore'});
+const W=+process.argv[2]||10;
+(async()=>{ await sleep(1500); const b=await chromium.launch(); const errs=[];
+ const mk=async(nm)=>{ const c=await b.newContext({viewport:{width:1000,height:700}}); const pg=await c.newPage(); pg.on('pageerror',e=>errs.push(nm+': '+e.message)); await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-viva-prefs','{"ae167":0}'); }); await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=${SALA}`); await sleep(4000); await pg.evaluate(n=>window.__vila.born({name:n,fem:true,hair:'#222',skin:'#c68642',prof:'cacador'}),nm); await sleep(2500); await pg.evaluate(()=>{ ['jr71','mm160'].forEach(i=>{ const e=document.getElementById(i); if(e) e.remove(); }); }); return pg; };
+ const h=await mk('Dona'), g=await mk('Beto'); await sleep(1500);
+ await h.evaluate(()=>window.__vila.u186.lsCmd186('marcar')); await sleep(800);
+ await h.evaluate(w=>{ const L=window.__vila.S.ls186; L.w=w-1; L.ph='respiro'; L.dec=0; L.u=Date.now()+300; },W);
+ for(let i=0;i<40;i++){ await sleep(300); if(await h.evaluate(()=>!!window.__vila.S.animals.find(window.__vila.u188.isBoss188))) break; } await sleep(500);
+ const id=await h.evaluate(()=>window.__vila.S.animals.find(window.__vila.u188.isBoss188).id);
+ const d1=await h.evaluate(id=>window.__vila.u197.hit(id),id); 
+ const n0=await h.evaluate(()=>window.__vila.S.animals.filter(a=>a.kind==='ls_blindado').length);
+ await h.evaluate(id=>{ const S=window.__vila.S,a=S.animals.find(o=>o.id===id); a.hp=Math.floor(S.ls186.bh.mx/2)-1; },id); await sleep(1200);
+ const r=await h.evaluate(()=>{ const S=window.__vila.S,L=S.ls186,a=S.animals.find(window.__vila.u188.isBoss188); return {ph:L.bh.ph,sx:L.bh.sx,say:L.bh.say,fury:!!a.fury196,stun:a.stun196?a.stun196-Date.now():0,blind:S.animals.filter(a=>a.kind==='ls_blindado').length}; });
+ console.log('golpe normal',d1,'fase',JSON.stringify(r),'blindados antes',n0);
+ await h.evaluate(id=>{ const a=window.__vila.S.animals.find(o=>o.id===id); a.stun196=Date.now()+3000; },id); await sleep(1300);
+ const gsx=await g.evaluate(()=>window.__vila.S.ls186.bh&&window.__vila.S.ls186.bh.sx); const d2=await h.evaluate(id=>window.__vila.u197.hit(id),id); const d3=await g.evaluate(id=>window.__vila.u197.hit(id),id);
+ console.log('golpe no ponto fraco anfitrião',d2,'convidado',d3,'convidado vê atordoado',gsx); await sleep(300); await h.screenshot({path:'/home/claude/work/s197.png'});
+ const bar=await g.evaluate(()=>{ const o=document.getElementById('lsbb196'); return o&&o.textContent; }); console.log('barra convidado',bar);
+ // morte do chefe: fala de queda
+ await h.evaluate(id=>{ const a=window.__vila.S.animals.find(o=>o.id===id); a.hp=0.5; a.stun196=0; },id); await h.evaluate(id=>window.__vila.u197.hit(id),id); await sleep(1500);
+ console.log('depois da queda', await g.evaluate(()=>{ const o=document.getElementById('lsbb196'); return o&&o.textContent; }));
+ console.log('ERROS',errs); await b.close(); srv.kill(); })();
