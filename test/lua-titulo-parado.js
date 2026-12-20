@@ -1,0 +1,11 @@
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT=3924, SALA='j'+Date.now(); const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/j'+Date.now()}),stdio:'ignore'});
+(async()=>{ await sleep(1500); const b=await chromium.launch(); const errs=[];
+ const mk=async(nm,idle)=>{ const c=await b.newContext({viewport:{width:1000,height:700}}); const pg=await c.newPage(); pg.on('pageerror',e=>errs.push(nm+': '+e.message)); await pg.addInitScript(i=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-viva-prefs',JSON.stringify({ae167:0,idle:i})); },idle); await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=${SALA}`); await sleep(4500); await pg.evaluate(n=>window.__vila.born({name:n,fem:true,hair:'#222',skin:'#c68642',prof:'cacador'}),nm); await sleep(2500); return pg; };
+ const a=await mk('Ana',0), g=await mk('Beto',25); await sleep(1500);
+ await a.evaluate(()=>window.__vila.u186.lsCmd186('marcar')); await sleep(6000);
+ console.log('Beto no começo é remoto?', await a.evaluate(()=>window.__vila.remote));
+ await sleep(32000); console.log('Beto depois de 32s parado é remoto?', await a.evaluate(()=>window.__vila.remote), 'pt204', await a.evaluate(()=>window.__vila.S.ls186.pt204));
+ await a.evaluate(()=>{ const L=window.__vila.S.ls186; L.w=5; L.ph='respiro'; L.dec=0; }); await sleep(500); await a.evaluate(()=>window.__vila.u186.lsApplyCmd186('sino',null,'x')); await sleep(4000);
+ console.log('títulos Beto (visto por ele)', await g.evaluate(()=>{ const S=window.__vila.S; return (S.ents.find(e=>e.id===S.ctrl).tt||[]).map(t=>t.t); }));
+ console.log('erros',errs); await b.close(); srv.kill(); })();

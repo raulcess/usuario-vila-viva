@@ -3206,11 +3206,15 @@ const isSim=()=>role!=='guest';
 const online=()=>!!NET&&(role==='host'||role==='guest');
 const PFIELDS=['ds','mt','mtd','ga99','name','fem','prof','trait','age','hair','skin','carry','bag','items','equip','fame','blessDay','studyDay','partner','sk','homeId','extra','warmDay','readDay','showDay','dur','workDay','workN','firsts','rodaDay','sick','hp','hurt','rel','par','parN','wed','dateDay','title','pet','mount','riding','qs','ench','lock','tutorDay','seeds','wat','seedSel','sold','dish','meal','uten','ordD','isca','trp','tmap','expM','eggs','mini','minis','carrP','cestos','proj','afia','bolsa','musDay','fornDay','profDay','mm','rt','sn','ru','ap','tt','rh','pc','bt132','dc137','hs','po160'];
 const OWN=['bag','items','equip','fame','sk','carry','extra','pet','mount','riding','qs','ench','lock','tutorDay','seeds','wat','seedSel','sold','fb','dish','meal','uten','ordD','isca','trp','tmap','expM','eggs','mini','minis','carrP','cestos','proj','afia','bolsa','musDay','fornDay','profDay','warmDay','readDay','showDay','blessDay','studyDay','dur','workDay','workN','firsts','rodaDay','hp','hurt','title','rh','bt132','dc137'];
-const META=['day','season','weather','era','joy','hunger','fed','cold','mayor','nextElection','policy','priority','quest','offers','joyDay','name','wolfNight','wish','tedio','party','fest','visitor','fartoDay','wedding','reqs','reqN','prod','prodY','wNext','drought','aurora','bolt','drag','dragDay','graves','mournDay','mournN','car','carSched','townK','est53','spot','omen','dragH','cmp','prop','perm89','narr','signs100','cons107','consH107','consCd107','go131','goH131','goH131n','isle132','gift138','tr139','trH139','ev145','oc148','praca','isec152','tes152','farol152','fl160','jn171','jst171','fl172','qk172','mt172','mtj172','dis172','fd172'];
+const META=['nextId','nextB','day','season','weather','era','joy','hunger','fed','cold','mayor','nextElection','policy','priority','quest','offers','joyDay','name','wolfNight','wish','tedio','party','fest','visitor','fartoDay','wedding','reqs','reqN','prod','prodY','wNext','drought','aurora','bolt','drag','dragDay','graves','mournDay','mournN','car','carSched','townK','est53','spot','omen','dragH','cmp','prop','perm89','narr','signs100','cons107','consH107','consCd107','go131','goH131','goH131n','isle132','gift138','tr139','trH139','ev145','oc148','praca','isec152','tes152','farol152','fl160','jn171','jst171','fl172','qk172','mt172','mtj172','dis172','fd172'];
 const GSCAL=['policy','priority','quest','offers','wish','tedio','fest','visitor','car','townK','est53'];
 const FACES=[[0,-1],[1,0],[0,1],[-1,0]];
 const faceIdx=f=>{ const k=FACES.findIndex(d=>f&&d[0]===f[0]&&d[1]===f[1]); return k<0?2:k; };
 function newId(){ return role==='guest'?1e6+Math.floor(Math.random()*1e9):S.nextId++; }
+// Parte 204: quem vira anfitrião continua a numeração de onde ela está, sem repetir número de prédio, pessoa ou bicho
+function fixSeq204(){ try{ let mb=0; for(const k in S.blds){ const id=+k; if(id<1e6&&id>mb) mb=id; } S.nextB=Math.max(S.nextB|0,mb+1);
+  let mi=0; const sc=id=>{ if(typeof id==='number'&&id<1e6&&id>mi) mi=id; }; S.ents.forEach(e=>{ sc(e.id); sc(e.partner); sc(e.homeId===undefined?0:0); if(Array.isArray(e.par)) e.par.forEach(sc); }); (Array.isArray(S.graves)?S.graves:[]).forEach(g=>{ if(g){ sc(g.id); sc(g.eid); } }); S.nextId=Math.max(S.nextId|0,mi+1);
+  let ma=0; S.animals.forEach(a=>{ if(a.id>ma) ma=a.id; }); aSeq=Math.max(aSeq,ma+50); }catch(e){} }
 function newBid(){ return role==='guest'?1e6+Math.floor(Math.random()*1e9):S.nextB++; }
 function entRec(e){ const r={id:e.id}; PFIELDS.forEach(k=>{ if(e[k]!==undefined) r[k]=e[k]; }); if(r.bag&&typeof r.bag==='object'){ const b={}; for(const k in r.bag) if(r.bag[k]) b[k]=r.bag[k]; r.bag=b; } return r; }
 function recDiff142(r,F){ const out={id:r.id}; let n=0; for(const k in r){ if(k==='id') continue; const j=J(r[k]); if(F[k]!==j){ F[k]=j; out[k]=r[k]; n++; } } for(const k in F) if(!(k in r)){ delete F[k]; } return n?out:null; }
@@ -3413,7 +3417,7 @@ function elect(){
   if(best.sameTab){ if(role!=='host') becomeHost(); }
   else { const changed=NET.hostPeer!==best.peer; NET.hostPeer=best.peer; if(role!=='guest'||changed) becomeGuest(); }
 }
-function becomeHost(){ if(role==='guest') try{ toast('Agora o seu computador hospeda a vila.'); }catch(e){} hostAt109=Date.now(); role='host'; NET.hostPeer=null; resetShadow(); saveT=2; netStatus=''; presJ=''; hudCache=''; }
+function becomeHost(){ if(role==='guest') try{ toast('Agora o seu computador hospeda a vila.'); }catch(e){} fixSeq204(); hostAt109=Date.now(); role='host'; NET.hostPeer=null; resetShadow(); saveT=2; netStatus=''; presJ=''; hudCache=''; }
 function becomeGuest(){ role='guest'; resetShadow(); netStatus='Recebendo a vila de quem hospeda…'; presJ=''; netEmit('need',{}); hudCache=''; }
 function onNeed(m){ if(role==='host'&&!m.sameTab){ needTo.add(m.peer); if(needT<0) needT=.8; } }
 async function onSnap(m){ if(m.sameTab) return; const d=m.data||{}; if(d.to!=='*'&&!(Array.isArray(d.to)&&d.to.includes(NET.me))) return; if(role==='host'&&d.to!=='*') return; await loadWorldDb(); }
@@ -11581,7 +11585,7 @@ const APEL194=[['a Muralha','o Muralha'],['Sentinela Rubra','Sentinela Rubro'],[
 // prêmios sociais no fim da noite (antes da limpeza do estado)
 (function(){ try{ const e0=lsEnd186; lsEnd186=function(res){ const L=S.ls186; if(!L||L.ph==='fim') return e0(res); let notes=[];
   try{ const wv=res==='caiu'?Math.max(0,L.w-1):L.w, ch=Math.floor(wv/10), stUp=L.st.filter(s=>s.hp>0&&s.k!=='estandarte').length;
-    const pl=[S.ents.find(e=>e.id===S.ctrl&&!lobby),...[...remoteCtrl.keys()].map(id=>S.ents.find(e=>e.id===id))].filter(Boolean);
+    const pl=[...new Set([S.ents.find(e=>e.id===S.ctrl&&!lobby),...[...remoteCtrl.keys()].map(id=>S.ents.find(e=>e.id===id)),...(L.pt204||[]).map(id=>S.ents.find(e=>e.id===id))].filter(Boolean))];
     for(const p of pl){ const got=[]; if(lsTitle194(p,'Defensor da Lua')) got.push('Defensor da Lua'); if(wv>=5&&lsTitle194(p,'Guardião da Lua')) got.push('Guardião da Lua'); if(wv>=10){ const t=`Sobrevivente da onda ${Math.floor(wv/10)*10}`; if(lsTitle194(p,t)) got.push(t); } if(wv>=30&&lsTitle194(p,'Lenda da Lua de Sangue')) got.push('Lenda da Lua de Sangue'); if(res==='sino'&&wv>=5&&lsTitle194(p,'Prudência Rubra')) got.push('Prudência Rubra'); if(got.length) notes.push(`${p.name} ganhou o título ${got.join(', ')}`); }
     const defs=Object.keys(L.df).map(id=>S.ents.find(e=>e.id===+id)).filter(Boolean); if(defs.length&&wv>=3){ const best=defs.slice().sort((a,b)=>(a.lsFell194|0)-(b.lsFell194|0)||Math.random()-.5)[0]; if((best.lsFell194|0)===0){ const A=pick(APEL194), ap=best.fem?A[0]:A[1]; if(lsTitle194(best,ap)) notes.push(`${best.name} agora é chamad${best.fem?'a':'o'} de "${ap}"`); } }
     defs.forEach(e=>{ e.lsFell194=0; });
@@ -11879,6 +11883,8 @@ Object.assign(FLY202,{mosquitos:1,coruja:1,aguia:1,mimico:1,mineiro:1});
 function draw203(c,a,X,Y,m,f){ if(disg203(a)){ const cv=spr202(a.kind,2,false,false); if(f>0) c.drawImage(cv,X,Y-2); else { c.save(); c.translate(X+16,Y-2); c.scale(-1,1); c.drawImage(cv,0,0); c.restore(); } return; } draw202(c,a,X,Y,m,f); }
 K203.forEach(k=>{ MONX[k]=draw203; });
 
+// Parte 204: guarda quem participou da Lua de Sangue (para títulos), mesmo que fique parado depois
+setInterval(()=>{ try{ const L=S&&S.ls186; if(!L||L.ph==='fim'||role==='guest'||lobby) return; L.pt204=L.pt204||[]; const add=id=>{ if(id!=null&&!L.pt204.includes(id)&&L.pt204.length<24) L.pt204.push(id); }; if(!auto) add(S.ctrl); remoteCtrl.forEach((pe,id)=>add(id)); }catch(e){} },2000);
 const P48=1;
 // ===== Parte 48: vida no mapa (borboletas, vaga-lumes, folhas, brilho na água, névoa, sombras de nuvens, marolas) =====
 function hf48(a){ a=Math.sin(a*127.1+311.7)*43758.5453; return a-Math.floor(a); }
