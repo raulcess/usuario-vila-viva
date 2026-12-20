@@ -1,0 +1,15 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'cacador'})); await sleep(1500);
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const ks=Object.keys(S.stock); S.stock.madeira=0; S.stock.pedra=99999; const h=V.u217.merc(p,'trocas'); const txt=h.replace(/<[^>]+>/g,' ');
+  return {caro:/mais caro: está em falta/.test(txt), barato:/mais barato: sobrando/.test(txt), rende:/rende (mais|menos)/.test(txt), f1:V.u217.flag217('madeira',true), f2:V.u217.flag217('madeira',false)}; });
+ chk(r.caro||r.barato,'compra diz se está caro ou barato e por quê',r); chk(/mais caro/.test(r.f1)&&/rende mais/.test(r.f2),'compra e venda com frases certas para o mesmo recurso',[r.f1,r.f2]);
+ const pol=await pg.evaluate(()=>{ const V=window.__vila,S=V.S; const o=S.policy; S.policy='comercio'; const f=V.u217.flag217('madeira',true); const h=V.u217.merc(S.ents.find(e=>e.id===S.ctrl),'loja'); S.policy=o; return {f,banca:/25% menores pela política Comércio/.test(h)}; });
+ chk(/política Comércio/.test(pol.f)&&pol.banca,'desconto da política aparece',pol);
+ const w=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); return V.u217.why126(p,'trigo'); });
+ chk(/justo|precisa|cheio|feira|vendeu|vilas/.test(w),'colheita sempre mostra um motivo',w);
+ await pg.evaluate(()=>{ const V=window.__vila,S=V.S; const b=Object.values(S.blds).find(x=>x.type==='mercado'); if(b) V.openSheet?V.openSheet('bld',null,b):0; });
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
