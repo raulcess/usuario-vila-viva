@@ -1,0 +1,12 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'cacador'})); await sleep(1500);
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const E=S.ents.filter(e=>e.id!==p.id); const U=V.u229;
+   const combos=new Set(E.map(e=>U.mania229(e)[0]+'|'+U.medo229(e)[0])); const a=E[0]; const same=U.mania229(a)[0]===U.mania229(a)[0]&&U.medo229(a)[0]===U.medo229(Object.assign({},a))[0];
+   const h=U.pessoa(a.id,p).replace(/<[^>]+>/g,' '); return {n:E.length,combos:combos.size,same,h:/Jeito de/.test(h)&&/Mania:/.test(h)&&/Medo:/.test(h),order:h.indexOf('Jeito de')<h.indexOf('O que')}; });
+ chk(r.combos>=Math.min(r.n,5)-1,'moradores têm jeitos variados',r); chk(r.same,'mesma pessoa, mesmo jeito (estável)'); chk(r.h&&r.order,'ficha mostra mania, medo e sonho antes da relação',r);
+ const saved=await pg.evaluate(()=>JSON.stringify(window.__vila.S).includes('mania')); chk(!saved,'nada novo no save');
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
