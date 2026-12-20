@@ -1,0 +1,12 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(3000);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'guarda'})); await sleep(1500);
+ await pg.evaluate(()=>{ const S=window.__vila.S; S.stock.tabuas=3; ['pao','frutas','peixe','carne_cozida','mel'].forEach(k=>S.stock[k]=0); window.__vila.u186.lsCmd186('marcar'); }); await sleep(1200);
+ const h=await pg.evaluate(()=>document.getElementById('lsb186').textContent); chk(/⚠ .*tábuas 3/.test(h)&&/comida 0/.test(h),'faixa avisa suprimento acabando',h);
+ await pg.evaluate(()=>window.__vila.u239.panel()); await sleep(300); const p=await pg.evaluate(()=>{ const e=document.getElementById('sup239'); return e&&e.textContent; });
+ chk(p&&/Suprimentos/.test(p)&&/Hora de repor/.test(p),'painel mostra suprimentos e lembra de repor',p);
+ await pg.evaluate(()=>{ const S=window.__vila.S; S.stock.tabuas=50; S.stock.pao=20; }); await sleep(800); const h2=await pg.evaluate(()=>document.getElementById('lsb186').textContent); chk(!/⚠/.test(h2),'com estoque bom o aviso some',h2);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
