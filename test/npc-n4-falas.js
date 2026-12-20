@@ -1,0 +1,13 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'cacador'})); await sleep(1500);
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const O=S.ents.filter(e=>e.id!==p.id&&e.age>=18); const a=O[0], b2=O[1]; const T=(e,n)=>{ const L=[]; for(let i=0;i<n;i++) L.push(V.u230.talkLine(e,p)); return L; };
+   S.reqs=[{id:8801,eid:a.id,k:'traz',res:'pedra',n:3,why:'x',m:5,until:(S.day|0)+1,pm:{by:p.id,d:S.day|0}}]; p.bag.pedra=0; const pr=T(a,40);
+   S.reqs=[]; b2.mm=[{k:'r',o:p.id,d:S.day|0,v:3,s:3,f:'vi',c:''}]; const vida=T(b2,60);
+   b2.mm=[]; const gen=T(O[2]||b2,80);
+   return {pr:pr.filter(l=>/promessa|Conto com você|conto com/i.test(l)).length, vida:vida.filter(l=>/devo a vida/.test(l)).length, mania:gen.filter(l=>l===V.u229.mania229(O[2]||b2)[1]).length, sonho:gen.filter(l=>/meu sonho/.test(l)).length, ex:[pr[0],vida.find(l=>/vida/.test(l))]}; });
+ chk(r.pr>=10,'promessa aberta aparece na conversa',r); chk(r.vida>=5,'laço "deve a vida" aparece na fala',r); chk(r.mania+r.sonho>=3&&r.mania+r.sonho<=40,'mania e sonho aparecem às vezes',r);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
