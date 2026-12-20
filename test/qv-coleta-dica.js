@@ -1,0 +1,16 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(1500);
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const W=112; const find=o=>{ for(let i=0;i<S.obj.length;i++) if(S.obj[i]===o) return {x:i%W,y:(i/W)|0}; return null; };
+   const O={TREE:1,ROCK:2,ORE:3}; const t=find(O.TREE), rk=find(O.ROCK); S.stock.madeira=0; const strip=s=>s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+   const a=strip(V.u222.gTip222(t)); S.stock.pedra=99999; const b2=strip(V.u222.gTip222(rk));
+   const eq=Object.assign({},p.equip); p.equip={}; const c=strip(V.u222.gTip222(rk)); p.equip=eq; return {a,b2,c}; });
+ chk(/madeira por vez/.test(r.a)&&/restam/.test(r.a),'árvore: quanto rende e quanto resta',r.a);
+ chk(/a vila precisa/.test(r.a),'mostra que a vila precisa (armazém vazio)',r.a);
+ chk(/mercado compra/.test(r.a),'mostra quem compra',r.a);
+ chk(/armazém cheio/.test(r.b2),'pedra com armazém cheio',r.b2);
+ chk(/sem picareta: rende metade/.test(r.c),'sem ferramenta avisa',r.c);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
