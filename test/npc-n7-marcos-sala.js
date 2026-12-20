@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT=3981, SALA='lf'+Date.now(); const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/lf'+Date.now()}),stdio:'ignore'});
+(async()=>{ await sleep(1500); const b=await chromium.launch(); const P=[];
+ for(let i=0;i<2;i++){ const c=await b.newContext(); const pg=await c.newPage(); await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-viva-prefs','{"snd":0}'); }); await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=${SALA}`); await sleep(3000); for(let w=0;w<40;w++){ if(['guest','host'].includes(await pg.evaluate(()=>window.__vila.role))) break; await sleep(500); } await pg.evaluate(n=>window.__vila.born({name:n,fem:true,hair:'#222',skin:'#c68642',prof:'cacador'}),'R'+i); await sleep(1500); P.push(pg); }
+ const id=await P[0].evaluate(()=>{ const S=window.__vila.S; const e=S.ents.find(o=>o.age>=18&&o.id!==S.ctrl); e.lf=[{k:'r',o:S.ctrl,n:'R0',d:2,c:'x'}]; return e.id; });
+ await sleep(5000); const g=await P[1].evaluate(id=>{ const e=window.__vila.S.ents.find(o=>o.id===id); return e&&e.lf; },id);
+ console.log(g&&g.length===1&&g[0].n==='R0'?'OK lf sincroniza para o convidado':'FALHA lf sync '+JSON.stringify(g)); await b.close(); srv.kill(); })();
