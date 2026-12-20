@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); window.__T=[]; new MutationObserver(()=>{ const t=document.getElementById('toast'); if(t&&t.textContent&&window.__T[window.__T.length-1]!==t.textContent) window.__T.push(t.textContent); }).observe(document,{subtree:true,childList:true,characterData:true}); });
+ await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'cacador'})); await sleep(1500);
+ const fam=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const O=S.ents.filter(e=>e.id!==p.id); const mae=O[0], filho=O[1]; mae.age=64; mae.fem=true; mae.inHome=false; p.par=[mae.id]; filho.par=[p.id]; filho.age=17; return V.u220.family220(p).map(x=>x.rel); });
+ chk(fam.includes('mãe')&&(fam.includes('filho')||fam.includes('filha')),'acha a família (mãe, filho)',fam);
+ await pg.evaluate(()=>{ window.__T.length=0; window.__vila.u220.famTick220(); const S=window.__vila.S; const p=S.ents.find(e=>e.id===S.ctrl); const f=S.ents.find(e=>(e.par||[]).includes(p.id)); f.age=18; window.__vila.u220.famTick220(); });
+ await sleep(400); let T=await pg.evaluate(()=>window.__T.slice()); chk(T.some(t=>/Aniversário na família: .* fez 18 anos e já pode trabalhar/.test(t)),'aniversário marcante de parente',T);
+ await pg.evaluate(()=>{ window.__vila.u220.famTick220(); }); await sleep(3000); T=await pg.evaluate(()=>window.__T.slice()); chk(T.filter(t=>/Aniversário/.test(t)).length===1,'não repete o mesmo aniversário',T.length);
+ await pg.evaluate(()=>{ const S=window.__vila.S; const k='vila-fam220'; const A=JSON.parse(localStorage.getItem(k)||'{}'); const p=S.ents.find(e=>e.id===S.ctrl); const mae=S.ents.find(e=>e.id===p.par[0]); A[S.seed].t[mae.id]=(S.day|0)-5; localStorage.setItem(k,JSON.stringify(A)); window.__T.length=0; window.__vila.u220.famTick220(); });
+ await sleep(400); T=await pg.evaluate(()=>window.__T.slice()); chk(T.some(t=>/saudade de uma conversa/.test(t)),'idoso com saudade',T);
+ await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const e=S.ents.find(o=>o.id!==p.id&&o.age>=18); S.reqs=S.reqs||[]; S.reqs.push({id:9902,eid:e.id,k:'traz',res:'madeira',n:3,why:'a cerca',m:5,until:(S.day|0)+1,pm:{by:p.id,d:S.day|0}}); window.__T.length=0; window.__vila.u220.famTick220(); });
+ await sleep(3000); T=await pg.evaluate(()=>window.__T.slice()); chk(T.some(t=>/Sua promessa para .* vence amanhã/.test(t)),'promessa vencendo',T);
+ // desligar
+ await pg.evaluate(()=>{ const S=window.__vila.S; window.__vila.PREF?0:0; }); 
+ const off=await pg.evaluate(()=>{ const btn=document.createElement('div'); btn.innerHTML='<div><button data-fam220="1"></button><button data-fam220="0" id="f0"></button></div>'; document.body.appendChild(btn); document.getElementById('f0').click(); const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); const f=S.ents.find(e=>(e.par||[]).includes(p.id)); f.age=20; window.__T.length=0; window.__vila.u220.famTick220(); return JSON.parse(localStorage.getItem('vila-viva-prefs')||'{}').fam220; });
+ await sleep(300); T=await pg.evaluate(()=>window.__T.slice()); chk(off===0&&!T.some(t=>/Aniversário/.test(t)),'desligado não avisa',{off,T});
+ chk(!(await pg.evaluate(()=>JSON.stringify(window.__vila.S).includes('fam220'))),'nada entra no save');
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
