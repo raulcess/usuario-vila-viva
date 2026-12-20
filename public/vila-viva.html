@@ -2642,7 +2642,7 @@ function renderSheet(){
   else if(sheetOpen==='caderno'){ $('sheetTitle').textContent='Caderno'; tabList=[['pedidos','Missões'],['conquistas','Conquistas'],['album','Álbum']]; }
   else if(sheetOpen==='pessoa'){ const e=entOf(sheetPid); $('sheetTitle').textContent=e?fullName74(e):'Morador'; tabList=[]; tab='pessoa'; }
   else if(sheetOpen==='bld'){ $('sheetTitle').textContent=tab&&tab.startsWith('st:')?FURN[tab.slice(3)].n:BD[sheetBld.type].n; tabList=[]; }
-  else { $('sheetTitle').textContent=S.name; tabList=[['moradores','Moradores'],['governo','Governo'],['armazem','Armazém'],['producao','Produção'],['metas','Metas'],['comercio','Comércio'],['servicos','Serviços'],['estacoes','Estações'],['clima','Clima social'],['diario','Diário'],['relacoes','Relações'],['memorial','Memorial'],['outras','Outras vilas'],['guia','Guia'],['mundo','Ajustes'],['sala','Sala'],['conselho','Conselho']]; }
+  else { $('sheetTitle').textContent=S.name; tabList=[['moradores','Moradores'],['governo','Governo'],['armazem','Armazém'],['producao','Produção'],['metas','Metas'],['comercio','Comércio'],['servicos','Serviços'],['estacoes','Estações'],['clima','Clima social'],['diario','Diário'],['relacoes','Relações'],['memorial','Memorial'],['outras','Outras vilas'],['guia','Guia'],['mundo','Ajustes'],['sala','Sala'],['conselho','Conselho'],['eventos','Eventos']]; }
   if(sheetOpen==='vila'&&tabList.length>6){ const g=VGRP94.find(G=>G[2].includes(tab))||VGRP94[0];
     $('tabs').innerHTML=`<div class="grp94">${VGRP94.map(G=>`<button class="tab g94" data-grp="${G[0]}" aria-pressed="${G===g}">${G[1]}</button>`).join('')}</div><div class="sub94">${tabList.filter(([id])=>g[2].includes(id)).map(([id,l])=>`<button class="tab s94" role="tab" data-tab="${id}" aria-selected="${tab===id}">${l}</button>`).join('')}</div>`; }
   else $('tabs').innerHTML=tabList.map(([id,l])=>`<button class="tab" role="tab" data-tab="${id}" aria-selected="${tab===id}">${l}</button>`).join('');
@@ -2704,7 +2704,7 @@ function renderSheet(){
     S.ents.forEach(e=>{ const pt=e.partner&&S.ents.find(o=>o.id===e.partner); h+=`<div class="row"><div class="swatch" style="background:${PROF[e.prof].shirt}">${e.name[0]}</div><div class="grow"><b>${e.name}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n} (${traitOf(e).d})${pt?` · ${pt.wed?gW(e,'casado','casada')+' com':'namora'} ${esc(pt.name)}`:''}${e.parN?` · ${gW(e,'filho','filha')} de ${esc(e.parN)}`:''}${p&&e!==p&&(relOf(p,e)>=15||relOf(p,e)<=-30||p.partner===e.id||isFamily(p,e))?` <span class="tag">${relLabel(p,e)}</span>`:''}</small><small>${stTxt(e)}</small></div><button class="small-btn ghost" data-mem="${e.id}">${memOpen===e.id?'Fechar':'História'}</button>${e.id===S.ctrl?'<span class="tag">Você</span>':remoteCtrl.has(e.id)?'<span class="tag" style="color:#8fc8ff">Outro jogador</span>':`<button class="small-btn ghost" data-take="${e.id}">Assumir</button>`}</div>`;
       if(memOpen===e.id) h+=famHTML(e)+`<div class="memo">${(e.mem&&e.mem.length)?e.mem.map(m=>`<div><span>D${m.d}</span>${esc(m.txt)}</div>`).join(''):`<p class="hint">Ainda não aconteceu nada marcante na vida de ${esc(e.name)}.</p>`}</div>`; });
   } else if(tab==='producao'){ h+=producaoHTML();
-  } else if(tab==='outras'){ h+=newsHTML101();
+  } else if(tab==='eventos'){ h+=evHTML199(); } else if(tab==='outras'){ h+=newsHTML101();
   } else if(tab==='relacoes'){ h+=relMapHTML100();
   } else if(tab==='memorial'){ h+=`<div class="row"><div class="grow"><b>Cartão da vila</b><small>Uma imagem com o nome, a era, as famílias e os marcos da vila, para guardar ou mandar para os amigos.</small></div><button class="small-btn" data-card100="1">Gerar cartão</button></div>`+memHTML99();
   } else if(tab==='armazem'){
@@ -8687,26 +8687,37 @@ $('chatLog').addEventListener('click',ev=>{ const b=ev.target.closest('b[data-pe
 // ===== PARTE 86: ajustes rápidos de som e gráficos (botão ⚙) =====
 function ptq86(){ if(PREF.ptq!=null) return PREF.ptq; return fxOn63()?2:0; }
 function lobbyRow143(){ const A=window.claude&&window.claude.account; if(!A||!A.switchRoom) return ''; return `<div class="row" style="margin-bottom:6px"><div class="grow"><b>Sala: ${esc(A.sala?A.sala():'')}</b><small>Volte ao lobby para trocar de vila ou criar outra. Seu progresso é salvo antes.</small></div><button class="small-btn" data-lobby143="1">Voltar ao lobby</button></div>`; }
+var CFGT199='geral';
 function cfgHTML86(){ const vp=Math.round((PREF.snd===0?0:(PREF.vol??.5))*100), wp=Math.round(wxVol()*100), fp=Math.round(fxVol108()*100), mp=Math.round(musVol130()*100);
   const seg=(att,cur,L)=>`<div class="seg">${L.map(([v,l])=>`<button class="tab" data-${att}="${v}" aria-selected="${cur===v}">${l}</button>`).join('')}</div>`;
-  return (lobby?'':lobbyRow143())+`<div class="sec" style="margin-top:0">Tamanho da interface</div>${seg('ui154',PREF.ui154||'auto',[['auto','Automático'],['72','Pequena'],['85','Média'],['100','Normal'],['115','Grande']])}<p class="hint">Muda o tamanho das barras e botões em volta do jogo. No automático fica Média no computador e Normal no celular.</p>
-<div class="sec">Som</div>
-<div class="row"><div class="grow"><b>Volume geral</b><small>${vp?vp+'%':'Mudo'}</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${vp}" data-rng="vol" aria-label="Volume geral"></div>
-<div class="row"><div class="grow"><b>Música</b><small>${mp?mp+'%':'Desligada'} · trilha calma que muda com a estação, a noite e a caverna</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${mp}" data-rng="muv" aria-label="Volume da música"></div><div class="row"><div class="grow"><b>Volume dos efeitos</b><small>${fp?fp+'%':'Mudo'} · ações, golpes, coleta e avisos</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${fp}" data-rng="fxv" aria-label="Volume dos efeitos"></div><div class="row"><div class="grow"><b>Volume do ambiente</b><small>${wp?wp+'%':'Mudo'} · chuva, trovões, pássaros, grilos e fogueira</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${wp}" data-rng="wxv" aria-label="Volume do ambiente"></div>
-<div class="sec">Partículas de efeitos</div>${seg('ptq',ptq86(),[[2,'Completas'],[1,'Reduzidas'],[0,'Desligadas']])}
-<div class="sec">Partículas do clima (chuva, neve)</div>${seg('wxq',wxq(),[[3,'Alta'],[2,'Média'],[1,'Baixa'],[0,'Nenhuma']])}
-<div class="sec">Perguntar antes de entrar</div>${seg('ask134',PREF.ask134===0?0:1,[[1,'Sim'],[0,'Não']])}<p class="hint">Mostra um aviso antes de entrar em casas, lojas, oficinas e cavernas, para não entrar sem querer.</p>
-<div class="sec">Tremida da tela</div>${seg('nsk',PREF.noshk?0:1,[[1,'Ligada'],[0,'Desligada']])}
+  const tabs=[['geral','Geral'],['som','Som'],['imagem','Imagem'],...(fine()?[['teclas','Teclas']]:[])]; if(!tabs.some(t=>t[0]===CFGT199)) CFGT199='geral';
+  let h=`<div class="seg" role="tablist" aria-label="Seções das configurações" style="position:sticky;top:-12px;z-index:1;background:#14201a;padding:4px 0 6px">${tabs.map(([k,l])=>`<button class="tab" role="tab" data-cfgt="${k}" aria-selected="${CFGT199===k}">${l}</button>`).join('')}</div>`;
+  if(CFGT199==='geral'){ h+=(lobby?'':lobbyRow143())+`<div class="sec" style="margin-top:0">Tamanho da interface</div>${seg('ui154',PREF.ui154||'auto',[['auto','Automático'],['72','Pequena'],['85','Média'],['100','Normal'],['115','Grande']])}<p class="hint">Muda o tamanho das barras e botões em volta do jogo. No automático fica Média no computador e Normal no celular.</p>
 <div class="sec">Tamanho do texto</div>${seg('txt145',PREF.txt145|0,[[0,'Normal'],[1,'Grande'],[2,'Maior']])}<p class="hint">Aumenta a letra dos painéis, do chat e das dicas.</p>
 <div class="sec">Contraste</div>${seg('hc145',PREF.hc145?1:0,[[0,'Normal'],[1,'Alto']])}<p class="hint">Textos mais claros e bordas mais fortes nos painéis.</p>
-${window.__vvReport?'<div class="row" style="margin-top:8px"><div class="grow"><b>Algo deu errado?</b><small>Conte o que aconteceu. O relato chega para quem cuida do jogo.</small></div><button class="small-btn" data-rep145="1">Relatar problema</button></div>':''}
-${kbHTML159()}<div class="sec">Desempenho</div>${seg('perf',PREF.perf||0,[[0,'Automático'],[1,'Normal'],[2,'Leve']])}<div class="sec">Minimapa</div>${seg('mm160',PREF.mm160==null?1:+PREF.mm160,[[1,'Ligado'],[0,'Desligado']])}<div class="sec">Entregar no armazém</div>${seg('ae167',PREF.ae167===0?0:1,[[1,'Sozinho ao chegar'],[0,'Só apertando G']])}<div class="sec">Sobrenomes nas etiquetas</div>${seg('ab164',PREF.ab164?1:0,[[0,'Completo'],[1,'Abreviado']])}${lvCfg178()}${fvCfg184()}${lsCfg186()}<div class="sec">Qualidade da imagem</div>${seg('rs157',PREF.rs157||'100',[['100','Alta'],['75','Média'],['55','Baixa']])}<p class="hint">Desenha o jogo com menos pixels e amplia sem borrar. Use Média ou Baixa se travar em monitor grande.</p><div class="row" style="margin-top:8px"><div class="grow"><b>Está travando?</b><small>Mede por 60 segundos o que pesa no seu aparelho enquanto você joga normalmente.</small></div><button class="small-btn" data-pf155="1">Medir travadas</button></div>
-<div class="row" style="margin-top:8px"><div class="grow"><small>As escolhas ficam salvas neste aparelho.</small></div><button class="small-btn ghost" data-more="1">Mais ajustes</button></div>`; }
+<div class="sec">Perguntar antes de entrar</div>${seg('ask134',PREF.ask134===0?0:1,[[1,'Sim'],[0,'Não']])}<p class="hint">Mostra um aviso antes de entrar em casas, lojas, oficinas e cavernas, para não entrar sem querer.</p>
+<div class="sec">Entregar no armazém</div>${seg('ae167',PREF.ae167===0?0:1,[[1,'Sozinho ao chegar'],[0,'Só apertando G']])}<div class="sec">Sobrenomes nas etiquetas</div>${seg('ab164',PREF.ab164?1:0,[[0,'Completo'],[1,'Abreviado']])}<div class="sec">Minimapa</div>${seg('mm160',PREF.mm160==null?1:+PREF.mm160,[[1,'Ligado'],[0,'Desligado']])}
+${lobby?'':'<div class="row" style="margin-top:10px"><div class="grow"><b>Lua de Sangue, festa e live</b><small>Os eventos da vila agora ficam no menu Vila, na aba Eventos.</small></div><button class="small-btn" data-ev199="1">Abrir Eventos</button></div>'}
+${window.__vvReport?'<div class="row" style="margin-top:8px"><div class="grow"><b>Algo deu errado?</b><small>Conte o que aconteceu. O relato chega para quem cuida do jogo.</small></div><button class="small-btn" data-rep145="1">Relatar problema</button></div>':''}`; }
+  else if(CFGT199==='som'){ h+=`<div class="sec" style="margin-top:0">Som</div>
+<div class="row"><div class="grow"><b>Volume geral</b><small>${vp?vp+'%':'Mudo'}</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${vp}" data-rng="vol" aria-label="Volume geral"></div>
+<div class="row"><div class="grow"><b>Música</b><small>${mp?mp+'%':'Desligada'} · trilha calma que muda com a estação, a noite e a caverna</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${mp}" data-rng="muv" aria-label="Volume da música"></div><div class="row"><div class="grow"><b>Volume dos efeitos</b><small>${fp?fp+'%':'Mudo'} · ações, golpes, coleta e avisos</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${fp}" data-rng="fxv" aria-label="Volume dos efeitos"></div><div class="row"><div class="grow"><b>Volume do ambiente</b><small>${wp?wp+'%':'Mudo'} · chuva, trovões, pássaros, grilos e fogueira</small></div><input type="range" class="rng" min="0" max="100" step="5" value="${wp}" data-rng="wxv" aria-label="Volume do ambiente"></div>`; }
+  else if(CFGT199==='imagem'){ const sf=PREF.ls190===1; h+=`<div class="sec" style="margin-top:0">Desempenho</div>${seg('perf',PREF.perf||0,[[0,'Automático'],[1,'Normal'],[2,'Leve']])}
+<div class="sec">Qualidade da imagem</div>${seg('rs157',PREF.rs157||'100',[['100','Alta'],['75','Média'],['55','Baixa']])}<p class="hint">Desenha o jogo com menos pixels e amplia sem borrar. Use Média ou Baixa se travar em monitor grande.</p>
+<div class="sec">Partículas de efeitos</div>${seg('ptq',ptq86(),[[2,'Completas'],[1,'Reduzidas'],[0,'Desligadas']])}
+<div class="sec">Partículas do clima (chuva, neve)</div>${seg('wxq',wxq(),[[3,'Alta'],[2,'Média'],[1,'Baixa'],[0,'Nenhuma']])}
+<div class="sec">Tremida da tela</div>${seg('nsk',PREF.noshk?0:1,[[1,'Ligada'],[0,'Desligada']])}
+<div class="sec">Efeitos da Lua de Sangue</div>${seg('ls190',sf?1:0,[[0,'Normais'],[1,'Suaves']])}<p class="hint">Suaves: menos tremor, brilho e fumaça durante o evento.</p>
+<div class="row" style="margin-top:8px"><div class="grow"><b>Está travando?</b><small>Mede por 60 segundos o que pesa no seu aparelho enquanto você joga normalmente.</small></div><button class="small-btn" data-pf155="1">Medir travadas</button></div>`; }
+  else if(CFGT199==='teclas'){ h+=kbHTML159(); }
+  return h+`<div class="row" style="margin-top:8px"><div class="grow"><small>As escolhas ficam salvas neste aparelho.</small></div><button class="small-btn ghost" data-more="1">Mais ajustes</button></div>`; }
 function cfgToggle86(on){ let o=document.getElementById('cfg86'); if(o&&on!==true){ o.remove(); return; } if(on===false) return; if(o) o.remove();
   o=document.createElement('div'); o.id='cfg86'; o.style.cssText='position:fixed;top:64px;right:8px;z-index:55;width:min(340px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;background:#14201a;border:1px solid var(--line,#33463c);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:var(--text,#e8efe4);display:flex;flex-direction:column;gap:6px';
   o.innerHTML=cfgHTML86(); document.body.append(o);
   o.addEventListener('click',ev=>{ const t=ev.target.closest('button'); if(!t) return; const d=t.dataset;
     if(d.more){ o.remove(); openSheet('vila','mundo'); return; }
+    if(d.ev199){ o.remove(); openSheet('vila','eventos'); return; }
+    if(d.cfgt){ CFGT199=d.cfgt; o.innerHTML=cfgHTML86(); o.scrollTop=0; return; }
     if(d.ptq!=null){ PREF.ptq=+d.ptq; PREF.shake=PREF.ptq?1:0; if(!PREF.ptq) PT63.length=0; }
     else if(d.wxq!=null){ PREF.wxq=+d.wxq; wxMul=1; }
     else if(d.nsk!=null){ PREF.noshk=+d.nsk?0:1; if(PREF.noshk){ SHK63.t=0; cv.style.transform=''; } }
@@ -8774,7 +8785,7 @@ function rdTick91(budget){ if(!rdQ91.length||!S) return 0; const t0=performance.
 // ===== PARTE 92: sala nova ganha vila nova (antes copiava a vila da última sala jogada) =====
 function freshWorld91(){ try{ newWorld((Math.random()*1e9)>>>0); try{ makeThumbs(); }catch(e){} updateHUD(); hudCache=''; openEntry('Esta sala ainda não tinha vila: uma vila nova foi fundada aqui.'); }catch(e){ console.error('vila nova falhou',e); } }
 // ===== PARTE 94: menu Vila em grupos =====
-var VGRP94=[['pessoas','Pessoas',['moradores','sala','relacoes','clima','diario','memorial']],['governo','Governo',['governo','conselho','metas']],['economia','Economia',['armazem','producao','comercio','servicos']],['mundo','Mundo e ajuda',['estacoes','outras','guia','mundo']]];
+var VGRP94=[['pessoas','Pessoas',['moradores','sala','relacoes','clima','diario','memorial']],['governo','Governo',['governo','conselho','metas']],['economia','Economia',['armazem','producao','comercio','servicos']],['eventos','Eventos',['eventos']],['mundo','Mundo e ajuda',['estacoes','outras','guia','mundo']]];
 // ===== PARTE 97: placa de estoque (D2), desejo da estação (A6) e narrador por sala (E1) =====
 var SEASON_N97=['primavera','verão','outono','inverno'];
 function dsLbl97(k){ const g=GIFTS.find(x=>x[0]===k); return g?`${g[1]>1?g[1]+' ':''}${(LABEL[k]||k).toLowerCase()}`:(LABEL[k]||k).toLowerCase(); }
@@ -11722,6 +11733,16 @@ function lsBossBar196(){ const L=S&&S.ls186; let o=document.getElementById('lsbb
   if(o.innerHTML!==h) o.innerHTML=h; }
 setInterval(()=>{ try{ if(S) lsBossBar196(); }catch(e){} },200);
 
+// ===== Parte 199: eventos da vila saem das configurações =====
+function evHTML199(){ let h='<p class="hint" style="margin-top:0">Coisas que a vila faz junta. As configurações do aparelho ficam na engrenagem.</p>'; const L=S.ls186;
+  if(!S.praca){ const st=L&&L.ph!=='fim'?(L.ph==='aviso'?'Marcada: as criaturas chegam logo':L.ph==='onda'?`Acontecendo agora: onda ${L.w}`:`Respiro depois da onda ${L.w}`):'Nenhuma noite marcada';
+    h+=`<div class="sec">Lua de Sangue</div><div class="row"><div class="grow"><b>${esc(st)}</b><small>Noite cooperativa em ondas, com chefes a cada 10. Nada se perde.${S.lsBest186?` Recorde da vila: onda ${S.lsBest186|0}.`:''}</small></div><button class="small-btn" data-lsopen199="1">Abrir painel</button></div>`; }
+  h+=fvCfg184()+lvCfg178(); return h; }
+$('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-lsopen199],[data-fvo184],[data-lv178]'); if(!t||sheetOpen!=='vila'||tab!=='eventos') return; const d=t.dataset;
+  if(d.lsopen199){ closeSheet(); setTimeout(()=>{ try{ lsPanel186(); }catch(x){} },0); return; }
+  if(d.fvo184!=null){ if(d.fvo184==='1'){ if(!fvOn184()) fvOpen184(); } else fvClose184(); }
+  if(d.lv178!=null){ PREF.lv178=+d.lv178; savePref(); setTimeout(()=>{ try{ lvSync178(true); }catch(x){} },0); }
+  setTimeout(()=>{ try{ renderSheet(); }catch(x){} },60); });
 const P48=1;
 // ===== Parte 48: vida no mapa (borboletas, vaga-lumes, folhas, brilho na água, névoa, sombras de nuvens, marolas) =====
 function hf48(a){ a=Math.sin(a*127.1+311.7)*43758.5453; return a-Math.floor(a); }
