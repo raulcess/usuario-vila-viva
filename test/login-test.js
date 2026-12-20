@@ -7,7 +7,7 @@ const PORT=3556, DIR='/tmp/vlogin'+Date.now(), B='http://localhost:'+PORT;
   await p.goto(B); await p.waitForSelector('#vv #vvn',{timeout:8000}); chk('loginVisivel',true);
   await p.click('#vv .tab:nth-child(2)'); await p.fill('#vvn','Raul_Teste'); await p.fill('#vvp','senhaforte1'); await p.click('#vv .pri'); 
   await p.waitForSelector('#vv .room, #vv .sec',{timeout:8000}); chk('lobbyVisivel',(await p.textContent('#vv')).includes('Escolha uma vila'));
-  await p.fill('#vv input','amigos'); await p.click('#vv button.pri:has-text("Criar vila")'); await sleep(5000);
+  await p.fill('#vv input[placeholder="ex.: vila-dos-amigos"]','amigos'); await p.click('#vv button.pri:has-text("Criar vila")'); await sleep(5000);
   chk('lobbyFechou',(await p.$('#vv'))===null); chk('urlSala',p.url().includes('sala=amigos'));
   await p.evaluate(()=>window.__vila.born({name:'Raulzinho',fem:false,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(2500);
   const st=await p.evaluate(()=>({role:window.__vila.role,lobby:window.__vila.lobby,ctrl:window.__vila.S.ctrl}));

@@ -55,7 +55,7 @@
   var account={ get nick(){ return guestMode?'':NICK; }, get ent(){ return LINK; }, get guest(){ return guestMode; }, sala:function(){ return SALA; },
     switchRoom:function(){ try{ sessionStorage.setItem('vila-lobby','1'); if(guestMode) sessionStorage.setItem('vila-guest','1'); }catch(e){} location.href=location.pathname; },
     logout:function(){ try{ localStorage.removeItem('vila-tok'); localStorage.removeItem('vila-nick'); sessionStorage.setItem('vila-lobby','1'); }catch(e){} location.href=location.pathname; } };
-  window.claude={ own:true, account:account, link:function(){ return location.origin+location.pathname+(SALA?'?sala='+encodeURIComponent(SALA):''); }, use:function(name){
+  window.claude={ own:true, account:account, link:function(){ return SALA?location.origin+'/v/'+encodeURIComponent(SALA):location.origin+location.pathname; }, use:function(name){
     if(name==='room'||name==='db'||name==='user') return ready.then(function(ok){ if(!ok) return null; return name==='room'?room:name==='db'?db:user; });
     return Promise.resolve(null); } };
 
@@ -115,6 +115,12 @@
     c.appendChild(h('div',{class:'top'},[h('h1',{text:'Escolha uma vila'}),h('div',{class:'hdr'},[h('span',{class:'chip',text:guestMode?'Visitante':NICK}),cfgB,guestMode?h('button',{text:'Criar conta',on:{click:function(){ guestMode=false; viewLogin(); }}}):h('button',{text:'Sair da conta',on:{click:function(){ account.logout(); }}})])]));
     c.appendChild(h('p',{text:guestMode?'Você está como visitante: o personagem fica só neste aparelho.':'Cada vila guarda o seu personagem. Entre numa vila da lista ou funde uma nova.'}));
     if(note) c.appendChild(h('p',{class:'ok',text:note}));
+    // Parte 219: entrar com o código (nome curto da sala) que o amigo mandou
+    var codeIn=h('input',{maxlength:'32',placeholder:'código da sala, ex.: vila-dos-amigos',autocapitalize:'off',spellcheck:'false','aria-label':'Código da sala'}), codeErr=h('p',{class:'err'});
+    function normCode(v){ return String(v||'').trim().toLowerCase().replace(/^.*\/v\//,'').replace(/^.*[?&]sala=/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-').replace(/[^\w-]/g,'').slice(0,32); }
+    function porCodigo(){ var n=normCode(codeIn.value); if(!n){ codeErr.textContent='Digite o código que seu amigo mandou.'; return; } var ex=known.filter(function(r){ return r.sala===n; })[0]; if(!ex){ codeErr.textContent='Não achei a sala "'+n+'". Confira o código com quem convidou.'; return; } codeErr.textContent=''; enter(n); }
+    codeIn.addEventListener('keydown',function(ev){ if(ev.key==='Enter') porCodigo(); });
+    c.appendChild(h('div',{class:'sec',text:'Entrar com código'})); c.appendChild(h('div',{class:'row'},[h('div',{class:'grow'},[codeIn]),h('button',{class:'pri',text:'Entrar',on:{click:function(){ porCodigo(); }}})])); c.appendChild(codeErr);
     var secAll=h('div',{class:'sec',text:'Vilas abertas'});
     // mapa do mundo (Parte 147): as vilas como pontos, estradas entre vilas amigas
     var VIEW='lista'; try{ VIEW=localStorage.getItem('vila-lobbyview')||'lista'; }catch(e){}
@@ -129,7 +135,7 @@
     c.appendChild(h('div',{class:'sec',text:'Fundar uma vila nova'})); c.appendChild(h('p',{class:'hint',text:'Dê um nome curto para a sala. Uma vila nova nasce nela; mande o link para os amigos. Só quem cria a vila pode excluí-la.'}));
     c.appendChild(h('div',{class:'row'},[h('div',{class:'grow'},[nameIn]),h('button',{class:'pri',text:'Criar vila',on:{click:function(){ criar(); }}})])); c.appendChild(err);
     var known=[]; function criar(){ var n=nameIn.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-').replace(/[^\w-]/g,'').slice(0,32); if(!n){ err.textContent='Digite um nome para a sala (letras, números, - ou _).'; return; }
-      var ex=known.filter(function(r){ return r.sala===n; })[0]; if(ex){ err.textContent='Já existe uma vila nessa sala ('+(ex.vila||n)+'). Para jogar nela, use Entrar na lista, ou escolha outro nome.'; return; } err.textContent=''; enter(n); }
+      var ex=known.filter(function(r){ return r.sala===n; })[0]; if(ex){ err.textContent='Já existe uma vila nessa sala ('+(ex.vila||n)+'). Para jogar nela, use Entrar com código ou a lista, ou escolha outro nome.'; return; } err.textContent=''; enter(n); }
     function roomEl(r,d){ var meta=[]; if(r.dia) meta.push('Dia '+r.dia); if(r.era>=0&&r.dia) meta.push(ERAS[r.era]||''); if(r.pop) meta.push(r.pop+' moradores'); if(r.dia) meta.push('Felicidade '+r.joy);
       var chips=h('div',{class:'chips'}); (r.jogadores||[]).slice(0,8).forEach(function(j){ chips.appendChild(h('span',{class:'chip',text:j.nick+(j.pers?' · '+j.pers:'')})); }); if(r.online>(r.jogadores||[]).length) chips.appendChild(h('span',{class:'chip',text:'+'+(r.online-(r.jogadores||[]).length)+' visitante(s)'}));
       var full=d.limite&&r.online>=d.limite, here=r.sala===SALA&&started;

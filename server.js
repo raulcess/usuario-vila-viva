@@ -333,6 +333,7 @@ const STATUS_HTML='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"
 const srv=http.createServer((req,res)=>{ const u=req.url.split('?')[0];
   try{
     if(u==='/'||u==='/index.html'||u==='/vila-viva.html'){ const b=gameHtml(); res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}); return res.end(b); }
+    if(u.startsWith('/v/')&&req.method==='GET'){ const n=slug(decodeURIComponent(u.slice(3))); res.writeHead(302,{location:'/?sala='+encodeURIComponent(n),'cache-control':'no-store'}); return res.end(); }
     if(u.startsWith('/live/')&&req.method==='GET'){ res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}); return res.end(LIVE_HTML(slug(decodeURIComponent(u.slice(6)))).replace('</title>','</title>')); }
     if(u==='/health'){ res.writeHead(200,{'content-type':'text/plain'}); return res.end('ok'); }
     if(u.startsWith('/api/')&&u!=='/api/status'){ api(req,res,u).catch(e=>{ console.error('api',e.message); try{ jsonRes(res,500,{err:'Erro no servidor.'}); }catch(x){} }); return; }
