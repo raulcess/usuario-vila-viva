@@ -1,0 +1,18 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'cacador'})); await sleep(1500);
+ await pg.evaluate(()=>window.__vila.u186.lsCmd186('marcar')); await sleep(1500);
+ const a=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const L=S.ls186; if(!L) return {err:'sem lua'}; L.ph='onda'; L.w=3; L.pt204=[p.id]; const O=S.ents.filter(e=>e.id!==p.id&&e.age>=18); const fell=O[0], def=O[1]; fell.mm=[]; fell.lsHurt=1; L.df=L.df||{}; L.df[def.id]=1; V.u232.lsEnd('resistiu'); const th=V.u232.TH; S.day=(S.day|0)+1; V.u232.th232Run(); const m=(fell.mm||[]).find(x=>x.k==='r'&&x.o===p.id);
+   const log=S.log.slice(0,8).map(x=>x.txt).join(' | '); return {th:!!th,m,log,fell:fell.name,def:def.name}; });
+ chk(a.th,'fim da Lua anota quem caiu e quem defendeu',a);
+ chk(a.m&&a.m.c==='x','quem caiu lembra que você cuidou dele na Lua de Sangue',a.m);
+ chk(new RegExp(a.fell+' amanheceu agradecendo').test(a.log)&&/A vila amanheceu agradecendo/.test(a.log),'diário do dia seguinte agradece pelo nome',a.log);
+ const ml=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const O=S.ents.filter(e=>e.id!==p.id&&e.age>=18); const L=[]; for(let i=0;i<30;i++) L.push(V.u230.talkLine(O[0],p)); return L.filter(l=>/Lua de Sangue|devo a vida|cuidou/.test(l)).length; });
+ chk(ml>=3,'a conversa cita o que aconteceu',ml);
+ const q=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const n=S.ents.filter(e=>e.id!==p.id&&e.age>=18)[2]; n.mm=[]; n.x=p.x+2; n.y=p.y; n.hurt=1; const w=V.mkAnimal('javali',p.x+1,p.y); w.id=97001; S.animals.push(w); w.hp=.1; V.u197.hit(w.id); return (n.mm||[]).some(m=>m.k==='r'&&m.o===p.id); });
+ chk(q,'derrubar o bicho que feriu um morador vira lembrança na hora');
+ const again=await pg.evaluate(()=>{ const V=window.__vila,S=V.S; V.u232.th232Run(); return V.u232.TH; }); chk(again===null,'agradecimento acontece uma vez só');
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
