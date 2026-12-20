@@ -1,0 +1,20 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'cacador'})); await sleep(1500);
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl), U=V.u221;
+   if(!U.hasDone('mercado')){ const f=Object.values(S.blds).find(x=>x.type==='fogueira'); const id=Math.max(...Object.keys(S.blds).map(Number))+1; S.blds[id]={id,type:'mercado',x:f.x+30,y:f.y+30,w:3,h:2,done:true,prog:1,need:1,amt:0,v:0,lvl:1}; }
+   const okSpawn=U.carSpawn50('porto'); if(!S.car) return {err:'sem caravana',okSpawn};
+   S.car.t0=S.t-5; S.car.until=S.t+1;
+   p.bag.madeira=20; p.bag.peixe=5; S.stock.madeira=Math.max(S.stock.madeira||0,50);
+   const sell=U.carHTML('c50sell',p).replace(/<[^>]+>/g,' ');
+   const merc=V.u217.merc(p,'trocas').replace(/<[^>]+>/g,' ');
+   return {mk:U.mkUnit221(p,'madeira'), sellMad:/Madeira[^]*?(aqui paga mais|o mercado paga mais|mesmo preço)/.test(sell), merc:/caravana de Porto Claro paga \d+ cada/.test(merc), ex:sell.slice(0,400)}; });
+ chk(r.mk!=null&&r.mk<1,'preço por unidade no mercado (madeira)',r.mk);
+ chk(r.sellMad,'caravana mostra comparação com o mercado',r.ex);
+ chk(r.merc,'mercado avisa que a caravana paga mais',r.merc);
+ const r2=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); S.car.until=S.t-.001; S.car.t0=S.t-50; const merc=V.u217.merc(p,'trocas'); return /caravana de/.test(merc); });
+ chk(!r2,'sem caravana acampada, sem comparação');
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
