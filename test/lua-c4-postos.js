@@ -1,0 +1,14 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(3000);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'guarda'})); await sleep(1500);
+ await pg.evaluate(()=>{ const V=window.__vila,S=V.S; Object.assign(S.stock,{tabuas:300,pedra:80,barras:20,tecido:20,ervas:20}); V.u186.lsCmd186('marcar'); }); await sleep(800);
+ await pg.evaluate(()=>{ ['portao','enfermaria'].forEach(k=>window.__vila.u186.lsCmd186('struct',k)); }); await sleep(400);
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,L=S.ls186; const O=S.ents.filter(e=>e.id!==S.ctrl&&e.age>=18&&e.age<=60); const d=O[0]; d.prof='guarda'; V.u186.lsCmd186('def',{id:d.id,po:'portao'}); window.__d=d.id; const P=V.u238.posts238(); return {posts:P.map(p=>p.n+':'+p.d.map(e=>e.name).join(',')),enf:L.st.some(s=>s.k==='enfermaria'),gate:L.st.some(s=>s.k==='portao')}; });
+ chk(r.posts.some(p=>/^Portão:.+/.test(p))&&r.posts.some(p=>/^Praça:/.test(p)),'postos com nome e defensor',r);
+ await pg.screenshot({path:'/home/claude/work/t238.png'});
+ const q=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,L=S.ls186; L.ph='onda'; L.w=3; L.q=[]; L.u=Date.now()+600000; const d=S.ents.find(e=>e.id===window.__d); d.hp=V.hpMax(d)*.3; const used=V.u238.defJob(d); return {used,down:d.lsDown,job:d.job&&d.job.kind,log:S.log[0].txt}; });
+ chk(q.down===1&&q.job==='lsret'&&/recuou ferid[ao] para a enfermaria/.test(q.log),'com pouca vida recua para a enfermaria e avisa',q);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
