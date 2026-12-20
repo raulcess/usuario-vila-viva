@@ -1,0 +1,15 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'cacador'})); await sleep(1500);
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const e=S.ents.find(o=>o.id!==p.id&&o.age>=18); window.__eid=e.id; e.rt={}; S.reqs=[{id:8901,eid:e.id,k:'traz',res:'pedra',n:3,why:'x',m:5,until:(S.day|0)+1,pm:{by:p.id,d:S.day|0}}]; const h=V.u215.axHTML73(e,p); return {btn:/data-rn234="8901"/.test(h)}; });
+ chk(r.btn,'ficha da pessoa tem "Pedir mais 2 dias" na promessa');
+ await pg.evaluate(()=>{ const d=document.createElement('div'); d.innerHTML='<button data-rn234="8901" id="rnb">x</button>'; document.body.appendChild(d); document.getElementById('rnb').click(); });
+ await sleep(300);
+ const a=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const e=S.ents.find(o=>o.id===window.__eid); const q=S.reqs.find(x=>x.id===8901); const h=V.u215.axHTML73(e,p); const second=V.u234.rn234(q,p); return {until:q.until,day:S.day|0,rn:q.pm.rn,trust:(e.rt[p.id]||[0])[0],again:/Você já pediu mais prazo/.test(h),second,log:S.log[0].txt}; });
+ chk(a.until===a.day+3&&a.rn===1,'prazo ganha 2 dias',a); chk(a.trust<0&&a.trust>=-3,'custo leve de confiança',a.trust); chk(!a.second&&a.again,'só uma vez por promessa',a); chk(/pediu mais prazo/.test(a.log),'diário registra a conversa',a.log);
+ const g=await pg.evaluate(()=>{ const V=window.__vila,S=V.S; const o=S.ents.filter(x=>x.id!==S.ctrl&&x.id!==window.__eid&&x.age>=18)[1]; S.reqs.push({id:8902,eid:window.__eid,k:'traz',res:'pedra',n:3,why:'y',m:5,until:5,pm:{by:o.id,d:1}}); V.u234.reqApply(['rn',8901],o.id); return S.reqs.find(x=>x.id===8901).until; });
+ chk(g===a.until,'outro jogador não renegocia promessa alheia',g);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
