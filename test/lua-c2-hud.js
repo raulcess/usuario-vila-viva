@@ -1,0 +1,18 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'guarda'})); await sleep(1500);
+ await pg.evaluate(()=>window.__vila.u186.lsCmd186('marcar')); await sleep(1200);
+ let t=await pg.evaluate(()=>document.getElementById('lsb186').textContent); chk(/♥ \d+\/\d+/.test(t)&&/⚡ \d+%/.test(t)&&/➤ a /.test(t),'faixa mostra vida, fôlego e frente',t);
+ chk(!/Sino/.test(t),'sem sino fora do respiro');
+ await pg.evaluate(()=>{ const L=window.__vila.S.ls186; L.ph='respiro'; L.w=2; L.u=Date.now()+60000; }); await sleep(700);
+ t=await pg.evaluate(()=>document.getElementById('lsb186').textContent); chk(/Sino/.test(t),'no respiro aparece o sino',t);
+ await pg.evaluate(()=>document.querySelector('[data-sino236]').click()); await sleep(600);
+ const ph1=await pg.evaluate(()=>window.__vila.S.ls186.ph); chk(ph1==='respiro','primeiro clique só pede confirmação',ph1);
+ await pg.evaluate(()=>document.querySelector('[data-sino236]').click()); await sleep(600);
+ const r=await pg.evaluate(()=>({ph:window.__vila.S.ls186&&window.__vila.S.ls186.ph,res:window.__vila.S.ls186&&window.__vila.S.ls186.res}));
+ chk(r.ph==='fim'&&r.res==='sino','confirmar toca o sino com honra',r);
+ await pg.evaluate(()=>{ const p=window.__vila.S.ents.find(e=>e.id===window.__vila.S.ctrl); }); 
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
