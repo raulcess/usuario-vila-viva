@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(3000);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'guarda'})); await sleep(1500); await pg.keyboard.press('Shift');
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,U=V.u241,P=V.u241.P()||{}; const out={};
+   const n0=U.floats().length; U.ft('-3',5,5); out.normal=U.floats().length-n0;
+   V.u241.P().dn241=1; U.ft('-3',5,5); const f=U.floats()[U.floats().length-1]; out.small=f.sm===1;
+   V.u241.P().dn241=0; const n1=U.floats().length; U.ft('-3',5,5); U.ft('+2 madeira',5,5); out.off=U.floats().length-n1; V.u241.P().dn241=2; return out; });
+ chk(r.normal===1&&r.small&&r.off===1,'números de dano: normal, pequeno e desligado (outros textos continuam)',r);
+ const k=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); p.hp=V.hpMax(p); const src={kind:'lobo',x:p.x-1,y:p.y,face:1}; const x0=p.x; V.u241.hit(1,src); return {dx:p.x-x0}; });
+ chk(k.dx===1||k.dx===0,'empurrão de no máximo 1 casa para longe do golpe',k);
+ const k2=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); V.u241.P().kb241=0; const src={kind:'lobo',x:p.x-1,y:p.y}; const x0=p.x; V.u241.hit(1,src); return p.x-x0; });
+ chk(k2===0,'empurrão desligado não mexe',k2);
+ const f=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const mk=Object.keys(V.u241.M()).find(k=>!/ls_/.test(k))||'lobo'; p.hp=1; V.u241.hit(3,{kind:mk,x:p.x+1,y:p.y}); const o=document.getElementById('fall241'); return o&&!o.hidden?o.textContent:null; });
+ chk(f&&/Você caiu por: .+\(golpe de 3\)/.test(f),'ao cair mostra o motivo e uma dica',f);
+ await pg.screenshot({path:'/home/claude/work/t241.png'});
+ // painel de opções
+ await pg.click('#cfgBtn'); await sleep(300); await pg.click('[data-cfgt="imagem"]'); await sleep(200); const has=await pg.evaluate(()=>!!document.querySelector('[data-dn241="1"]')&&!!document.querySelector('[data-kb241="0"]'));
+ chk(has,'opções aparecem em Configurações → Imagem'); await pg.click('[data-dn241="0"]'); await sleep(200); const sv=await pg.evaluate(()=>window.__vila.u241.P().dn241); chk(sv===0,'escolha fica salva',sv);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
