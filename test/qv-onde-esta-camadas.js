@@ -1,0 +1,21 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'cacador'})); await sleep(1500);
+ const w=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); p.bag.pedra=5; S.stock.pedra=40; return V.u226.where226('PÉDRA'); });
+ chk(w.length>=1&&/mochila: 5/.test(w[0].pl.join())&&/armazém da vila: 40/.test(w[0].pl.join()),'onde está acha na mochila e no armazém (sem acento)',w);
+ await pg.keyboard.press('KeyI'); await sleep(400);
+ const has=await pg.locator('#ws226').count(); chk(has===1,'campo Onde está? na mochila');
+ if(has){ await pg.fill('#ws226','couro'); await sleep(200); const r=await pg.evaluate(()=>document.getElementById('ws226r').textContent); chk(/couro|Não achei/i.test(r),'resultado aparece enquanto digita',r.slice(0,120)); const foc=await pg.evaluate(()=>document.activeElement&&document.activeElement.id); chk(foc==='ws226','digitar não perde o foco',foc); }
+ await pg.keyboard.press('Escape'); await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const a=V.mkAnimal('urso',p.x+4,p.y+2); S.animals.push(a); V.u218.favWrite218([{x:p.x+2,y:p.y-3,n:'Teste'}]); });
+ await pg.click('#mapBtn'); await sleep(500);
+ const lay=await pg.evaluate(()=>[...document.querySelectorAll('#lay226 button')].map(b=>b.textContent+':'+b.getAttribute('aria-pressed')));
+ chk(lay.length===3,'camadas Monstros / Favoritos / Objetivo no mapa',lay);
+ const leg=await pg.evaluate(()=>document.getElementById('mapLeg123').textContent); chk(/Monstros vistos/.test(leg)&&/Favoritos/.test(leg),'legenda mostra as camadas ligadas',leg);
+ await pg.screenshot({path:'/home/claude/work/t226-mapa.png'});
+ await pg.click('#lay226 [data-ml226="m"]'); await sleep(400);
+ const after=await pg.evaluate(()=>({p:JSON.parse(localStorage.getItem('vila-viva-prefs')||'{}').ml226, leg:document.getElementById('mapLeg123').textContent, open:!document.getElementById('mapwrap').hidden}));
+ chk(after.p&&after.p.m===0&&!/Monstros vistos/.test(after.leg)&&after.open,'desligar camada lembra e redesenha sem fechar o mapa',after);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
