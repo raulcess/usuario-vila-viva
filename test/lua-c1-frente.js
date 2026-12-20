@@ -1,0 +1,14 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1100,height:760}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(2500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'guarda'})); await sleep(1500);
+ chk(!(await pg.evaluate(()=>!!document.getElementById('lsa235'))),'sem Lua, sem seta');
+ await pg.evaluate(()=>window.__vila.u186.lsCmd186('marcar')); await sleep(800);
+ const a=await pg.evaluate(()=>{ const el=document.getElementById('lsa235'); const F=window.__vila.u235.lsFront235(); return el?{txt:el.textContent,dir:F.dir,left:el.style.left,top:el.style.top}:null; });
+ chk(a&&/Vão chegar/.test(a.txt)&&a.txt.includes(a.dir),'na preparação a seta já diz de onde vem',a);
+ await pg.screenshot({path:'/home/claude/work/t235-seta.png'});
+ await pg.click('#mapBtn'); await sleep(500); const leg=await pg.evaluate(()=>document.getElementById('mapLeg123').textContent); chk(/Frente da Lua/.test(leg)&&/Recuo/.test(leg),'mapa mostra frente e recuo',leg);
+ await pg.screenshot({path:'/home/claude/work/t235-mapa.png'});
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
