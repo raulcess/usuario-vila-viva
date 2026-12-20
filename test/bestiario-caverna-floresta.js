@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT=3929, SALA='f8'+Date.now(); const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/f8'+Date.now()}),stdio:'ignore'});
+const F=[]; const chk=(c,t,d)=>{ console.log(c?'ok':'FALHA',t,d!==undefined?JSON.stringify(d).slice(0,300):''); if(!c) F.push(t); };
+(async()=>{ await sleep(1500); const b=await chromium.launch(); const errs=[];
+ const mk=async(nm)=>{ const c=await b.newContext({viewport:{width:1000,height:700}}); const pg=await c.newPage(); pg.on('pageerror',e=>errs.push(nm+': '+e.message)); await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-viva-prefs','{"ae167":0}'); }); await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=${SALA}`); await sleep(4500); await pg.evaluate(n=>window.__vila.born({name:n,fem:true,hair:'#222',skin:'#c68642',prof:'cacador'}),nm); await sleep(2500); return pg; };
+ const h=await mk('Ana'), g=await mk('Beto'); await sleep(1500);
+ const keep=setInterval(()=>{ h.keyboard.press('Shift').catch(()=>{}); },700);
+ // ninho perto do jogador: solta aranhas, no máximo 3
+ const n=await h.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); let pos=null; for(const [dx,dy] of [[4,0],[0,4],[-4,0],[0,-4],[3,3]]){ if(V.walkable(p.x+dx,p.y+dy)){ pos=[p.x+dx,p.y+dy]; break; } } const a=V.mkAnimal('ninho_aranha',pos[0],pos[1]); a.hx=a.x;a.hy=a.y;a.mode='wild'; S.animals.push(a); window.__nid=a.id; for(let i=0;i<6;i++){ a.nx208=0; V.u208.nestTick208(); } return {pos,kids:S.animals.filter(o=>o.kind==='aranha'&&o.nest208===a.id).length}; });
+ chk(n.kids>=1&&n.kids<=3,'ninho solta aranhas (no máximo 3)',n); await sleep(2500);
+ const nm=await h.evaluate(()=>{ const S=window.__vila.S,a=S.animals.find(o=>o.id===window.__nid); return a?[a.x,a.y]:null; }); chk(nm&&nm[0]===n.pos[0]&&nm[1]===n.pos[1],'ninho não anda',nm);
+ const gk=await g.evaluate(()=>{ const S=window.__vila.S,a=S.animals.find(o=>o.id===window.__nid); return null; }); const gn=await g.evaluate(id=>{ const a=window.__vila.S.animals.find(o=>o.kind==='ninho_aranha'); return a&&a.kind; }); chk(gn==='ninho_aranha','convidado vê o ninho',gn);
+ const kill=await h.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl),a=S.animals.find(o=>o.id===window.__nid); const s0=p.bag.seda|0; a.hp=.1; V.u197.hit(a.id); return {seda:(p.bag.seda|0)-s0,log:S.log.slice(0,2).map(l=>typeof l==='string'?l:(l.txt||'')).filter(t=>/ninho/.test(t))}; }); chk(kill.seda>=4&&kill.log.length,'quebrar ninho dá seda e vira conversa',kill);
+ // mini-chefe: aviso na véspera, aparece no dia seguinte, golpe avisado que dá para escapar
+ const mc=await h.evaluate(()=>{ const V=window.__vila,S=V.S; S.day=12; const r0=Math.random; let seq=[.0,.9,.9,.9]; Math.random=()=>0.01; try{ V.monDaily(); }finally{ Math.random=r0; } const pre=S.mn208?{...S.mn208}:null; const logA=S.log.slice(0,8).map(l=>typeof l==='string'?l:(l.txt||'')).filter(t=>/cicatriz|Guardião/i.test(t)); S.day=pre?pre.d:S.day; try{ V.monDaily(); }catch(e){} const a=S.animals.find(o=>o.kind==='javali_cicatriz'||o.kind==='guardiao_mina'); return {pre,logA,spawned:a?a.kind:null,id:a&&a.id}; });
+ chk(mc.pre&&mc.logA.length&&mc.spawned,'mini-chefe tem boato na véspera e aparece no dia seguinte',mc);
+ if(mc.id){ const w=await h.evaluate(async id=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl),a=S.animals.find(o=>o.id===id); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ if(V.walkable(a.x+dx,a.y+dy)){ p.x=a.x+dx;p.y=a.y+dy;p.fx=p.x;p.fy=p.y;p.moveP=1;p.path=[]; break; } } p.hp=10; a.cdw208=0; await new Promise(r=>setTimeout(r,500)); const wu=!!a.wu208; // sai do alcance durante o aviso
+     for(const [dx,dy] of [[3,0],[-3,0],[0,3],[0,-3]]){ if(V.walkable(a.x+dx,a.y+dy)){ p.x=a.x+dx;p.y=a.y+dy;p.fx=p.x;p.fy=p.y;p.moveP=1;p.path=[]; break; } } await new Promise(r=>setTimeout(r,1200)); return {wu,hp:p.hp}; },mc.id);
+   chk(w.wu&&(w.hp===undefined||w.hp>=10),'mini-chefe avisa o golpe e quem se afasta escapa',w); }
+ // receitas novas
+ const rc=await h.evaluate(()=>window.__vila.u208.RECIPES.filter(r=>r.id==='po_casco'||r.id==='cola_gosma').map(r=>r.id)); chk(rc.length===2,'receitas para casco e gosma no curtume',rc);
+ clearInterval(keep); chk(errs.length===0,'sem erros',errs); console.log('FALHAS',F.length); await b.close(); srv.kill(); })();
