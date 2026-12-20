@@ -3135,7 +3135,7 @@ function renderEntry(){
   h+=`<div class="seg" role="tablist">${S.praca?'':`<button class="tab" data-etab="assumir" aria-selected="${entryTab==='assumir'}">Assumir um morador</button>`}<button class="tab" data-etab="nascer" aria-selected="${entryTab==='nascer'}">Chegar na vila</button></div>`;
   if(entryTab==='assumir'){
     h+=`<p class="lead">Você vive a vida de alguém que já mora aqui, com as profissões e os níveis dessa pessoa. Quando você sair, ela continua a rotina sozinha.</p><div class="elist">`;
-    S.ents.filter(e=>!PROF[e.prof].child).sort((a,b)=>lvlOf(b,b.prof)-lvlOf(a,a.prof)).forEach(e=>{
+    S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child).sort((a,b)=>lvlOf(b,b.prof)-lvlOf(a,a.prof)).forEach(e=>{
       h+=`<div class="row"><img class="portrait" src="${portrait(e)}" alt=""><div class="grow"><b>${esc(fullName74(e))}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n}</small><small>${remoteCtrl.has(e.id)?'<span style="color:#8fc8ff">Outro jogador está vivendo essa pessoa</span>':'Agora: '+entryState(e)}</small></div>${remoteCtrl.has(e.id)?'':`<button class="small-btn ghost" data-as="${e.id}">Assumir</button>`}</div>`; });
     h+='</div>';
   } else {
@@ -3300,7 +3300,7 @@ function hostTick(dt){
 }
 function sendSt(){
   const e=[]; for(const o of S.ents){ if(remoteCtrl.has(o.id)||(o.id===S.ctrl&&!auto)) continue; e.push([o.id,o.x,o.y,o.state==='sleep'?1:o.state==='work'?2:0,o.swing>0?1:0,faceIdx(o.face),o.carry&&o.carry.n>0?RES.indexOf(o.carry.type)+1:0]); }
-  const a=S.animals.map(o=>[o.id,o.x,o.y,GAME[o.kind]?200+GAMEK.indexOf(o.kind):MON[o.kind]?(o.v?varK(o):monK(o)):o.kind==='ovelha'?4:o.kind==='lobo'?(o.alpha?3:2):o.kind==='alce'?1:0,o.hp]);
+  const a=S.animals.map(o=>[o.id,o.x,o.y,GAME[o.kind]&&!(o.boss&&MON[o.kind])?200+GAMEK.indexOf(o.kind):MON[o.kind]?(o.v?varK(o):monK(o)):o.kind==='ovelha'?4:o.kind==='lobo'?(o.alpha?3:2):o.kind==='alce'?1:0,o.hp]);
   const full=((sh.stN=(sh.stN|0)+1)%12===1)||!sh.stE; if(full){ sh.stE=new Map(); sh.stA=new Map(); }
   const e2=[], a2=[], rm=[]; for(const r of e){ const j=r.join(','); if(full||sh.stE.get(r[0])!==j){ sh.stE.set(r[0],j); e2.push(r); } }
   const live=new Set(); for(const r of a){ live.add(r[0]); const j=r.join(','); if(full||sh.stA.get(r[0])!==j){ sh.stA.set(r[0],j); a2.push(r); } }
@@ -6988,7 +6988,7 @@ function drawAnimal57(c,a){ const k=(!liteOn()&&SC117on&&!CRIT[a.kind]&&!MON[a.k
   if(k){ const cv=sc117get(k); if(cv){ c.drawImage(cv,-8,-12); return; } SC117miss++; }
   pxB.setTransform(1,0,0,1,0,0); pxB.clearRect(0,0,32,32); drawAnimalAt(pxB,a,8,12); if(!liteOn()){ const ok=sh57(pxB,32,32,{k:.3,cl:16,hi:16,lo:22,gy:19,gk:.55,rim:9,top:8,oc:[26,20,16,170]}); if(ok&&k) sc117put(k,pcB); } c.drawImage(pcB,-8,-12); }
 function drawPersonAt(c,e,time,X,Y){
-  const kid=PROF[e.prof].child;
+  const kid=(PROF[e.prof]||{}).child;
   const moving=e.moveP<1, bob=moving&&e.moveP>.25&&e.moveP<.75?1:0, stepA=moving&&e.moveP<.5;
   c.fillStyle='rgba(0,0,0,.25)'; c.fillRect(X+5,Y+14,6,1);
   if(kid){

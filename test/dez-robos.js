@@ -1,0 +1,67 @@
+// 10 robôs nas novidades do bestiário (fatias 1–5) — servidor LOCAL
+const {chromium,devices}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT=+process.argv[2]||3940, SALA='dez'+Date.now(); const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/dez'+Date.now()}),stdio:'ignore'});
+const F=[],OBS=[]; const T0=Date.now(); const m=()=>((Date.now()-T0)/60000).toFixed(1)+'m';
+const chk=(c,t,d)=>{ console.log(m(),c?'ok':'FALHA',t,d!==undefined?JSON.stringify(d).slice(0,300):''); if(!c) F.push(t+' '+JSON.stringify(d===undefined?'':d).slice(0,220)); };
+const obs=(t,d)=>{ OBS.push(t+' '+JSON.stringify(d).slice(0,300)); console.log(m(),'obs',t,JSON.stringify(d).slice(0,300)); };
+const NM=['Ana','Beto','Caio','Duda','Eva','Fábio','Gabi','Hugo','Iara','João'];
+(async()=>{ await sleep(1500); const b=await chromium.launch({args:['--disable-gpu']}); const errs=[]; const P=[];
+ const mk=async(nm,i)=>{ const cel=i>=8; const c=await b.newContext(cel?Object.assign({},devices['iPhone 13']):{viewport:{width:900,height:560}}); const pg=await c.newPage(); pg.nm=nm; pg.c=c; pg.on('pageerror',e=>errs.push(nm+': '+e.message)); pg.on('console',x=>{ if(x.type()==='error'&&!/favicon|net::|Failed to load|404|WebSocket/.test(x.text())) errs.push(nm+' console: '+x.text().slice(0,160)); });
+  await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-viva-prefs','{"ae167":0,"snd":0}'); }); await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=${SALA}`); const tj=Date.now(); await sleep(3000); for(let w=0;w<80;w++){ const ok=await pg.evaluate(()=>{ const V=window.__vila; return !!(V&&V.S&&V.S.ents&&V.S.ents.length&&(V.role==='guest'||V.role==='host')); }).catch(()=>false); if(ok) break; await sleep(500); } (global.JOIN||(global.JOIN=[])).push(Math.round((Date.now()-tj)/100)/10); await sleep(1500); await pg.evaluate(a=>window.__vila.born({name:a[0],fem:!!a[1],hair:'#222',skin:'#c68642',prof:'cacador'}),[nm,i%2]); await sleep(1500); await pg.evaluate(()=>{ ['jr71','mm160'].forEach(i=>{ const e=document.getElementById(i); if(e) e.remove(); }); });
+  await pg.evaluate(()=>{ window.__fps=[]; let n=0,t0=performance.now(); (function loop(){ n++; const t=performance.now(); if(t-t0>=2000){ window.__fps.push(Math.round(n*1000/(t-t0))); n=0; t0=t; } requestAnimationFrame(loop); })();
+   window.__bot=setInterval(()=>{ try{ const V=window.__vila,S=V.S; if(!S||V.lobby) return; const p=S.ents.find(e=>e.id===S.ctrl); if(!p) return; document.dispatchEvent(new KeyboardEvent('keydown',{key:'Shift'}));
+    let best=null,bd=7; for(const a of S.animals){ const M=V.MON[a.kind]; if(!M||M.neutral) continue; const d=Math.abs(a.x-p.x)+Math.abs(a.y-p.y); if(d<bd){ bd=d; best=a; } } if(!best) return;
+    if(bd>1){ for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){ const x=best.x+dx,y=best.y+dy; if(V.walkable(x,y)&&!S.animals.some(o=>o.x===x&&o.y===y)){ p.x=x;p.y=y;p.fx=x;p.fy=y;p.moveP=1;p.path=[]; p.face=[-dx,-dy]; break; } } }
+    if((p.hp||10)<3) p.hp=10; const nb=S.animals.find(o=>o.id===best.id); if(nb&&Math.abs(nb.x-p.x)+Math.abs(nb.y-p.y)<=1) V.u197.hit(nb.id); }catch(e){} },700); });
+  P.push(pg); return pg; };
+ for(let i=0;i<10;i++){ await mk(NM[i],i); }
+ await sleep(4000); const E=(pg,f,a)=>pg.evaluate(f,a).catch(e=>({__err:e.message}));
+ obs('segundos para entrar na sala (cada robô)',global.JOIN); const KEEP=setInterval(()=>{ for(const p of P){ if(!p.closed) p.keyboard.press('Shift').catch(()=>{}); } },4000); const roles=await Promise.all(P.map(p=>E(p,()=>window.__vila.role))); chk(roles.filter(r=>r==='host').length===1&&roles.filter(r=>r==='guest').length===9,'1 anfitrião e 9 convidados',roles);
+ const host=async()=>{ for(const p of P){ if(p.closed) continue; if((await E(p,()=>window.__vila.role))==='host') return p; } return null; };
+ let H=await host();
+ // ===== B: mundo do bestiário perto de cada robô
+ await E(H,()=>{ const S=window.__vila.S; S.day=20; S.t=Math.floor(S.t)+.5; });
+ const kinds=['javali','sapo','toupeira','ninho_aranha','javali_cicatriz','guardiao_mina','lobisomem','coruja','arvore_viva','aguia_gigante','mimico','escorpiao'];
+ for(let i=0;i<10;i++){ const pos=await E(P[i],()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); return [p.x,p.y]; });
+   await E(H,([k,pos])=>{ const V=window.__vila,S=V.S; for(let t=0;t<40;t++){ const x=pos[0]+((Math.random()*8)|0)-4, y=pos[1]+((Math.random()*8)|0)-4; if(Math.abs(x-pos[0])+Math.abs(y-pos[1])<3||!V.walkable(x,y)||S.animals.some(a=>a.x===x&&a.y===y)) continue; const a=V.mkAnimal(k,x,y); a.hx=x;a.hy=y;a.mode='wild'; S.animals.push(a); (window.__sp||(window.__sp={}))[a.id]=k; break; } },[kinds[i],pos]); }
+ // neutros perto de alguns robôs
+ await E(H,()=>{ const V=window.__vila,S=V.S; const ps=S.ents.filter(e=>V.remote.includes(e.id)).slice(0,3); ps.forEach((p,i)=>{ const k=['vagalume','saci','vagalume'][i]; for(let t=0;t<30;t++){ const x=p.x+((Math.random()*6)|0)-3,y=p.y+((Math.random()*6)|0)-3; if(!V.walkable(x,y)||S.animals.some(a=>a.x===x&&a.y===y)) continue; const a=V.mkAnimal(k,x,y); a.hx=x;a.hy=y;a.mode='wild'; S.animals.push(a); (window.__nz||(window.__nz=[])).push(a.id); break; } }); });
+ let capMax=0; for(let t=0;t<16;t++){ await sleep(5000); const c=await E(H,()=>window.__vila.u206.wildMon206()); capMax=Math.max(capMax,c|0); }
+ const st=await E(H,()=>{ const S=window.__vila.S; const dead={},alive={}; for(const [id,k] of Object.entries(window.__sp||{})){ if(S.animals.some(a=>a.id===+id)) alive[k]=1; else dead[k]=1; } const nz=(window.__nz||[]).filter(id=>S.animals.some(a=>a.id===id)).length; return {dead:Object.keys(dead),alive:Object.keys(alive),neutrosVivos:nz,total:(window.__nz||[]).length}; });
+ obs('monstros derrotados / vivos',st); chk(st.dead.length>=7,'robôs derrotam a maioria dos monstros do bestiário',st.dead.length); chk(st.neutrosVivos===st.total,'vaga-lume e Saci não são atacados por guardas e torres',st);
+ chk(capMax<=40,'teto de 40 monstros comuns respeitado',capMax);
+ const coins=await Promise.all(P.map(p=>E(p,()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); return p.mc206?p.mc206.n:0; }))); chk(coins.every(n=>n<=25),'ninguém passou de 25 moedas de monstro no dia',coins);
+ const div=await Promise.all(P.map(p=>E(p,()=>window.__vila.S.animals.length))); obs('bichos que cada um vê',div); chk(Math.max(...div)-Math.min(...div)<=4,'os 10 veem praticamente os mesmos bichos',div);
+ // ===== C: morador por um fio aparece para todos
+ await E(H,async()=>{ const V=window.__vila,S=V.S; const t=S.ents.find(e=>e.id!==S.ctrl&&!V.remote.includes(e.id)&&e.age>=18); window.__pf=t.id; t.falls=[S.t]; const a=V.mkAnimal('javali',t.x+1,t.y); S.animals.push(a); for(let i=0;i<40&&!V.u206.danger206(t);i++){ t.inHome=false; t.hurt=0; t.hp=.1; V.biteEnt(a,t); await new Promise(r=>setTimeout(r,20)); } S.animals.splice(S.animals.indexOf(a),1); });
+ const tPf=Date.now(); let pf=[]; for(let w=0;w<20;w++){ await sleep(500); pf=await Promise.all(P.map(p=>E(p,()=>window.__vila.S.ents.some(e=>e.pf206)))); if(pf.every(Boolean)) break; } obs('segundos até todos verem o aviso',Math.round((Date.now()-tPf)/100)/10); chk(pf.every(Boolean),'os 10 veem o aviso de morador por um fio',pf);
+ // ===== D: Lua de Sangue com 10 e chefe
+ await E(H,()=>{ const V=window.__vila,S=V.S; S.animals.filter(a=>V.MON[a.kind]&&!a.tame).slice().forEach(a=>S.animals.splice(S.animals.indexOf(a),1)); Object.assign(S.stock,{tabuas:300,pedra:80,barras:20,tecido:20,ervas:20,carvao:30,pao:20}); });
+ await E(H,()=>window.__vila.u186.lsCmd186('marcar')); await sleep(2500);
+ for(const k of ['portao','torre','torre','balista','barricada','enfermaria','lanterna']){ await E(H,k=>window.__vila.u186.lsCmd186('struct',k),k); await sleep(150); }
+ const th=await E(H,()=>window.__vila.S.ls186.th209); obs('tema da Lua',th);
+ await E(H,()=>{ const L=window.__vila.S.ls186; L.w=9; L.ph='respiro'; L.dec=0; L.u=Date.now()+500; }); await sleep(1500);
+ const ban=await E(H,()=>{ const s=window.__vila.S.ls186.st.find(x=>x.k==='estandarte'); return [s.x,s.y]; });
+ for(const pg of P) await E(pg,bn=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); for(let r=1;r<6;r++) for(const [dx,dy] of [[r,0],[-r,0],[0,r],[0,-r],[r,r],[-r,-r]]){ if(V.walkable(bn[0]+dx,bn[1]+dy)){ p.x=bn[0]+dx;p.y=bn[1]+dy;p.fx=p.x;p.fy=p.y;p.moveP=1;p.path=[]; return; } } },ban);
+ let boss=null; for(let i=0;i<40&&!boss;i++){ await sleep(500); boss=await E(H,()=>{ const S=window.__vila.S,a=S.animals.find(window.__vila.u188.isBoss188); return a?{k:a.kind,hp:a.hp}:null; }); } chk(!!boss,'chefe da onda 10 com 10 jogadores',boss);
+ await sleep(1500); const intro=await Promise.all(P.map(p=>E(p,()=>window.__vila.u196.LS196.seen.size))); chk(intro.every(n=>n>=1),'os 10 viram a entrada do chefe',intro);
+ const tB=Date.now(); let down=false; while(Date.now()-tB<150000){ await sleep(1500); const bid=await E(H,()=>{ const L=window.__vila.S.ls186; return L&&L.bh?L.bh.id:0; }); if(bid) await Promise.all(P.map(pg=>E(pg,id=>{ const V=window.__vila,S=V.S,a=S.animals.find(o=>o.id===id),p=S.ents.find(e=>e.id===S.ctrl); if(!a||!p) return; if(Math.hypot(a.x-p.x,a.y-p.y)>2){ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=Math.round(a.x)+dx,y=Math.round(a.y)+dy; if(V.walkable(x,y)){ p.x=x;p.y=y;p.fx=x;p.fy=y;p.moveP=1;p.path=[]; break; } } } try{ V.u197.hit(id); }catch(e){} },bid).catch(()=>{}))); const s=await E(H,()=>{ const S=window.__vila.S,L=S.ls186; return {alive:!!(L.bh&&S.animals.find(x=>x.id===L.bh.id)),ph:L.ph}; }); if(!s.alive){ down=true; break; } } obs('tempo do chefe com 10 (s)',Math.round((Date.now()-tB)/1000)); chk(down,'10 robôs derrubam o chefe');
+ const ph=await Promise.all(P.map(p=>E(p,()=>{ const L=window.__vila.S.ls186; return L?L.ph+':'+L.w:'-'; }))); chk(new Set(ph).size===1,'os 10 na mesma fase e onda',ph);
+ await E(H,()=>{ const V=window.__vila,S=V.S,L=S.ls186; L.q=[]; S.animals.filter(V.u186.isLs186).slice().forEach(a=>S.animals.splice(S.animals.indexOf(a),1)); }); await sleep(3000); await E(H,()=>window.__vila.u186.lsApplyCmd186('sino',null,'robô')); await sleep(4000);
+ const tt=await Promise.all(P.map(p=>E(p,()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); return (p.tt||[]).map(t=>t.t); }))); chk(tt.every(t=>t.length>=4&&t.some(x=>/Vigia/.test(x))),'os 10 ganharam títulos, incluindo o do tema',tt.map(t=>t.length));
+ // ===== E: relíquias de chefe por 3 robôs e mural
+ await E(H,()=>{ const S=window.__vila.S; S.ls186=null; });
+ const bk=['javali','sapo','arvore_viva']; for(let i=0;i<3;i++){ const id=await E(H,k=>{ const a=window.__vila.spawnMon(k,true); return a&&a.id; },bk[i]); await sleep(2500); await E(H,()=>{ window.__r0=Math.random; Math.random=()=>0.01; }); await E(P[i+1],id=>{ const V=window.__vila,S=V.S,a=S.animals.find(o=>o.id===id); if(!a) return; a.hp=.1; V.u197.hit(id); },id); await sleep(2500); await E(H,()=>{ Math.random=window.__r0; }); }
+ await sleep(14000); const mf=await Promise.all(P.map(p=>E(p,()=>(window.__vila.S.mf211||[]).length))); chk(mf.every(n=>n>=3),'mural dos feitos com as 3 relíquias para os 10',mf);
+ // ===== F: anfitrião sai; outro assume e nada some
+ const before=await E(H,()=>({b:Object.keys(window.__vila.S.blds).length,mf:(window.__vila.S.mf211||[]).length,nb:window.__vila.S.nextB,day:window.__vila.S.day}));
+ await H.c.close(); H.closed=true; await sleep(10000); H=await host(); const after=H?await E(H,()=>({b:Object.keys(window.__vila.S.blds).length,mf:(window.__vila.S.mf211||[]).length,nb:window.__vila.S.nextB,day:window.__vila.S.day})):null;
+ chk(H&&after.b===before.b&&after.mf>=before.mf&&after.nb>=before.nb,'anfitrião saiu, outro assumiu e nada sumiu',{before,after});
+ if(H){ const id=await E(H,()=>{ const V=window.__vila,S=V.S; let id=null; for(let r=4;r<30&&id==null;r++) for(let dy=-r;dy<=r&&id==null;dy++) for(let dx=-r;dx<=r&&id==null;dx++){ const x=S.center.x+dx,y=S.center.y+dy; let ok=true; for(let yy=-1;yy<3;yy++) for(let xx=-1;xx<3;xx++) if(!V.walkable(x+xx,y+yy)) ok=false; if(ok) id=V.u170.placeBld('poco',x,y); } return id; }); await sleep(2500); const cnt=await E(H,()=>Object.keys(window.__vila.S.blds).length); chk(cnt===before.b+1,'novo prédio do novo anfitrião não apaga nenhum outro',{id,cnt,antes:before.b}); }
+ // ===== G: um convidado recarrega
+ const G=P.find(p=>!p.closed&&p!==H); const gid=await E(G,()=>window.__vila.S.ctrl); await G.reload(); await sleep(7000); const gid2=await E(G,()=>window.__vila.S&&window.__vila.S.ctrl); chk(gid2===gid,'convidado recarrega e volta no mesmo personagem',[gid,gid2]);
+ // ===== desempenho e erros
+ const fps=await Promise.all(P.filter(p=>!p.closed).map(p=>E(p,()=>{ const f=(window.__fps||[]).slice(-40).sort((a,b)=>a-b); return f.length?[f[Math.floor(f.length/2)],f[0]]:null; }))); obs('FPS por robô [mediana, pior janela 2s]',fps);
+ const mem=await Promise.all(P.filter(p=>!p.closed).map(p=>E(p,()=>performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null))); obs('memória JS (MB)',mem);
+ const er={}; errs.forEach(e=>{ const k=e.slice(0,120); er[k]=(er[k]||0)+1; }); chk(errs.length===0,'sem erros de JavaScript',er);
+ clearInterval(KEEP); console.log('\nRESUMO',JSON.stringify({min:m(),falhas:F,obs:OBS},null,1)); await b.close(); srv.kill(); process.exit(0); })().catch(e=>{ console.log('ERRO DO TESTE',e.stack); srv.kill(); process.exit(1); });
