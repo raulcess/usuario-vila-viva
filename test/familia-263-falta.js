@@ -1,0 +1,13 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1280,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(3000);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador',sn:'Lima'})); await sleep(2000);
+ const r=await pg.evaluate(()=>{ const V=window.__vila,S=V.S; S.ents.forEach(e=>{ if(e.prof==='curandeiro') e.prof='coletor'; }); S.reqs=[]; const miss=V.u263.falMissing263(); V.u263.falDay263(); const rq=S.reqs.find(r=>r.fal263); const lg=S.log.slice(0,3).map(l=>l.txt).find(t=>/^📣/.test(t)); V.computeJoy&&V.computeJoy(); const jf=(S.joyF||[]).map(f=>f[1]).filter(t=>/Falta/.test(t)); return {miss,rq,lg,jf}; });
+ chk(r.miss.includes('curandeiro'),'sem curandeiro na vila: falta detectada',r.miss);
+ chk(r.rq&&/urgente: falta/.test(r.rq.why)&&r.rq.m===18,'pedido urgente aparece pagando mais',r.rq);
+ chk(!!r.lg,'diário comenta a falta',r.lg);
+ const j=await pg.evaluate(()=>{ const V=window.__vila,S=V.S; S.joyF=null; try{ V.u263&&0; }catch(e){} const F=[]; return 1; });
+ const r2=await pg.evaluate(()=>{ const V=window.__vila,S=V.S; V.u263.falDay263(); return S.reqs.filter(r=>r.fal263).length; }); chk(r2===1,'no máximo um pedido urgente por vez',r2);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
