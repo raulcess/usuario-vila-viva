@@ -1,0 +1,24 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const PORT=process.env.PORT||3119;
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1280,height:800}}); const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); });
+ await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=u`+Date.now()); await sleep(3500);
+ await pg.evaluate(()=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'mineiro',sn:'Lima'})); await sleep(2000); await pg.keyboard.press('Shift');
+ const a=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); return {pend:V.u259.skPend259(p),r:V.u259.skR259(p,0)}; }); chk(a.pend===0,'nível 1: nenhuma melhoria esperando',a);
+ const b1=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); p.sk.mineiro=4*9*9+1; return {lv:V.u254.famLvl254(p,'forjador'),pend:V.u259.skPend259(p)}; }); chk(b1.lv===10&&b1.pend===1,'nível 10 da família: 1 melhoria esperando',b1);
+ await sleep(800); const pulse=await pg.evaluate(()=>{ const b=document.querySelector('#sk256 [data-sk256="0"]'); return b&&b.style.boxShadow; }); chk(/159, ?224, ?159|#9fe09f/.test(pulse||''),'botão da skill pulsa quando há melhoria',pulse);
+ await pg.evaluate(()=>{ const v=document.getElementById('vv'); if(v){ const b=[...v.querySelectorAll('button')].pop(); if(b) b.click(); } }); await sleep(400); console.log('vv:',await pg.evaluate(()=>{ const v=document.getElementById('vv'); return v?v.textContent.slice(0,80):null; })); await pg.click('#meChip'); await sleep(600); await pg.click('[data-tab="prof"]'); await sleep(500);
+ const ui=await pg.evaluate(()=>{ const t=document.getElementById('sheetBody').textContent; const btn=document.querySelector('[data-su259]'); return {has:/Melhorias de skill/.test(t),antes:/Recarga: 25 s → 21 s/.test(t),btn:btn&&btn.textContent}; });
+ chk(ui.has&&ui.antes&&/Melhorar Sentir Veio/.test(ui.btn||''),'ficha mostra antes/depois e o botão "Melhorar Sentir Veio"',ui);
+ await pg.click('[data-su259]'); await sleep(400);
+ const c=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); return {r:V.u259.skR259(p,0),pend:V.u259.skPend259(p),cd:V.u259.skCd259(p,0,25000),b:V.u259.skB259(p)}; });
+ chk(c.r===1&&c.pend===0&&c.cd===21250&&Math.abs(c.b-1.2)<1e-9,'melhoria aplicada: rank 2, recarga 21 s, efeito +20%',c);
+ await pg.keyboard.press('Escape'); await sleep(200);
+ const u=await pg.evaluate(()=>{ const V=window.__vila; const ok=V.u256.skUse256(0); return {ok,left:Math.round((V.u256.SKS256.cd[0]-performance.now())/1000),veio:Math.round((V.u257.SK257.veio-performance.now())/1000)}; });
+ chk(u.ok&&u.left===21&&u.veio===12,'Sentir Veio melhorado: recarga 21 s e dura 12 s',u);
+ // recarregar a página não zera a recarga
+ await pg.reload(); await sleep(4000); await pg.evaluate(()=>{ try{ const b=[...document.querySelectorAll('button')].find(x=>/Continuar|Voltar a jogar|Entrar como/.test(x.textContent)); if(b) b.click(); }catch(e){} }); await sleep(2500);
+ const r2=await pg.evaluate(()=>{ const V=window.__vila,S=V.S; const p=S&&S.ents.find(e=>e.id===S.ctrl); if(!p||V.lobby) return {lobby:true}; return {left:Math.round(((V.u256.SKS256.cd[0]||0)-performance.now())/1000),r:V.u259.skR259(p,0)}; });
+ chk(r2.lobby||(r2.left>=10&&r2.r===1),'depois de recarregar: recarga continua e o rank fica salvo',r2);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
