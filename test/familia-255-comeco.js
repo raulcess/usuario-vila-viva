@@ -1,0 +1,24 @@
+const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ const b=await chromium.launch(); const errs=[];
+ const mk=async(prof)=>{ const pg=await b.newPage({viewport:{width:1280,height:800}}); pg.on('pageerror',e=>errs.push(e.message)); await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); }); await pg.goto('file:///home/claude/vila/vila-viva.html'); await sleep(3000); await pg.evaluate(p=>window.__vila.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:p,sn:'Souza'}),prof); await sleep(1800); await pg.keyboard.press('Shift'); return pg; };
+ const L=await mk('lenhador');
+ const a=await L.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); return {items:p.items,eq:p.equip.machado,fm:p.fm255,chip:document.getElementById('goalChip').textContent}; });
+ chk(a.items.includes('machado_pedra')&&a.eq==='machado_pedra','Lenhador chega com machado de pedra equipado',a.items);
+ chk(a.fm&&a.fm.k==='lenhador'&&/🎯 Lenhadora/.test(a.chip),'cartão de objetivo mostra a primeira meta',a.chip);
+ const st=await L.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const t=V.u255.fmTarget255(p); if(p.fm255.st===0&&t){ p.x=t.x; p.y=t.y; p.fx=p.x; p.fy=p.y; p.moveP=1; } V.u255.fmStep255(p); return {st:p.fm255.st,t}; });
+ chk(st.st===1,'ao chegar no lugar do ofício (ou ao mestre) a meta avança',st);
+ const lv0=await L.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); return p.sk.lenhador||0; });
+ for(let i=0;i<5;i++){ await L.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); V.u255.gx(p,'lenhador',1); }); await sleep(700); }
+ const d=await L.evaluate(()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); return {fm:p.fm255,xp:p.sk.lenhador,chip:document.getElementById('goalChip').textContent,log:S.log.slice(0,4).map(l=>l.txt).find(t=>/primeira meta/.test(t))}; });
+ chk(d.fm.done===1&&d.xp>lv0+20&&d.log,'meta concluída: XP do ofício e registro no diário',d);
+ chk(!/🎯/.test(d.chip),'depois da meta o cartão volta ao normal',d.chip);
+ const C=await mk('professor');
+ const c2=await C.evaluate(async()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); p.fm255.st=1; const npcs=S.ents.filter(e=>e.id!==S.ctrl&&e.age>10).slice(0,3); for(const e of npcs){ V.u255.openP(e.id); await new Promise(r=>setTimeout(r,150)); } return p.fm255; });
+ chk(c2.done===1,'Contador de Histórias: conversar com 3 moradores conclui a meta',c2);
+ const S1=await mk('guarda');
+ const s1=await S1.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); p.fm255.st=1; const P=V.u255.fmPatrol255(p.fm255); P.forEach(q=>{ p.x=q[0]; p.y=q[1]; V.u255.fmStep255(p); }); return {n:P.length,fm:p.fm255,items:p.items}; });
+ chk(s1.n===3&&s1.fm.done===1&&s1.items.includes('clava'),'Sentinela: clava e patrulha de 3 pontos conclui a meta',s1);
+ const F=await mk('fazendeiro'); const f=await F.evaluate(()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); return p.items; }); chk(f.includes('enxada')&&f.includes('regador'),'Fazendeiro chega com enxada e regador',f);
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); })();
