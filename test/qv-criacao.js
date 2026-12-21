@@ -6,7 +6,7 @@ let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?
  chk(tab,'tela de chegada aberta');
  chk(await pg.locator('[data-ball223]').count()===1&&await pg.locator('[data-quick223]').count()===1,'botões Tudo aleatório e Entrar já');
  await pg.fill('#bornName','Zuleica'); await pg.fill('#bornSn','Prado'); await sleep(200);
- await pg.click('[data-bprof="pescador"]').catch(()=>{}); await sleep(200);
+ await pg.click('.fam254:has-text("da Floresta")').catch(()=>{}); await sleep(200); await pg.click('.famd254 [data-bprof="pescador"]').catch(()=>{}); await sleep(200);
  await pg.screenshot({path:'/home/claude/work/t223-criar.png'});
  await pg.reload(); await sleep(4000); await pg.evaluate(()=>{ const t=document.querySelector('[data-etab="nascer"]'); if(t) t.click(); }); await sleep(300);
  const v=await pg.evaluate(()=>({n:document.getElementById('bornName').value,s:document.getElementById('bornSn').value,prof:(document.querySelector('[data-bprof][aria-selected="true"]')||{}).dataset}));

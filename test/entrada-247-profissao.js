@@ -1,10 +1,10 @@
 const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
 (async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1280,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
- await pg.goto('http://localhost:"+(process.env.PORT||3116)+"/?visitante=1&sala=p'+Date.now()); await sleep(5000);
+ await pg.goto('http://localhost:'+(process.env.PORT||3116)+'/?visitante=1&sala=p'+Date.now()); await sleep(5000);
  const d1=await pg.evaluate(()=>{ const e=document.getElementById('pd247'); return e&&e.textContent; }); chk(d1&&/Primeiro passo/.test(d1),'criação mostra frase e primeiro passo da profissão escolhida',d1);
- await pg.click('button[data-bprof="pescador"]'); await sleep(400); const d2=await pg.evaluate(()=>document.getElementById('pd247').textContent); chk(/pescar/.test(d2)&&/margem/.test(d2),'ao trocar a profissão, a frase muda',d2);
- const all=await pg.evaluate(()=>[...document.querySelectorAll('[data-bprof]')].map(b=>[b.dataset.bprof,!!b.title])); chk(all.length>=15&&all.every(x=>x[1]),'todas as profissões têm descrição',all.filter(x=>!x[1]));
+ await pg.click('.fam254:has-text("da Floresta")'); await sleep(300); await pg.click('.famd254 [data-bprof="pescador"]'); await sleep(400); const d2=await pg.evaluate(()=>document.getElementById('pd247').textContent); chk(/pescar/.test(d2)&&/margem/.test(d2),'ao trocar a profissão, a frase muda',d2);
+ const all=await pg.evaluate(()=>[...document.querySelectorAll('.fam254')].map(b=>[b.textContent.slice(0,20),!!b.querySelector('small')])); chk(all.length===11&&all.every(x=>x[1]),'todas as famílias têm descrição',all.filter(x=>!x[1]));
  await pg.evaluate(()=>{ const b=document.getElementById('pd247'); b.scrollIntoView({block:'center'}); }); await sleep(200); await pg.screenshot({path:'/home/claude/work/t247.png'});
  await pg.evaluate(()=>window.__vila.born({name:'Pesca',fem:true,hair:'#222',skin:'#c68642',prof:'pescador'})); await sleep(2500);
  const f=await pg.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); S.reqs=(S.reqs||[]).filter(r=>r.first!==p.id); const ok=V.u247.first(p); const r=S.reqs.find(r=>r.first===p.id); return {ok,res:r&&r.res,n:r&&r.n}; });
