@@ -1,0 +1,18 @@
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PORT=3911, SALA='o'+Date.now(); const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/o'+Date.now()}),stdio:'ignore'});
+let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
+(async()=>{ await sleep(1500); const b=await chromium.launch(); const errs=[];
+ const mk=async(nm)=>{ const c=await b.newContext({viewport:{width:1000,height:700}}); const pg=await c.newPage(); pg.on('pageerror',e=>errs.push(nm+': '+e.message)); await pg.addInitScript(()=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-viva-prefs','{"ae167":0}'); }); await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=${SALA}`); await sleep(4000); await pg.evaluate(n=>window.__vila.born({name:n,fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'}),nm); await sleep(2500); await pg.keyboard.press('Shift'); return pg; };
+ const h=await mk('Dona'), g=await mk('Beto'); await sleep(1500);
+ await g.evaluate(()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); p.bag.madeira=6; p.bag.pedra=0; });
+ await g.click('button:has-text("Construir")'); await sleep(600); await g.click('[data-own]'); await sleep(400);
+ const placed=await g.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl),c=S.center; for(let r=6;r<22;r++) for(let a=0;a<24;a++){ const x=Math.round(c.x+Math.cos(a/24*6.28)*r), y=Math.round(c.y+Math.sin(a/24*6.28)*r); p.x=x; p.y=y; p.fx=x; p.fy=y; p.moveP=1; for(const f of [[0,1],[1,0],[0,-1],[-1,0]]){ p.face=f; const i=V.u250.pinfo(); if(i&&i.ok) return true; } } return false; });
+ await g.evaluate(()=>window.__vila.u250.act()); await sleep(3000);
+ const hs=await h.evaluate(()=>{ const S=window.__vila.S; const b=Object.values(S.blds).find(b=>b.type==='casa'&&b.ownN&&/Beto/.test(b.ownN)); return b?{dv:b.dv250,work:window.__vila.u250.workable(b)}:null; });
+ chk(placed&&hs&&hs.dv&&hs.dv.madeira===14&&hs.dv.pedra===10&&hs.work===false,'anfitrião vê a obra do convidado esperando material',hs);
+ await g.evaluate(()=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl); const b=Object.values(S.blds).find(b=>b.type==='casa'&&b.own===p.id); p.bag.madeira=14; p.bag.pedra=10; V.u250.dvHit250(p,b,{x:b.x,y:b.y}); }); await sleep(3000);
+ const hs2=await h.evaluate(()=>{ const S=window.__vila.S; const b=Object.values(S.blds).find(b=>b.type==='casa'&&b.ownN&&/Beto/.test(b.ownN)); return b?{dv:b.dv250||null,work:window.__vila.u250.workable(b)}:null; });
+ chk(hs2&&!hs2.dv&&hs2.work===true,'entrega do convidado chega ao anfitrião e a obra libera',hs2);
+ const sv=await h.evaluate(()=>{ const s=window.__vila.u244.snap(); return Object.values(s.blds).some(b=>b.type==='casa'); }); chk(sv,'obra fica no save');
+ chk(!errs.length,'sem erros de JavaScript',errs.slice(0,3));
+ console.log('RESUMO',ok,'ok',bad,'falhas'); await b.close(); srv.kill(); })();
