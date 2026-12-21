@@ -19,7 +19,7 @@ const {chromium}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeou
  if(!has){ const tabs=await pg.evaluate(()=>[...document.querySelectorAll('#tabs button,.tabs button')].map(b=>b.textContent).join('|')); console.log('tabs',tabs); }
  let ok=has; if(!has){ const btn=await pg.$('text=Cercas e caminhos'); if(btn){ await btn.click(); await sleep(300); ok=await pg.evaluate(()=>!!document.querySelector('[data-small="ponte"]')); } }
  console.log('botaoPonte',ok);
- if(ok){ await pg.click('[data-small="ponte"]'); await sleep(300); await pg.keyboard.press('KeyE'); await sleep(700); }
+ if(ok){ await pg.click('[data-small="ponte"]'); await sleep(300); await pg.keyboard.press('Space'); await sleep(700); }
  const res=await pg.evaluate(()=>{ const S=window.__vila.S, U=window.__vila.u159, p=S.ents.find(e=>e.id===S.ctrl); const i=(p.y+p.face[1])*(S.W||Math.sqrt(S.ground.length)|0)+(p.x+p.face[0]); return {g:S.ground[i],amt:S.amt[i],br:U.br159i(i),tab:p.bag.tabuas,road:U.road159(p.x+p.face[0],p.y+p.face[1]),grass:U.road159(p.x,p.y)}; });
  await pg.evaluate(()=>{ const S=window.__vila.S; }); await pg.keyboard.press('Escape'); await sleep(300); await pg.keyboard.down('ArrowRight'); await sleep(10); await pg.keyboard.up('ArrowRight');
  await pg.evaluate(()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); window.__vila.u122&&0; }); await sleep(500);
