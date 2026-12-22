@@ -15246,6 +15246,40 @@ var B318=null, BX318=null;
       c.drawImage(B318,-8,-12,32,32); };
   try{ SC117&&SC117.clear(); }catch(_){} window.__vila.u318={bicho318,fr318,K318};
 }catch(e){ try{ console.warn('Parte 318',e); }catch(_){} } })();
+// ===== Parte 319: noite com janelas acesas — as janelas das construções brilham em amarelo quente e jogam luz no chão; de madrugada as casas vão apagando aos poucos; fogueira e postes tremulam =====
+// pura: acha as janelas (cor do vidro aceso #f2d27a) nos pixels do desenho da construção; devolve retângulos
+function winRects319(d,w,h){ const m=new Uint8Array(w*h); for(let i=0;i<w*h;i++){ const q=i*4; if(d[q+3]>200&&d[q]===242&&d[q+1]===210&&d[q+2]===122) m[i]=1; }
+  const out=[]; for(let i=0;i<w*h;i++){ if(m[i]!==1) continue; let x0=w,y0=h,x1=-1,y1=-1,n=0; const st=[i]; m[i]=2;
+    while(st.length){ const p=st.pop(), x=p%w, y=(p/w)|0; n++; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0]]){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=w||ny>=h) continue; const k=ny*w+nx; if(m[k]===1){ m[k]=2; st.push(k); } } }
+    if(n>=4) out.push({x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}); }
+  return out.slice(0,12); }
+// pura: a construção está com a luz acesa nesta hora? (casas apagam aos poucos de madrugada)
+function lit319(type,h,id){ const r=((Math.imul((id|0)+11,2654435761)>>>0)%100)/100;
+  if(type==='casa'||type==='tenda'){ if(h>=17.5&&h<23) return true; if(h>=23||h<1) return r<.6; if(h<4.5) return r<.15; if(h<7) return r<.5; return false; }
+  if(type==='taverna') return h>=17||h<3;
+  return h>=17.5&&h<21.5; }
+var WIN319=new Map(), WC319=null, WX319=null;
+function wins319(b){ const k=b.id+'|'+b.type+'|'+(b.lvl||1)+'|'+(b.v||0)+'|'+(b.decor?b.decor.length:0); let r=WIN319.get(k); if(r) return r;
+  const Wp=b.w*T+16, Hp=b.h*T+72; if(!WC319){ WC319=document.createElement('canvas'); WX319=WC319.getContext('2d',{willReadFrequently:true}); }
+  if(WC319.width<Wp) WC319.width=Wp; if(WC319.height<Hp) WC319.height=Hp; WX319.setTransform(1,0,0,1,0,0); WX319.clearRect(0,0,WC319.width,WC319.height);
+  r=[]; try{ WX319.setTransform(1,0,0,1,8-b.x*T,64-b.y*T); drawBldBody56(WX319,b); WX319.setTransform(1,0,0,1,0,0); const im=WX319.getImageData(0,0,Wp,Hp); r=winRects319(im.data,Wp,Hp).map(q=>({x:q.x-8,y:q.y-64,w:q.w,h:q.h})); }catch(e){ r=[]; }
+  if(WIN319.size>400) WIN319.clear(); WIN319.set(k,r); return r; }
+function lights319(x0,y0,x1,y1){ const h=hour(), L=[]; blds().forEach(b=>{ if(!b.done||b.fire>0||b.x>x1+1||b.x+b.w<x0-1||b.y>y1+2||b.y+b.h<y0-2) return; if(!lit319(b.type,h,b.id)) return; const ws=wins319(b); if(ws.length) L.push([b,ws]); }); return L; }
+(function(){ try{
+  const dl=dec136Lights; dec136Lights=function(hole,glow,x0,y0,x1,y1){ try{ dl.apply(this,arguments); }catch(e){}
+    try{ if(S.inside||DG) return; const tt=performance.now()/1000;
+      lights319(x0,y0,x1,y1).forEach(([b,ws])=>{ ws.forEach(q=>{ const cx=b.x+(q.x+q.w/2)/T, cy=b.y+(q.y+q.h/2)/T; hole(cx,cy,1.05,.7); glow(cx,cy,.9,'255,196,110'); });
+        hole(b.x+b.w/2,b.y+b.h+.25,1.2,.45); glow(b.x+b.w/2,b.y+b.h+.15,1.6,'255,180,90'); });
+      blds().forEach(b=>{ if(!b.done||b.x>x1+1||b.x<x0-2||b.y>y1+2||b.y<y0-2) return; if(b.type==='fogueira'){ const fl=Math.sin(tt*11+b.id)*.25+Math.sin(tt*5.3)*.2; glow(b.x+.5,b.y+.5,2.6+fl,'255,140,50'); }
+        else if(b.type==='poste'){ const fl=Math.sin(tt*9+b.id*1.7)*.12; glow(b.x+.5,b.y+.4,1.4+fl,'255,200,110'); } });
+    }catch(e){} };
+  const ln=life48n; life48n=function(c,time,tp,ox,oy){ try{ const dk=darkness(); if(dk>.12&&!S.inside&&!DG){ const s=tp/T, x0=Math.floor(-ox/tp)-2, y0=Math.floor(-oy/tp)-2, x1=x0+Math.ceil(VW/tp)+4, y1=y0+Math.ceil(VH/tp)+6, a=Math.min(1,(dk-.12)/.3);
+      c.save(); lights319(x0,y0,x1,y1).forEach(([b,ws])=>{ ws.forEach((q,i)=>{ const fl=.85+.15*Math.sin(time*3.1+b.id*1.7+i*2.3), X=(b.x*T+q.x)*s+ox, Y=(b.y*T+q.y)*s+oy;
+          c.fillStyle=`rgba(255,${206+Math.round(fl*20)},120,${(.82*a*fl).toFixed(3)})`; c.fillRect(X,Y,q.w*s,q.h*s); c.fillStyle=`rgba(255,248,210,${(.55*a).toFixed(3)})`; c.fillRect(X,Y,Math.max(1,q.w*s*.35),Math.max(1,q.h*s*.3));
+          c.fillStyle=`rgba(255,190,100,${(.14*a).toFixed(3)})`; c.fillRect(X-s,Y+q.h*s,q.w*s+2*s,Math.round(s*3)); }); }); c.restore(); } }catch(e){}
+    return ln.apply(this,arguments); };
+  window.__vila.u319={winRects319,lit319,wins319};
+}catch(e){ try{ console.warn('Parte 319',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
