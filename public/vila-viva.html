@@ -14320,7 +14320,7 @@ function hd288(c,e,time){
   const fist=held122(e,eq), fists=fist&&/punho|nucleo_tita/.test(fist), gl='#c8502a', glL='#ffb040';
   const hand=(x,y,col,colD)=>{ if(fists){ R(x,y,2,2,gl); R(x,y,1,1,glL); } else { R(x,y,2,2,col); R(x,y+1,2,1,colD); } };
   // sombra
-  R(10,29,12,2,'rgba(0,0,0,.22)'); R(12,29,8,1,'rgba(0,0,0,.08)');
+  if(!(typeof SHD322!=='undefined'&&SHD322)){ R(10,29,12,2,'rgba(0,0,0,.22)'); R(12,29,8,1,'rgba(0,0,0,.08)'); } // Parte 322: a sombra vai para o chão e segue o sol
   if(side&&f[0]<0){ c.save(); c.translate(32,0); c.scale(-1,1); }
   // capa atrás
   if(cape){ if(back){ R(9,13+Yu,14,15-br,sD); R(10,13+Yu,12,14-br,shirt); R(12,15+Yu,1,11,sD); R(19,15+Yu,1,11,sD); R(10,26+Y0,12,1,sDD); } else if(side){ R(7,14+Yu,5,13-br,sD); R(8,15+Yu,1,11,sDD); } else { R(8,15+Yu,2,12-br,sD); R(22,15+Yu,2,12-br,sD); } }
@@ -15126,7 +15126,7 @@ function kid317(c,e,time){
   const skin=e.skin||'#d9a066', skD=shade111(skin,.82), skL=shade111(skin,1.12), hair=e.hair||'#3a2a1a', hD=shade111(hair,.72), hL=shade111(hair,1.4);
   const pn=fem?shade111(shirt,.62):'#3e4a68', pnD=shade111(pn,.78), boot='#5a3a22', bootL=shade111(boot,1.4), Y0=-bob, Yu=Y0+br;
   const ink='#1b1410', eyeW='#ffffff', mouth='#a8504a', blush='rgba(240,110,110,.4)';
-  R(11,29,10,2,'rgba(0,0,0,.22)'); R(13,29,6,1,'rgba(0,0,0,.08)');
+  if(!(typeof SHD322!=='undefined'&&SHD322)){ R(11,29,10,2,'rgba(0,0,0,.22)'); R(13,29,6,1,'rgba(0,0,0,.08)'); }
   if(side&&f[0]<0){ c.save(); c.translate(32,0); c.scale(-1,1); }
   // pernas e sapatos
   if(side){ const a=stA?1:0; R(14,23+Y0,2,5-a,skin); R(17,23+Y0,2,5-(1-a),skD); R(13+(stA?1:0),27+Y0-a,4,2,boot); R(16,27+Y0-(1-a),4,2,shade111(boot,.85)); R(13+(stA?1:0),27+Y0-a,1,1,bootL); }
@@ -15334,6 +15334,21 @@ function draw321(c,time,x0,y0,x1,y1){ if(S.inside||DG) return; const now=perform
 (function(){ try{ const w0=wx179w; wx179w=function(c,time,x0,y0,x1,y1){ try{ draw321(c,time,x0,y0,x1,y1); }catch(e){} return w0.apply(this,arguments); };
   window.__vila.u321={mark321,life321};
 }catch(e){ try{ console.warn('Parte 321',e); }catch(_){} } })();
+// ===== Parte 322: sombras que seguem o sol — pessoas e bichos ganham sombra oval macia no chão que estica e vira com a hora do dia (de manhã para um lado, à tarde para o outro, curta ao meio-dia); de noite fica só uma sombrinha redonda e fraca =====
+var SHD322=true;
+// pura: sombra pela hora e pela escuridão: deslocamento x, meia-largura, força
+function sun322(h,dk){ const s=Math.max(-1,Math.min(1,(h-13)/5.5)), day=Math.max(0,1-dk*1.7); if(day<.05) return {dx:0,rx:4,a:.12}; return {dx:s*3*day,rx:4+Math.abs(s)*3*day,a:.12+.14*day}; }
+// pura: linhas de um oval em pixels (centro cx,cy; meia-largura rx): [x,y,w]
+function oval322(cx,cy,rx){ const r=Math.max(2,Math.round(rx)); return [[cx-r+2,cy-1,2*r-4],[cx-r,cy,2*r],[cx-r+1,cy+1,2*r-2]]; }
+function draw322(c,time,x0,y0,x1,y1){ if(S.inside||DG) return; const sp=sun322(hour(),darkness()), ow=(cx,cy,rx,a)=>{ c.fillStyle=`rgba(10,14,8,${a.toFixed(3)})`; oval322(Math.round(cx),Math.round(cy),rx).forEach(([x,y,w])=>{ if(w>0) c.fillRect(x,y,w,1); }); };
+  const isW=(x,y)=>inb(x,y)&&S.ground[idx(x,y)]<=G.WATER;
+  S.ents.forEach(e=>{ if(e.inHome||(typeof hid51==='function'&&hid51(e))) return; const [ex,ey]=entPos(e); if(ex<x0-1||ex>x1+1||ey<y0-1||ey>y1+1) return; if(isW(Math.round(ex),Math.round(ey))) return;
+    const kid=PROF[e.prof]&&PROF[e.prof].child, ride=e.riding&&e.mount, sc=(kid?.75:1)*(ride?1.5:1); ow(ex*T+8+sp.dx*sc,ey*T+14.5,sp.rx*sc,sp.a); });
+  S.animals.forEach(a=>{ if(MON[a.kind]||K318.indexOf(a.kind)<0) return; const [ax,ay]=entPos(a); if(ax<x0-1||ax>x1+1||ay<y0-1||ay>y1+1) return; if(isW(Math.round(ax),Math.round(ay))&&a.kind!=='pato'&&a.kind!=='garca') return;
+    const sc=(GAME[a.kind]?GAME[a.kind].sc:a.alpha?1.05:.72)*CS*1.25, fly=a.kind==='aguia'; ow(ax*T+8+sp.dx*sc,ay*T+14.5,(sp.rx+2)*sc*(fly?.6:1),sp.a*(fly?.6:1)); }); }
+(function(){ try{ SHD318=false; const w0=wx179w; wx179w=function(c,time,x0,y0,x1,y1){ try{ draw322(c,time,x0,y0,x1,y1); }catch(e){} return w0.apply(this,arguments); };
+  try{ SC117&&SC117.clear(); }catch(_){} window.__vila.u322={sun322,oval322};
+}catch(e){ try{ console.warn('Parte 322',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
