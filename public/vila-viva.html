@@ -15349,6 +15349,32 @@ function draw322(c,time,x0,y0,x1,y1){ if(S.inside||DG) return; const sp=sun322(h
 (function(){ try{ SHD318=false; const w0=wx179w; wx179w=function(c,time,x0,y0,x1,y1){ try{ draw322(c,time,x0,y0,x1,y1); }catch(e){} return w0.apply(this,arguments); };
   try{ SC117&&SC117.clear(); }catch(_){} window.__vila.u322={sun322,oval322};
 }catch(e){ try{ console.warn('Parte 322',e); }catch(_){} } })();
+// ===== Parte 323: obras em etapas — fundação com estacas e barbante, estrutura de madeira, paredes subindo entre os pilares e telhado fechando por último, com andaime, escada e pilha de tábuas =====
+// pura: etapa da obra pelo progresso (0 fundação, 1 estrutura, 2 paredes, 3 telhado) e quanto da etapa já foi (0-1)
+function stage323(p){ p=Math.max(0,Math.min(1,p||0)); const L=[0,.25,.55,.85,1]; let s=0; while(s<3&&p>=L[s+1]) s++; return {s,k:Math.min(1,(p-L[s])/(L[s+1]-L[s]))}; }
+// pura: pilares da estrutura (x relativos) para uma largura em pixels
+function posts323(Wp){ const n=Math.max(2,Math.round((Wp-4)/10)+1), out=[]; for(let i=0;i<n;i++) out.push(2+Math.round(i*(Wp-7)/(n-1))); return out; }
+function obra323(c,b){ const X=b.x*T, Y=b.y*T, Wp=b.w*T, Hp=b.h*T, {s,k}=stage323(b.prog/b.need), r=(x,y,w,h,col)=>{ if(w>0&&h>0) R(c,X+x,Y+y,w,h,col); };
+  const base=Hp-5, P=posts323(Wp), wallTop=Math.max(1,Math.round(Hp*.32)), wood='#b4895a', woodD='#94683c', woodL='#d0a670', post='#7a5230', postL='#9a6a3a', stone='#8b8d93', stoneL='#b0b2b8', stoneD='#6a6c72';
+  r(1,Hp-3,Wp-2,3,'rgba(0,0,0,.2)');
+  // chão batido e fundação de pedra (cresce na etapa 0)
+  r(1,base,Wp-2,5,'#8a6a44'); r(1,base,Wp-2,1,'#a4825a');
+  const fw=s===0?Math.max(2,Math.round((Wp-4)*k)):Wp-4; r(2,base-2,fw,3,stone); r(2,base-2,fw,1,stoneL); for(let x=6;x<fw;x+=6) r(2+x,base-1,1,2,stoneD);
+  if(s===0){ [[1,base-6],[Wp-2,base-6],[1,2],[Wp-2,2]].forEach(([x,y])=>r(x,y,1,6,postL)); r(1,base-6,Wp-2,1,'rgba(240,230,210,.7)'); r(1,2,1,base-8,'rgba(240,230,210,.45)'); r(Wp-2,2,1,base-8,'rgba(240,230,210,.45)'); }
+  // estrutura: pilares sobem, viga de cima aparece no fim da etapa 1
+  if(s>=1){ const ph=s===1?Math.round((base-2-wallTop)*Math.min(1,k*1.4)):base-2-wallTop; P.forEach((x,i)=>{ r(x,base-2-ph,2,ph,post); r(x,base-2-ph,1,ph,postL); });
+    if(s>1||k>.6){ r(2,wallTop-1,Wp-4,2,post); r(2,wallTop-1,Wp-4,1,postL); if(Wp>20) for(let i=0;i+1<P.length;i+=2){ const x0=P[i]+2, x1=P[i+1]; for(let t=0;t<x1-x0;t+=2) r(x0+t,wallTop+1+Math.round((base-4-wallTop)*t/(x1-x0)),1,1,woodD); } } }
+  // paredes: tábuas sobem de baixo para cima entre os pilares (etapa 2), com vão de janela
+  if(s>=2){ const full=base-2-(wallTop+1), wh=s===2?Math.round(full*k):full; if(wh>0){ for(let i=0;i+1<P.length;i++){ const x0=P[i]+2, w=P[i+1]-x0; if(w<=0) continue; r(x0,base-2-wh,w,wh,wood); for(let yy=base-4;yy>base-2-wh;yy-=3) r(x0,yy,w,1,woodD); r(x0,base-2-wh,w,1,woodL); }
+      if(wh>full*.55&&Wp>=24){ const wx=Math.round(Wp/2)-3, wy=wallTop+Math.round(full*.3); r(wx,wy,6,5,'#3a2614'); r(wx+1,wy+1,4,3,'#1e140c'); } } }
+  // telhado: fecha da esquerda para a direita (etapa 3)
+  if(s===3){ const rw=Math.round((Wp-2)*Math.max(.15,k)), rh=Math.min(9,Math.max(5,Math.round(Hp*.3))); for(let row=0;row<rh;row++){ const inset=Math.round((rh-row)*.6); const w=Math.min(rw,Wp-2-inset)-inset; if(w>0) r(1+inset,wallTop-rh+row,w,1,row%2?'#a8452a':'#c25a36'); } r(1,wallTop-1,rw,1,'#7a2e1a'); if(rw<Wp-3) r(1+rw,wallTop-rh+1,1,rh-1,'#e8d0a0'); }
+  // andaime e escada (até o telhado fechar) e pilha de tábuas
+  if(s>=1&&!(s===3&&k>.9)){ r(Wp-3,wallTop-3,1,base-wallTop+2,'#c9a46a'); r(Wp-1,wallTop-3,1,base-wallTop+2,'#c9a46a'); for(let yy=wallTop;yy<base;yy+=4) r(Wp-3,yy,3,1,'#a8854f'); r(2,Math.round((wallTop+base)/2),Wp-4,1,'rgba(168,133,79,.85)'); }
+  if(s<3){ r(Wp-9,base+1,7,2,'#c08a52'); r(Wp-9,base+1,7,1,'#dcae74'); r(Wp-8,base-1,6,2,woodD); r(Wp-8,base-1,6,1,woodL); } }
+(function(){ try{ const d0=drawBld0; drawBld0=function(c,b){ if(b&&!b.done&&b.need>0) return obra323(c,b); return d0.apply(this,arguments); };
+  window.__vila.u323={stage323,posts323,obra323};
+}catch(e){ try{ console.warn('Parte 323',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
