@@ -1,0 +1,21 @@
+// Parte 293: procurar no mapa. Uso: node test/procurar-293.js [caminho/vila-viva.html]
+const {html,ok,fn,line,run,fim}=require('./lib-29x.js');
+const W=112, N=W*W, explored=new Uint8Array(N).fill(1), obj=new Uint8Array(N); obj[20*W+20]=23;
+const blds=[{id:1,type:'casa',x:10,y:10,w:2,h:2,done:true,own:2},{id:2,type:'mercado',x:30,y:10,w:3,h:2,done:true},{id:3,type:'poste',x:5,y:5,w:1,h:1,done:true}];
+const ents=[{id:1,name:'Eu Mesmo',x:1,y:1},{id:2,name:'José Álvarez',x:11,y:12,inHome:1},{id:3,name:'Ana Lima',x:40,y:40}];
+const ctx={Math,Set,W,N,O:{CAVE:23},S:{explored,obj,ents},BD:{casa:{n:'Casa'},mercado:{n:'Mercado'},poste:{n:'Poste de luz'}},me:()=>ents[0],myHouse:()=>null,entOf:id=>ents.find(e=>e.id===id),blds:()=>blds,remoteCtrl:new Map(),notesC160:()=>[{n:'Mina boa',ic:'⛏️',x:50,y:50}]};
+const src=[line('const nrm293='),line('const MIC289='),line('const MKEY289='),line('const MSKIP289='),fn('mitems289'),fn('search293'),fn('cand293')].join('\n');
+const F=run(src,ctx,['search293','cand293','nrm293']);
+const C=F.cand293();
+ok('lista tem prédios, moradores, anotações e caverna',C.some(c=>c.n==='Mercado')&&C.some(c=>c.n==='Ana Lima')&&C.some(c=>c.n==='Mina boa')&&C.some(c=>c.n==='Caverna'),C.map(c=>c.n));
+ok('você mesmo não aparece na busca',!C.some(c=>c.n==='Eu Mesmo'));
+ok('postes não aparecem',!C.some(c=>/Poste/.test(c.n)));
+ok('casa de morador tem o nome dele',C.some(c=>c.n==='Casa de José'));
+ok('busca ignora acento e maiúscula',F.search293('jose',C).some(c=>c.n==='José Álvarez')&&F.search293('ALVAREZ',C).length>=1);
+const r=F.search293('a',C); ok('quem começa com o texto vem primeiro',r[0]&&/^a|\sa/i.test(F.nrm293(r[0].n)),r.map(c=>c.n));
+ok('no máximo 6 resultados',F.search293('a',C.concat(C,C)).length<=6);
+ok('texto vazio não busca',F.search293('  ',C).length===0);
+ok('morador em casa aparece na casa dele',(C.find(c=>c.n==='José Álvarez')||{}).sub==='em casa');
+ok('campo de busca entra no mapa e Enter escolhe o primeiro',html.includes('id="q293"')&&html.includes("if(ev.key==='Enter'){ ev.preventDefault(); if(box._L&&box._L.length) go293(box._L[0]); }"));
+ok('escolher centraliza com zoom e faz o lugar piscar',/function go293\(c\)\{[^\n]*MV289\.z=Math\.max\(MV289\.z,2\.25\)/.test(html)&&html.includes('function drawHL293()'));
+fim('procurar 293');
