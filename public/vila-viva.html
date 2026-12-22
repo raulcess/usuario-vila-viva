@@ -15280,6 +15280,36 @@ function lights319(x0,y0,x1,y1){ const h=hour(), L=[]; blds().forEach(b=>{ if(!b
     return ln.apply(this,arguments); };
   window.__vila.u319={winRects319,lit319,wins319};
 }catch(e){ try{ console.warn('Parte 319',e); }catch(_){} } })();
+// ===== Parte 320: água com espuma e reflexo — espuma que vai e volta na beira, e árvores, casas e pessoas da margem refletidas na água, ondulando e sumindo com a profundidade =====
+// pura: lados da casa de água que encostam em terra (bits: 1 cima, 2 baixo, 4 esquerda, 8 direita)
+function shore320(isW,x,y){ if(!isW(x,y)) return 0; let m=0; if(!isW(x,y-1)) m|=1; if(!isW(x,y+1)) m|=2; if(!isW(x-1,y)) m|=4; if(!isW(x+1,y)) m|=8; return m; }
+// pura: linha da margem de cima (onde a água daquela coluna começa) e distância até ela; null se a margem está longe
+function mirror320(isW,x,y,max){ let k=0; while(k<=max&&isW(x,y-k-1)) k++; return k>max?null:{top:y-k,d:k}; }
+// pura: força do reflexo pela distância da margem (casas abaixo dela)
+function rfA320(d){ return [.34,.22,.11][d]||0; }
+function water320(c,time,x0,y0,x1,y1){ if(S.inside||DG||!S.ground) return; const xa=Math.max(0,x0), ya=Math.max(0,y0), xb=Math.min(W-1,x1), yb=Math.min(H-1,y1), isW=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&S.ground[y*W+x]<=G.WATER;
+  const calm=!(S.weather==='tempestade'||S.weather==='ventania'), dk=darkness(), rk=calm?1:.55, se=S.season|0;
+  // reflexo
+  for(let y=ya;y<=yb;y++) for(let x=xa;x<=xb;x++){ if(!isW(x,y)) continue; const m=mirror320(isW,x,y,2); if(!m||m.top<1) continue; const a=rfA320(m.d)*rk*(1-dk*.6); if(a<=.01) continue;
+    const yM=m.top*T, wob=Math.round(Math.sin(time*1.8+y*1.7+x*.3)*(calm?.8:1.6));
+    c.save(); c.globalAlpha=a; c.beginPath(); c.rect(x*T,y*T,T,T); c.clip(); c.translate(wob,2*yM); c.scale(1,-1);
+    const sy=2*yM-y*T-T; if(sy>=0) c.drawImage(objCv,x*T,sy,T,T,x*T,sy,T,T);
+    for(let k=1;k<=3;k++){ const ty=m.top-k; if(ty<0) break; const o=S.obj[ty*W+x]; if(o===O.TREE||o===O.PINE||o===O.OAK){ const spr=TS47.get(((ty*W+x)*8+o)*5+se); if(spr) c.drawImage(spr,x*T-8,ty*T-24); } }
+    c.restore(); }
+  // pessoas na beira: reflexo de quem está até 1 casa acima da água
+  S.ents.forEach(e=>{ if(e.inHome||(typeof hid51==='function'&&hid51(e))) return; const [ex,ey]=entPos(e), tx=Math.round(ex), ty=Math.round(ey); if(tx<xa||tx>xb||ty<ya-1||ty>yb) return; if(isW(tx,ty)) return; const wy=ty+1; if(!isW(tx,wy)) return;
+    const yM=wy*T; c.save(); c.globalAlpha=.3*rk*(1-dk*.6); c.beginPath(); c.rect(tx*T-8,wy*T,T+16,T*2); c.clip(); c.translate(Math.round(Math.sin(time*1.8+wy*1.7)*.8),2*yM+2); c.scale(1,-1); try{ drawPerson(c,e,time); }catch(_){} c.restore(); });
+  // espuma na beira
+  for(let y=ya;y<=yb;y++) for(let x=xa;x<=xb;x++){ const sm=shore320(isW,x,y); if(!sm) continue; const ph=Math.sin(time*1.6+(x+y)*.7), off=ph>0?1:0, a=(.32+.22*ph)*(1-dk*.5), X=x*T, Y=y*T;
+    c.fillStyle=`rgba(240,250,255,${a.toFixed(2)})`;
+    if(sm&1){ c.fillRect(X,Y+off,T,1); if(hash2(x,y,7)<.5) c.fillRect(X+((hash2(x,y,9)*12)|0),Y+off+2,3,1); }
+    if(sm&2){ c.fillRect(X,Y+T-1-off,T,1); if(hash2(x,y,8)<.5) c.fillRect(X+((hash2(x,y,10)*12)|0),Y+T-3-off,3,1); }
+    if(sm&4){ c.fillRect(X+off,Y,1,T); }
+    if(sm&8){ c.fillRect(X+T-1-off,Y,1,T); }
+    const sp=(time*.7+hash2(x,y,13)*4)%4; if(sp<.5){ c.fillStyle=`rgba(255,255,255,${(.6*(1-sp/.5)*(1-dk*.5)).toFixed(2)})`; const sx=X+2+((hash2(x,y,14)*11)|0), sy=Y+(sm&1?2:sm&2?T-4:6); c.fillRect(sx,sy,1,1); c.fillRect(sx+2,sy+1,1,1); } } }
+(function(){ try{ const w0=wx179w; wx179w=function(c,time,x0,y0,x1,y1){ try{ water320(c,time,x0,y0,x1,y1); }catch(e){} return w0.apply(this,arguments); };
+  window.__vila.u320={shore320,mirror320,rfA320};
+}catch(e){ try{ console.warn('Parte 320',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
