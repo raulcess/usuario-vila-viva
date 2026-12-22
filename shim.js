@@ -37,7 +37,7 @@
   var NETQ=window.__vvNet={rtt:null,at:0,open:function(){ return !!open; }};
   setInterval(function(){ if(open&&!document.hidden) send({t:'pi',k:Date.now()}); },5000);
   function retry(){ if(kicked) return; tries++; netBar(true); setTimeout(connect,Math.min(8000,500*tries)); }
-  var nbT=0; function netBar(on){ var el=document.getElementById('vvnet'); if(!on){ clearTimeout(nbT); nbT=0; if(el) el.remove(); return; } if(el||nbT) return; nbT=setTimeout(function(){ nbT=0; if(open||kicked||!started) return; var d=document.createElement('div'); d.id='vvnet'; d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99998;background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:1px solid #8a6a3a;border-radius:2px;padding:8px 14px;font:600 14px "Nunito Sans",system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center'; d.textContent='Conexão perdida. Reconectando… Se o servidor reiniciou, a vila volta sozinha em alguns segundos.'; document.body.appendChild(d); },1500); }
+  var nbT=0; function netBar(on){ var el=document.getElementById('vvnet'); if(!on){ clearTimeout(nbT); nbT=0; if(el) el.remove(); return; } if(el||nbT) return; nbT=setTimeout(function(){ nbT=0; if(open||kicked||!started) return; var d=document.createElement('div'); d.id='vvnet'; d.setAttribute('role','status'); try{ css316(); d.className='n316'; }catch(e){} d.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99998;background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:1px solid #8a6a3a;border-radius:2px;padding:8px 14px;font:600 14px "Nunito Sans",system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);max-width:calc(100% - 32px);text-align:center'; d.textContent='Conexão perdida. Reconectando… Se o servidor reiniciou, a vila volta sozinha em alguns segundos.'; try{ var wk=document.createElement('div'); wk.className='wk316'; wk.setAttribute('aria-hidden','true'); var wu=wkUrl316(); if(wu){ wk.style.setProperty('--wk316','url('+wu+')'); d.insertBefore(wk,d.firstChild); } }catch(e){} document.body.appendChild(d); },1500); }
   var room={
     emit:function(topic,data){ send({t:'e',topic:String(topic).slice(0,16),data:data}); return Promise.resolve(); },
     on:function(topic,fn){ (handlers[topic]=handlers[topic]||[]).push(fn); },
@@ -154,6 +154,27 @@
     '#vv.fr307 .wmap svg{border:12px solid transparent;border-image:var(--frame298) 12 round;border-radius:0}'+
     '@media (prefers-reduced-motion:reduce){#vv .dot.lit308{animation:none}}';
   window.__vv308={roomIc308:roomIc308,EM308:EM308};
+  // ===== Parte 316: tela de carregando — placa com o nome, trilho de madeira com faixa dourada correndo e um morador andando em cima; o aviso de reconexão vira uma tábua com o mesmo morador =====
+  var WK316=[
+    ['....kkkk....','...kNNNNk...','...kNppkk...','...kppppk...','....kkkk....','...kbbbbk...','..kbbbbbbk..','..kpbbbbpk..','...kbbbbk...','...kBkkBk...','..kBk..kBk..','..kk....kk..'],
+    ['....kkkk....','...kNNNNk...','...kNppkk...','...kppppk...','....kkkk....','...kbbbbk...','..kbbbbbbk..','..kpbbbbpk..','...kbbbbk...','....kBBk....','....kBBk....','....kkkk....']];
+  // pura: os dois quadros do morador andando, lado a lado (24×12)
+  function walkPx316(){ var d=new Uint8ClampedArray(24*12*4); for(var f=0;f<2;f++){ var px=icPx307(WK316[f]); for(var y=0;y<12;y++) for(var x=0;x<12;x++){ var a=(y*12+x)*4, b=(y*24+f*12+x)*4; for(var c=0;c<4;c++) d[b+c]=px[a+c]; } } return d; }
+  var WKU316='';
+  function wkUrl316(){ return WKU316||(WKU316=pxUrl307(walkPx316(),24,12)); }
+  var CSS316=
+    '#vv .ld316{position:relative;height:36px;margin:16px 4px 6px}'+
+    '.tr316{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(180deg,#120a04,#2a1606);border:1px solid #0d0703;border-radius:3px;box-shadow:inset 0 2px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,222,170,.12);overflow:hidden}'+
+    '.tr316::after{content:"";position:absolute;top:2px;bottom:2px;left:-40%;width:40%;background:repeating-linear-gradient(135deg,#f0c040 0 6px,#c8862a 6px 12px);border-radius:2px;animation:fl316 1.6s linear infinite}@keyframes fl316{to{left:100%}}'+
+    '.wk316{position:absolute;bottom:10px;left:0;width:24px;height:24px;background:var(--wk316) 0 0/48px 24px no-repeat;image-rendering:pixelated;animation:st316 .4s steps(2) infinite,mv316 3.4s linear infinite}'+
+    '@keyframes st316{to{background-position:-48px 0}}@keyframes mv316{from{left:-24px}to{left:100%}}'+
+    '#vvnet.n316{display:flex;align-items:center;gap:10px;background:repeating-linear-gradient(180deg,rgba(255,225,170,.06) 0 1px,transparent 1px 15px,rgba(0,0,0,.2) 15px 17px),linear-gradient(180deg,#5c3b1f,#3d2615)!important;color:#f4e8cf!important;border:2px solid #0d0703!important;'+
+    'box-shadow:inset 0 2px 0 rgba(255,222,170,.16),0 4px 14px rgba(0,0,0,.5)!important;text-align:left!important;font-family:"Vila Pixel","Pixelify Sans",system-ui,sans-serif!important;font-weight:400!important;font-size:15px!important}'+
+    '#vvnet.n316 .wk316{position:static;flex:none;animation:st316 .4s steps(2) infinite}'+
+    '@media (prefers-reduced-motion:reduce){.tr316::after,.wk316,#vvnet.n316 .wk316{animation:none}}';
+  function css316(){ if(document.getElementById('css316')) return; var st=document.createElement('style'); st.id='css316'; st.textContent=CSS316; document.head.appendChild(st); }
+  function loader316(){ css316(); var w=h('div',{class:'wk316','aria-hidden':'true'}), u=wkUrl316(); if(u) w.style.setProperty('--wk316','url('+u+')'); return h('div',{class:'ld316',role:'progressbar','aria-label':'Carregando'},[h('div',{class:'tr316'}),w]); }
+  window.__vv316={walkPx316:walkPx316,WK316:WK316};
   window.__vv307={scenePx307:scenePx307,icPx307:icPx307,ICS307:ICS307,PAL307:PAL307,SW307:SW307,SH307:SH307};
 
   function h(tag,attrs,kids){ var e=document.createElement(tag); if(attrs) for(var k in attrs){ if(k==='text') e.textContent=attrs[k]; else if(k==='on') for(var ev in attrs.on) e.addEventListener(ev,attrs.on[ev]); else if(k==='class') e.className=attrs[k]; else if(attrs[k]!=null&&attrs[k]!==false) e.setAttribute(k,attrs[k]); } (kids||[]).forEach(function(c){ if(c) e.appendChild(typeof c==='string'?document.createTextNode(c):c); }); return e; }
@@ -272,7 +293,7 @@
       if(!os.length) listEl.appendChild(h('p',{class:'hint',text:ms.length?'Nenhuma outra vila aberta agora.':'Nenhuma vila ainda. Funde a primeira logo abaixo.'})); os.forEach(function(r){ listEl.appendChild(roomEl(r,d)); }); }
     function load(){ api(salasUrl()).then(function(d){ guestOk=d.visitante!==false; render(d); }).catch(function(){ listEl.textContent=''; listEl.appendChild(h('p',{class:'err',text:'Não consegui falar com o servidor. Tentando de novo…'})); }); }
     setView(VIEW); load(); clearInterval(salasT); salasT=setInterval(load,6000); }
-  function boot(){ ensureUi(); var bc=card(true); bc.appendChild(h('p',{text:'Conectando…'})); setTimeout(function(){ if(bc.isConnected&&/Conectando/.test(bc.textContent)) bc.appendChild(h('p',{class:'hint',text:'O servidor pode estar acordando. Na primeira entrada do dia isso leva até 1 minuto.'})); },5000);
+  function boot(){ ensureUi(); var bc=card(true); bc.appendChild(h('p',{text:'Conectando…'})); bc.appendChild(loader316()); setTimeout(function(){ if(bc.isConnected&&/Conectando/.test(bc.textContent)) bc.appendChild(h('p',{class:'hint',text:'O servidor pode estar acordando. Na primeira entrada do dia isso leva até 1 minuto.'})); },5000);
     api('/api/salas').then(function(d){ guestOk=d.visitante!==false; }).catch(function(){}).then(function(){
       var skip=false, wasGuest=false; try{ skip=sessionStorage.getItem('vila-lobby')==='1'; sessionStorage.removeItem('vila-lobby'); wasGuest=sessionStorage.getItem('vila-guest')==='1'; sessionStorage.removeItem('vila-guest'); }catch(e){}
       if(skip&&wasGuest&&guestOk&&!TOK){ guestMode=true; viewLobby(); return; }
