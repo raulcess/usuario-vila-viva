@@ -2780,11 +2780,11 @@ $('sheetBody').addEventListener('click',ev=>{
   else if(t.dataset.act==='pasteGo'){ const ta=$('pasteBox'); prepImport(ta?ta.value:'','código colado'); }
   else if(t.dataset.act==='bak'){ prepImport(localStorage.getItem(KEY+'-bak')||'','backup'); }
   else if(t.dataset.act==='impNo'){ pendingImport=null; exportTxt=null; renderSheet(); }
-  else if(t.dataset.act==='impYes'&&pendingImport){ const raw=pendingImport.raw; pendingImport=null; pasteOpen=false; if(online()&&!NET.canEdit){ toast('Só quem edita o artifact pode trocar o mundo compartilhado.'); return; } closeSheet(); if(loadFrom(raw)){ save(); shareWorld(); openEntry('Vila carregada. Escolha como entrar.'); } else toast('Esse save não pôde ser lido.'); }
+  else if(t.dataset.act==='impYes'&&pendingImport){ const raw=pendingImport.raw; pendingImport=null; pasteOpen=false; if(online()&&!NET.canEdit){ toast('Só quem edita o artifact pode trocar o mundo compartilhado.'); return; } closeSheet(); const cur287=online()?null:JSON.stringify(snapshot()); if(loadFrom(raw)){ if(cur287) keepAnt287(cur287,1); save(); shareWorld(); openEntry('Vila carregada. Escolha como entrar.'); } else { if(cur287) loadFrom(cur287); toast('Esse save não pôde ser lido.'); } }
   else if(t.dataset.act==='copy'){ const ta=$('exportBox'); if(ta){ ta.select(); try{ navigator.clipboard.writeText(ta.value).then(()=>toast('Copiado.'),()=>toast('Selecionei o texto: copie com Ctrl+C.')); }catch(e){ toast('Selecionei o texto: copie com Ctrl+C.'); } } }
   else if(t.dataset.act==='ask'){ confirmReset=true; renderSheet(); }
   else if(t.dataset.act==='cancel'){ confirmReset=false; renderSheet(); }
-  else if(t.dataset.act==='reset'){ if(online()&&!NET.canEdit){ toast('Só quem edita o artifact pode trocar o mundo compartilhado.'); return; } closeSheet(); newWorld((Math.random()*1e9)>>>0); save(); shareWorld(); openEntry(`Nova vila: ${S.name}. Escolha como entrar.`); }
+  else if(t.dataset.act==='reset'){ if(online()&&!NET.canEdit){ toast('Só quem edita o artifact pode trocar o mundo compartilhado.'); return; } closeSheet(); if(!online()) keepAnt287(JSON.stringify(snapshot()),1); newWorld((Math.random()*1e9)>>>0); save(); shareWorld(); openEntry(`Nova vila: ${S.name}. Escolha como entrar.`); }
   updateHUD();
 });
 const mprice=n=>S.policy==='comercio'?Math.ceil(n*.75):n;
@@ -3177,7 +3177,7 @@ function contaHTML200(p){ let h='';
   if(pasteOpen) h+=`<div class="field"><textarea id="pasteBox" placeholder="Cole aqui o código do save"></textarea><button class="small-btn" data-act="pasteGo">Ler código</button></div>`;
   let bk=null; try{ bk=checkSave(localStorage.getItem(KEY+'-bak')); }catch(e){}
   if(bk) h+=`<div class="row"><div class="grow"><b>Voltar ao backup</b><small>${esc(bk.name)}, dia ${bk.day}.</small></div><button class="small-btn ghost" data-act="bak">Restaurar</button></div>`;
-  if(role!=='guest') h+=`<div class="sec" style="color:#ff9c8c">Zona de perigo</div><div class="row" style="border-color:#7a2a2a"><div class="grow"><b>Novo mundo</b><small>${confirmReset?'Isso apaga a vila atual para sempre. Exporte o save antes se quiser guardar. Tem certeza?':'Apaga esta vila e gera um mapa novo do zero.'}</small></div>${confirmReset?'<button class="small-btn ghost" data-act="cancel">Cancelar</button><button class="small-btn warn" data-act="reset">Apagar vila</button>':'<button class="small-btn ghost" data-act="ask">Novo mundo</button>'}</div>`;
+  if(role!=='guest') h+=`<div class="sec" style="color:#ff9c8c">Zona de perigo</div><div class="row" style="border-color:#7a2a2a"><div class="grow"><b>Novo mundo</b><small>${confirmReset?(online()?'Isso apaga a vila atual para sempre. Exporte o save antes se quiser guardar. Tem certeza?':'A vila atual sai do jogo. Uma cópia fica neste navegador até a próxima troca; para guardar de vez, exporte o save. Tem certeza?'):'Apaga esta vila e gera um mapa novo do zero.'}</small></div>${confirmReset?'<button class="small-btn ghost" data-act="cancel">Cancelar</button><button class="small-btn warn" data-act="reset">Apagar vila</button>':'<button class="small-btn ghost" data-act="ask">Novo mundo</button>'}</div>`;
   return h; }
 function prepImport(raw,src){ const d=checkSave(raw); if(!d){ toast('Esse save não pôde ser lido.'); return; } pendingImport={raw,name:d.name,day:d.day,src}; renderSheet(); }
 $('sheetBody').addEventListener('change',ev=>{ if(ev.target.id!=='importFile') return; const f=ev.target.files&&ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>prepImport(String(r.result),'arquivo '+f.name); r.readAsText(f); });
@@ -3415,16 +3415,16 @@ async function onSnap(m){ if(m.sameTab) return; const d=m.data||{}; if(d.to!=='*
 // ---------- banco ----------
 let saving=false;
 async function saveWorldDb(force){
-  if(!NET||!NET.canHost||saving) return 0; const snap=snapshot(); snap.log=snap.log.slice(0,60);
+  if(!NET||!NET.canHost||saving||hold287.on) return 0; const snap=snapshot(); snap.log=snap.log.slice(0,60);
   const tiles={rev:0,ground:snap.ground,obj:snap.obj,amt:snap.amt,traffic:snap.traffic}; ['ground','obj','amt','traffic','explored'].forEach(k=>delete snap[k]);
   const j=J(snap)+tiles.ground+tiles.obj+tiles.amt; if(!force&&j===lastSavedJ){ sv145(); return 0; }
   saving=true; const rev=Date.now(); tiles.rev=rev; snap.rev=rev;
   try{ await NET.db.doc('world/tiles').set(tiles); await NET.db.doc('world/state').set(snap); lastSavedJ=j; sv145(); return rev; }catch(e){ SVE214=Date.now(); return 0; } finally{ saving=false; }
 }
-var rwMiss91=false;
+var rwMiss91=false, rwGot287=false, hold287={on:false};
 async function readWorldDb(){
-  let last=null; rwMiss91=false;
-  for(let k=0;k<3;k++){ try{ const [st,ti]=await Promise.all([NET.db.doc('world/state').get(),NET.db.doc('world/tiles').get()]); if(!st.exists||!ti.exists){ rwMiss91=!st.exists&&!ti.exists; return null; }
+  let last=null; rwMiss91=false; rwGot287=false;
+  for(let k=0;k<3;k++){ try{ const [st,ti]=await Promise.all([NET.db.doc('world/state').get(),NET.db.doc('world/tiles').get()]); rwGot287=st.exists; if(!st.exists||!ti.exists){ rwMiss91=!st.exists; return null; }
     const s=st.data(), t=ti.data(); last=[s,t]; if(s.rev===t.rev) return Object.assign({},s,{ground:t.ground,obj:t.obj,amt:t.amt,traffic:t.traffic}); }catch(e){}
     await new Promise(r=>setTimeout(r,900)); }
   // Parte 77: se uma gravação foi interrompida (aba fechada no meio), usa mesmo assim o par mais recente em vez de abrir uma vila nova; tiles órfãos são corrigidos no carregamento
@@ -3453,7 +3453,7 @@ async function netInit(){
   NET={db,room,user,since:Date.now(),canHost:true,hostPeer:null,me:null,ready:false};
   try{ const c=user&&user.can?await user.can('data.write'):null; NET.canHost=c!==false; }catch(e){}
   try{ NET.canEdit=user&&user.canEdit?await user.canEdit():false; }catch(e){ NET.canEdit=false; }
-  const had=await loadWorldDb();
+  const had=await waitWorld287();
   if(!had&&rwMiss91&&ownSrv64()) freshWorld91();
   if(!had&&lobby&&!$('entry').hidden) renderEntry();
   room.on('st',onSt); room.on('dt',onDt); room.on('bd',onBd); room.on('en',onEn); room.on('gd',m=>{ if(role==='host'&&!m.sameTab) onGuestDiff(m); });
@@ -4504,7 +4504,7 @@ function snapshot(){
 function save(){
   try{
     const txt=JSON.stringify(snapshot());
-    if(bakDay!==S.day){ const old=localStorage.getItem(KEY); if(old) localStorage.setItem(KEY+'-bak',old); bakDay=S.day; }
+    if(bakDay!==S.day){ const old=localStorage.getItem(KEY); if(old){ keepAnt287(old); localStorage.setItem(KEY+'-bak',old); } bakDay=S.day; }
     localStorage.setItem(KEY,txt); return true;
   }catch(err){ return false; }
 }
@@ -13096,7 +13096,7 @@ function famWait264(p){ const last=p.fch264; if(last==null) return 0; return Mat
 // 1) limite da skill maior (anfitrião) e "1 por Lua" sobrevivem a recarregar a página do anfitrião (guardado no navegador dele);
 // 2) barricada/parede temporária nunca entra no save; 3) convidado nível 50 também ganha aprendiz (anfitrião escolhe);
 // 4) título "Referência em …" no feminino; 5) Olho da Margem mostra pontos de pesca na beira; 6) versão atualizada; 7) aviso ao oferecer relíquia numa troca.
-VER214='286'; VERD214='22/12/2026';
+VER214='287'; VERD214='22/12/2026';
 var TMPF265=new Set();
 (function(){ const s0=snapshot; snapshot=function(){ const back=[]; try{ TMPF265.forEach(i=>{ if(S.obj[i]===O.FENCE){ back.push(i); S.obj[i]=O.NONE; } else TMPF265.delete(i); }); }catch(e){} try{ return s0.apply(this,arguments); }finally{ back.forEach(i=>{ S.obj[i]=O.FENCE; }); } }; })();
 (function(){ const k='vv-sk261-'; const load=()=>{ try{ if(!S||!S.seed) return; const o=JSON.parse(localStorage.getItem(k+S.seed)||'{}'); Object.assign(HCD261,o.h||{}); Object.assign(LUA261,o.l||{}); }catch(e){} };
@@ -13867,6 +13867,27 @@ function siege286(){ if(role==='guest') return; const cps=(S.camps61||[]).filter
   const m=flood282(); let tr=0; for(let i=0;i<N&&tr<12;i++) if((S.obj[i]===O.TREE||S.obj[i]===O.PINE)&&touch282(m,i%W,(i/W)|0,1,1)&&!danger62(i%W,(i/W)|0)) tr++;
   if(tr<12||reach284().c.ROCK<3){ const c=cps.filter(c=>c.dead==null&&!pl286(c.x,c.y)).sort((a,b)=>Math.hypot(a.x-S.center.x,a.y-S.center.y)-Math.hypot(b.x-S.center.x,b.y-S.center.y))[0]; if(c&&pop()>=10&&(S.exp286==null||S.day-S.exp286>=2)){ S.exp286=S.day; campOut286(c,`A guarda e os moradores expulsaram o acampamento a ${dirName(c.x-S.center.x,c.y-S.center.y)}: o caminho das árvores e das pedras está livre.`); zones62(); } } }
 { const v0=veios59; veios59=function(){ try{ siege286(); }catch(e){} return v0.apply(this,arguments); }; }
+// ===== Parte 287: nenhuma vila é trocada por engano =====
+// Sala online: se a vila existe mas não pôde ser lida, espera e tenta de novo; nada é gravado por cima.
+const P287=1;
+const HOLD_MSG287={rede:'O servidor ainda não entregou a vila desta sala. Tentando de novo sozinho; nada será perdido.',vila:'A vila desta sala está guardada, mas não abriu neste navegador. Nada será gravado por cima. Tente recarregar a página; se continuar, o moderador pode voltar um backup.'};
+async function waitWorld287(){ let had=await loadWorldDb(), k=0;
+  while(!had&&!rwMiss91&&!hold287.force){ hold287.on=true; hold287.why=rwGot287?'vila':'rede'; netStatus=HOLD_MSG287[hold287.why]; hudCache=''; if(!$('entry').hidden) renderEntry(); await new Promise(r=>{ hold287.go=r; setTimeout(r,Math.min(15000,3000+2000*k)); }); k++; if(!hold287.force) had=await loadWorldDb(); }
+  const was=hold287.on; hold287.on=false; if(was){ netStatus=''; hudCache=''; if(!$('entry').hidden) renderEntry(); } return had; }
+// Cópias neste navegador
+function keepAnt287(raw,force){ if(NET&&!force) return; try{ const d=checkSave(raw); if(!d||d.day<3&&!force||(!force&&S&&d.seed===S.seed)) return; localStorage.setItem(KEY+'-ant',raw); }catch(e){} }
+function copies287(){ const by=new Map(); for(const k of ['-ant','-bak','-resgate','-ckpt']){ let raw=null; try{ raw=localStorage.getItem(KEY+k); }catch(e){} const d=raw&&checkSave(raw); if(!d||d.day<3||(S&&d.seed===S.seed)) continue; const o=by.get(d.seed); if(!o||d.day>o.day) by.set(d.seed,{k,name:String(d.name||'Vila'),day:d.day|0,n:d.ents.length}); } return [...by.values()].sort((a,b)=>b.day-a.day).slice(0,3); }
+function restore287(k){ let raw=null; const cur=JSON.stringify(snapshot()); try{ raw=localStorage.getItem(KEY+k); }catch(e){} if(!raw||!checkSave(raw)) return false; if(!loadFrom(raw)){ loadFrom(cur); return false; } try{ localStorage.setItem(KEY+'-ant',cur); }catch(e){} save(); return true; }
+let ask287=null;
+{ const r0=renderEntry; renderEntry=function(){ const r=r0.apply(this,arguments); try{ const c=$('ecard'); if(!c) return r;
+  if(hold287.on){ c.innerHTML=`<h1>Aguarde</h1><p class="lead" id="hd287">${esc(netStatus)}</p><button class="small-btn wide" data-hd287="go">Tentar agora</button>${hold287.why==='vila'&&NET&&NET.canEdit&&!ownSrv64()?`<button class="small-btn ghost" data-hd287="new">${hold287.ask?'Confirmar: trocar por uma vila nova':'Fundar uma vila nova'}</button>`:''}`; return r; }
+  const L=NET||(window.claude&&typeof window.claude.use==='function')||S.praca?[]:copies287(); if(L.length){ const d=document.createElement('div'); d.id='sv287'; d.style.cssText='margin:10px 0'; d.innerHTML=`<b>${L.length>1?'Vilas guardadas':'Vila guardada'} neste navegador</b>`+L.map(o=>`<div class="row"><div class="grow"><b>${esc(o.name)}</b><small>Dia ${o.day}, ${o.n} moradores</small></div>${ask287===o.k?`<button class="small-btn" data-svok287="${o.k}">Confirmar</button>`:`<button class="small-btn ghost" data-sv287="${o.k}">Abrir</button>`}</div>`).join('')+(ask287?'<small>A vila de agora fica guardada no lugar dela.</small>':''); const at=c.querySelector('[data-cont],.seg'); at?c.insertBefore(d,at):c.appendChild(d); } }catch(e){} return r; }; }
+document.addEventListener('click',ev=>{ const t=ev.target.closest&&ev.target.closest('[data-sv287],[data-svok287],[data-hd287]'); if(!t) return; ev.preventDefault(); ev.stopPropagation();
+  if(t.dataset.hd287==='go'){ if(hold287.go) hold287.go(); return; }
+  if(t.dataset.hd287==='new'){ if(!hold287.ask){ hold287.ask=1; renderEntry(); return; } hold287.force=true; newWorld((Math.random()*1e9)>>>0); if(hold287.go) hold287.go(); return; }
+  if(t.dataset.sv287){ ask287=t.dataset.sv287; renderEntry(); return; }
+  const k=t.dataset.svok287; ask287=null; if(restore287(k)){ hudCache=''; updateHUD(); openEntry('Vila aberta. Escolha como entrar.'); } else { toast('Essa cópia não pôde ser aberta. A vila de agora continua.'); renderEntry(); } },true);
+setTimeout(()=>{ try{ if(!NET&&!$('entry').hidden&&!document.getElementById('sv287')&&copies287().length) renderEntry(); }catch(e){} },0);
 const P48=1;
 // ===== Parte 48: vida no mapa (borboletas, vaga-lumes, folhas, brilho na água, névoa, sombras de nuvens, marolas) =====
 function hf48(a){ a=Math.sin(a*127.1+311.7)*43758.5453; return a-Math.floor(a); }
