@@ -1,0 +1,11 @@
+// node scen.js arquivo cenario dias k — vila de 20 dias "envelhecida": gente a mais, casas perdidas, sem pedra
+const {chromium}=require('playwright'); const F=process.argv[2],SC=process.argv[3],DAYS=+process.argv[4]||40,K=+process.argv[5]||2;
+(async()=>{ const b=await chromium.launch(); await Promise.all([...Array(K)].map(async(_,k)=>{ const pg=await b.newPage({viewport:{width:400,height:300}}); pg.on('pageerror',e=>console.log('PE',e.message.slice(0,150))); await pg.addInitScript(()=>localStorage.setItem('vila-viva-tut','1')); await pg.goto('file://'+F); await pg.waitForFunction(()=>window.__vila&&window.__vila.born); await new Promise(r=>setTimeout(r,2500)); await pg.evaluate(()=>{ window.__vila.born({name:'Ana',fem:false,hair:'#222',skin:'#c68642',prof:'lenhador',sn:'Lima'}); window.requestAnimationFrame=()=>0; }); await new Promise(r=>setTimeout(r,2500));
+ await pg.evaluate(()=>window.__sim.run(12));
+ await pg.evaluate(sc=>{ const V=window.__sim,S=V.S(),B=V.BD,O=V.O; const ps=['lenhador','coletor','pedreiro','cacador','pescador','mineiro','fazendeiro','lenhador','coletor','construtor'];
+  for(let i=0;i<22;i++) V.spawn(ps[i%10],S.center.x,S.center.y+2); S.day+=0; S.stock.pedra=0; S.stock.madeira=Math.max(S.stock.madeira,120); S.stock.frutas=(S.stock.frutas||0)+600;
+  if(sc.includes('presa')){ const sp=V.findSpot(2,2); const w=V.addBld('fazenda',sp.x,sp.y,false,'vila',true); for(let y=sp.y-1;y<=sp.y+2;y++)for(let x=sp.x-1;x<=sp.x+2;x++) if(S.obj[V.idx(x,y)]!==O.BLD) S.obj[V.idx(x,y)]=O.FENCE; }
+  if(sc.includes('cheia')){ const c=S.center; for(let y=c.y-27;y<=c.y+27;y+=1)for(let x=c.x-27;x<=c.x+27;x+=1){ const i=V.idx(x,y); if(S.obj[i]===O.NONE&&((x+y*2)%5===0)&&S.ground[i]>=3&&!S.ents.some(e=>e.x===x&&e.y===y)) S.obj[i]=O.TREE, S.amt[i]=10; } }
+ },SC);
+ const r0=await pg.evaluate(()=>window.__sim.why()); console.log('v'+k,'INI',JSON.stringify(r0).replace(/"/g,''));
+ for(let d=0;d<DAYS;d+=5){ const r=await pg.evaluate(()=>{ window.__sim.run(5); return window.__sim.why(); }); console.log('v'+k,JSON.stringify(r).replace(/"/g,'')); } console.log('v'+k,'LOG',JSON.stringify(await pg.evaluate(()=>{ const S=window.__sim.S(); const c={}; window.__sim.blds().forEach(b=>c[b.type]=(c[b.type]||0)+1); return c; }))); })); await b.close(); })();
