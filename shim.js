@@ -119,10 +119,41 @@
     '@media (max-width:480px){#vv .logo307 h1{font-size:38px}#vv .pl307{padding:6px 20px 8px}}'+
     '@media (prefers-reduced-motion:reduce){#vv .logo307{animation:none}}';
   var BG307='';
-  function vv307(){ var st=document.createElement('style'); st.id='css307'; st.textContent=CSS307; document.head.appendChild(st);
+  function vv307(){ var st=document.createElement('style'); st.id='css307'; st.textContent=CSS307+CSS308; document.head.appendChild(st);
     if(!BG307) BG307=pxUrl307(scenePx307(),SW307,SH307); if(BG307) ov.style.setProperty('--bg307','url('+BG307+')');
     var fr=''; try{ fr=getComputedStyle(document.documentElement).getPropertyValue('--frame298'); }catch(e){} if(fr&&fr.trim()) ov.classList.add('fr307'); }
   function icInput307(inp,name){ var u=icUrl307(name); if(u){ inp.classList.add('ic307'); inp.style.setProperty('--ic307','url('+u+')'); } return inp; }
+  // ===== Parte 308: escolha de vila em placas — cada vila vira uma placa de madeira com ícone pixel no lugar do emoji; uma lanterna acesa mostra quem está jogando; o mapa do mundo ganha moldura =====
+  ICS307.casa=['.....kk.....','....krrk....','...krrrrk...','..krrrrrrk..','.krrrrrrrrk.','kkkkkkkkkkkk','.knnnnnnnnk.','.knbbnnkknk.','.knbbnnkknk.','.knnnnnkknk.','.kkkkkkkkkk.','............'];
+  ICS307.chama=['.....k......','....kok.....','....kook....','...koyok....','...koyook...','..koyyyok...','..koyywyok..','..koyyyyok..','..kooyyook..','...koooook..','....kkkkk...','............'];
+  ICS307.festa=['............','k..........k','.kkkkkkkkkk.','.krrkyykggk.','..rr.yy.gg..','...r..y..g..','............','kk........kk','..kkkkkkkk..','..kbbkrrkyk.','...bb.rr.y..','....b..r....'];
+  ICS307.fonte=['.....cc.....','....c..c....','...c.cc.c...','.....kk.....','....kssk....','.kkkkkkkkkk.','kssbbbbbbssk','ksbbcbbcbbsk','kssssssssssk','.kssssssssk.','..kkkkkkkk..','............'];
+  ICS307.mapa=['............','.kkkkkkkkkk.','.kppkppkppk.','.kprkppkpgk.','.kppkpbkppk.','.kppkpbbppk.','.kgpkppkprk.','.kppkppkppk.','.kppkpgkppk.','.kppkppkppk.','.kkkkkkkkkk.','............'];
+  ICS307.engrenagem=['............','.....kk.....','..k.kssk.k..','.kskssssksk.','..ksskkssk..','.kssk..kssk.','.kssk..kssk.','..ksskkssk..','.kskssssksk.','..k.kssk.k..','.....kk.....','............'];
+  ICS307.coroa=['............','.k...kk...k.','kyk.kyyk.kyk','kyykyyyykyyk','kyyyyyyyyyyk','kyyryyyybyyk','kyyyyyyyyyyk','kooooooooook','kkkkkkkkkkkk','............','............','............'];
+  ICS307.predio=['.....kk.....','...kkppkk...','.kkppppppkk.','kkkkkkkkkkkk','.kpk.kpk.kpk','.kpk.kpk.kpk','.kpk.kpk.kpk','.kpk.kpk.kpk','.kpk.kpk.kpk','kkkkkkkkkkkk','kppppppppppk','kkkkkkkkkkkk'];
+  ICS307.ponte=['............','............','k..........k','kkkkkkkkkkkk','knnnnnnnnnnk','kNkkkkkkkkNk','kNk......kNk','kNk.bbbb.kNk','kNkbbbbbbkNk','bbbbbbbbbbbb','BBBBBBBBBBBB','............'];
+  ICS307.mao=['....k.k.....','...kpkpkk...','...kpkpkpk..','.k.kpkpkpk..','kpkkpppppk..','.kpkpppppk..','..kppppppk..','..kppppppk..','...kppppk...','...kppppk...','...kkkkkk...','............'];
+  ICS307.nota=['..kkkkkkk...','..kpppppkk..','..kpppppppk.','..kpkkkkkpk.','..kpppppppk.','..kpkkkkkpk.','..kpppppppk.','..kpkkkkppk.','..kpppppppk.','..kpppppppk.','..kkkkkkkkk.','............'];
+  var EM308={'👑':'coroa','🏛️':'predio','🌉':'ponte','🤝':'mao','📰':'nota','🔥':'chama','🏠':'casa','🎉':'festa','⛲':'fonte','🗺️':'mapa','⚙':'engrenagem'};
+  // pura: qual ícone vai na placa da vila
+  function roomIc308(r){ return r.praca?'fonte':r.fest?'festa':r.online?'chama':'casa'; }
+  function vic308(e){ var n=EM308[e], im=n?icEl307(n):null; return h('span',{class:'vic'},[im||e]); }
+  function svgIc308(el,name,x,y,s){ var u=icUrl307(name); if(!u) return null; var im=el('image',{x:x-s/2,y:y-s/2,width:s,height:s,href:u,style:'image-rendering:pixelated'}); return im; }
+  var CSS308=
+    '#vv .room{position:relative;background:repeating-linear-gradient(180deg,rgba(255,225,170,.05) 0 1px,transparent 1px 17px,rgba(0,0,0,.22) 17px 19px),linear-gradient(180deg,#5c3b1f,#4a2f19);border:2px solid #0d0703;border-radius:2px;padding:12px 14px;box-shadow:inset 0 2px 0 rgba(255,222,170,.16),inset 0 -2px 0 rgba(0,0,0,.3),0 3px 0 rgba(0,0,0,.45)}'+
+    '#vv .room::before,#vv .room::after{content:"";position:absolute;top:5px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f7e2a2,#a07028 70%);box-shadow:0 1px 0 rgba(0,0,0,.6)}#vv .room::before{left:5px}#vv .room::after{right:5px}'+
+    '#vv .room.sel{border-color:#e3a43c;box-shadow:inset 0 2px 0 rgba(255,222,170,.16),0 0 0 2px rgba(227,164,60,.35),0 3px 0 rgba(0,0,0,.45)}#vv .room.praca{background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 17px,rgba(0,0,0,.2) 17px 19px),linear-gradient(180deg,#3a5a6a,#2a4250);border-color:#0d0703}'+
+    '#vv .room .ic{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#2c1b0f;border:2px solid #0d0703;box-shadow:inset 0 0 0 1px rgba(255,222,170,.12)}#vv .room .ic img.ic307{width:28px;height:28px;margin:0;vertical-align:0}'+
+    '#vv .room small{color:#e3d0a8}'+
+    // lanterna: acesa quando tem gente jogando
+    '#vv .dot{width:9px;height:12px;border-radius:3px 3px 2px 2px;vertical-align:-1px;margin-right:6px;border:1px solid #1a1008;background:#55655b!important;box-shadow:inset 0 2px 0 #2a2c31}'+
+    '#vv .dot.lit308{background:radial-gradient(circle at 50% 60%,#fff3b0,#f0b040 60%,#c8862a)!important;box-shadow:inset 0 2px 0 #2a2c31,0 0 6px 2px rgba(240,190,70,.65);animation:lit308 1.8s ease-in-out infinite}@keyframes lit308{50%{box-shadow:inset 0 2px 0 #2a2c31,0 0 3px 1px rgba(240,190,70,.4)}}'+
+    '#vv .vdet{background:linear-gradient(180deg,#f1e2bd,#dcc596);border:1px solid #8a6a3a;border-top:0;color:#2c1d10}#vv .vdet .vnt{color:#7a4a12}#vv .vic img.ic307{margin:0;width:16px;height:16px}'+
+    '#vv .seg button img.ic307,#vv .hdr button img.ic307{width:16px;height:16px;margin-right:5px;vertical-align:-3px}'+
+    '#vv.fr307 .wmap svg{border:12px solid transparent;border-image:var(--frame298) 12 round;border-radius:0}'+
+    '@media (prefers-reduced-motion:reduce){#vv .dot.lit308{animation:none}}';
+  window.__vv308={roomIc308:roomIc308,EM308:EM308};
   window.__vv307={scenePx307:scenePx307,icPx307:icPx307,ICS307:ICS307,PAL307:PAL307,SW307:SW307,SH307:SH307};
 
   function h(tag,attrs,kids){ var e=document.createElement(tag); if(attrs) for(var k in attrs){ if(k==='text') e.textContent=attrs[k]; else if(k==='on') for(var ev in attrs.on) e.addEventListener(ev,attrs.on[ev]); else if(k==='class') e.className=attrs[k]; else if(attrs[k]!=null&&attrs[k]!==false) e.setAttribute(k,attrs[k]); } (kids||[]).forEach(function(c){ if(c) e.appendChild(typeof c==='string'?document.createTextNode(c):c); }); return e; }
@@ -175,7 +206,7 @@
     c.appendChild(h('div',{class:'row',style:'margin-top:12px;justify-content:flex-end'},[h('button',{text:'Cancelar',on:{click:function(){ viewLobby(); }}}),del]));
     setTimeout(function(){ inp.focus(); },50); }
   function viewLobby(note){ var c=card(); var mine=h('div',{}), listEl=h('div',{}), err=h('p',{class:'err'}), nameIn=h('input',{maxlength:'32',placeholder:'ex.: vila-dos-amigos',autocapitalize:'off',spellcheck:'false'});
-    var cfgB=typeof window.vvCfg==='function'?h('button',{text:'⚙ Configurações',on:{click:function(ev){ ev.stopPropagation(); window.vvCfg(); }}}):null;
+    var cfgB=typeof window.vvCfg==='function'?h('button',{on:{click:function(ev){ ev.stopPropagation(); window.vvCfg(); }}},[icEl307('engrenagem'),'Configurações']):null;
     c.appendChild(h('div',{class:'top'},[h('h1',{text:'Escolha uma vila'}),h('div',{class:'hdr'},[h('span',{class:'chip',text:guestMode?'Visitante':NICK}),cfgB,guestMode?h('button',{text:'Criar conta',on:{click:function(){ guestMode=false; viewLogin(); }}}):h('button',{text:'Sair da conta',on:{click:function(){ account.logout(); }}})])]));
     c.appendChild(h('p',{text:guestMode?'Você está como visitante: o personagem fica só neste aparelho.':'Cada vila guarda o seu personagem. Entre numa vila da lista ou funde uma nova.'}));
     if(note) c.appendChild(h('p',{class:'ok',text:note}));
@@ -189,7 +220,7 @@
     // mapa do mundo (Parte 147): as vilas como pontos, estradas entre vilas amigas
     var VIEW='lista'; try{ VIEW=localStorage.getItem('vila-lobbyview')||'lista'; }catch(e){}
     var mapEl=h('div',{class:'wmap'}), mapCard=h('div',{}), mapSel=null, lastD=null;
-    var tgl=h('div',{class:'seg'},[h('button',{text:'Lista','data-v':'lista'}),h('button',{text:'🗺️ Mapa do mundo','data-v':'mapa'})]);
+    var tgl=h('div',{class:'seg'},[h('button',{text:'Lista','data-v':'lista'}),h('button',{'data-v':'mapa'},[icEl307('mapa'),'Mapa do mundo'])]);
     function setView(v){ VIEW=v; try{ localStorage.setItem('vila-lobbyview',v); }catch(e){} [].forEach.call(tgl.children,function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-v')===v?'true':'false'); });
       var m=v==='mapa'; pracaEl.style.display=m?'none':''; mapEl.style.display=m?'':'none'; mapCard.style.display=m?'':'none'; secAll.style.display=m?'none':''; listEl.style.display=m?'none':''; mine.style.display=m?'none':''; if(m&&lastD) drawMap(lastD); }
     tgl.addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(b) setView(b.getAttribute('data-v')); });
@@ -204,7 +235,7 @@
       var chips=h('div',{class:'chips'}); (r.jogadores||[]).slice(0,8).forEach(function(j){ chips.appendChild(h('span',{class:'chip',text:j.nick+(j.pers?' · '+j.pers:'')})); }); if(r.online>(r.jogadores||[]).length) chips.appendChild(h('span',{class:'chip',text:'+'+(r.online-(r.jogadores||[]).length)+' visitante(s)'}));
       var full=d.limite&&r.online>=d.limite, here=r.sala===SALA&&started;
       var btns=h('div',{class:'btns'},[h('button',{class:'pri',text:full?'Cheia':here?'Voltar':'Entrar',disabled:full?'':null,on:{click:function(){ enter(r.sala); }}}), r.meu?h('button',{class:'danger sm',text:'Excluir',title:'Excluir esta vila',on:{click:function(){ viewDelete(r); }}}):null]);
-      return h('div',{class:'room'+(r.sala===SALA?' sel':'')+(r.online?' on':'')},[h('div',{class:'ic',text:r.fest?'🎉':r.online?'🔥':'🏠'}),h('div',{class:'grow'},[h('b',{text:r.vila||r.sala}),r.fest?h('span',{class:'vvb',text:'festa aberta: venha visitar!'}):null,r.meu?h('span',{class:'vvb',text:'criada por você'}):null,h('small',{text:'sala: '+r.sala+(meta.length?' · '+meta.join(' · '):'')}),h('small',{},[h('span',{class:'dot',style:'background:'+(r.online?'#86b56d':'#55655b')}),r.online?(r.online+' jogando agora'+(d.limite?' (máx. '+d.limite+')':'')):'ninguém jogando agora']),r.online?chips:null]),btns]); }
+      return h('div',{class:'room'+(r.sala===SALA?' sel':'')+(r.online?' on':'')},[h('div',{class:'ic'},[icEl307(roomIc308(r))||(r.fest?'🎉':r.online?'🔥':'🏠')]),h('div',{class:'grow'},[h('b',{text:r.vila||r.sala}),r.fest?h('span',{class:'vvb',text:'festa aberta: venha visitar!'}):null,r.meu?h('span',{class:'vvb',text:'criada por você'}):null,h('small',{text:'sala: '+r.sala+(meta.length?' · '+meta.join(' · '):'')}),h('small',{},[h('span',{class:'dot'+(r.online?' lit308':''),style:'background:'+(r.online?'#86b56d':'#55655b')}),r.online?(r.online+' jogando agora'+(d.limite?' (máx. '+d.limite+')':'')):'ninguém jogando agora']),r.online?chips:null]),btns]); }
     function hs(str,k){ var x=2166136261^k; for(var i=0;i<str.length;i++){ x^=str.charCodeAt(i); x=Math.imul(x,16777619); } x^=x>>>13; x=Math.imul(x,1274126177); return ((x^(x>>>16))>>>0)/4294967296; }
     function layout(rs){ var P=rs.filter(function(r){ return !r.praca; }).map(function(r){ var a=hs(r.sala,1)*6.2832, rr=Math.sqrt(hs(r.sala,2))*.34+.04; return {r:r,x:.5+Math.cos(a)*rr,y:.5+Math.sin(a)*rr*.82}; });
       for(var it=0;it<40;it++){ for(var i=0;i<P.length;i++) for(var j=i+1;j<P.length;j++){ var dx=P[j].x-P[i].x, dy=P[j].y-P[i].y, d=Math.hypot(dx,dy)||1e-4, md=.095; if(d<md){ var f=(md-d)/2/d; P[i].x-=dx*f; P[i].y-=dy*f; P[j].x+=dx*f; P[j].y+=dy*f; } }
@@ -221,21 +252,21 @@
         svg.appendChild(el('path',{d:'M'+a.x*W+' '+a.y*H+' Q'+mx+' '+my+' '+b.x*W+' '+b.y*H,fill:'none',stroke:'#f0d79c','stroke-width':4.5,'stroke-dasharray':'7 5','stroke-linecap':'round',opacity:.9})); }); });
       var pr=rs.filter(function(r){ return r.praca; })[0]; if(pr){ var px=W/2, py=H/2, gp=el('g',{class:'vp',tabindex:'0',role:'button','aria-label':'Praça do Mundo'+(pr.online?', '+pr.online+' online':'')});
         if(pr.online) gp.appendChild(el('circle',{cx:px,cy:py,r:26,fill:'none',stroke:'#9be37f','stroke-width':4,class:'pulse'})); if(mapSel===pr.sala) gp.appendChild(el('circle',{cx:px,cy:py,r:31,fill:'none',stroke:'#fff3cf','stroke-width':3.5}));
-        gp.appendChild(el('circle',{cx:px,cy:py,r:20,fill:'#7fc3e8',stroke:'#1d3a4a','stroke-width':3.5})); var fi=el('text',{x:px,y:py+8,'text-anchor':'middle','font-size':22}); fi.textContent='⛲'; gp.appendChild(fi);
+        gp.appendChild(el('circle',{cx:px,cy:py,r:20,fill:'#7fc3e8',stroke:'#1d3a4a','stroke-width':3.5})); var fi=svgIc308(el,'fonte',px,py,26); if(!fi){ fi=el('text',{x:px,y:py+8,'text-anchor':'middle','font-size':22}); fi.textContent='⛲'; } gp.appendChild(fi);
         var ft=el('text',{x:px,y:py+42,'text-anchor':'middle',class:'vl'}); ft.textContent='Praça do Mundo'; gp.appendChild(ft); gp.addEventListener('click',function(){ mapSel=pr.sala; drawMap(d); }); gp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); mapSel=pr.sala; drawMap(d); } }); svg.appendChild(gp); }
       P.forEach(function(p){ var r=p.r, x=p.x*W, y=p.y*H, rad=11+Math.min(8,(r.pop||0)/4), sel=mapSel===r.sala, g=el('g',{class:'vp',tabindex:'0',role:'button','aria-label':(r.vila||r.sala)+(r.online?', '+r.online+' online':'')});
         if(r.online) g.appendChild(el('circle',{cx:x,cy:y,r:rad+6,fill:'none',stroke:'#9be37f','stroke-width':4,class:'pulse'}));
         if(sel) g.appendChild(el('circle',{cx:x,cy:y,r:rad+11,fill:'none',stroke:'#fff3cf','stroke-width':3.5}));
-        g.appendChild(el('circle',{cx:x,cy:y,r:rad,fill:r.meu?'#f3c565':'#c99a45',stroke:'#2c1b0f','stroke-width':3.5})); var ic=el('text',{x:x,y:y+rad*.38,'text-anchor':'middle','font-size':rad*1.05}); ic.textContent=r.online?'🔥':'🏠'; g.appendChild(ic);
+        g.appendChild(el('circle',{cx:x,cy:y,r:rad,fill:r.meu?'#f3c565':'#c99a45',stroke:'#2c1b0f','stroke-width':3.5})); var ic=svgIc308(el,r.online?'chama':'casa',x,y,rad*1.3); if(!ic){ ic=el('text',{x:x,y:y+rad*.38,'text-anchor':'middle','font-size':rad*1.05}); ic.textContent=r.online?'🔥':'🏠'; } g.appendChild(ic);
         var t=el('text',{x:x,y:y+rad+21,'text-anchor':'middle',class:'vl'}); t.textContent=String(r.vila||r.sala).slice(0,18); g.appendChild(t);
         function pick(){ mapSel=r.sala; drawMap(d); } g.addEventListener('click',pick); g.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); pick(); } }); svg.appendChild(g); });
       mapEl.textContent=''; mapEl.appendChild(svg); mapEl.appendChild(h('p',{class:'hint',text:rs.length?'Toque numa vila para ver o cartão dela. Pontos dourados claros são suas vilas, anel verde é gente jogando agora e a linha tracejada liga vilas amigas.':'Nenhuma vila ainda. Funde a primeira logo abaixo.'}));
       mapCard.textContent=''; var sr=rs.filter(function(r){ return r.sala===mapSel; })[0];
-      if(sr&&sr.praca){ mapCard.appendChild(pracaCard(sr,d)); } else if(sr){ mapCard.appendChild(roomEl(sr,d)); var am=(sr.am||[]).map(function(o){ return (by[o]&&by[o].r.vila)||o; }); var det=h('div',{class:'vdet'}), lin=function(ic,t){ det.appendChild(h('div',{class:'vrow'},[h('span',{class:'vic',text:ic}),h('span',{text:t})])); };
+      if(sr&&sr.praca){ mapCard.appendChild(pracaCard(sr,d)); } else if(sr){ mapCard.appendChild(roomEl(sr,d)); var am=(sr.am||[]).map(function(o){ return (by[o]&&by[o].r.vila)||o; }); var det=h('div',{class:'vdet'}), lin=function(ic,t){ det.appendChild(h('div',{class:'vrow'},[vic308(ic),h('span',{text:t})])); };
         if(sr.dono) lin('👑','Dono: '+sr.dono); lin('🏛️',(sr.go||0)?(sr.go+(sr.go===1?' grande obra feita':' grandes obras feitas')):'Nenhuma grande obra ainda'); lin('🌉',(sr.oc||0)?(sr.oc+(sr.oc===1?' Marco da Amizade':' Marcos da Amizade')+(sr.ocv?' · 1 em obra':'')):(sr.ocv?'Um Marco da Amizade em obra':'Nenhum Marco da Amizade ainda')); lin('🤝',am.length?'Vilas amigas: '+am.join(', '):'Ainda não tem vilas amigas');
-        if(sr.nw&&sr.nw.length){ det.appendChild(h('div',{class:'vnt',text:'Últimas notícias'})); sr.nw.slice().reverse().forEach(function(n){ det.appendChild(h('div',{class:'vrow'},[h('span',{class:'vic',text:'📰'}),h('span',{text:(n.d?'Dia '+n.d+': ':'')+n.t})])); }); }
+        if(sr.nw&&sr.nw.length){ det.appendChild(h('div',{class:'vnt',text:'Últimas notícias'})); sr.nw.slice().reverse().forEach(function(n){ det.appendChild(h('div',{class:'vrow'},[vic308('📰'),h('span',{text:(n.d?'Dia '+n.d+': ':'')+n.t})])); }); }
         mapCard.appendChild(det); } }
-    function pracaCard(r,d){ var el2=roomEl(Object.assign({},r,{vila:'Praça do Mundo'}),d); var g=el2.querySelector('.grow'); if(g){ var sm=g.querySelectorAll('small')[0]; if(sm) sm.textContent='Lugar de encontro de todas as vilas · sem dono · sempre aberta'; } el2.classList.add('praca'); var ic=el2.querySelector('.ic'); if(ic) ic.textContent='⛲'; return el2; }
+    function pracaCard(r,d){ var el2=roomEl(Object.assign({},r,{vila:'Praça do Mundo'}),d); var g=el2.querySelector('.grow'); if(g){ var sm=g.querySelectorAll('small')[0]; if(sm) sm.textContent='Lugar de encontro de todas as vilas · sem dono · sempre aberta'; } el2.classList.add('praca'); var ic=el2.querySelector('.ic'); if(ic){ ic.textContent=''; ic.appendChild(icEl307('fonte')||document.createTextNode('⛲')); } return el2; }
     var lastJ=''; function render(d){ known=d.salas||[]; var j=JSON.stringify(d); if(j===lastJ) return; lastJ=j; lastD=d; if(VIEW==='mapa') drawMap(d); mine.textContent=''; listEl.textContent=''; var rs=d.salas||[], ms=rs.filter(function(r){ return r.meu&&!r.praca; }), os=rs.filter(function(r){ return !r.meu&&!r.praca; }), prc=rs.filter(function(r){ return r.praca; })[0]; pracaEl.textContent=''; if(prc) pracaEl.appendChild(pracaCard(prc,d));
       if(ms.length) mine.appendChild(h('div',{class:'sec',text:'Suas vilas'})); ms.forEach(function(r){ mine.appendChild(roomEl(r,d)); });
       if(!os.length) listEl.appendChild(h('p',{class:'hint',text:ms.length?'Nenhuma outra vila aberta agora.':'Nenhuma vila ainda. Funde a primeira logo abaixo.'})); os.forEach(function(r){ listEl.appendChild(roomEl(r,d)); }); }
