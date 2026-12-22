@@ -15310,6 +15310,30 @@ function water320(c,time,x0,y0,x1,y1){ if(S.inside||DG||!S.ground) return; const
 (function(){ try{ const w0=wx179w; wx179w=function(c,time,x0,y0,x1,y1){ try{ water320(c,time,x0,y0,x1,y1); }catch(e){} return w0.apply(this,arguments); };
   window.__vila.u320={shore320,mirror320,rfA320};
 }catch(e){ try{ console.warn('Parte 320',e); }catch(_){} } })();
+// ===== Parte 321: pegadas e poeira — pegadas que somem aos poucos na neve, na areia e no barro molhado; poeirinha ao correr e na estrada seca; anel na água atrás do barco =====
+// pura: que marca o passo deixa neste chão (null = nenhuma)
+function mark321(g,o){ o=o||{}; if(g<=1) return 'onda'; if(g===6||(o.snow&&(g===3||g===4))) return 'neve'; if(g===2) return 'areia'; if(o.wet&&(g===4||g===3)) return 'barro'; if(!o.wet&&(g===4||o.fast)) return 'poeira'; return null; }
+// pura: quanto tempo (s) a marca dura
+function life321(k){ return {neve:16,areia:9,barro:7,poeira:.7,onda:1.4}[k]||0; }
+var FP321=[], LP321=new Map();
+function step321(e,key,fast){ const last=LP321.get(key), x=e.x, y=e.y; if(last&&last[0]===x&&last[1]===y) return; LP321.set(key,[x,y]); if(!last) return;
+  if(!inb(x,y)) return; const g=S.ground[idx(x,y)], k=mark321(g,{snow:SE().snow,wet:isWet(),fast}); if(!k) return; const dx=x-last[0], dy=y-last[1]; if(Math.abs(dx)+Math.abs(dy)!==1) return;
+  FP321.push({x:last[0],y:last[1],dx,dy,k,t0:performance.now()/1000,a:key[0]==='a',alt:(x+y)&1}); if(FP321.length>220) FP321.splice(0,FP321.length-220); }
+function draw321(c,time,x0,y0,x1,y1){ if(S.inside||DG) return; const now=performance.now()/1000;
+  S.ents.forEach(e=>{ if(e.inHome) return; step321(e,'p'+e.id,(e.speed||1)<.27); }); S.animals.forEach(a=>{ if(a.id!=null&&!(a.kind==='aguia')) step321(a,'a'+a.id,(a.speed||1)<.3); });
+  if(LP321.size>600) LP321.clear();
+  for(let i=FP321.length-1;i>=0;i--){ const m=FP321[i], age=now-m.t0, L=life321(m.k); if(age>=L){ FP321.splice(i,1); continue; } if(m.x<x0-1||m.x>x1+1||m.y<y0-1||m.y>y1+1) continue;
+    const k=1-age/L, cx=m.x*T+8, cy=m.y*T+12;
+    if(m.k==='poeira'){ const r=2+age*7; c.fillStyle=`rgba(214,196,160,${(.45*k).toFixed(2)})`; c.fillRect(cx-r/2-m.dx*age*6,cy-age*5,r,Math.max(1,r*.6)); c.fillRect(cx-r/2+3-m.dx*age*4,cy+1-age*3,r*.7,Math.max(1,r*.4)); continue; }
+    if(m.k==='onda'){ const r=2+age*6; c.strokeStyle=`rgba(230,245,255,${(.5*k).toFixed(2)})`; c.lineWidth=.8; c.beginPath(); c.ellipse(cx,cy+2,r,r*.45,0,0,6.2832); c.stroke(); continue; }
+    const col=m.k==='neve'?'90,110,140':m.k==='areia'?'150,120,80':'70,50,30', al=(m.k==='neve'?.42:.32)*Math.min(1,k*1.6);
+    c.fillStyle=`rgba(${col},${al.toFixed(2)})`; const side=m.dy!==0, s1=m.alt?2:-2;
+    if(m.a){ c.fillRect(cx-3,cy-1,2,1); c.fillRect(cx+2,cy+1,2,1); c.fillRect(cx-2,cy+3,2,1); c.fillRect(cx+3,cy+4,1,1); }
+    else if(side){ c.fillRect(cx+s1-1,cy-3,2,3); c.fillRect(cx-s1-1,cy+3,2,3); }
+    else { c.fillRect(cx-3,cy+s1,3,2); c.fillRect(cx+2,cy-s1,3,2); } } }
+(function(){ try{ const w0=wx179w; wx179w=function(c,time,x0,y0,x1,y1){ try{ draw321(c,time,x0,y0,x1,y1); }catch(e){} return w0.apply(this,arguments); };
+  window.__vila.u321={mark321,life321};
+}catch(e){ try{ console.warn('Parte 321',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
