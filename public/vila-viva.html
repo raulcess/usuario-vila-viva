@@ -14807,6 +14807,7 @@ const CSS301=
 (function(){ try{ const st=document.createElement('style'); st.id='css301'; st.textContent=CSS301; document.head.appendChild(st); }catch(e){} })();
 
 // ===== Parte 302: ícones pixel no lugar dos emojis — 20 ícones 12×12 desenhados no estilo dos itens, usados no menu ☰, nos botões do mapa, na lista de acompanhamento, nos medidores e nos avisos =====
+// Parte 306: ícones de comida (coxa maior, ocupa o quadro) e moeda (moeda redonda com anel, sem o traço que lembrava um 1) redesenhados
 const PAL302={k:'#1a1008',w:'#f4ecd8',y:'#f0c040',o:'#c8862a',r:'#d8343a',R:'#8a1a1a',b:'#4a9ae0',B:'#2a5a9a',g:'#6ab04a',s:'#b0b4bc',n:'#8a5a2a',N:'#5a361a',p:'#f0d8a8',c:'#8ad0f0'};
 const ICP302={
  mapa:['............','.kkkkkkkkkk.','.kppkppkppk.','.kprkppkpgk.','.kppkpbkppk.','.kppkpbbppk.','.kgpkppkprk.','.kppkppkppk.','.kppkpgkppk.','.kppkppkppk.','.kkkkkkkkkk.','............'],
@@ -14819,14 +14820,14 @@ const ICP302={
  bota:['............','...kkkk.....','...knnk.....','...knnk.....','...knnk.....','...knnk.....','...knnkk....','...knnnnkk..','...knnnnnnk.','...kNNNNNNk.','...kkkkkkkk.','............'],
  lista:['....kkkk....','..kkkyykkk..','..knkkkknk..','..knppppnk..','..knpkkpnk..','..knppppnk..','..knpkkpnk..','..knppppnk..','..knpkkpnk..','..knppppnk..','..knnnnnnk..','..kkkkkkkk..'],
  coracao:['............','............','..kkk..kkk..','.krrrkkrrrk.','.krwrrrrrrk.','.krrrrrrrrk.','.kRrrrrrrRk.','..kRrrrrRk..','...kRrrRk...','....kRRk....','.....kk.....','............'],
- comida:['............','......kkk...','.....koook..','....koowook.','....kooooook','....koooook.','...kkoooook.','..kwkkkkkk..','.kwwk.......','.kwk........','..k.........','............'],
+ comida:['......kkkk..','....kkoooyk.','...kooyywok.','..koooyyoonk','..kooooooonk','..koooooonnk','...koooonnk.','...kknnnnk..','..kwkkkkk...','.kwwk.......','kwwpk.......','.kkk........'],
  gota:['............','.....kk.....','....kbbk....','....kbbk....','...kbbbbk...','..kbwbbbbk..','..kbwbbbbk..','..kbbbbbbk..','..kBbbbbBk..','...kBBBBk...','....kkkk....','............'],
  termometro:['.....kk.....','....kwwk....','....kwwk....','....kwwk....','....kwrk....','....kwrk....','....kwrk....','...krrrrk...','...krrrrk...','...krrrrk...','....kkkk....','............'],
  floco:['............','.....c......','..c..c..c...','...c.c.c....','....ccc.....','.ccccwcccc..','....ccc.....','...c.c.c....','..c..c..c...','.....c......','............','............'],
  chama:['.....k......','....kok.....','....kook....','...koyok....','...koyook...','..koyyyok...','..koyywyok..','..koyyyyok..','..kooyyook..','...koooook..','....kkkkk...','............'],
  alerta:['.....kk.....','....kyyk....','....kyyk....','...kykkyk...','...kykkyk...','..kyykkyyk..','..kyykkyyk..','.kyyyyyyyyk.','.kyyykkyyyk.','kyyyyyyyyyyk','kkkkkkkkkkkk','............'],
  mao:['....k.k.....','...kpkpkk...','...kpkpkpk..','.k.kpkpkpk..','kpkkpppppk..','.kpkpppppk..','..kppppppk..','..kppppppk..','...kppppk...','...kppppk...','...kkkkkk...','............'],
- moeda:['............','...kkkkkk...','..kyyyyyyk..','.kywyyyyyyk.','.kyyykkyyok.','.kyyykyyyok.','.kyyykkyyok.','.kyyyykyyok.','.kyyykkyyok.','..kyoooook..','...kkkkkk...','............'],
+ moeda:['...kkkkkk...','..kyyyyyyk..','.kywwyyyyyk.','kywyooooyyok','kyyoywyyoyok','kyyoyyyyoyok','kyyoyyyyoyok','kyyyooooyyok','.kyyyyyyyok.','.koyyyyyook.','..kooooook..','...kkkkkk...'],
  estrela:['.....kk.....','....kyyk....','....kyyk....','kkkkyyyykkkk','kyyyywyyyyyk','.kyyyyyyyyk.','..kyyyyyyk..','..kyyyyyyk..','.kyyykkyyyk.','.kyyk..kyyk.','.kkk....kkk.','............'],
  casa:['.....kk.....','....krrk....','...krrrrk...','..krrrrrrk..','.krrrrrrrrk.','kkkkkkkkkkkk','.knnnnnnnnk.','.knbbnnkknk.','.knbbnnkknk.','.knnnnnkknk.','.kkkkkkkkkk.','............']};
 const EMO302=[['🗺️','mapa'],['🗺','mapa'],['🔍','lupa'],['🔎','lupa'],['⚙️','engrenagem'],['⚙','engrenagem'],['🔗','corrente'],['🔔','sino'],['📍','alfinete'],['📌','alfinete'],['📝','nota'],['📜','nota'],['🚶','bota'],['📋','lista'],['❤️','coracao'],['🍗','comida'],['💧','gota'],['🌡️','termometro'],['❄️','floco'],['🔥','chama'],['⚠️','alerta'],['✋','mao'],['🙋','mao'],['💰','moeda'],['✨','estrela'],['🏅','estrela'],['🏘️','casa'],['🏠','casa']];
