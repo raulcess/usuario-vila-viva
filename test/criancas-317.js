@@ -15,7 +15,7 @@ ok('nenhuma criança sai vazia',vazios===0,{vazios});
 const k0=kid({});
 ok('criança nova tem pelo menos 4x mais pixels que a antiga (36 na grade de 16)',npx(k0)>=4*36*1,{px:npx(k0)});
 ok('usa pelo menos 10 cores (sombra, brilho, olhos, bochecha)',colors(k0)>=10,{cores:colors(k0)});
-ok('menor que o adulto (cabe abaixo da cabeça dele)',(()=>{ let top=99; for(let y=0;y<32;y++) for(let x=0;x<32;x++) if(k0.d[(y*32+x)*4+3]>0&&y<top) top=y; return top>=3; })());
+ok('altura de criança: cerca de 70-80% do adulto (Parte 325)',(()=>{ let top=99; for(let y=0;y<32;y++) for(let x=0;x<32;x++) if(k0.d[(y*32+x)*4+3]>0&&y<top) top=y; return top>=7; })());
 // respira e pisca
 const P={id:7,moveP:1};
 const fr=t=>{ const c1=kid(P,t); return c1; };
