@@ -3102,7 +3102,7 @@ function openEntry(msg){
   const p=me(); if(DG) dgExit(); if(S.inside) exitInside(); if(placing) endPlacing(); closeSheet(); closeChat(); work=null; $('mapwrap').hidden=true;
   if(p&&!auto){ release(p); deposit(p); p.state='idle'; p.timer=0; p.path=[]; p.job=null; }
   lobby=true; auto=true; hudCache=''; $('app').classList.add('inlobby'); held.length=0; setDir(null); input.act=false;
-  entryMsg=msg||''; const lm=lastMe(); entryTab=lm?'assumir':'nascer'; if(S&&S.praca) entryTab='nascer'; if(!born) born=newBorn();
+  entryMsg=msg||''; const lm=lastMe(); entryTab=lm?'assumir':'nascer'; if(S&&S.praca) entryTab='nascer'; if(!born) born=newBorn(); ST326='como';
   $('entry').hidden=false; renderEntry(); if(lm) setTimeout(()=>{ const b=$('ecard').querySelector('[data-cont]'); if(b) b.focus(); },0);
 }
 function closeEntry(){ setTimeout(()=>tutMaybeStart(),700); $('app').classList.remove('inlobby'); if(document.activeElement&&$('entry').contains(document.activeElement)) document.activeElement.blur(); $('entry').hidden=true; }
@@ -3118,26 +3118,39 @@ function bornNew(o){
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function entryState(e){ return e.state==='sleep'?'dormindo':e.state==='work'?'trabalhando':e.job&&e.job.kind==='return'?'levando coisas ao armazém':e.job&&e.job.kind==='home'?'indo descansar':e.job&&e.job.kind==='patrol'?'de vigia, patrulhando a vila':e.state==='go'?'a caminho':'pensando na vida'; }
 function renderEntry(){
-  const lm=lastMe(); let h=`${etop143()}<h1>${esc(S.name)}</h1><p class="lead">${ERAS[S.era].n} · Dia ${S.day} · ${pop()} moradores · ${SE().n}. A vila segue a própria rotina. Escolha como entrar nela.</p><p class="lead" style="color:#f4e8cf">Uma família, uma vila, gerações de histórias: ajude os vizinhos, construa a sua casa e deixe um nome que os netos vão lembrar.</p>${ownSrv64()?'<button class="small-btn ghost" data-inv103="1">Convidar amigos: copiar o link desta vila</button>':''}${S.spot&&S.spot.txt?`<p class="lead" style="opacity:.85">${esc(S.spot.txt)}</p>`:''}`;
-  if(NET||netStatus) h+=`<p class="lead" style="color:#8fc8ff">${netStatus?esc(netStatus):role==='guest'||role==='host'?`Mundo compartilhado · ${onlineCount()} ${onlineCount()>1?'jogadores':'jogador'} online agora`:'Jogando sozinho neste navegador'}</p>`;
-  if(ownSrv64()&&window.claude.account&&window.claude.account.nick) h+=`<p class="lead">Conta: <b>${esc(window.claude.account.nick)}</b>${lm?'':' · você ainda não tem personagem nesta vila: assuma um morador ou chegue como alguém novo'}</p>`;
-  if(entryMsg) h+=`<p class="note">${esc(entryMsg)}</p>`;
-  if(lm&&!remoteCtrl.has(lm.id)) h+=`<button class="small-btn wide" data-cont="${lm.id}">Continuar como ${esc(fullName74(lm))} · ${profLabel(lm)}</button>`;
-  h+=`<div class="seg" role="tablist">${S.praca?'':`<button class="tab" data-etab="assumir" aria-selected="${entryTab==='assumir'}">Assumir um morador</button>`}<button class="tab" data-etab="nascer" aria-selected="${entryTab==='nascer'}">Chegar na vila</button></div>`;
-  if(entryTab==='assumir'){
-    h+=`<p class="lead">Você vive a vida de alguém que já mora aqui, com as profissões e os níveis dessa pessoa. Quando você sair, ela continua a rotina sozinha.</p><div class="elist">`;
+  // Parte 326: a entrada vira etapas (Vila › Entrada › Aparência e nome › Ofício › Ajustes e entrar). Antes era tudo num cartão só.
+  const lm=lastMe(), st=step326(); let h=etop143()+trail326(st);
+  if(st==='como'){
+    h+=`<h1>${esc(S.name)}</h1><p class="lead">${ERAS[S.era].n} · Dia ${S.day} · ${pop()} moradores · ${SE().n}. A vila segue a própria rotina. Escolha como entrar nela.</p><p class="lead" style="color:#f4e8cf">Uma família, uma vila, gerações de histórias: ajude os vizinhos, construa a sua casa e deixe um nome que os netos vão lembrar.</p>${ownSrv64()?'<button class="small-btn ghost" data-inv103="1">Convidar amigos: copiar o link desta vila</button>':''}${S.spot&&S.spot.txt?`<p class="lead" style="opacity:.85">${esc(S.spot.txt)}</p>`:''}`;
+    if(NET||netStatus) h+=`<p class="lead" style="color:#8fc8ff">${netStatus?esc(netStatus):role==='guest'||role==='host'?`Mundo compartilhado · ${onlineCount()} ${onlineCount()>1?'jogadores':'jogador'} online agora`:'Jogando sozinho neste navegador'}</p>`;
+    if(ownSrv64()&&window.claude.account&&window.claude.account.nick) h+=`<p class="lead">Conta: <b>${esc(window.claude.account.nick)}</b>${lm?'':' · você ainda não tem personagem nesta vila: escolha um morador ou chegue como alguém novo'}</p>`;
+    if(entryMsg) h+=`<p class="note">${esc(entryMsg)}</p>`;
+    if(lm&&!remoteCtrl.has(lm.id)) h+=`<button class="small-btn wide" data-cont="${lm.id}">Continuar como ${esc(fullName74(lm))} · ${profLabel(lm)}</button>`;
+    h+=`<div class="seg chs326" role="group" aria-label="Como entrar">${S.praca?'':`<button class="ch326" data-etab="assumir"><b>Escolher um morador</b><small>Viva a vida de alguém que já mora aqui, com as profissões e os níveis dessa pessoa.</small></button>`}<button class="ch326" data-etab="nascer"><b>Chegar como alguém novo</b><small>Monte a aparência, o nome e o ofício de quem chega de fora.</small></button></div>`;
+    h+=`<button class="small-btn ghost" data-quick223="1" title="Sorteia tudo e entra direto">Entrar já com alguém pronto</button>`;
+  } else if(st==='lista'){
+    h+=`<h1>Escolher morador</h1><p class="lead">Você vive a vida de alguém que já mora aqui, com as profissões e os níveis dessa pessoa. Quando você sair, ela continua a rotina sozinha.</p><div class="elist">`;
     S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child).sort((a,b)=>lvlOf(b,b.prof)-lvlOf(a,a.prof)).forEach(e=>{
       h+=`<div class="row"><img class="portrait" src="${portrait(e)}" alt=""><div class="grow"><b>${esc(fullName74(e))}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n}</small><small>${remoteCtrl.has(e.id)?'<span style="color:#8fc8ff">Outro jogador está vivendo essa pessoa</span>':'Agora: '+entryState(e)}</small></div>${remoteCtrl.has(e.id)?'':`<button class="small-btn ghost" data-as="${e.id}">Assumir</button>`}</div>`; });
-    h+='</div>';
+    h+=`</div>${nav326('como',null)}`;
   } else {
-    const b=born, fake=Object.assign({},b);
-    h+=`<p class="lead">Você chega de fora para morar aqui: 18 anos, sem experiência em nada. Escolha seu nome e o sobrenome da sua família; seus filhos vão herdá-lo. Quando sair, essa pessoa fica na vila como moradora.</p>
-    <div class="row"><img class="portrait bigp" src="${portrait(fake)}" alt="Aparência"><div class="grow" style="display:flex;flex-direction:column;gap:8px">
-      <div class="field"><label for="bornName">Nome</label><input id="bornName" maxlength="14" value="${esc(b.name)}"></div>
-      <div class="field"><label for="bornSn">Sobrenome (família)</label><div style="display:flex;gap:6px"><input id="bornSn" maxlength="16" value="${esc(b.sn||'')}" style="flex:1"><button class="small-btn ghost" data-bsn="1" title="Sortear outro">Sortear</button></div></div>
-      <div class="seg"><button class="tab" data-bsex="1" aria-selected="${b.fem}">Feminino</button><button class="tab" data-bsex="0" aria-selected="${!b.fem}">Masculino</button><button class="small-btn ghost" data-blook="1">Sortear aparência</button></div></div></div>${look164(b)}
-    ${(typeof FAM254!=='undefined'&&FAM254)?famPick254(b):`<div class="field"><label>Primeira profissão</label><div class="seg">${SKILLS.map(s=>`<button class="tab" data-bprof="${s}" aria-selected="${b.prof===s}">${PROF[s][b.fem?'f':'m']}</button>`).join('')}</div>${pdHTML247(b.prof)}</div>`}
-    <button class="small-btn wide" data-born="1">${famOf254(b.prof)?'Chegar como '+esc(famName254(famOf254(b.prof),b.fem)):'Chegar na vila'}</button>`;
+    const b=born||(born=newBorn()), fake=Object.assign({},b);
+    if(st==='visual'){
+      h+=`<h1>Aparência e nome</h1><p class="lead">Você chega de fora para morar aqui: 18 anos, sem experiência em nada. Seus filhos vão herdar o sobrenome.</p>
+      <div class="row"><img class="portrait bigp" src="${portrait(fake)}" alt="Aparência"><div class="grow" style="display:flex;flex-direction:column;gap:8px">
+        <div class="field"><label for="bornName">Nome</label><input id="bornName" maxlength="14" value="${esc(b.name)}"></div>
+        <div class="field"><label for="bornSn">Sobrenome (família)</label><div style="display:flex;gap:6px"><input id="bornSn" maxlength="16" value="${esc(b.sn||'')}" style="flex:1"><button class="small-btn ghost" data-bsn="1" title="Sortear outro">Sortear</button></div></div>
+        <div class="seg"><button class="tab" data-bsex="1" aria-selected="${b.fem}">Feminino</button><button class="tab" data-bsex="0" aria-selected="${!b.fem}">Masculino</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small-btn ghost" data-blook="1">Sortear aparência</button><button class="small-btn ghost" data-ball223="1">🎲 Tudo aleatório</button></div></div></div>${look164(b)}
+      ${nav326('como','oficio')}`;
+    } else if(st==='oficio'){
+      h+=`<h1>Ofício</h1><p class="lead">O que ${esc(b.name)} vai fazer na vila. Dá para aprender os outros ofícios depois.</p>
+      ${(typeof FAM254!=='undefined'&&FAM254)?famPick254(b):`<div class="field"><label>Primeira profissão</label><div class="seg">${SKILLS.map(s=>`<button class="tab" data-bprof="${s}" aria-selected="${b.prof===s}">${PROF[s][b.fem?'f':'m']}</button>`).join('')}</div>${pdHTML247(b.prof)}</div>`}
+      ${nav326('visual','final')}`;
+    } else {
+      h+=`<h1>Ajustes finais</h1>${final326(b)}
+      <button class="small-btn wide" data-born="1">${famOf254(b.prof)?'Chegar como '+esc(famName254(famOf254(b.prof),b.fem)):'Chegar na vila'}</button>${nav326('oficio',null)}`;
+    }
   }
   $('ecard').innerHTML=h;
 }
@@ -3145,16 +3158,17 @@ $('ecard').addEventListener('click',ev=>{
   const t=ev.target.closest('button'); if(!t) return;
   if(t.dataset.cont) enterAs(+t.dataset.cont);
   else if(t.dataset.as) enterAs(+t.dataset.as);
-  else if(t.dataset.etab){ entryTab=t.dataset.etab; renderEntry(); }
+  else if(t.dataset.etab){ syncBorn(); entryTab=t.dataset.etab; ST326=entryTab==='assumir'?'lista':'visual'; renderEntry(); }
+  else if(t.dataset.step326){ syncBorn(); go326(t.dataset.step326); }
   else if(t.dataset.bsex!=null){ syncBorn(); const f=t.dataset.bsex==='1'; if(f!==born.fem){ born.fem=f; born.name=pick(f?NAMES_F:NAMES_M); } renderEntry(); }
   else if(t.dataset.blook){ syncBorn(); born.hair=pick(HAIR164()); born.skin=pick(SKIN); born.hs=pick(born.fem?[0,1,2,3]:[0,2,3,4]); renderEntry(); }
   else if(t.dataset.bprof){ syncBorn(); born.prof=t.dataset.bprof; renderEntry(); }
   else if(t.dataset.inv103){ copyLink64(); }
   else if(t.dataset.bsn){ syncBorn(); const old=born.sn; for(let k=0;k<8&&born.sn===old;k++) born.sn=pick(SN74); renderEntry(); }
-  else if(t.dataset.born){ syncBorn(); if(!born.sn){ toast('Escolha um sobrenome para a sua família.'); return; } bornNew(born); }
+  else if(t.dataset.born){ syncBorn(); if(!born.sn){ toast('Escolha um sobrenome para a sua família.'); ST326='visual'; renderEntry(); return; } bornNew(born); }
 });
 function syncBorn(){ const i=$('bornName'); if(i&&born) born.name=cleanName(i.value)||born.name; const j=$('bornSn'); if(j&&born) born.sn=cleanSn74(j.value); }
-$('ecard').addEventListener('keydown',ev=>{ if(ev.target.id==='bornName'&&ev.key==='Enter'){ ev.preventDefault(); syncBorn(); bornNew(born); } });
+$('ecard').addEventListener('keydown',ev=>{ if((ev.target.id==='bornName'||ev.target.id==='bornSn')&&ev.key==='Enter'){ ev.preventDefault(); syncBorn(); go326('oficio'); } });
 
 // ================= Mundo: preferências e saves =================
 let pendingImport=null, pasteOpen=false, exportTxt=null;
@@ -15400,6 +15414,60 @@ function fogRegion324(x0,y0,x1,y1){ x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Mat
       c.restore(); } } }catch(e){} return ln.apply(this,arguments); };
   try{ if(typeof S!=='undefined'&&S&&S.explored) drawFog(); }catch(_){} window.__vila.u324={fogCol324,fogA324,fogRegion324};
 }catch(e){ try{ console.warn('Parte 324',e); }catch(_){} } })();
+// ===== Parte 326: entrada em etapas — Vila › Entrada (continuar, escolher morador ou chegar) › Aparência e nome › Ofício › Ajustes e entrar; antes era tudo num cartão só =====
+// Só muda a tela de entrada. Nada novo vai para o save além das escolhas que já existiam (o rascunho da Parte 223 continua guardando tudo).
+var ST326='como';
+function step326(){ const v=ST326; if(v==='lista') return (typeof S!=='undefined'&&S&&S.praca)?'como':'lista'; return ['como','visual','oficio','final'].includes(v)?v:'como'; }
+function trail326(st){ const A=typeof window!=='undefined'&&window.claude&&window.claude.account, arr=st==='como'||st==='visual'||st==='oficio'||st==='final';
+  const P=[['vila','Vila'],['como','Entrada']].concat(st==='lista'?[['lista','Morador']]:[['visual','Aparência e nome'],['oficio','Ofício'],['final','Ajustes e entrar']]);
+  const cur=P.findIndex(x=>x[0]===st);
+  return `<nav class="tr326" aria-label="Etapas da entrada">${P.map(([k,n],i)=>{ const done=i<cur, on=i===cur, cls='st326'+(done?' done':'')+(on?' on':'');
+    const can=!on&&(k==='vila'?!!(A&&A.switchRoom):k==='como'?true:arr&&st!=='como'&&k!=='lista');
+    const at=k==='vila'?'data-lobby143="1"':`data-step326="${k}"`;
+    const lab=`<span class="n326">${k==='vila'&&!A?'✓':done?'✓':i+1}</span>${n}`;
+    return (i?'<span class="sep326" aria-hidden="true">›</span>':'')+(can?`<button type="button" class="${cls}" ${at}>${lab}</button>`:`<span class="${cls}"${on?' aria-current="step"':''}>${lab}</span>`); }).join('')}</nav>`; }
+function nav326(back,next){ const L={como:'Entrada',visual:'Aparência e nome',oficio:'Ofício',final:'Ajustes e entrar'};
+  return `<div class="nav326">${back?`<button type="button" class="small-btn ghost" data-step326="${back}">‹ Voltar</button>`:'<span></span>'}${next?`<button type="button" class="small-btn" data-step326="${next}">Próximo: ${L[next]} ›</button>`:''}</div>`; }
+function go326(st){ ST326=st; renderEntry(); try{ const c=$('ecard'); c.scrollTop=0; const f=c.querySelector(st==='visual'?'#bornName':'h1'); if(f&&f.focus&&st==='visual') f.focus(); }catch(e){} }
+// nomes do visual para o resumo final (a Parte 327 acrescenta os novos)
+function lookTxt326(b){ const H=typeof HS164==='function'?HS164():[]; const hs=(H.find(x=>x[1]===(b.hs|0))||['Curto'])[0];
+  const pi=SKIN.indexOf(b.skin), ci=HAIR164().indexOf(b.hair); return `Pele ${pi>=0?pi+1:'?'} · cabelo ${ci>=0?ci+1:'?'} · ${hs.toLowerCase()}`; }
+// pura (usa esc, portrait, fullName, família): miolo da etapa de ajustes finais
+function final326(b){ const fam=famOf254(b.prof), nome=`${cleanName(b.name)||b.name} ${b.sn||''}`.trim();
+  const tut=b.tut326!=null?b.tut326:(typeof tutDone==='function'&&tutDone()?0:1), tr=(typeof PREF!=='undefined'&&PREF.tr290===0)?0:1, ab=(typeof PREF!=='undefined'&&PREF.ab164)?1:0;
+  const seg=(k,v,ops)=>`<div class="seg">${ops.map(([x,n])=>`<button type="button" class="tab" data-f326="${k}:${x}" aria-selected="${v===x}">${n}</button>`).join('')}</div>`;
+  return `<p class="lead">Confira quem vai chegar e ajuste o começo do jogo.</p>
+  <div class="row fin326"><img class="portrait bigp" src="${portrait(Object.assign({},b))}" alt="Aparência de ${esc(nome)}"><div class="grow"><b>${esc(nome)}</b><small>${esc(fam?famName254(fam,b.fem):PROF[b.prof][b.fem?'f':'m'])} · 18 anos · ${b.fem?'feminino':'masculino'}</small><small>${esc(lookTxt326(b))}</small>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button type="button" class="small-btn ghost" data-step326="visual">Mudar aparência ou nome</button><button type="button" class="small-btn ghost" data-step326="oficio">Mudar ofício</button></div></div></div>
+  <div class="field"><label>Dicas para começar</label>${seg('tut',tut,[[1,'Mostrar'],[0,'Pular']])}</div>
+  <div class="field"><label>Trilha até o destino</label>${seg('tr',tr,[[1,'Mostrar'],[0,'Esconder']])}</div>
+  <div class="field"><label>Sobrenomes nas etiquetas</label>${seg('ab',ab,[[0,'Completo'],[1,'Abreviado']])}</div>
+  <p class="hint" style="margin:0">Dá para mudar a trilha e os sobrenomes depois em Configurações.</p>`; }
+var CSS326='.tr326{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;margin:-2px 0 4px;font-size:12px}'+
+  '.tr326 .st326{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 4px;border:1px solid transparent;border-radius:2px;color:#cdb48a;background:none;font:inherit;font-weight:700;line-height:1.1}'+
+  '.tr326 button.st326{cursor:pointer}.tr326 button.st326:hover{border-color:#8a6a3a;color:#fff3d6}'+
+  '.tr326 .n326{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#3a2614;border:1px solid #8a6a3a;font-size:10px;color:#f0d7b0}'+
+  '.tr326 .done .n326{background:#4a6a2a;border-color:#9fd27f;color:#eaffd8}.tr326 .on{color:#fff3d6;background:rgba(240,181,74,.12);border-color:#a8782a}.tr326 .on .n326{background:#f0b54a;border-color:#fff0c0;color:#2a1404}'+
+  '.tr326 .sep326{color:#7a5a3a;padding:0 1px}'+
+  '.ecard .chs326{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.ecard .chs326>.ch326:only-child{grid-column:1/-1}'+
+  '.ch326{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:12px;min-height:92px;cursor:pointer;background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2a1404;border:2px solid #6a4a2a;border-radius:2px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 2px 0 #2a1404;font:inherit}'+
+  '.ch326 b{font-family:var(--f-pixel);font-size:17px;line-height:1.1}.ch326 small{font-size:12px;line-height:1.35;opacity:.85}.ch326:hover{filter:brightness(1.06)}.ch326:focus-visible{outline:2px solid #f0b54a;outline-offset:2px}'+
+  '.nav326{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid rgba(240,215,176,.18)}'+
+  '.fin326 .grow{display:flex;flex-direction:column;gap:3px}.fin326 b{font-family:var(--f-pixel);font-size:19px}'+
+  '@media (max-width:480px){.ecard .chs326{grid-template-columns:1fr}.tr326{font-size:11px}}';
+(function(){ try{ const st=document.createElement('style'); st.id='css326'; st.textContent=CSS326; document.head.appendChild(st);
+  // limpa o que partes antigas põem no cartão: lista de vilas guardadas só na Entrada; na última etapa não sorteia tudo de novo
+  const re0=renderEntry; renderEntry=function(){ const r=re0.apply(this,arguments); try{ const c=$('ecard'), st=step326();
+      if(st!=='como'){ const sv=c.querySelector('#sv287'); if(sv) sv.remove(); }
+      if(st==='final'){ const b=c.querySelector('[data-ball223]'); if(b&&b.parentNode&&b.parentNode!==c) b.parentNode.remove(); } }catch(e){} return r; };
+  // ajustes finais
+  $('ecard').addEventListener('click',ev=>{ const t=ev.target.closest&&ev.target.closest('[data-f326]'); if(!t) return; ev.stopPropagation(); const [k,v]=t.dataset.f326.split(':'), n=+v;
+    if(k==='tut'&&born) born.tut326=n; else if(k==='tr'){ PREF.tr290=n; savePref(); } else if(k==='ab'){ PREF.ab164=n; savePref(); } renderEntry(); },true);
+  // dicas: guarda a escolha antes de entrar
+  const b0=bornNew; bornNew=function(o){ const src=o||born, tut=src&&src.tut326; const e=b0.apply(this,arguments); try{ if(tut===0) localStorage.setItem(TUT_KEY,'1'); else if(tut===1) localStorage.removeItem(TUT_KEY); }catch(_){} return e; };
+  window.__vila.u326={step326,trail326,nav326,final326,CSS326};
+  if(typeof lobby!=='undefined'&&lobby&&!$('entry').hidden) renderEntry();
+}catch(e){ try{ console.warn('Parte 326',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

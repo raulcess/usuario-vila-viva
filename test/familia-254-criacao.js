@@ -1,14 +1,16 @@
+const etapa=async(pg,k)=>{ await pg.evaluate(k=>{ const b=document.querySelector(`[data-step326="${k}"]`); if(b) b.click(); },k); await new Promise(r=>setTimeout(r,250)); }; // Parte 326: entrada em etapas
 const {chromium,devices}=require('playwright'); const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const PORT=process.env.PORT||3117;
 let ok=0,bad=0; const chk=(c,m,x)=>{ console.log(c?'ok':'FALHA',m,x===undefined?'':JSON.stringify(x)); c?ok++:bad++; };
 (async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1280,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
  await pg.goto(`http://localhost:${PORT}/?visitante=1&sala=f`+Date.now()); await sleep(5000);
+ await pg.click('[data-etab="nascer"]').catch(()=>{}); await sleep(250); await etapa(pg,'oficio');
  const n=await pg.evaluate(()=>document.querySelectorAll('.fam254').length); chk(n===11,'criação mostra 11 cartões de família',n);
  await pg.click('.fam254:has-text("Sentinela")'); await sleep(400);
- const d=await pg.evaluate(()=>({det:document.querySelector('.famd254').textContent,btn:document.querySelector('[data-born]').textContent,on:document.querySelector('.fam254.on').textContent}));
+ const d=await pg.evaluate(()=>({det:document.querySelector('.famd254').textContent,on:document.querySelector('.fam254.on').textContent})); await etapa(pg,'final'); d.btn=await pg.evaluate(()=>document.querySelector('[data-born]').textContent); await etapa(pg,'oficio');
  chk(/Sentinela/.test(d.on)&&/Quartel/.test(d.det)&&/Grito de Defesa/.test(d.det)&&/Muralha Viva/.test(d.det)&&/O que a vila perde/.test(d.det),'detalhe da Sentinela: lugar, skills, marcos, o que a vila perde',d.det.slice(0,200));
  chk(/Chegar como Sentinela da Vila/.test(d.btn),'botão diz "Chegar como Sentinela da Vila"',d.btn);
  await pg.click('.fam254:has-text("Construtor")'); await sleep(300); const sp=await pg.evaluate(()=>[...document.querySelectorAll('.famd254 [data-bprof]')].map(x=>x.textContent)); chk(sp.length===3,'Construtor mostra as 3 especializações',sp);
- await pg.click('.famd254 [data-bprof="oleiro"]'); await sleep(300); const ol=await pg.evaluate(()=>({b:document.querySelector('[data-born]').textContent,sel:document.querySelector('.famd254 [data-bprof="oleiro"]').getAttribute('aria-selected')}));
+ await pg.click('.famd254 [data-bprof="oleiro"]'); await sleep(300); const ol=await pg.evaluate(()=>({sel:document.querySelector('.famd254 [data-bprof="oleiro"]').getAttribute('aria-selected')})); await etapa(pg,'final'); ol.b=await pg.evaluate(()=>document.querySelector('[data-born]').textContent);
  chk(/Construtor/.test(ol.b)&&ol.sel==='true','escolher Oleiro mantém a família Construtor',ol);
  await pg.screenshot({path:'/home/claude/work/t254.png'});
  await pg.click('[data-born]'); await sleep(3500); await pg.click('text=Pular dicas').catch(()=>{});
