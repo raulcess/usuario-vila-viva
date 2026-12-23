@@ -15730,6 +15730,45 @@ function act330(p,a){ const B=st330(); const [c,x,y]=String(a).split(':');
   setInterval(()=>{ try{ tick330(); }catch(e){} },1000);
   window.__vila.u330={B330,clean330,host330,apply330,okKey330,barHTML330,act330,ask330,tick330,st330,PEND:()=>PEND330};
 }catch(e){ try{ console.warn('Parte 330',e); }catch(_){} } })();
+// ===== Parte 331: espelho e barbeiro — Personagem (K) ganha a aba Visual para trocar cabelo, penteado, barba, olhos, marcas, camisa e calça já dentro da vila =====
+// Usa as opções da tela de chegada (Partes 326 e 327). Em casa, no espelho, é de graça; fora de casa é o barbeiro da vila e custa 5 moedas.
+// Só os campos do visual mudam (hair, skin, hs e os da Parte 327); eles já vão para o save e para a rede.
+const VF331=['skin','hair','hs','ey327','bd327','mk327','rc327','pc327'], COST331=5;
+var BV331=null;
+// pura: rascunho a partir da pessoa
+function draft331(e){ const d={fem:!!(e&&e.fem)}; VF331.forEach(k=>{ d[k]=e&&e[k]!=null?e[k]:(k==='hs'?0:k==='bd327'||k==='mk327'?0:''); }); if(d.hs===4){ d.hs=0; if(!d.bd327) d.bd327=1; } return d; }
+// pura: o que muda entre a pessoa e o rascunho
+function diff331(e,d){ return VF331.filter(k=>String(e&&e[k]!=null?e[k]:(k==='hs'||k==='bd327'||k==='mk327'?0:''))!==String(d[k])); }
+// pura: aplica um clique da tela (data-b164 / data-b327) no rascunho, só com valores válidos
+function pick331(d,at,val){ const i=val.indexOf(':'), k=val.slice(0,i), v=val.slice(i+1);
+  if(at==='b164'){ if(k==='skin'&&SKIN327.includes(v)) d.skin=v; else if(k==='hair'&&HAIR327.includes(v)) d.hair=v; else if(k==='hs'&&HS327.some(x=>String(x[1])===v)) d.hs=+v; return d; }
+  if(at==='b327'){ if(k==='ey'&&EYE327.some(x=>x[1]===v)) d.ey327=v; else if(k==='bd'&&+v>=0&&+v<=3) d.bd327=d.fem?0:+v; else if(k==='mk'&&+v>=0&&+v<=2) d.mk327=+v; else if(k==='rc'&&(v===''||RC327.includes(v))) d.rc327=v; else if(k==='pc'&&(v===''||PC327.includes(v))) d.pc327=v; }
+  return d; }
+function home331(p){ try{ const I=S.inside, b=I&&S.blds[I.id]; return !!(b&&b.type==='casa'&&b.own===p.id); }catch(e){ return false; } }
+function visHTML331(p){ if(!BV331||BV331.id!==p.id) BV331=Object.assign(draft331(p),{id:p.id}); const d=BV331, ch=diff331(p,d), free=home331(p), coins=p.bag.moedas|0;
+  const prev=Object.assign({},p,d), cost=free?0:COST331;
+  let h=`<p class="hint">${free?'Você está em casa: no espelho é de graça.':`Fora de casa quem corta é o barbeiro da vila: ${COST331} moedas. Em casa, no espelho, é de graça.`}</p>`;
+  h+=`<div class="row"><img class="portrait" src="${portrait(prev)}" alt=""><div class="grow"><b>${esc(p.name)}</b><small>${esc(lookTxt327(d))}</small></div></div>`;
+  h+=look327(d).replace(/<div class="field"><label>Pele<\/label>[\s\S]*?<\/div><\/div>/,'');
+  h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="small-btn" data-v331="ok"${ch.length&&coins>=cost?'':' disabled'}>${ch.length?(cost?`Trocar o visual (${cost} moedas)`:'Trocar o visual'):'Nada mudou ainda'}</button><button class="small-btn ghost" data-v331="undo"${ch.length?'':' disabled'}>Desfazer</button></div>`;
+  if(ch.length&&coins<cost) h+=`<p class="hint">Faltam ${cost-coins} moedas. Em casa é de graça.</p>`;
+  return h; }
+function apply331(p){ const d=BV331; if(!d||d.id!==p.id) return false; const ch=diff331(p,d); if(!ch.length) return false; const cost=home331(p)?0:COST331; if((p.bag.moedas|0)<cost){ toast('Moedas não bastam.'); return false; }
+  if(cost) p.bag.moedas-=cost; VF331.forEach(k=>{ if(k==='skin') return; p[k]=d[k]; }); if(!p.fem) p.bd327=d.bd327|0; else p.bd327=0;
+  try{ SC117&&SC117.clear(); }catch(_){} try{ PTC305&&PTC305.clear(); }catch(_){}
+  sfx('pop'); toast(cost?`Visual novo! O barbeiro cobrou ${cost} moedas.`:'Visual novo!'); try{ cnt('visual331'); }catch(_){} try{ updateHUD(); }catch(_){} return true; }
+(function(){ try{
+  const r0=renderSheet; renderSheet=function(){ const want=sheetOpen==='perso'&&tab==='visual'; if(want) tab='ficha'; const out=r0.apply(this,arguments); if(want) tab='visual';
+    if(sheetOpen==='perso'){ const T=$('tabs'); if(T&&!T.querySelector('[data-tab="visual"]')){ const b=document.createElement('button'); b.className='tab'; b.setAttribute('role','tab'); b.dataset.tab='visual'; b.textContent='Visual'; T.appendChild(b); }
+      if(T) T.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+      if(want){ const p=me(); if(p) $('sheetBody').innerHTML=visHTML331(p); } }
+    else BV331=null;
+    return out; };
+  $('sheetBody').addEventListener('click',ev=>{ if(sheetOpen!=='perso'||tab!=='visual') return; const p=me(); if(!p) return;
+    const v=ev.target.closest('[data-v331]'); if(v){ if(v.disabled) return; if(v.dataset.v331==='undo') BV331=null; else if(apply331(p)) BV331=null; renderSheet(); return; }
+    const t=ev.target.closest('[data-b164],[data-b327]'); if(!t) return; if(!BV331) BV331=Object.assign(draft331(p),{id:p.id}); if(t.dataset.b164) pick331(BV331,'b164',t.dataset.b164); else pick331(BV331,'b327',t.dataset.b327); renderSheet(); });
+  window.__vila.u331={VF331,COST331,draft331,diff331,pick331,home331,visHTML331,apply331};
+}catch(e){ try{ console.warn('Parte 331',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
