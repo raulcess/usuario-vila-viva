@@ -7,7 +7,8 @@ const fn=name=>{ const i=html.indexOf('function '+name+'('); if(i<0) throw new E
 const line=pre=>{ const i=html.indexOf(pre); return html.slice(i,html.indexOf('\n',i)); };
 const sc=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')); try{ new vm.Script(sc); ok('script do jogo compila',true); }catch(e){ ok('script do jogo compila',false,e.message); }
 let rects=0, lite=false; const g={save(){},restore(){},setTransform(){},fillRect(){ rects++; },set fillStyle(v){}};
-const C={Math,T:16,R:()=>{ rects++; },ctx:g,DPR:1,VW:800,VH:600,tilePx:()=>36,lerp:(a,b,t)=>a+(b-a)*t,dgLightR:()=>2.8,liteOn:()=>lite}; vm.createContext(C);
+let sd=7; const M2=Object.create(Math); M2.random=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+const C={Math:M2,T:16,R:()=>{ rects++; },ctx:g,DPR:1,VW:800,VH:600,tilePx:()=>36,lerp:(a,b,t)=>a+(b-a)*t,dgLightR:()=>2.8,liteOn:()=>lite}; vm.createContext(C);
 vm.runInContext([fn('hash2'),fn('cave335'),line('var LV339='),fn('deco339'),fn('draw339'),fn('lit339'),fn('live339'),'this.deco=deco339;this.draw=draw339;this.lit=lit339;this.live=live339;this.LV=LV339;'].join('\n'),C);
 ok('pedrinhas no chão de qualquer caverna; musgo e rachaduras só nas de pedra',C.deco('gelo',.05,true,false)==='pedras'&&C.deco('pedra',.1,false,true)==='musgo'&&C.deco('gelo',.1,false,true)===null&&C.deco('pedra',.5,true,false)===null);
 ok('luz dos enfeites: forte perto de você, nada longe',C.lit({px:5,py:5},5,5,2.8)===1&&C.lit({px:5,py:5},12,5,2.8)===0);
@@ -16,7 +17,8 @@ const w=16,h=10,T0=new Uint8Array(w*h); for(let y=3;y<9;y++) for(let x=1;x<15;x+
 const D={ci:{n:'Gruta',t:1},w,h,t:T0,seen:new Uint8Array(w*h).fill(1),px:7,py:5,fx:7,fy:5,moveP:1,floor:1,th337:'pedra',obj:new Map()};
 C.DG=D; C.me=()=>({}); C.live(1); rects=0; for(let k=0;k<30;k++){ if(k===10){ D.px=8; } C.live(1+k*.05); }
 ok('poeira, gotas e passos são desenhados',rects>30,rects);
-ok('gotas pingam das paredes e somem (no máximo 14 de cada vez)',C.LV.drops.length>=1&&C.LV.drops.length<=14,C.LV.drops.length);
+let maxD=0, seenD=0; for(let k=0;k<60;k++){ C.live(3+k*.05); maxD=Math.max(maxD,C.LV.drops.length); seenD+=C.LV.drops.length; }
+ok('gotas pingam das paredes e somem (no máximo 14 de cada vez)',seenD>0&&maxD<=14,[seenD,maxD]);
 ok('andar deixa poeirinha nos pés',C.LV.puffs.length>0||rects>0);
 C.LV.nextBat=0; C.LV.bat=null; C.live(3); ok('morcego aparece de vez em quando',!!C.LV.bat);
 lite=true; rects=0; C.live(4); ok('modo leve desliga tudo',rects===0);

@@ -4502,7 +4502,7 @@ function dgRender(time){ const D=DG, p=me(); if(!D||!p) return; const tp=Math.ro
   // textos
   ctx.font=`700 ${Math.max(11,tp*.32)|0}px "Nunito Sans", system-ui, sans-serif`; ctx.textAlign='center';
   drawParts63(ctx,tp,ox,oy); drawFloats63(ctx,tp,ox,oy);
-  const nm=`${D.ci.n} ${'★'.repeat(D.ci.t)} · andar ${D.floor}/${D.ci.floors}`; ctx.font=`800 ${Math.max(13,tp*.36)|0}px "Nunito Sans", system-ui, sans-serif`; const tw=ctx.measureText(nm).width+20, ty=VH-((window.innerWidth<700)?190:120);
+  const nm=`${D.ci.n} ${'★'.repeat(D.ci.t)} · andar ${D.floor}/${D.ci.floors}${typeof name340==='function'?name340(D):''}`; ctx.font=`800 ${Math.max(13,tp*.36)|0}px "Nunito Sans", system-ui, sans-serif`; const tw=ctx.measureText(nm).width+20, ty=VH-((window.innerWidth<700)?190:120);
   ctx.fillStyle='rgba(16,26,22,.85)'; ctx.fillRect(VW/2-tw/2,ty-18,tw,26); ctx.fillStyle='#f0b54a'; ctx.fillText(nm,VW/2,ty);
   if(!bonus(p,'light')){ ctx.font=`700 ${Math.max(11,tp*.28)|0}px "Nunito Sans", system-ui, sans-serif`; ctx.fillStyle='rgba(240,230,200,.8)'; ctx.fillText('Uma tocha ilumina bem mais longe: madeira + resina, na fogueira.',VW/2,ty+22); } }
 
@@ -16079,6 +16079,36 @@ function live339(time){ const D=DG, p=me(); if(!D||!p||!cave335(D)) return; try{
   const e0=dgFloor; dgFloor=function(n){ LV339.drops=[]; LV339.puffs=[]; LV339.bat=null; LV339.lx=null; return e0.apply(this,arguments); };
   window.__vila.u339={deco339,lit339,LV339};
 }catch(e){ try{ console.warn('Parte 339',e); }catch(_){} } })();
+// ===== Parte 340: andar com surpresa — do 2º andar em diante (menos no do chefe), quase metade dos andares sorteia algo: andar escuro com baús a mais, cristais acesos (andar todo visível), andar alagado com fonte, desabamento com atalho, ninho de bichos com baú, ou veio rico de minério =====
+// O sorteio usa caverna, dia e andar: quem desce junto pega a mesma surpresa.
+const EV340={escuro:['Andar escuro','Andar escuro: a luz alcança menos, mas há 2 baús a mais por aqui.'],cristais:['Cristais acesos','Cristais acesos: dá para ver o andar inteiro.'],
+  alagado:['Andar alagado','Andar alagado: os passos ficam mais lentos, mas há uma fonte de cura.'],atalho:['Desabamento','Um desabamento abriu um atalho: há outra descida perto da entrada.'],
+  ninho:['Ninho','Ninho: mais bichos neste andar, e um baú a mais.'],veio:['Veio rico','Veio rico: as paredes deste andar estão cheias de minério.']};
+// pura: surpresa do andar (ou null)
+function ev340(ci,floor,day,seed){ if(!ci||ci.xp||floor<2||floor>=ci.floors) return null; const h=hash2((ci.x|0)*7+floor,(ci.y|0)*13+(day|0),((seed|0)+340)|0); if(h>=.45) return null;
+  const ks=Object.keys(EV340); return ks[Math.floor(hash2(floor,ci.x|0,((seed|0)+(day|0)*3+341)|0)*ks.length)%ks.length]; }
+function name340(D){ return D&&D.ev340&&EV340[D.ev340]?' · '+EV340[D.ev340][0]:''; }
+// pura: casas livres de chão, longe da entrada, em ordem sorteada
+function free340(F,minD,maxD,key){ const w=F.w|0, out=[]; for(let i=0;i<F.t.length;i++){ if(!F.t[i]||F.obj.has(i)) continue; const x=i%w, y=(i/w)|0, d=Math.abs(x-F.sx)+Math.abs(y-F.sy); if(d<minD||d>maxD) continue; if((F.mon||[]).some(m=>m.x===x&&m.y===y)) continue; if(F.dec338&&F.dec338.has(i)) continue; out.push([hash2(x,y,key|0),i]); }
+  return out.sort((a,b)=>a[0]-b[0]).map(q=>q[1]); }
+// aplica a surpresa no andar recém-gerado
+function apply340(F,ev,key,t){ const w=F.w|0; if(!ev) return F; F.ev340=ev;
+  if(ev==='escuro'){ F.mem340=.8; free340(F,6,999,key).slice(0,2).forEach(i=>F.obj.set(i,{k:'chest'})); }
+  else if(ev==='cristais'){ F.mem340=.3; }
+  else if(ev==='alagado'){ F.ag340=true; if(![...F.obj.values()].some(o=>o.k==='fonte')){ const i=free340(F,5,999,key)[0]; if(i!=null) F.obj.set(i,{k:'fonte'}); } }
+  else if(ev==='atalho'){ const i=free340(F,3,7,key)[0]; if(i!=null) F.obj.set(i,{k:'down'}); else F.ev340=null; }
+  else if(ev==='ninho'){ const base=(F.mon||[]).filter(m=>!m.boss&&!m.mini); const sp=free340(F,6,999,key); if(base.length) for(let k=0;k<3&&k<sp.length;k++){ const m=base[k%base.length], i=sp[k]; F.mon.push(Object.assign({},m,{id:500+k,x:i%w,y:(i/w)|0,fx:i%w,fy:(i/w)|0,moveP:1,hp:m.max,angry:0,cd:1+k*.4,bite:0})); } if(sp[3]!=null) F.obj.set(sp[3],{k:'chest'}); }
+  else if(ev==='veio'){ const L=DG_ORES[Math.max(1,Math.min(4,t|0))]||DG_ORES[1]; for(let i=0;i<F.t.length;i++){ if(F.t[i]||F.obj.has(i)) continue; const x=i%w, y=(i/w)|0; if(x<1||y<1||x>=w-1||y>=F.h-1) continue; if(!DIRS.some(([dx,dy])=>F.t[(y+dy)*w+x+dx])) continue; const h=hash2(x,y,(key|0)+9); if(h<.25) F.obj.set(i,{k:'ore',o:L[Math.floor(hash2(y,x,(key|0)+10)*L.length)%L.length]}); } }
+  return F; }
+function draw340(c,D,i,x,y,X,Y,fl,o,time){ if(!fl||!D.ag340||o) return; const h=hash2(x,y,((D.floor|0)*19+340)|0); if(h>=.32) return; const u=(hash2(y,x,341)*6)|0, v=(hash2(x+3,y,342)*6)|0, pw=5+((h*30)|0)%6, ph=3+((h*70)|0)%3, col='rgba(40,80,110,.7)'; R(c,X+u,Y+v+1,pw,ph,col); R(c,X+u+1,Y+v,pw-2,1,col); R(c,X+u+1,Y+v+ph+1,pw-2,1,col); if(pw>6) R(c,X+u+2,Y+v+2,pw-4,ph,col); R(c,X+u+1+((((time*3)|0)+x)%Math.max(1,pw-2)),Y+v+2,2,1,'rgba(140,200,235,.8)'); }
+(function(){ try{
+  DEC337.push(draw340);
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F){ F.ev340=null; F.mem340=null; F.ag340=false; if(ci&&!ci.xp) apply340(F,ev340(ci,floor,S.day,S.seed||1),key336(ci,floor)+340,ci.t); } }catch(e){} return F; };
+  const l0=dgLightR; dgLightR=function(p){ const r=l0(p); return DG&&cave335(DG)&&DG.ev340==='escuro'?Math.max(1.6,r-.8):r; };
+  const f0=dgFloor; dgFloor=function(n){ const r=f0.apply(this,arguments); try{ const D=DG; if(D&&D.ev340){ if(D.ev340==='cristais'&&D.seen) D.seen.fill(1); const m=EV340[D.ev340][1]; setTimeout(()=>{ try{ if(DG===D) toast(m); }catch(e){} },900); } }catch(e){} return r; };
+  const u0=dgUpdate; dgUpdate=function(p,dt){ const D=DG, a=D&&D.px, b=D&&D.py; const r=u0.apply(this,arguments); try{ if(D&&DG===D&&D.ev340==='alagado'&&D.moveP===0&&(D.px!==a||D.py!==b)) D.spd*=1.25; }catch(e){} return r; };
+  window.__vila.u340={ev340,apply340,free340,EV340,name340};
+}catch(e){ try{ console.warn('Parte 340',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
