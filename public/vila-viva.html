@@ -16346,6 +16346,20 @@ function gift346(p,day,rnd){ if(!p||!p.pet||!GIFT346[p.pet.k]) return null; p.g3
   setInterval(()=>{ try{ if(!S||lobby) return; const p=me(); if(!p||!p.pet) return; const g=gift346(p,S.day|0); if(g){ const L=Object.keys(g).map(k=>`${g[k]} ${(LABEL[k]||k).toLowerCase()}`).join(', '); toast(`${p.pet.n} trouxe ${L}.`); hudCache=''; } }catch(e){} },4000);
   window.__vila=window.__vila||{}; window.__vila.u346={dif346,rmul346,stars346,gift346,new346,mat346,rule346,tick346,SP346,RD346};
 }catch(e){ try{ console.warn('Parte 346',e); }catch(_){} } })();
+// ===== Parte 347: caranguejo-gigante — nas praias da vila e nas ilhas tropicais e de recifes; solta carapaça (vira colete) e carne de caranguejo (vira cozido) · comum · ★ =====
+(function(){ try{
+  mat346('carapaca','Carapaça de caranguejo','concha','#c8482a','#6a2010',9,.6);
+  mat346('carne_carang','Carne de caranguejo','carne','#f0a080','#a84a30',6,.4);
+  mat346('cozido_carang','Cozido de caranguejo','pote','#e8804a','#8a3a1a',16,.5);
+  new346('caranguejo',{m:{n:'Caranguejo-gigante',g:'o',hp:4,dmg:1,aggro:3,terr:7,spd:.42,run:.3,bite:1.4,xp:7,loot:{carne_carang:2,carapaca:1},sc:.8,max:0},spr:{"p":{"o":"#3a1008","R":"#c8482a","L":"#e8704a","W":"#f4ecd8","e":"#141010","D":"#8a2a18"},"f":[["................","................","................","................","..oo........oo..",".oRRo......oRRo.",".oRLo.oWoW.oLRo.","..oRo.oeoe.oRo..","...oRoooooooRo..","....oRRLLLRRRo..","...oRRRRRRRRRRo.","...oRRRRRRRRRRo.","...ooDooooooDoo.","..oD.oD....Do.Do",".oD..oD....D..oD","................"],["................","................","................","..oo........oo..",".oRRo......oRRo.",".oRLo.oWoW.oLRo.","..oRo.oeoe.oRo..","...oRoooooooRo..","....oRRLLLRRRo..","...oRRRRRRRRRRo.","...oRRRRRRRRRRo.","................","...ooDooooooDoo.","..oD.oD....Do.Do",".oD..oD....D..oD","................"],["................","................","................","................","..oo........oo..",".oRRo......oRRo.",".oRLo.oWoW.oLRo.","..oRo.oeoe.oRo..","...oRoooooooRo..","....oRRLLLRRRo..","...oRRRRRRRRRRo.","...oRRRRRRRRRRo.","...ooDooooooDoo.","..oD.oD....Do.Do",".oD..oD....D..oD","................"]]},rar:0,dif:1,
+    onde:'praias, na beira do mar (e nas ilhas tropicais e de recifes)',spot:(x,y,i,d)=>d>10&&S.ground[i]===G.SAND&&nbAny203(x,y,isWater203)});
+  rule346('caranguejo',{day:3,want:4,chance:.9});
+  ['tropical','recife'].forEach(b=>{ const B=BIO176[b]; if(B&&!B.mon.includes('caranguejo')) B.mon.push('caranguejo'); });
+  rc346('cozido_carang','forno_pao','padaria','padeiro','Cozinhar cozido de caranguejo',{carne_carang:2,agua:1,ervas:1},{cozido_carang:2},30);
+  NUT62.cozido_carang=[22,6,10];
+  Object.assign(ITEMS,{colete_carapaca:{n:'Colete de carapaça',slot:'roupa',b:{def:4},cost:{carapaca:4,couro_curtido:1,linha:1},at:'alfaiataria',lvl:2,col:'#c8482a'}});
+  window.__vila.u347=1;
+}catch(e){ try{ console.warn('Parte 347',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
