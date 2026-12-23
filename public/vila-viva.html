@@ -16306,6 +16306,46 @@ function tab344(k){ TAB344=k==='ilhas'||k==='regioes'?k:'vila'; const W2=$('mapw
     if(wild345(day,far,gHab.monte(p.x,p.y))&&!(p.mount&&p.mount.k==='lhama')) L.push('lhama','lhama'); }catch(e){} return L; };
   window.__vila=window.__vila||{}; window.__vila.u345={LH345,wild345};
 }catch(e){ try{ console.warn('Parte 345',e); }catch(_){} } })();
+// ===== Parte 346: raridade e dificuldade das criaturas — o bestiário mostra estrelas de dificuldade (★ a ★★★★★) ao lado do perigo e, nas criaturas novas, a raridade (comum, incomum, rara, épica, única) =====
+// Também é a base das criaturas novas das Partes 347 em diante: material com ícone, criatura com desenho, onde nasce, quantas aparecem pela raridade, receita e presente diário de bicho de estimação.
+var RD346={}, SP346={}, GIFT346={};
+// pura: estrelas de dificuldade pela vida e pelo dano (quem tem dif definido usa o seu)
+function dif346(m){ if(!m) return 1; if(m.dif) return m.dif; if(m.neutral||!m.dmg) return 1; const r=(m.hp||1)*(m.dmg||0); return r<8?1:r<20?2:r<50?3:r<120?4:5; }
+// pura: chance de nascer conforme a raridade
+const RMUL346=[1,.6,.3,.12,.04];
+function rmul346(r){ return RMUL346[Math.max(0,Math.min(4,r|0))]; }
+function stars346(n){ n=Math.max(1,Math.min(5,n|0)); return '★'.repeat(n)+'☆'.repeat(5-n); }
+// ícones 8×8 no estilo dos itens (mesmos desenhos da mochila)
+const IP346={pele:'.aa..aa.,aaaaaaaa,aabaabaa,aaaaaaaa,.aaaaaa.,aaaaaaaa,.aa..aa.,........',pena:'......aa,.....aaa,....aaab,...aaab.,..aaab..,.abbb...,b.......,b.......',concha:'...bb...,..bbbb..,.bacacab,bacacacb,bacacacb,.bbbbbb.,...bb...,........',
+  pote:'........,..bbbb..,..bbbb..,.aaaaaa.,.acaaaa.,.aaaaaa.,..aaaa..,........',garra:'a.......,aa......,.aa.....,..aa....,...aa...,....aa..,.....ab.,......b.',chifre:'.....aa.,....aab.,...aab..,..aab...,.aab....,.ab.....,........,........',
+  ovo:'........,...aa...,..aaaa..,.aaacaa.,.aaaaaa.,.aaaaaa.,..aaaa..,........',joia:'...cc...,..c..c..,.c....c.,.c....c.,..c..c..,...aa...,..aaaa..,...aa...',perola:'........,..aaaa..,.aaaacb.,.aacaab.,.aaaaab.,..bbbb..,........,........',
+  folhas:'........,..a.a...,.aaaaa..,..aaa.a.,.aaaaaa.,...a.a..,..b.....,........',saco:'........,..bbbb..,...bb...,.aaaaaa.,.aaaaaa.,.aacaaa.,.aaaaaa.,........',rolo:'........,.bbbbbb.,baaaaaab,baaccaab,baaaaaab,.bbbbbb.,........,........',
+  caixa:'........,bbbbbbbb,baaaaaab,bacccaab,baaaaaab,bbbbbbbb,baaaaaab,bbbbbbbb',garrafa:'...bb...,...aa...,...aa...,..aaaa..,..acaa..,..aaaa..,..aaaa..,........',escama:'........,.aaaaaa.,aabaabaa,.aaaaaa.,aabaabaa,.aaaaaa.,........,........',
+  carne:'........,..bbbb..,.baaaab.,baaccaab,baaaaaab,.baaaab.,..bbbb..,........',flecha:'......aa,.....aaa,....ab.a,...ab...,..ab....,.cb.....,cc......,........'};
+function icon346(k,ic,c,b){ try{ const pat=(IP346[ic]||IP346.saco).split(','), pal={a:c,b:b||'#e8dcc0',c:'#ffffff'};
+  const cv=document.createElement('canvas'); cv.width=8; cv.height=8; const x=cv.getContext('2d'); pat.forEach((row,y)=>[...row].forEach((ch,xx)=>{ if(ch!=='.'){ x.fillStyle=pal[ch]||c; x.fillRect(xx,y,1,1); } })); ICONS[k]=cv.toDataURL(); }catch(e){} }
+// material novo: nome, ícone, cor, borda, valor (e peso)
+function mat346(k,n,ic,c,b,v,w){ if(!PROD[k]) PROD[k]={n,ic,c,...(b?{b}:{}),v}; LABEL[k]=PROD[k].n; if(WEIGHT[k]==null) WEIGHT[k]=w!=null?w:.4; if(VALUE[k]==null) VALUE[k]=PROD[k].v/3; if(!RES.includes(k)) RES.push(k); icon346(k,ic,c,b); }
+// receita de oficina (não repete)
+function rc346(id,st,bld,sk,n,inp,out,max,lvl){ if(RECIPES.some(r=>r.id===id)) return; RECIPES.push({id,st,bld,sk,n,in:inp,out,max:max||30,...(lvl?{lvl}:{})}); }
+// criatura nova: o = {m (como MON, vida antes do ajuste), spr (desenho), onde, spot, rar, dif, fly, night, boss}
+function new346(k,o){ const m=Object.assign({},o.m); m.hp=Math.round(m.hp*MON_HPX); m.rar=o.rar; m.dif=o.dif; MON[k]=m; if(!MONK.includes(k)) MONK.push(k);
+  if(o.spr){ SPR202[k]=o.spr; MONX[k]=o.draw||draw202; } else if(o.draw) MONX[k]=o.draw; if(o.fly) FLY202[k]=1; if(o.night) NIGHT62.add(k);
+  if(o.onde) H225[k]=o.onde; if(o.spot) SPOT203[k]=o.spot; if(o.boss) BOSS[k]=o.boss; RD346[k]=[o.rar|0,o.dif|0]; return m; }
+// regra de aparecer: {day, want, night (só à noite), season [..], ok (lugar/hora), chance, pack, msg}
+function rule346(k,r){ SP346[k]=r; }
+function want346(r){ return Math.max(1,Math.round((r.want||2)*Math.min(1,.4+(S.day|0)/16))); }
+function tick346(night){ for(const k in SP346){ const r=SP346[k], M=MON[k]; if(!M||!!r.night!==night) continue; if((S.day|0)<(r.day||2)) continue; if(r.season&&!r.season.includes(S.season)) continue; if(r.ok&&!r.ok()) continue;
+    const ch=(r.chance!=null?r.chance:.8)*rmul346(M.rar); for(let n=0;n<3&&monCount(k)<want346(r);n++){ if(Math.random()>=ch) break; const a=spawnMon(k); if(!a) break; if(r.pack) try{ pack203(a); }catch(e){} if(r.msg) try{ addLog(r.msg(a)); }catch(e){} } } }
+// bicho de estimação que traz um presente por dia (só no aparelho de quem tem o bicho)
+function gift346(p,day,rnd){ if(!p||!p.pet||!GIFT346[p.pet.k]) return null; p.g346=p.g346||{}; if(p.g346.d===day) return null; p.g346.d=day; const g=GIFT346[p.pet.k](rnd||Math.random); if(!g) return null; for(const k in g) p.bag[k]=(p.bag[k]||0)+g[k]; return g; }
+(function(){ try{
+  const r0=risk225; risk225=function(m){ const r=r0.apply(this,arguments); try{ const st=stars346(dif346(m)); return [r[0]+' '+st+(m&&m.rar!=null?' · '+RARN[m.rar]:''),r[1]]; }catch(e){ return r; } };
+  const d0=monDaily; monDaily=function(){ d0.apply(this,arguments); try{ if(role!=='guest') tick346(false); }catch(e){} };
+  const n0=monNight; monNight=function(){ n0.apply(this,arguments); try{ if(role!=='guest') tick346(true); }catch(e){} };
+  setInterval(()=>{ try{ if(!S||lobby) return; const p=me(); if(!p||!p.pet) return; const g=gift346(p,S.day|0); if(g){ const L=Object.keys(g).map(k=>`${g[k]} ${(LABEL[k]||k).toLowerCase()}`).join(', '); toast(`${p.pet.n} trouxe ${L}.`); hudCache=''; } }catch(e){} },4000);
+  window.__vila=window.__vila||{}; window.__vila.u346={dif346,rmul346,stars346,gift346,new346,mat346,rule346,tick346,SP346,RD346};
+}catch(e){ try{ console.warn('Parte 346',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
