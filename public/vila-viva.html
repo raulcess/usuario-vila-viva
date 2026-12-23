@@ -16555,6 +16555,15 @@ function save360(t,stock,meBag){ if(stock&&stock.pena_fenix>0){ stock.pena_fenix
   const nd0=npcDie; npcDie=function(t,what){ try{ if(S.ents.includes(t)){ const p=me(); const w=save360(t,S.stock,p&&t.id===p.id?p.bag:null); if(w){ t.falls=[]; delete t.hp; addLog(`Uma pena de fênix (${w}) brilhou e salvou ${t.name} da morte.`); try{ toast(`A pena de fênix salvou ${t.name}!`); floatText('🔥 salvo pela fênix',t.x,t.y-1,{col:'255,180,90',big:1}); }catch(e){} return false; } } }catch(e){} return nd0.apply(this,arguments); };
   window.__vila.u360={save360};
 }catch(e){ try{ console.warn('Parte 360',e); }catch(_){} } })();
+// ===== Parte 361: lesma de cristal — nas cavernas Fundas, Escuras e do Cristal; lenta e mansa; solta muco brilhante (vira cola e a Lanterna de lesma) · comum · ★ =====
+(function(){ try{
+  mat346('muco','Muco brilhante','pote','#8ae8e0','#3a8a8a',4,.3);
+  new346('lesma',{m:{n:'Lesma de cristal',g:'a',hp:4,dmg:.6,aggro:2,terr:6,spd:.9,run:.7,bite:1.6,xp:5,loot:{muco:2},sc:.8,max:0},spr:{"p":{"o":"#1a3a3a","C":"#8ae8e0","L":"#c8fff8","B":"#3a8a8a","P":"#e0a0ff","e":"#141010"},"f":[["................","................","................","................","................","................","................",".....oooo.......","....oCLPCo..o.o.","...oCPLCPCo.o.o.","...oCLPCLCo.oeoe","..ooooooooooCCCo",".oBBBBBBBBBBBBo.","oBBBBBBBBBBBBo..",".oooooooooooo...","................"],["................","................","................","................","................","................",".....oooo.......","....oCLPCo..o.o.","...oCPLCPCo.o.o.","...oCLPCLCo.oeoe","..ooooooooooCCCo",".oBBBBBBBBBBBBo.","oBBBBBBBBBBBBo..",".oooooooooooo...","................","................"],["................","................","................","................","................","................","................",".....oooo.......","....oCLPCo..o.o.","...oCPLCPCo.o.o.","...oCLPCLCo.oeoe","..ooooooooooCCCo",".oBBBBBBBBBBBBo.","oBBBBBBBBBBBBo..",".oooooooooooo...","................"]]},rar:0,dif:1,onde:'cavernas Fundas, Escuras e do Cristal'});
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F&&(F.th337==='agua'||F.th337==='musgo'||F.th337==='cristal')){ const R=rng32(((S.seed||1)*61+(floor|0)*317+(S.day|0)*5)|0); swap351(F.mon,true,R,'lesma',1+.4*((ci&&ci.t||1)-1)); } }catch(e){} return F; };
+  rc346('cola_muco','tanque','curtume','curtidor','Ferver cola de muco',{muco:2},{cola:2},30);
+  Object.assign(ITEMS,{lanterna_lesma:{n:'Lanterna de lesma',slot:'amuleto',b:{light:2,sight:1},cost:{muco:4,vidro:1},at:'ferraria'}});
+  window.__vila.u361=1;
+}catch(e){ try{ console.warn('Parte 361',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
