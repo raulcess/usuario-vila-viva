@@ -16232,6 +16232,53 @@ function vsMount343(){ let w=document.getElementById('vs343'); const on=sheetOpe
   setInterval(()=>{ try{ vsMount343(); }catch(e){} },500);
   window.__vila.u343={vsearch343,grp343,VTAB343,vsPick343,vsMount343};
 }catch(e){ try{ console.warn('Parte 343',e); }catch(_){} } })();
+// ===== Parte 344: abas Vila · Ilhas · Regiões no mapa — o mapa da vila ganha duas abas: Ilhas (o que já foi achado no arquipélago e onde há posto) e Regiões (vencidas, abertas e fechadas, com chefe e posto) =====
+// Antes as ilhas só apareciam na carta do cais e as regiões só na Guilda → Viagens. As viagens continuam saindo da Guilda e do cais; as abas mostram onde estão.
+var TAB344='vila';
+// pura: linhas da aba Regiões
+function rg344(RG,G,mine,bossN){ G=G||{b:{},po:{}}; mine=mine||{}; return Object.keys(RG||{}).map(id=>{ const Q=RG[id], need=Q.need&&RG[Q.need], open=!Q.need||!!G.b[Q.need], P=G.po&&G.po[id];
+  const st=G.b[id]?'vencida':open?'aberta':'fechada';
+  const sub=st==='vencida'?(P?`Chefe vencido · posto nível ${P.lv}`:'Chefe vencido · dá para montar um posto'):st==='aberta'?`Aberta · chefe: ${bossN(Q.boss)}`:`Fechada · vençam antes o ${need?need.n:'lugar anterior'}`;
+  return {id,n:Q.n,ic:Q.ic,t:Q.t|0,lv:Q.lv|0,st,sub,hoje:!!mine[id]}; }); }
+// pura: linhas da aba Ilhas
+function isl344(L,A,BIO){ A=A||{f:{},po:{}}; return (L||[]).map(I=>{ const f=!!(A.f&&A.f[I.id]), po=!!(A.po&&A.po[I.id]), B=BIO&&BIO[I.bio];
+  const parts=[]; if(f){ if(B&&B.n) parts.push('ilha '+B.n); parts.push(po?'com posto da vila':'já explorada'); } else parts.push('ainda não explorada'); const dist=['','perto','longe','bem longe'][I.d|0]; if(dist) parts.push(dist);
+  return {id:I.id,n:f?I.n:'Ilha desconhecida',ic:f&&B?B.ic:'?',f,po,d:I.d|0,sub:parts.join(' · ')}; }); }
+function bossN344(k){ try{ return BOSS[k].n; }catch(e){ return 'chefe'; } }
+function find344(type){ try{ return blds().filter(b=>b.type===type&&b.done).sort((a,b)=>a.id-b.id)[0]||null; }catch(e){ return null; } }
+function show344(b){ if(!b) return; tab344('vila'); try{ go293({x:b.x,y:b.y,w:b.w||1,h:b.h||1}); }catch(e){} }
+function body344(){ const p=me(); if(!p) return '';
+  if(TAB344==='regioes'){ let G={b:{},po:{}}; try{ G=rgS279(); }catch(e){} const mine={}; try{ for(const id in RG279) mine[id]=((CAD.r279||{})[id]||{}).d===S.day; }catch(e){}
+    const R=rg344(RG279,G,mine,bossN344), gu=find344('guilda'), col={vencida:'#7fe07a',aberta:'#ffd45a',fechada:'#8d939c'};
+    return `<p class="h344">Mudam todo dia. Vencer o chefe abre a próxima região.</p>${R.map(r=>`<div class="r344 ${r.st}"><i style="background:${col[r.st]}"></i><div><b>${r.ic} ${esc(r.n)}</b><small>${'★'.repeat(r.t)} · nível ${r.lv} · ${esc(r.sub)}${r.hoje?' · você venceu hoje':''}</small></div></div>`).join('')}`+
+      (gu?`<button type="button" class="b344" data-s344="guilda">Mostrar a Guilda no mapa (é de lá que se viaja)</button>`:`<p class="h344">Para viajar até as regiões, a vila precisa da Guilda dos Exploradores.</p>`); }
+  if(TAB344==='ilhas'){ let A=null; try{ A=arq176(); }catch(e){} const cais=find344('cais');
+    if(!A) return `<p class="h344">${cais?'Faça o primeiro barco no cais para começar a navegar.':'Construa um cais na beira da água para navegar até as ilhas.'}</p>`+(cais?`<button type="button" class="b344" data-s344="cais">Mostrar o cais no mapa</button>`:'');
+    let L=[]; try{ L=isles176(); }catch(e){} const R=isl344(L,A,BIO176), n=R.filter(r=>r.f).length;
+    return `<p class="h344">${n} de ${R.length} ilhas achadas.</p>${R.map(r=>`<div class="r344 ${r.f?'aberta':'fechada'}"><i style="background:${r.po?'#d8403a':r.f?'#d8c890':'#8d939c'}"></i><div><b>${r.ic} ${esc(r.n)}${r.po?' 🚩':''}</b><small>${esc(r.sub)}</small></div></div>`).join('')}`+
+      (cais?`<button type="button" class="b344" data-s344="cais">Mostrar o cais no mapa (é de lá que se navega)</button>`:''); }
+  return ''; }
+function tab344(k){ TAB344=k==='ilhas'||k==='regioes'?k:'vila'; const W2=$('mapwrap'), bar=document.getElementById('mt344'), pn=document.getElementById('mp344'); if(!W2||!bar||!pn) return;
+  bar.querySelectorAll('[data-t344]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t344===TAB344));
+  const on=TAB344!=='vila'; W2.classList.toggle('t344',on); pn.hidden=!on; if(on) pn.innerHTML=body344();
+  const T=$('mapTitle123'); if(T&&!(typeof MAP332!=='undefined'&&MAP332)) T.textContent=TAB344==='ilhas'?'Ilhas':TAB344==='regioes'?'Regiões':(S&&S.name)||'Mapa'; }
+(function(){ try{
+  const st=document.createElement('style'); st.id='css344'; st.textContent='#mt344{display:flex;gap:6px;margin:4px 0 6px;justify-content:center}#mt344 button{min-height:30px;padding:0 14px;border-radius:999px;border:1px solid #6a4a2a;background:#20160d;color:#f3e6c8;font:800 13px system-ui,sans-serif;cursor:pointer}#mt344 button[aria-pressed="true"]{background:#a8782a;color:#1a120b;border-color:#f0c040}'+
+    '.mapwrap.t344 .mapbox>*:not(.maphead123):not(#mt344):not(#mp344){display:none!important}.mapwrap.dg332 #mt344,.mapwrap.dg332 #mp344{display:none!important}'+
+    '#mp344{width:min(88vw,62vh,560px);max-height:min(62vh,560px);overflow:auto;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}#mp344[hidden]{display:none}#mp344 .h344{margin:2px 2px 4px;color:#ecdcb4;font:600 13px system-ui,sans-serif}'+
+    '#mp344 .r344{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#f3e6c8;border:2px solid #a8782a;color:#2c1d10}#mp344 .r344.fechada{opacity:.72}#mp344 .r344 i{flex:0 0 14px;height:14px;border-radius:50%;border:1px solid #2c1d10}#mp344 .r344 b{display:block;font:800 14px system-ui,sans-serif}#mp344 .r344 small{display:block;color:#5a4026;font-size:12px}'+
+    '#mp344 .b344{margin-top:4px;min-height:36px;border-radius:8px;border:1px solid #f0c040;background:#a8782a;color:#1a120b;font:800 13px system-ui,sans-serif;cursor:pointer;padding:0 12px}';
+  document.head.appendChild(st);
+  const hd=document.querySelector('#mapwrap .maphead123'); if(!hd) return;
+  const bar=document.createElement('div'); bar.id='mt344'; bar.setAttribute('role','tablist'); bar.setAttribute('aria-label','O que ver no mapa');
+  bar.innerHTML=[['vila','Vila'],['ilhas','Ilhas'],['regioes','Regiões']].map(([k,l])=>`<button type="button" role="tab" data-t344="${k}" aria-pressed="${k==='vila'}">${l}</button>`).join('');
+  const pn=document.createElement('div'); pn.id='mp344'; pn.hidden=true; hd.after(bar); bar.after(pn);
+  bar.addEventListener('click',ev=>{ ev.stopPropagation(); const b=ev.target.closest('[data-t344]'); if(b) tab344(b.dataset.t344); });
+  pn.addEventListener('click',ev=>{ ev.stopPropagation(); const b=ev.target.closest('[data-s344]'); if(b) show344(find344(b.dataset.s344)); });
+  // cada vez que o mapa abre, começa na aba Vila
+  const o0=openMap; openMap=function(){ const was=$('mapwrap').hidden; const r=o0.apply(this,arguments); try{ if(was&&TAB344!=='vila') tab344('vila'); }catch(e){} return r; };
+  window.__vila.u344={rg344,isl344,tab344,body344,get TAB(){ return TAB344; }};
+}catch(e){ try{ console.warn('Parte 344',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
