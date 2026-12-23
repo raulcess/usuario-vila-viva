@@ -16426,6 +16426,28 @@ function swap351(mon,on,R,kind,mul){ if(!on||!mon) return 0; let n=0; for(const 
   Object.assign(ITEMS,{amuleto_joia:{n:'Amuleto de besouro-joia',slot:'amuleto',b:{luck:3,light:1},cost:{casca_joia:3,barra_ouro:1},at:'ferraria',lvl:2}});
   window.__vila.u351={swap351};
 }catch(e){ try{ console.warn('Parte 351',e); }catch(_){} } })();
+// ===== Parte 352: urso-polar e foca — no inverno; o urso-polar vive perto da neve e das montanhas (e nas cavernas Geladas) e solta pele polar (vira casaco); a foca não briga, fica nas praias e solta gordura (vira óleo); juntos fazem a caixa de gelo, que faz a comida do armazém estragar menos · urso incomum ★★★ · foca comum ★ =====
+// pura: quanto a comida estraga com N caixas de gelo no armazém (cada uma tira 15%, até 4)
+function ice352(n){ return 1-.15*Math.max(0,Math.min(4,n|0)); }
+(function(){ try{
+  mat346('pele_polar','Pele de urso-polar','pele','#f4f6f8','#9aa8b4',20,.8);
+  mat346('gordura_foca','Gordura de foca','pote','#f0ecd8','#8a96a4',5,.4);
+  mat346('caixa_gelo','Caixa de gelo','caixa','#cfe8f8','#4a6a8a',40,3);
+  new346('urso_polar',{m:{n:'Urso-polar',g:'o',hp:12,dmg:2,aggro:4,terr:12,spd:.48,run:.32,bite:1.7,xp:24,winter:true,loot:{carne:4,pele_polar:1,gordura:2},sc:1.08,max:0},spr:{"p":{"o":"#5a6a78","W":"#f4f6f8","G":"#dfe4e8","K":"#1a1a20","e":"#141010","P":"#e8a0a0"},"f":[["................","................","................","..........oo.oo.",".........oGoWGo.","...oooooooWWWWWo","..oWWWWWWWWWeWWo",".oWWWWWWWWWWWWKK",".oWWWWWWWWWWWWWo",".oWWWWWWWWWWWWo.",".oGWWWWWWWWWWGo.",".oGGGGGGGGGGGo..","..oGGo.oGo.oGGo.","..oGGo.oGo.oGGo.","..oooo.ooo.oooo.","................"],["................","................","..........oo.oo.",".........oGoWGo.","...oooooooWWWWWo","..oWWWWWWWWWeWWo",".oWWWWWWWWWWWWKK",".oWWWWWWWWWWWWWo",".oWWWWWWWWWWWWo.",".oGWWWWWWWWWWGo.",".oGGGGGGGGGGGo..","................","..oGGo.oGo.oGGo.","..oGGo.oGo.oGGo.","..oooo.ooo.oooo.","................"],["................","................","................","..........oo.oo.",".........oGoWGo.","...oooooooWWWWWo","..oWWWWWWWWWeWWo",".oWWWWWWWWWWWWKK",".oWWWWWWWWWWWWWo",".oWWWWWWWWWWWWo.",".oGWWWWWWWWWWGo.",".oGGGGGGGGGGGo..","..oGGo.oGo.oGGo.","..oGGo.oGo.oGGo.","..oooo.ooo.oooo.","................"]]},rar:1,dif:3,
+    onde:'perto da neve e das montanhas, no inverno (e nas cavernas Geladas)',spot:(x,y,i,d)=>d>18&&nbAny203(x,y,isMount203,2)});
+  new346('foca',{m:{n:'Foca',g:'a',hp:4,dmg:0,neutral:1,aggro:0,terr:6,spd:.6,run:.5,bite:9,xp:5,winter:true,loot:{gordura_foca:2,carne:1},sc:.85,max:0},spr:{"p":{"o":"#2a3038","G":"#8a96a4","L":"#b8c4d0","W":"#e8eef4","e":"#101014","K":"#1a1a20"},"f":[["................","................","................","................","................","................","..........oooo..",".........oGGGGo.",".........oGeGeGo","...ooooooGGGGKKo","..oGGGGGGGGGGGo.",".oGLLLLLLLLLGo..","oGGLWWWWWWWLGo..","oooGGGGGGGGGGGo.",".o.oooooooooooo.","................"],["................","................","................","................","................","..........oooo..",".........oGGGGo.",".........oGeGeGo","...ooooooGGGGKKo","..oGGGGGGGGGGGo.",".oGLLLLLLLLLGo..","oGGLWWWWWWWLGo..","oooGGGGGGGGGGGo.",".o.oooooooooooo.","................","................"],["................","................","................","................","................","................","..........oooo..",".........oGGGGo.",".........oGeGeGo","...ooooooGGGGKKo","..oGGGGGGGGGGGo.",".oGLLLLLLLLLGo..","oGGLWWWWWWWLGo..","oooGGGGGGGGGGGo.",".o.oooooooooooo.","................"]]},rar:0,dif:1,
+    onde:'praias, no inverno',spot:(x,y,i,d)=>d>10&&S.ground[i]===G.SAND&&nbAny203(x,y,isWater203)});
+  rule346('urso_polar',{day:8,want:2,season:[3],chance:.8});
+  rule346('foca',{day:4,want:3,season:[3],chance:.9});
+  const d0=monDaily; monDaily=function(){ d0.apply(this,arguments); try{ if(role!=='guest'&&S.season!==3) S.animals.filter(a=>a.kind==='urso_polar'||a.kind==='foca').forEach(a=>killAnimal(a)); }catch(e){} };
+  // cavernas Geladas (★★ ou mais): alguns monstros viram urso-polar
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F&&F.th337==='gelo'&&ci&&ci.t>=2){ const R=rng32(((S.seed||1)*59+(floor|0)*313+(S.day|0)*11)|0); swap351(F.mon,true,R,'urso_polar',1+.4*(ci.t-1)); } }catch(e){} return F; };
+  rc346('caixa_gelo','marcenaria','serraria','carpinteiro','Montar caixa de gelo',{tabuas:4,pele_polar:1,gordura_foca:2},{caixa_gelo:1},4);
+  rc346('oleo_foca','defumador','cabana','cacador','Derreter óleo de foca',{gordura_foca:2},{oleo:2},30);
+  Object.assign(ITEMS,{casaco_polar:{n:'Casaco de urso-polar',slot:'roupa',b:{warm:5,def:1},cost:{pele_polar:2,pelego:1,linha:1},at:'alfaiataria',lvl:3,col:'#eef2f4'}});
+  const s0=stockDaily62; stockDaily62=function(){ const m=ice352(S.stock&&S.stock.caixa_gelo), keep={}; if(m<1) for(const k in SPOIL62){ keep[k]=SPOIL62[k]; SPOIL62[k]*=m; } try{ return s0.apply(this,arguments); } finally{ for(const k in keep) SPOIL62[k]=keep[k]; } };
+  window.__vila.u352={ice352};
+}catch(e){ try{ console.warn('Parte 352',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
