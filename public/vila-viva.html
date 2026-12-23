@@ -15862,6 +15862,45 @@ function gcHTML333(p){ const G=gcS333(), c=G.c; let h='<div class="sec" style="m
   setInterval(()=>{ try{ gcTick333(); }catch(e){} },1000);
   window.__vila.u333={GC333,gcClean333,gcNew333,gcPay333,gcKill333,gcClaim333,gcHTML333,gcDaily333,gcTick333};
 }catch(e){ try{ console.warn('Parte 333',e); }catch(_){} } })();
+// ===== Parte 334: causa das travadas — o jogo mede sempre, de leve, quanto cada parte do quadro levou; quando trava mais de 1 s, o aviso ao Sentry diz qual parte demorou =====
+// Mede o quadro anterior (desenhar, moradores, rede, salvar…) e o que rodou entre um quadro e outro (mensagens da rede, ler e salvar a vila). O resto é "fora do jogo" (navegador, outras abas, limpeza de memória).
+var PT334={cur:{},bt:{},last:{},lastBt:{},tot:0,prevTot:0,lt:0}, IN334=false;
+// pura: as partes que mais pesaram numa travada de gap ms
+function sum334(last,prevTot,bt,gap){ const L=[]; let sf=0, sb=0;
+  for(const k in last){ const v=+last[k]||0; if(v>0){ L.push([k,v]); sf+=v; } }
+  for(const k in bt){ const v=+bt[k]||0; if(v>0){ const i=L.findIndex(x=>x[0]===k); if(i>=0) L[i][1]+=v; else L.push([k,v]); sb+=v; } }
+  const rest=Math.max(0,(+prevTot||0)-sf); if(rest>0) L.push(['Resto do quadro',rest]);
+  const out=Math.max(0,(+gap||0)-(+prevTot||0)-sb); if(out>0) L.push(['Fora do jogo (navegador, outras abas, memória)',out]);
+  L.sort((a,b)=>b[1]-a[1]); return L.filter(x=>x[1]>=5).slice(0,3).map(([k,v])=>`${k} ${Math.round(v)} ms`).join('; '); }
+function add334(k,d){ const B=IN334?PT334.cur:PT334.bt; B[k]=(B[k]||0)+d; }
+(function(){ try{
+  const wrap=(f,k)=>{ const g=function(){ const a=performance.now(); try{ return f.apply(this,arguments); } finally{ add334(k,performance.now()-a); } }; g.w334=1; return g; };
+  try{ if(!render.w334) render=wrap(render,'Desenhar a vila'); }catch(e){}
+  try{ if(!renderInterior.w334) renderInterior=wrap(renderInterior,'Desenhar o interior'); }catch(e){}
+  try{ if(!dgRender.w334) dgRender=wrap(dgRender,'Desenhar a caverna'); }catch(e){}
+  try{ if(!netTick.w334) netTick=wrap(netTick,'Rede (enviar)'); }catch(e){}
+  try{ if(!saveWorldDb.w334) saveWorldDb=wrap(saveWorldDb,'Salvar a vila'); }catch(e){}
+  try{ if(!snapshot.w334) snapshot=wrap(snapshot,'Montar o save'); }catch(e){}
+  try{ if(!loadFrom.w334) loadFrom=wrap(loadFrom,'Ler a vila'); }catch(e){}
+  try{ if(!drawAll.w334) drawAll=wrap(drawAll,'Redesenhar o mapa inteiro'); }catch(e){}
+  try{ if(!redrawArea.w334) redrawArea=wrap(redrawArea,'Redesenhar pedaços do mapa'); }catch(e){}
+  try{ if(!drawFog.w334) drawFog=wrap(drawFog,'Desenhar a névoa'); }catch(e){}
+  try{ if(!aiStep.w334) aiStep=wrap(aiStep,'Moradores pensando'); }catch(e){}
+  try{ if(!updateHUD.w334) updateHUD=wrap(updateHUD,'Painéis da tela'); }catch(e){}
+  try{ if(!renderSheet.w334) renderSheet=wrap(renderSheet,'Abrir ou atualizar menu'); }catch(e){}
+  try{ if(!onSt.w334) onSt=wrap(onSt,'Rede: posições'); }catch(e){}
+  try{ if(!onDt.w334) onDt=wrap(onDt,'Rede: terreno'); }catch(e){}
+  try{ if(!onBd.w334) onBd=wrap(onBd,'Rede: construções'); }catch(e){}
+  try{ if(!onEn.w334) onEn=wrap(onEn,'Rede: pessoas'); }catch(e){}
+  try{ if(!onGuestDiff.w334) onGuestDiff=wrap(onGuestDiff,'Rede: pedidos dos convidados'); }catch(e){}
+  try{ if(!onSnap.w334) onSnap=wrap(onSnap,'Rede: vila inteira'); }catch(e){}
+  const sf=stepFrame; stepFrame=function(now,vis){ PT334.last=PT334.cur; PT334.lastBt=PT334.bt; PT334.cur={}; PT334.bt={}; PT334.prevTot=PT334.tot; IN334=true; const a=performance.now(); try{ return sf.apply(this,arguments); } finally{ PT334.tot=performance.now()-a; IN334=false; } };
+  try{ if(typeof PerformanceObserver==='function'&&(PerformanceObserver.supportedEntryTypes||[]).includes('longtask')) new PerformanceObserver(l=>{ try{ l.getEntries().forEach(e=>{ if(e.duration>PT334.lt) PT334.lt=e.duration; }); }catch(_){} }).observe({entryTypes:['longtask']}); }catch(e){}
+  // acrescenta as partes ao aviso de travada (report.js manda para o Sentry)
+  const hook=()=>{ const f=window.__vvPerf; if(typeof f!=='function'||f.w334) return; const g=function(o){ try{ if(o&&typeof o==='object'){ o.partes=sum334(PT334.last,PT334.prevTot,PT334.lastBt,+o.ms||0); if(PT334.lt) o.longa=Math.round(PT334.lt); PT334.lt=0; } }catch(e){} return f.apply(this,arguments); }; g.w334=1; window.__vvPerf=g; };
+  hook(); setInterval(()=>{ try{ hook(); }catch(e){} },3000);
+  window.__vila.u334={sum334,PT:()=>PT334};
+}catch(e){ try{ console.warn('Parte 334',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

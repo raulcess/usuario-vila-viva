@@ -30,7 +30,7 @@
     if(/[?&]sentrytest=1/.test(location.search)) setTimeout(function(){ window.__vvTestErr&&window.__vvTestErr(); },3000);
     var perfN=0; window.__vvPerf=function(o){ try{ if(perfN>=3||!o) return; perfN++; var ms=Math.round(+o.ms||0), fps=Math.round(+o.fps||0);
       var ev={event_id:id(),timestamp:Date.now()/1000,platform:'javascript',level:'warning',release:REL,environment:'production',tags:{sala:sala||'?',origem:'desempenho',papel:String(o.papel||'?').slice(0,10),leve:o.leve?'sim':'nao'},
-        message:{formatted:'Travada de '+ms+' ms (fps médio '+fps+')'},extra:{ms:ms,fps:fps,pop:o.pop|0,dpr:o.dpr,telas:String(o.tela||'').slice(0,20)}};
+        message:{formatted:'Travada de '+ms+' ms (fps médio '+fps+')'+(o.partes?' · '+String(o.partes).slice(0,160):'')},extra:{ms:ms,fps:fps,pop:o.pop|0,dpr:o.dpr,telas:String(o.tela||'').slice(0,20),partes:String(o.partes||'').slice(0,240),tarefa_longa_ms:o.longa|0}};
       var body=JSON.stringify({event_id:ev.event_id,sent_at:new Date().toISOString()})+'\n'+JSON.stringify({type:'event'})+'\n'+JSON.stringify(ev);
       fetch(URL_,{method:'POST',body:body,keepalive:true,headers:{'content-type':'text/plain;charset=UTF-8'}}).catch(function(){}); }catch(e){} };
     window.__vvTestErr=function(){ send('TesteSentry','Erro de teste enviado de propósito (Vila Viva)',new Error('teste').stack,'teste'); };
