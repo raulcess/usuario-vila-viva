@@ -16192,6 +16192,46 @@ function lay342(){ const vis=[]; ORD342.forEach(id=>{ const el=document.getEleme
   setInterval(()=>{ try{ lay342(); }catch(e){} },250); addEventListener('resize',()=>{ try{ lay342(); }catch(e){} });
   window.__vila.u342={stack342,base342,lay342,ORD342};
 }catch(e){ try{ console.warn('Parte 342',e); }catch(_){} } })();
+// ===== Parte 343: busca no menu Vila — um campo em cima das abas acha qualquer uma das 19 abas (pelo nome ou por palavras como "estoque", "votar", "festa") e os moradores (pelo nome ou pela profissão) e leva direto até lá =====
+// Antes era preciso lembrar em qual dos 5 grupos ficava cada aba.
+const VTAB343=[['moradores','Moradores','pessoas gente morador populacao'],['sala','Sala','amigos online convidar permissoes jogadores sala'],['relacoes','Relações','amizade namoro casamento familia briga'],['clima','Clima social','humor felicidade alegria tristeza'],['diario','Diário','registro historia acontecimentos log'],['memorial','Memorial','tumulo cemiterio mortos lapide'],
+  ['governo','Governo','prefeito eleicao politica lei imposto'],['conselho','Conselho','votar votacao proposta'],['metas','Metas','objetivos obra prioridade'],
+  ['armazem','Armazém','estoque comida madeira pedra guardar deposito'],['producao','Produção','oficinas fabricar trabalho producao'],['comercio','Comércio','loja vender comprar mercado preco moedas'],['servicos','Serviços','medico enfermaria escola guarda servico'],
+  ['eventos','Eventos','festa evento celebracao'],['estacoes','Estações','inverno verao outono primavera estacao frio'],['outras','Outras vilas','vizinhos noticias outras vilas mercado entre vilas'],['guia','Guia','ajuda como fazer dicas tutorial'],['mundo','Mundo','narrador ajustes do mundo'],['conta','Personagem e save','salvar save personagem trocar backup']];
+// pura: grupo de cada aba (para mostrar onde ela fica)
+function grp343(id,G){ const g=(G||[]).find(x=>x[2].includes(id)); return g?g[1]:''; }
+// pura: busca em abas e moradores; nome que começa com o texto vem antes, depois palavra-chave; até 6
+function vsearch343(q,tabs,people,G){ const k=nrm293(q); if(k.length<2) return []; const A=[],B=[],C=[];
+  (tabs||[]).forEach(([id,l,kw])=>{ const n=nrm293(l), w=nrm293(kw||''); const it={k:'tab',id,n:l,sub:'Aba em '+(grp343(id,G)||'Vila')};
+    if(n.indexOf(k)===0||n.indexOf(' '+k)>=0) A.push(it); else if(n.indexOf(k)>=0||w.indexOf(k)===0||w.indexOf(' '+k)>=0) B.push(it); });
+  (people||[]).forEach(e=>{ const n=nrm293(e.n), pf=nrm293(e.prof||''); const it={k:'pessoa',id:e.id,n:e.n,sub:'Morador'+(e.prof?' · '+e.prof:'')};
+    if(n.indexOf(k)===0||n.indexOf(' '+k)>=0) A.push(it); else if(pf.indexOf(k)===0||pf.indexOf(' '+k)>=0) C.push(it); });
+  return A.concat(B,C).slice(0,6); }
+function people343(){ try{ return (S.ents||[]).filter(e=>e&&e.name&&!remoteCtrl.has(e.id)).map(e=>{ let pf=''; try{ pf=profLabel(e); }catch(_){} return {id:e.id,n:fullName74?fullName74(e):e.name,prof:pf}; }); }catch(e){ return []; } }
+var VSR343=[];
+function vsPick343(i){ const r=VSR343[i]; if(!r) return; const inp=document.getElementById('q343'); if(inp) inp.value=''; vsShow343([]);
+  if(r.k==='tab'){ sheetOpen='vila'; tab=r.id; try{ confirmReset=false; }catch(e){} renderSheet(); }
+  else { sheetPid=r.id; openSheet('pessoa'); } }
+function vsShow343(L){ VSR343=L||[]; const box=document.getElementById('r343'); if(!box) return; const inp=document.getElementById('q343'), q=inp?inp.value.trim():'';
+  if(!VSR343.length){ box.hidden=!(q.length>=2); box.innerHTML=q.length>=2?'<p class="hint" style="margin:6px 4px">Nada com esse nome.</p>':''; return; }
+  box.hidden=false; box.innerHTML=VSR343.map((r,i)=>`<button type="button" class="it343" data-v343="${i}"><span><b>${esc(r.n)}</b><small>${esc(r.sub)}</small></span><i>${r.k==='tab'?'Abrir':'Ver'}</i></button>`).join(''); }
+function vsMount343(){ let w=document.getElementById('vs343'); const on=sheetOpen==='vila';
+  if(!w){ if(!on) return; const tb=$('tabs'); if(!tb||!tb.parentNode) return; w=document.createElement('div'); w.id='vs343';
+    w.innerHTML='<input id="q343" type="search" maxlength="30" autocomplete="off" placeholder="Procurar aba ou morador: armazém, votar, Ana…" aria-label="Procurar no menu Vila"><div id="r343" hidden></div>';
+    tb.parentNode.insertBefore(w,tb); const inp=w.querySelector('#q343');
+    inp.addEventListener('input',()=>vsShow343(vsearch343(inp.value,VTAB343,people343(),VGRP94)));
+    inp.addEventListener('keydown',ev=>{ ev.stopPropagation(); if(ev.key==='Enter'){ ev.preventDefault(); vsPick343(0); } else if(ev.key==='Escape'){ ev.preventDefault(); inp.value=''; vsShow343([]); } });
+    w.addEventListener('click',ev=>{ ev.stopPropagation(); const b=ev.target.closest('[data-v343]'); if(b) vsPick343(+b.dataset.v343); }); }
+  if(w.hidden===on){ w.hidden=!on; if(!on){ const inp=w.querySelector('#q343'); if(inp) inp.value=''; vsShow343([]); } } }
+(function(){ try{
+  const st=document.createElement('style'); st.id='css343'; st.textContent='#vs343{position:relative;margin:0 0 6px}#q343{width:100%;box-sizing:border-box;min-height:36px;padding:6px 12px;border-radius:8px;border:2px solid #a8782a;background:#f3e6c8;color:#2c1d10;font:700 14px system-ui,sans-serif}#q343::placeholder{color:#7a6346;font-weight:600}'+
+    '#r343{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;display:flex;flex-direction:column;gap:4px;padding:6px;background:#24190f;border:2px solid #a8782a;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.45)}'+
+    '.it343{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:7px 10px;border-radius:8px;border:1px solid #6a4a2a;background:#2a1a0d;color:#f3e6c8;cursor:pointer}.it343:hover,.it343:focus{border-color:#f0c040}.it343 b{display:block;font-size:14px}.it343 small{display:block;color:#c9b48a;font-size:12px}.it343 i{font-style:normal;font-weight:800;font-size:12px;background:#a8782a;color:#1a120b;border-radius:6px;padding:4px 10px}';
+  document.head.appendChild(st);
+  const r0=renderSheet; renderSheet=function(){ const out=r0.apply(this,arguments); try{ vsMount343(); }catch(e){} return out; };
+  setInterval(()=>{ try{ vsMount343(); }catch(e){} },500);
+  window.__vila.u343={vsearch343,grp343,VTAB343,vsPick343,vsMount343};
+}catch(e){ try{ console.warn('Parte 343',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
