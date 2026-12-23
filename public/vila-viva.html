@@ -16008,6 +16008,42 @@ function draw337(c,D,i,x,y,X,Y,fl,o,time){ const th=D.th337; if(!th||th==='pedra
   if(typeof plan332==='function'){ const p0=plan332, rgb=s=>[1,3,5].map(j=>parseInt(s.slice(j,j+2),16)); plan332=function(D,o){ const P=p0.apply(this,arguments); try{ if(cave335(D)&&D.th337&&D.th337!=='pedra'){ const Tm=TH337[D.th337], f=rgb(Tm.floor[0]), wl=rgb(Tm.face); P.px=P.px.map(v=>v===DGC332.floor?f:v===DGC332.wall?wl:v); } }catch(e){} return P; }; }
   window.__vila.u337={theme337,deco337,glow337,TH337};
 }catch(e){ try{ console.warn('Parte 337',e); }catch(_){} } })();
+// ===== Parte 338: salas diferentes — as salas perdem o formato de caixa (bordas irregulares, como caverna de verdade) e muitos andares ganham uma sala especial: lago subterrâneo, cogumelos gigantes, acampamento abandonado ou salão de colunas =====
+// Só cava parede (nunca fecha caminho), então tudo que dava para alcançar continua dando. Igual para todos do grupo.
+const SP338={lago:'Você achou um lago subterrâneo. A água é rasa: dá para atravessar.',cogumelos:'Uma sala de cogumelos gigantes! Alguns dá para colher.',acampamento:'Um acampamento abandonado: a fogueira ainda está acesa e deixaram um baú.',colunas:'Um salão antigo, com colunas quebradas e um mosaico no chão.'};
+// pura: alarga as bordas das salas e corredores; devolve quantas casas cavou
+function rough338(F,key){ const w=F.w|0, h=F.h|0, T0=F.t, obj=F.obj; let n=0;
+  for(let pass=0;pass<2;pass++){ const add=[]; for(let y=2;y<h-2;y++) for(let x=2;x<w-2;x++){ const i=y*w+x; if(T0[i]||obj.has(i)) continue; let nb=0; for(const [dx,dy] of DIRS) if(T0[i+dy*w+dx]) nb++; if(!nb) continue;
+      const p=pass?.10:.14+(nb>=2?.16:0); if(hash2(x,y,(key|0)+pass*71)<p) add.push(i); }
+    add.forEach(i=>{ T0[i]=1; n++; }); }
+  return n; }
+// pura: escolhe e monta a sala especial (ou nada); devolve {k,x,y} e preenche F.dec338, objetos e luzes
+function special338(F,key){ const w=F.w|0, h=F.h|0, T0=F.t, obj=F.obj; F.dec338=F.dec338||new Map(); if(hash2(key|0,7,338)>=.75) return null;
+  const free3=(x,y)=>{ for(let yy=y-1;yy<=y+1;yy++) for(let xx=x-1;xx<=x+1;xx++){ const j=yy*w+xx; if(!T0[j]||obj.has(j)) return false; } return true; };
+  let best=null, bh=2; for(let y=2;y<h-2;y++) for(let x=2;x<w-2;x++){ if(Math.abs(x-F.sx)+Math.abs(y-F.sy)<7||!free3(x,y)) continue; const hh=hash2(x,y,(key|0)+5); if(hh<bh){ bh=hh; best=[x,y]; } }
+  if(!best) return null; const [cx,cy]=best, ks=Object.keys(SP338), k=ks[Math.floor(hash2(key|0,cx,cy)*ks.length)%ks.length], D=F.dec338, at=(x,y)=>y*w+x;
+  if(k==='lago'){ for(let yy=cy-1;yy<=cy+1;yy++) for(let xx=cx-1;xx<=cx+1;xx++) D.set(at(xx,yy),'agua'); [[0,-2],[2,0],[0,2],[-2,0]].forEach(([dx,dy])=>{ const j=at(cx+dx,cy+dy); if(cx+dx>0&&cy+dy>0&&cx+dx<w-1&&cy+dy<h-1&&T0[j]&&!obj.has(j)) D.set(j,'agua'); }); }
+  else if(k==='cogumelos'){ D.set(at(cx,cy),'cogu_g'); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>D.set(at(cx+dx,cy+dy),'cogu_m')); [[0,-1],[0,1]].forEach(([dx,dy])=>obj.set(at(cx+dx,cy+dy),{k:'mush'})); (F.lt335=F.lt335||[]).push([cx,cy,2.8,'90,224,208',.26]); }
+  else if(k==='acampamento'){ D.set(at(cx,cy),'fogueira'); D.set(at(cx-1,cy),'saco'); D.set(at(cx+1,cy-1),'caixote'); obj.set(at(cx+1,cy+1),{k:'chest'}); (F.lt335=F.lt335||[]).push([cx,cy,3.2,'255,150,50',.3]); }
+  else { D.set(at(cx,cy),'mosaico'); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>D.set(at(cx+dx,cy+dy),'coluna')); }
+  return {k,x:cx,y:cy}; }
+function draw338(c,D,i,x,y,X,Y,fl,o,time){ if(!fl||!D.dec338) return; const k=D.dec338.get(i); if(!k) return; const g=.6+Math.sin(time*2.2+x)*.25;
+  switch(k){
+    case 'agua': { R(c,X,Y,T,T,'#1e3a4c'); R(c,X+((((time*4)|0)+x*5)%11)+1,Y+4+(y%2)*6,3,1,'#5a9ac0'); R(c,X+((((time*3)|0)+y*7)%10)+3,Y+10-(x%2)*5,2,1,'#3f7aa0'); const w=D.w, wa=j=>D.dec338.get(j)==='agua';
+      if(!wa(i-w)) R(c,X,Y,T,1,'#7aa8c0'); if(!wa(i+w)) R(c,X,Y+T-1,T,1,'#2a3a40'); if(!wa(i-1)) R(c,X,Y,1,T,'#5a8aa0'); if(!wa(i+1)) R(c,X+T-1,Y,1,T,'#5a8aa0'); break; }
+    case 'cogu_g': R(c,X+6,Y+6,4,9,'#d8d0c0'); R(c,X+7,Y+6,1,9,'#f0e8d8'); R(c,X+1,Y+1,14,6,'#2f9888'); R(c,X+3,Y,10,1,'#3fb8a8'); R(c,X+4,Y+2,2,2,`rgba(190,255,240,${g})`); R(c,X+9,Y+3,2,2,`rgba(190,255,240,${g})`); R(c,X+12,Y+2,1,1,`rgba(190,255,240,${g})`); break;
+    case 'cogu_m': R(c,X+7,Y+9,2,6,'#d8d0c0'); R(c,X+4,Y+6,8,4,'#2f9888'); R(c,X+5,Y+5,6,1,'#3fb8a8'); R(c,X+6,Y+7,1,1,`rgba(190,255,240,${g})`); break;
+    case 'fogueira': R(c,X+3,Y+11,10,3,'#5a5450'); R(c,X+4,Y+10,8,2,'#6a4a2a'); R(c,X+6,Y+5,4,5,(Math.floor(time*7)+x)%2?'#ffb040':'#ff7a20'); R(c,X+7,Y+3,2,3,'#ffe080'); break;
+    case 'saco': R(c,X+2,Y+5,12,7,'#7a3a3a'); R(c,X+2,Y+5,4,7,'#d8c8a8'); R(c,X+7,Y+8,6,1,'#5a2a2a'); break;
+    case 'caixote': R(c,X+4,Y+6,8,8,'#7a5a34'); R(c,X+4,Y+9,8,1,'#5a3a1e'); R(c,X+4,Y+6,8,1,'#9a7a4a'); break;
+    case 'coluna': R(c,X+3,Y+4,10,10,'#8a847a'); R(c,X+3,Y+4,10,2,'#aaa49a'); R(c,X+4,Y+14,10,1,'rgba(0,0,0,.35)'); R(c,X+7,Y+6,1,6,'#6a645c'); break;
+    case 'mosaico': R(c,X+1,Y+1,14,14,'#6a5a4a'); R(c,X+3,Y+3,10,10,'#8a6a3a'); R(c,X+5,Y+5,6,6,'#c8a050'); R(c,X+7,Y+7,2,2,'#f0d080'); break; } }
+(function(){ try{
+  DEC337.push(draw338);
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F){ F.dec338=new Map(); F.sp338=null; if(ci&&!ci.xp){ const key=key336(ci,floor)+338; rough338(F,key); F.sp338=special338(F,key); } } }catch(e){} return F; };
+  const r0=dgReveal; dgReveal=function(){ const r=r0.apply(this,arguments); try{ const D=DG, q=D&&D.sp338; if(q&&!q.told&&D.seen[q.y*D.w+q.x]){ q.told=1; toast(SP338[q.k]); } }catch(e){} return r; };
+  window.__vila.u338={rough338,special338,SP338};
+}catch(e){ try{ console.warn('Parte 338',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
