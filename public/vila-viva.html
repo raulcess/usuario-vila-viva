@@ -16685,7 +16685,7 @@ JR370.push(p=>{ if(typeof XP277==='undefined') return null; const top=Math.max(1
 JR370.push(p=>{ if(typeof qs!=='function'||typeof grank!=='function') return null; const g=(qs(p).gp|0), rk=grank(p), nx=RANKS_G[rk+1]; if(!nx) return null; const a=RANKS_G[rk][1];
   return {k:'gld',ic:'G',col:'#8a4ab8',t:`Patente ${nx[0]} na guilda`,sub:`${g} de ${nx[1]} pontos`,c:g-a,m:nx[1]-a}; });
 // 6) próxima era da vila
-JR370.push(p=>{ const k=(S.era|0)+1, E=ERAS[k]; if(!E) return null; const parts=[Math.min(1,pop()/Math.max(1,E.pop||1))]; if(E.day) parts.push(Math.min(1,(S.day|0)/E.day)); if(E.req) parts.push(E.req()?1:0);
+JR370.push(p=>{ const k=(S.era|0)+1, E=ERAS[k]; if(!E) return null; const parts=[Math.min(1,pop()/Math.max(1,E.pop||1))]; if(E.day) parts.push(Math.min(1,(S.day|0)/Math.max(1,typeof eraDay374==='function'?eraDay374(k):E.day))); if(E.req) parts.push(E.req()?1:0);
   const f=parts.reduce((a,b)=>a+b,0)/parts.length, miss=eraMissing(k); return {k:'era',ic:'V',col:'#b85a3a',t:`Era ${E.n}`,sub:miss.length?`Falta: ${miss.join(' · ')}`:'Quase lá',c:Math.round(f*100),m:100}; });
 // 7) conquista mais perto
 JR370.push(p=>{ const a=achNext(); if(!a) return null; const {A,t,v}=a, prev=t?A[2][t-1]:0; return {k:'ach',ic:'C',col:'#c8902a',t:`Conquista “${A[3][t]}”`,sub:`${A[1]}: ${v} de ${A[2][t]}`,c:v-prev,m:A[2][t]-prev}; });
@@ -16791,6 +16791,30 @@ function auDo373(p,e){ if(!canTeach373(e,p)) return false; const s=e.prof, L=lvl
   $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-au373]'); if(!t||t.disabled) return; const p=me(), e=entOf(+t.dataset.au373); if(p&&e&&auDo373(p,e)) try{ renderSheet(); }catch(x){} });
   window.__vila.u373={auCost373,auRaw373,secMul373,canTeach373,auHTML373,auDo373};
 }catch(e){ try{ console.warn('Parte 373',e); }catch(_){} } })();
+// ===== Parte 374: era também pelo esforço — pedidos atendidos, metas cumpridas, obras terminadas e doações ao armazém somam “pontos de esforço”; cada 30 pontos tiram 1 dia da espera da próxima era, até a metade do dia pedido (a Metrópole, que pede o dia 56, pode chegar no dia 28). Moradores e casas continuam pedidos =====
+// Antes o dia mínimo de cada era não mudava com nada. Os pontos ficam na vila e aparecem em Vila › Metas.
+var ESF374={req:3,meta:5,obra:2,upg:2,doar:20}; // pontos por pedido, meta, obra, reforma; doar = valor por ponto
+// pura: quantos dias o esforço tira de uma era que pede o dia d
+function cut374(pts,d){ return Math.max(0,Math.min(Math.floor((pts||0)/30),Math.floor((d||0)/2))); }
+// pura: dia que a era pede, já com o esforço
+function eraDay374(k){ const E=ERAS[k]; if(!E||!E.day) return 0; return E.day-cut374(S&&S.esf374,E.day); }
+const stockVal374=()=>RES.reduce((a,k)=>a+(S.stock[k]||0)*(VALUE[k]||1),0);
+function esfAdd374(n,why){ if(!S||role==='guest'||!(n>0)) return; S.esf374=Math.round(((S.esf374||0)+n)*10)/10; }
+function esfHTML374(){ const pts=Math.floor(S.esf374||0), k=(S.era|0)+1, E=ERAS[k];
+  return `<div class="row" style="border-left:3px solid #b85a3a"><div class="grow"><b>Esforço da vila: ${pts} pontos</b><small>Cada 30 pontos tiram 1 dia da espera da próxima era, até a metade. Contam pedidos atendidos (${ESF374.req}), metas (${ESF374.meta}), obras e reformas terminadas (${ESF374.obra}) e doações ao armazém (1 a cada ${ESF374.doar} de valor).${E&&E.day?` ${E.n}: dia ${eraDay374(k)} em vez de ${E.day}.`:''}</small></div></div>`; }
+(function(){ try{
+  const ok0=eraOk; eraOk=function(k){ const E=ERAS[k]; if(!E) return false; if(!E.day) return ok0.apply(this,arguments); return pop()>=(E.pop||0)&&(S.day|0)>=eraDay374(k)&&(!E.req||E.req()); };
+  const mi0=eraMissing; eraMissing=function(k){ const E=ERAS[k]; const m=mi0.apply(this,arguments); try{ if(E&&E.day){ const d=eraDay374(k), i=m.findIndex(x=>x===`chegar ao dia ${E.day}`); if(i>=0){ if((S.day|0)>=d) m.splice(i,1); else m[i]=d<E.day?`chegar ao dia ${d} (o esforço já tirou ${E.day-d})`:`chegar ao dia ${d}`; } } }catch(e){} return m; };
+  const rf0=reqFinish; reqFinish=function(id,p){ const had=(S.reqs||[]).some(x=>x.id===id); const r=rf0.apply(this,arguments); try{ if(had&&!(S.reqs||[]).some(x=>x.id===id)) esfAdd374(ESF374.req,'pedido'); }catch(e){} return r; };
+  const md0=metasDaily49; metasDaily49=function(){ const n0=Object.keys(S.metasK||{}).filter(k=>k[0]!=='_').length; const r=md0.apply(this,arguments); try{ const n1=Object.keys(S.metasK||{}).filter(k=>k[0]!=='_').length; if(n1>n0) esfAdd374(ESF374.meta*(n1-n0),'meta'); }catch(e){} return r; };
+  const cb0=completeBld; completeBld=function(b){ const was=b&&b.done; const r=cb0.apply(this,arguments); try{ if(b&&!was&&b.done&&(S.day|0)>1) esfAdd374(ESF374.obra,'obra'); }catch(e){} return r; };
+  const cu0=completeUpg; completeUpg=function(b){ const r=cu0.apply(this,arguments); try{ esfAdd374(ESF374.upg,'reforma'); }catch(e){} return r; };
+  const gv0=give; give=function(){ let v0=0; try{ v0=stockVal374(); }catch(e){} const r=gv0.apply(this,arguments); try{ const dv=stockVal374()-v0; if(dv>0) esfAdd374(dv/ESF374.doar,'doação'); }catch(e){} return r; };
+  const mh0=metasHTML; metasHTML=function(p){ const h=mh0.apply(this,arguments); try{ return esfHTML374()+h; }catch(e){ return h; } };
+  const s0=snapshot; snapshot=function(){ const d=s0.apply(this,arguments); try{ if(S.esf374) d.esf374=Math.max(0,+S.esf374||0); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); const v=d&&+d.esf374; S.esf374=v>0&&v<1e7?v:0; } }catch(e){} return ok; };
+  window.__vila.u374={ESF374,cut374,eraDay374,esfAdd374,esfHTML374};
+}catch(e){ try{ console.warn('Parte 374',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
