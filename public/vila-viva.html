@@ -16766,6 +16766,31 @@ function check372(p,s){ if(!p||!SKILLS.includes(s)) return; const P=p.pr372=Obje
     return Object.assign({k:'pr372',ic:'★',col:'#c8902a',t:`Prêmio do nível ${m}: ${prizeTxt372(s,m)}`,sub:`${(PROF[s]&&PROF[s].m)||s} nível ${m} · você: ${L}`},lvP370(p.sk&&p.sk[s],m-5,m)); });
   window.__vila.u372={SV372,MS372,KIT372,prize372,prizeTxt372,due372,check372,grant372};
 }catch(e){ try{ console.warn('Parte 372',e); }catch(_){} } })();
+// ===== Parte 373: aula com mestre — na ficha de um morador que é bem melhor que você num ofício que não é o seu (5 níveis acima ou mais, nível 10 ou mais), aparece “Ter aula”: uma vez por dia, perto dele, por algumas moedas, você ganha uns 60% de um nível nesse ofício; e um ofício secundário sobe 60% mais rápido enquanto estiver abaixo da metade do nível do seu ofício principal =====
+// Antes quem não era mineiro precisava de umas 6.900 coletas para chegar ao mithril. A aula particular da escola continua igual (só o ofício principal).
+// pura: preço da aula
+function auCost373(L){ return 5+(L|0); }
+// pura: quanta experiência bruta a aula dá (60% do caminho até o próximo nível, no mínimo 12)
+function auRaw373(L){ L=Math.max(1,Math.min(49,L|0)); return Math.max(12,Math.round((xpFor(L+1)-xpFor(L))*.6)); }
+// pura: multiplicador do ofício secundário
+function secMul373(lv,mainLv,isMain){ return !isMain&&(lv|0)<(mainLv|0)/2?1.6:1; }
+// pura: esse morador pode dar aula para esse jogador?
+function canTeach373(e,p){ if(!e||!p||e.id===p.id||!SKILLS.includes(e.prof)||e.prof===p.prof) return false; try{ if(PROF[e.prof]&&PROF[e.prof].child) return false; }catch(x){} const t=lvlOf(e,e.prof), m=lvlOf(p,e.prof); return t>=10&&t>=m+5&&m<50; }
+function auHTML373(p,e){ if(!canTeach373(e,p)) return ''; const s=e.prof, L=lvlOf(p,s), c=auCost373(L), done=p.au373&&p.au373.d===S.day, far=Math.hypot(e.x-p.x,e.y-p.y)>5||e.inHome;
+  const why=done?'Você já teve aula hoje. Volte amanhã.':far?`Chegue perto de ${e.name} para ter a aula.`:(p.bag.moedas|0)<c?`Faltam ${c-(p.bag.moedas|0)} moedas.`:'';
+  return `<div class="sec">Aula com mestre</div><div class="row"><div class="grow"><b>${esc(e.name)} ensina ${esc(((PROF[s]&&PROF[s].m)||s).toLowerCase())}</b><small>${esc(e.name)} está no nível ${lvlOf(e,s)}; você, no ${L}. Uma aula por dia: uns 60% de um nível. ${why?esc(why):''}</small></div><button class="small-btn" data-au373="${e.id}" ${why?'disabled':''}>Ter aula (${c} moedas)</button></div>`; }
+function auDo373(p,e){ if(!canTeach373(e,p)) return false; const s=e.prof, L=lvlOf(p,s), c=auCost373(L);
+  if(p.au373&&p.au373.d===S.day){ toast('Você já teve aula hoje. Volte amanhã.'); return false; } if(Math.hypot(e.x-p.x,e.y-p.y)>5||e.inHome){ toast(`Chegue perto de ${e.name} para ter a aula.`); return false; } if((p.bag.moedas|0)<c){ toast('Moedas não bastam.'); return false; }
+  p.bag.moedas-=c; p.au373={d:S.day,s,by:e.id}; p.sk=p.sk||{}; p.sk[s]=(p.sk[s]||0)+auRaw373(L); const L2=lvlOf(p,s), nm=((PROF[s]&&PROF[s].m)||s);
+  try{ sfx('level'); }catch(x){} toast(L2>L?`Aula com ${e.name}: ${nm} nível ${L2}!`:`Aula com ${e.name}: mais experiência em ${nm.toLowerCase()}.`); try{ addLog(`${p.name} teve aula de ${nm.toLowerCase()} com ${e.name}.`); }catch(x){}
+  try{ if(typeof check372==='function') check372(p,s); }catch(x){} try{ relAdd(p,e,4); }catch(x){} return true; }
+(function(){ try{
+  try{ if(!PFIELDS.includes('au373')) PFIELDS.push('au373'); if(!OWN.includes('au373')) OWN.push('au373'); if(typeof SV372!=='undefined'&&!SV372.includes('au373')) SV372.push('au373'); }catch(e){}
+  const g0=gainXP; gainXP=function(e,s,n){ try{ if(e&&S&&e.id===S.ctrl&&n>0&&SKILLS.includes(s)&&SKILLS.includes(e.prof)) n*=secMul373(lvlOf(e,s),lvlOf(e,e.prof),s===e.prof); }catch(x){} return g0.call(this,e,s,n); };
+  const p0=pessoaHTML; pessoaHTML=function(p){ const h=p0.apply(this,arguments); try{ const e=entOf(sheetPid); const a=auHTML373(p,e); if(a) return h+a; }catch(x){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-au373]'); if(!t||t.disabled) return; const p=me(), e=entOf(+t.dataset.au373); if(p&&e&&auDo373(p,e)) try{ renderSheet(); }catch(x){} });
+  window.__vila.u373={auCost373,auRaw373,secMul373,canTeach373,auHTML373,auDo373};
+}catch(e){ try{ console.warn('Parte 373',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

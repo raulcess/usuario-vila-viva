@@ -1,0 +1,27 @@
+// Parte 373: aula com mestre e ofício secundário mais rápido. Roda sem navegador. Uso: node test/aula-mestre-373.js [caminho/vila-viva.html]
+const {load,ok,report}=require('./_prog');
+const ents=[];
+const C=load(['373'],{PFIELDS:[],OWN:[],SV372:['pr372'],pessoaHTML:()=>'<ficha>',entOf:id=>ents.find(e=>e.id===id)||null,sheetPid:5,relAdd(){},$:()=>({addEventListener(){}})},process.argv[2]);
+const U=C.window.__vila.u373;
+ok('preço sobe com o nível',U.auCost373(1)===6&&U.auCost373(20)===25);
+ok('aula do nível 10: 60% de um nível',U.auRaw373(10)===Math.round((4*100-4*81)*.6));
+ok('aula mínima 12',U.auRaw373(1)===12);
+ok('secundário abaixo da metade: 1,6x',U.secMul373(5,20,false)===1.6);
+ok('secundário na metade ou acima: normal',U.secMul373(10,20,false)===1&&U.secMul373(12,20,false)===1);
+ok('principal nunca muda',U.secMul373(1,20,true)===1);
+const p={id:1,name:'Ana',prof:'lenhador',x:10,y:10,sk:{lenhador:4*19*19,mineiro:4*2*2},bag:{moedas:50}};
+const m={id:5,name:'Rui',prof:'mineiro',x:12,y:10,sk:{mineiro:4*33*33}}; ents.push(m); C.S.ents=ents;
+ok('mestre 5 níveis acima ensina',U.canTeach373(m,p));
+ok('mesmo ofício do jogador não ensina',!U.canTeach373({id:6,prof:'lenhador',sk:{lenhador:4*40*40}},p));
+ok('morador fraco não ensina',!U.canTeach373({id:7,prof:'mineiro',sk:{mineiro:4*5*5}},p));
+ok('ficha mostra o botão',/data-au373="5"/.test(C.pessoaHTML(p))&&!/disabled/.test(U.auHTML373(p,m)));
+const L0=C.lvlOf(p,'mineiro'), r0=p.sk.mineiro; ok('aula funciona',U.auDo373(p,m)===true);
+ok('cobra e dá experiência',p.bag.moedas===50-U.auCost373(L0)&&p.sk.mineiro===r0+U.auRaw373(L0),[p.bag.moedas,p.sk.mineiro]);
+ok('só uma por dia',U.auDo373(p,m)===false&&/amanhã/.test(U.auHTML373(p,m)));
+C.S.day=6; m.x=30; ok('longe não dá aula',U.auDo373(p,m)===false&&/Chegue perto/.test(U.auHTML373(p,m)));
+m.x=12; p.bag.moedas=0; ok('sem moedas não dá aula',U.auDo373(p,m)===false);
+C.__xp.length=0; C.gainXP(p,'mineiro',2); ok('mineiro (secundário baixo) ganha 1,6x',Math.abs(C.__xp[0][1]-3.2)<1e-9,C.__xp);
+C.__xp.length=0; C.gainXP(p,'lenhador',2); ok('lenhador (principal) normal',C.__xp[0][1]===2,C.__xp);
+C.__xp.length=0; C.gainXP(m,'mineiro',2); ok('morador não muda',C.__xp[0][1]===2);
+ok('campo salvo',C.PFIELDS.includes('au373')&&C.OWN.includes('au373')&&C.SV372.includes('au373'));
+report('aula 373');
