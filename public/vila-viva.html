@@ -15769,6 +15769,46 @@ function apply331(p){ const d=BV331; if(!d||d.id!==p.id) return false; const ch=
     const t=ev.target.closest('[data-b164],[data-b327]'); if(!t) return; if(!BV331) BV331=Object.assign(draft331(p),{id:p.id}); if(t.dataset.b164) pick331(BV331,'b164',t.dataset.b164); else pick331(BV331,'b327',t.dataset.b327); renderSheet(); });
   window.__vila.u331={VF331,COST331,draft331,diff331,pick331,home331,visHTML331,apply331};
 }catch(e){ try{ console.warn('Parte 331',e); }catch(_){} } })();
+// ===== Parte 332: mapa em cavernas, ilhas, regiões e expedições — o M (ou o botão Mapa) mostra o lugar onde você está, com o que já viu, saída, descida, baús, fontes, minério e os amigos no mesmo andar =====
+// Antes o M dentro desses lugares abria o mapa da vila. Ao voltar à superfície, o M volta a ser o mapa da vila.
+const DGC332={wall:[28,24,21],water:[34,92,136],floor:[94,84,74],grass:[78,110,60],sand:[176,160,110]};
+const DGM332={up:['#7fe07a','Saída'],portal:['#7fe07a','Saída'],down:['#e0b04a','Descida'],chest:['#f0d070','Baú'],fonte:['#6ad0f0','Fonte'],ore:['#c8a0ff','Minério'],altar:['#ff9ad0','Altar'],mush:['#60e0c8','Cogumelos']};
+// pura: tipo do lugar (caverna é fechada; ilha, região e expedição são ao ar livre)
+function kind332(D){ return D&&(D.isl||D.reg!=null||D.exp!=null)?'fora':'caverna'; }
+// pura: cores de cada casa já vista e marcadores (sem desenhar)
+function plan332(D,others){ const w=D.w|0, h=D.h|0, out=kind332(D)==='fora', px=new Array(w*h).fill(null), mk=[]; let seen=0;
+  for(let i=0;i<w*h;i++){ if(!D.seen||!D.seen[i]) continue; seen++; px[i]=D.t[i]?(out?(D.t[i]===2?DGC332.sand:DGC332.grass):DGC332.floor):(out?DGC332.water:DGC332.wall); }
+  if(D.obj&&D.obj.forEach) D.obj.forEach((o,i)=>{ if(!o||!DGM332[o.k]||!D.seen||!D.seen[i]) return; mk.push({k:o.k,x:i%w,y:(i/w)|0,c:DGM332[o.k][0]}); });
+  (others||[]).forEach(q=>{ if(q&&q.x>=0&&q.y>=0&&q.x<w&&q.y<h) mk.push({k:'amigo',x:q.x|0,y:q.y|0,c:'#7fc8ff',n:String(q.n||'')}); });
+  mk.push({k:'eu',x:D.px|0,y:D.py|0,c:'#ffffff'});
+  return {w,h,px,mk,seen,pct:w*h?Math.round(seen/(w*h)*100):0,out}; }
+function title332(D){ const n=(D.ci&&D.ci.n)||(kind332(D)==='fora'?'Fora da vila':'Caverna'), fl=(D.ci&&D.ci.floors)|0; return fl>1?`${n} · andar ${D.floor|0} de ${fl}`:n; }
+function zoom332(w,h){ return Math.max(4,Math.min(18,Math.floor(Math.min(560/Math.max(1,w),560/Math.max(1,h))))); }
+var MAP332=false, HINT332=null;
+function draw332(){ const D=DG; if(!D||!D.t) return false; let fr=[]; try{ fr=party177(false); }catch(e){}
+  const P=plan332(D,fr), Z=zoom332(P.w,P.h), cv=$('mapCanvas'); cv.width=P.w*Z; cv.height=P.h*Z; const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.imageSmoothingEnabled=false;
+  c.fillStyle='#0b0a09'; c.fillRect(0,0,cv.width,cv.height);
+  for(let i=0;i<P.px.length;i++){ const v=P.px[i]; if(!v) continue; c.fillStyle=`rgb(${v[0]},${v[1]},${v[2]})`; c.fillRect((i%P.w)*Z,((i/P.w)|0)*Z,Z,Z); }
+  P.mk.forEach(m=>{ const x=m.x*Z+Z/2, y=m.y*Z+Z/2, r=Math.max(2,Z*(m.k==='eu'?.55:m.k==='ore'?.25:.4)); c.fillStyle='#000'; c.beginPath(); c.arc(x,y,r+1.5,0,7); c.fill(); c.fillStyle=m.c; c.beginPath(); c.arc(x,y,r,0,7); c.fill();
+    if(m.k==='amigo'&&m.n){ c.font='bold 11px sans-serif'; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='#000'; c.strokeText(m.n,x,y-r-4); c.fillStyle='#cfe8ff'; c.fillText(m.n,x,y-r-4); } });
+  const T=$('mapTitle123'); if(T) T.textContent=title332(D);
+  const hd=document.querySelector('#mapwrap .maphead123 span'); if(hd){ if(HINT332==null) HINT332=hd.textContent; hd.textContent=`Você já viu ${P.pct}% deste lugar · toque fora para fechar`; }
+  const kinds=new Set(P.mk.map(m=>m.k)), L=$('mapLeg123');
+  if(L) L.innerHTML=[['eu','#ffffff','Você'],...Object.keys(DGM332).filter(k=>kinds.has(k)&&!(k==='portal'&&kinds.has('up'))).map(k=>[k,DGM332[k][0],DGM332[k][1]]),...(kinds.has('amigo')?[['amigo','#7fc8ff','Amigos']]:[])].map(([,col,l])=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col};margin-right:4px"></i>${l}</span>`).join(' ');
+  return true; }
+(function(){ try{
+  const st=document.createElement('style'); st.textContent='.mapwrap.dg332 .mapbox>*:not(.maphead123):not(#mapCanvas):not(#mapLeg123){display:none!important}'; document.head.appendChild(st);
+  const o0=openMap; openMap=function(){ const W2=$('mapwrap');
+    if(DG&&!lobby&&S){ MAP332=true; W2.classList.add('dg332'); if(draw332()){ W2.hidden=false; } return; }
+    if(MAP332){ MAP332=false; W2.classList.remove('dg332'); const hd=document.querySelector('#mapwrap .maphead123 span'); if(hd&&HINT332!=null) hd.textContent=HINT332; }
+    return o0.apply(this,arguments); };
+  if(typeof drawPingsMap145==='function'){ const d0=drawPingsMap145; drawPingsMap145=function(){ if(MAP332) return; return d0.apply(this,arguments); }; }
+  // no mapa do lugar, clicar, arrastar e rodar não mexem no mapa da vila
+  const cv=$('mapCanvas'); ['click','pointerdown','pointermove','pointerup','wheel','contextmenu','dblclick'].forEach(n=>cv.addEventListener(n,ev=>{ if(!MAP332) return; ev.stopImmediatePropagation(); if(n==='wheel'||n==='contextmenu') ev.preventDefault(); if(n==='click') $('mapwrap').hidden=true; },{capture:true,passive:false}));
+  // atualiza enquanto aberto (você e os amigos andam)
+  setInterval(()=>{ try{ if(MAP332&&!$('mapwrap').hidden){ if(DG) draw332(); else $('mapwrap').hidden=true; } }catch(e){} },500);
+  window.__vila.u332={kind332,plan332,title332,zoom332,draw332,DGM332};
+}catch(e){ try{ console.warn('Parte 332',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
