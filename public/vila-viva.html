@@ -4446,7 +4446,7 @@ function dgAction(p){ const D=DG, t=dgTarget(p); if(!t) return; p.swing=.25; if(
     t.o.h=(t.o.h==null?hitsFor(p,o):t.o.h)-1; if(t.o.h>0){ floatText('·'.repeat(Math.min(5,t.o.h)),t.x,t.y-.2); return; }
     const sk=NODE_SKILL[o], r={type:NODE_RES[o],n:2+Math.floor(lvlOf(p,sk)/8)+bonus(p,'stone')}; talentLoot(p,o,r); const L={[r.type]:r.n,...(r.extra||{})}; if(Math.random()<.05+bonus(p,'luck')*.02) L.gema=(L.gema||0)+1;
     floatText(dgGive(p,L).slice(0,2).join(' '),t.x,t.y); D.obj.delete(dgI(t.x,t.y)); gainXP(p,sk,5); cntNode(o); if(o===O.MITHRIL) firstTime(p,'mithril'); updateHUD(); return; }
-  if(t.k==='chest'&&t.o.boss){ try{ bossChest152(p,t); }catch(e){} }
+  if(t.k==='chest'&&t.o.boss){ try{ bossChest152(p,t); }catch(e){} sfx('chest'); t.o.k='chesto'; cnt('baus'); gainXP(p,'explorador',6); updateHUD(); return; } // Parte 378: baú do chefe paga uma vez só
   if(t.k==='chest'){ const tt=D.ci.t; try{ rare137Give(p,.06+tt*.04,'caverna'); }catch(e){} if(Math.random()<.18+tt*.06){ const k=seedPick(tt>=3&&Math.random()<.5?3:2); giveSeed(p,k,1); setTimeout(()=>toast(`Você achou semente de ${CROPS[k].n.toLowerCase()}!`),700); } const L={moedas:1+tt*2+((Math.random()*4)|0)}; const ores=DG_ORES[tt]; const ro=NODE_RES[pick(ores)]; L[ro]=(L[ro]||0)+2+tt; if(Math.random()<.25+tt*.08) L.gema=1+(tt>=3?1:0); if(Math.random()<.3) L.remedio=1;
     sfx('chest'); t.o.k='chesto'; floatText(dgGive(p,L).slice(0,3).join(' '),t.x,t.y); cnt('baus'); gainXP(p,'explorador',6);
     if(tt>=3&&Math.random()<.12){ const pool=Object.keys(ITEMS).filter(k=>ITEMS[k].rare&&!p.items.includes(k)); if(pool.length){ const it=pick(pool); giveItem(p,it); toast(`Relíquia no baú: ${ITEMS[it].n}!`); colMark('itens',it); } } updateHUD(); return; }
@@ -16886,6 +16886,33 @@ function shopHTML376(p){ const F=fi376(p), rk=grank(p); let h=`<div class="sec">
   if(typeof JR370!=='undefined') JR370.push(p=>{ const F=fi376(p), rk=grank(p), it=GS376.filter(x=>x.rk<=rk&&!(x.max&&(F.b[x.id]|0)>=x.max)&&(F.n|0)<x.c).sort((a,b)=>a.c-b.c)[0]; if(!it) return null; return {k:'g376',ic:'L',col:'#7a3aa8',t:`Loja da guilda: ${it.n}`,sub:`${F.n} de ${it.c} fichas`,c:F.n|0,m:it.c}; });
   window.__vila.u376={GS376,earn376,can376,fi376,sync376,buy376,shopHTML376};
 }catch(e){ try{ console.warn('Parte 376',e); }catch(_){} } })();
+// ===== Parte 378: cavernas, ilhas e regiões lembram o que você já pegou =====
+// Antes, sair e entrar de novo no mesmo dia refazia o andar: baús, minérios, fonte, altar e monstros voltavam.
+// Agora cada andar guarda (no aparelho, junto da trava do chefe) o que foi aberto, quebrado e morto até o andar mudar de dia
+// (cavernas e regiões mudam todo dia; ilhas a cada 2 dias, como já era o desenho delas). Expedições não mudam: já são uma ida só.
+const P378=1;
+function mem378(){ CAD.cav=CAD.cav||{}; return CAD.cav.m378=CAD.cav.m378||{}; }
+function per378(D){ return D&&D.isl?Math.floor((S.day|0)/2):(S.day|0); }
+function key378(D){ if(!D||!D.ci||D.exp||D.ci.xp) return null; return (D.isl?'i'+D.isl.id:D.reg?'r'+D.reg:'c'+(D.ci.key!=null?D.ci.key:D.ci.x+','+D.ci.y))+'/'+(D.floor|0); }
+function snap378(D){ D.p378=per378(D); D.fr378=new Map(); if(D.obj) D.obj.forEach((o,i)=>D.fr378.set(i,o&&o.k)); D.fm378=(D.mon||[]).filter(m=>!m.boss).map(m=>m.id); }
+function diff378(D){ if(!D||!D.fr378||!D.obj) return null; const o=[]; D.fr378.forEach((k,i)=>{ const c=D.obj.get(i); if(!c) o.push([i,0]); else if(c.k!==k) o.push([i,c.k]); });
+  const vivos=new Set((D.mon||[]).filter(m=>!(m.hp<=0)).map(m=>m.id)); return {o,m:(D.fm378||[]).filter(id=>!vivos.has(id))}; }
+function prune378(M,day){ for(const k in M){ const r=M[k], cur=k[0]==='i'?Math.floor(day/2):day; if(!r||!(r.d>=cur)) delete M[k]; } const ks=Object.keys(M); if(ks.length>80) ks.slice(0,ks.length-80).forEach(k=>delete M[k]); }
+function save378(D){ try{ const k=key378(D), d=diff378(D); if(!k||!d) return false; const M=mem378(); if(!d.o.length&&!d.m.length&&!M[k]) return false;
+  M[k]={d:D.p378!=null?D.p378:per378(D),o:d.o,m:d.m}; prune378(M,S.day|0); cadSave(); return true; }catch(e){ return false; } }
+function apply378(D){ const k=key378(D); if(!k) return 0; snap378(D); const r=mem378()[k]; if(!r||r.d!==per378(D)) return 0; let n=0;
+  (r.o||[]).forEach(([i,kk])=>{ if(!D.fr378.has(i)) return; if(!kk) D.obj.delete(i); else { const c=D.obj.get(i); if(c) c.k=kk; } n++; });
+  if(r.m&&r.m.length&&D.mon){ const mortos=new Set(r.m), a=D.mon.length; D.mon=D.mon.filter(m=>m.boss||!mortos.has(m.id)); n+=a-D.mon.length; }
+  return n; }
+(function(){ try{
+  const f0=dgFloor; dgFloor=function(n){ if(DG&&DG.fr378) save378(DG); const r=f0.apply(this,arguments); try{ if(DG&&apply378(DG)>0) setTimeout(()=>{ try{ toast('Você já passou por aqui hoje: o que pegou não volta até amanhã.'); }catch(e){} },400); }catch(e){} return r; };
+  const x0=dgExit; dgExit=function(){ if(DG&&DG.fr378) save378(DG); return x0.apply(this,arguments); };
+  const a0=dgFaint; dgFaint=function(){ if(DG&&DG.fr378) save378(DG); return a0.apply(this,arguments); };
+  if(typeof islEnter176==='function'){ const i0=islEnter176; islEnter176=function(){ const r=i0.apply(this,arguments); try{ if(DG&&DG.isl&&apply378(DG)>0) toast('Esta ilha ainda guarda as marcas da sua última visita.'); }catch(e){} return r; }; }
+  if(typeof rgGo279==='function'){ const g0=rgGo279; rgGo279=function(){ const r=g0.apply(this,arguments); try{ if(r!==false&&DG&&DG.reg) apply378(DG); }catch(e){} return r; }; }
+  addEventListener('pagehide',()=>{ try{ if(DG&&DG.fr378) save378(DG); }catch(e){} });
+  window.__vila.u378={mem378,per378,key378,snap378,diff378,save378,apply378,prune378};
+}catch(e){ try{ console.warn('Parte 378',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
