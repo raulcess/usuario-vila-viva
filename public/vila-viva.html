@@ -16846,6 +16846,46 @@ function frPortrait375(e,base){ const f=FR375[e.fr375]; if(!f) return base; cons
   if(typeof SV372!=='undefined'){ const s0=snapshot; snapshot=function(){ const d=s0.apply(this,arguments); try{ (d.ents||[]).forEach(x=>{ const e=S.ents.find(o=>o.id===x.id); if(e&&FR375[e.fr375]) x.fr375=e.fr375; }); }catch(e){} return d; }; }
   window.__vila.u375={GIFT375,FR375,gift375,frame375,frUnlock375,frPortrait375};
 }catch(e){ try{ console.warn('Parte 375',e); }catch(_){} } })();
+// ===== Parte 376: loja da guilda — cada ponto de patente ganho também vira uma ficha da guilda; na guilda, a loja troca fichas por mapa do tesouro, mapa da região, cesto (+4 de carga), ovo de bicho, livro do ofício (experiência no seu ofício), gemas, barras de mithril e o chapéu de mestre da guilda; cada patente libera mais itens =====
+// Antes a patente só dava moedas, uma gema e duas insígnias. Quem já tinha pontos recebe as fichas na primeira vez que abrir a guilda.
+var GS376=[
+  {id:'mapa',n:'Mapa do tesouro',d:'Leva a um baú enterrado.',c:3,rk:0},
+  {id:'regiao',n:'Mapa da região',d:'Revela uma área grande do mapa.',c:2,rk:0},
+  {id:'cesto',n:'Cesto da guilda',d:'+4 de carga na mochila (até 3).',c:6,rk:1,max:3},
+  {id:'ovo',n:'Ovo de bicho',d:'Ovo para chocar na sua casa; pode sair raro.',c:8,rk:2},
+  {id:'livro',n:'Livro do ofício',d:'Bastante experiência no seu ofício principal (1 por dia).',c:10,rk:3,day:1},
+  {id:'gemas',n:'3 gemas',d:'Para joias, ferramentas e encomendas.',c:10,rk:4},
+  {id:'mithril',n:'2 barras de mithril',d:'O metal mais raro.',c:16,rk:5},
+  {id:'chapeu',n:'Chapéu de mestre da guilda',d:'Chapéu com sorte +2 e visão +1.',c:25,rk:6,max:1}];
+// pura: fichas novas pelo maior total de pontos já visto (desistir de contrato não tira ficha)
+function earn376(gp,hi){ gp=gp|0; hi=hi|0; return gp>hi?gp-hi:0; }
+// pura: pode comprar?
+function can376(it,F,rk,day){ if(!it) return 'Item não existe.'; if(rk<it.rk) return `Libera na patente ${RANKS_G[it.rk][0]}.`; if((F.n|0)<it.c) return `Faltam ${it.c-(F.n|0)} fichas.`; if(it.max&&((F.b||{})[it.id]|0)>=it.max) return 'Você já tem o máximo.'; if(it.day&&F.d&&F.d[it.id]===day) return 'Volte amanhã.'; return ''; }
+function fi376(p){ const F=p.fi376=(p.fi376&&typeof p.fi376==='object')?p.fi376:{n:0,hi:0,b:{},d:{}}; F.n=Math.max(0,F.n|0); F.hi=Math.max(0,F.hi|0); F.b=F.b&&typeof F.b==='object'?F.b:{}; F.d=F.d&&typeof F.d==='object'?F.d:{}; return F; }
+function sync376(p){ if(!p) return 0; const F=fi376(p), g=qs(p).gp|0, e=earn376(g,F.hi); if(e>0){ F.n+=e; F.hi=g; } return e; }
+function buy376(p,id){ const it=GS376.find(x=>x.id===id), F=fi376(p), why=can376(it,F,grank(p),S.day); if(why){ toast(why); return false; }
+  if(it.id==='mapa') p.bag.mapa_tesouro=(p.bag.mapa_tesouro||0)+1;
+  else if(it.id==='regiao') p.bag.mapa_regiao=(p.bag.mapa_regiao||0)+1;
+  else if(it.id==='cesto') p.cestos=(p.cestos|0)+1;
+  else if(it.id==='ovo'){ const ks=Object.keys(MINI_T).filter(k=>k!=='dragao'&&miniOK(k)); if(!ks.length||!eggGive(p,pick(ks),eggRoll(2,bonus(p,'luck')))){ toast('Não deu para pegar o ovo agora.'); return false; } }
+  else if(it.id==='livro'){ const s=SKILLS.includes(p.prof)?p.prof:'coletor', L=lvlOf(p,s); p.sk=p.sk||{}; p.sk[s]=(p.sk[s]||0)+Math.max(16,Math.round((xpFor(L+1)-xpFor(L))*.8)); try{ if(typeof check372==='function') check372(p,s); }catch(e){} }
+  else if(it.id==='gemas') p.bag.gema=(p.bag.gema||0)+3;
+  else if(it.id==='mithril') p.bag.barra_mithril=(p.bag.barra_mithril||0)+2;
+  else if(it.id==='chapeu') giveItem(p,'chapeu376');
+  F.n-=it.c; F.b[it.id]=(F.b[it.id]|0)+1; if(it.day) F.d[it.id]=S.day;
+  try{ sfx('chest'); }catch(e){} toast(`Loja da guilda: ${it.n.toLowerCase()}. Restam ${F.n} fichas.`); return true; }
+function shopHTML376(p){ const F=fi376(p), rk=grank(p); let h=`<div class="sec">Loja da guilda · ${F.n} fichas</div><p class="hint">Cada ponto de patente que você ganha vira uma ficha. Cada patente libera mais itens.</p>`;
+  GS376.forEach(it=>{ const why=can376(it,F,rk,S.day); h+=`<div class="row"><div class="grow"><b>${esc(it.n)}</b> <span class="tag">${it.c} fichas</span><small>${esc(it.d)}${why?' '+esc(why):''}</small></div><button class="small-btn" data-g376="${it.id}" ${why?'disabled':''}>Trocar</button></div>`; });
+  return h; }
+(function(){ try{
+  if(!Object.prototype.hasOwnProperty.call(ITEMS,'chapeu376')) Object.defineProperty(ITEMS,'chapeu376',{value:{n:'Chapéu de mestre da guilda',slot:'chapeu',b:{luck:2,sight:1},col:'#7a3aa8',p376:1},enumerable:false,configurable:true,writable:true});
+  try{ if(!PFIELDS.includes('fi376')) PFIELDS.push('fi376'); if(!OWN.includes('fi376')) OWN.push('fi376'); if(typeof SV372!=='undefined'&&!SV372.includes('fi376')) SV372.push('fi376'); }catch(e){}
+  const q0=questCmd; questCmd=function(p){ const r=q0.apply(this,arguments); try{ const e=sync376(p); if(e>0) floatText(`+${e} ficha${e>1?'s':''} da guilda`,p.x,p.y-1.4,{col:'190,150,240'}); }catch(x){} return r; };
+  const g0=guildHTML; guildHTML=function(p){ const h=g0.apply(this,arguments); try{ sync376(p); return h+shopHTML376(p); }catch(x){ return h; } };
+  $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-g376]'); if(!t||t.disabled) return; const p=me(); if(p&&buy376(p,t.dataset.g376)) try{ renderSheet(); }catch(x){} });
+  if(typeof JR370!=='undefined') JR370.push(p=>{ const F=fi376(p), rk=grank(p), it=GS376.filter(x=>x.rk<=rk&&!(x.max&&(F.b[x.id]|0)>=x.max)&&(F.n|0)<x.c).sort((a,b)=>a.c-b.c)[0]; if(!it) return null; return {k:'g376',ic:'L',col:'#7a3aa8',t:`Loja da guilda: ${it.n}`,sub:`${F.n} de ${it.c} fichas`,c:F.n|0,m:it.c}; });
+  window.__vila.u376={GS376,earn376,can376,fi376,sync376,buy376,shopHTML376};
+}catch(e){ try{ console.warn('Parte 376',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
