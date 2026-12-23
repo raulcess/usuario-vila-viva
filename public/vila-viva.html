@@ -4466,12 +4466,13 @@ function dgKill(m,p){ const D=DG; D.mon.splice(D.mon.indexOf(m),1); const M=MON[
   if(m.kind==='slime'&&!m.mini) for(let k=0;k<2;k++){ const sp=DIRS.map(([dx,dy])=>[m.x+dx,m.y+dy]).find(([x,y])=>dgWalk(x,y)&&!dgMonAt(x,y)&&!(x===D.px&&y===D.py)); if(sp) D.mon.push({id:900+D.mon.length+k,kind:'slime',mini:true,x:sp[0],y:sp[1],fx:sp[0],fy:sp[1],moveP:1,speed:.45,face:1,hp:1,max:1,dmg:.5,cd:.5,bite:.5,angry:6}); } }
 // desenho da caverna
 function dgRender(time){ const D=DG, p=me(); if(!D||!p) return; const tp=Math.round(tilePx()*1.1), s=tp/T;
-  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.imageSmoothingEnabled=false; ctx.fillStyle='#07060a'; ctx.fillRect(0,0,VW,VH);
+  let PAL={floor:['#4a423b','#453e37'],speck:'#4a433d',crack:'#26201c',wall:'#1c1815',face:'#2e2823',fl:'#3e3630',dash:'#221d19',bg:'#07060a'}; try{ PAL=pal337(D)||PAL; }catch(e){}
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.imageSmoothingEnabled=false; ctx.fillStyle=PAL.bg; ctx.fillRect(0,0,VW,VH);
   const px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp);
   ctx.setTransform(DPR*s,0,0,DPR*s,DPR*ox,DPR*oy); const c=ctx;
   const x0=Math.max(0,Math.floor(-ox/tp)-1), y0=Math.max(0,Math.floor(-oy/tp)-1), x1=Math.min(D.w-1,x0+Math.ceil(VW/tp)+2), y1=Math.min(D.h-1,y0+Math.ceil(VH/tp)+2);
   for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const i=dgI(x,y); if(!D.seen[i]) continue; const X=x*T, Y=y*T, a=hash2(x,y,D.floor*7+D.ci.t), o=D.obj.get(i);
-    if(D.t[i]){ R(c,X,Y,T,T,a<.5?'#4a423b':'#453e37'); if(a>.8) R(c,X+((a*37)|0)%13+1,Y+((a*91)|0)%13+1,2,1,'#4a433d'); if(a<.12) R(c,X+5,Y+9,1,1,'#26201c');
+    if(D.t[i]){ R(c,X,Y,T,T,a<.5?PAL.floor[0]:PAL.floor[1]); if(a>.8) R(c,X+((a*37)|0)%13+1,Y+((a*91)|0)%13+1,2,1,PAL.speck); if(a<.12) R(c,X+5,Y+9,1,1,PAL.crack); if(PAL.decs) for(const f of PAL.decs){ try{ f(c,D,i,x,y,X,Y,true,o,time); }catch(e){} }
       if(o){ if(o.k==='up'){ R(c,X+3,Y+1,10,14,'#2a241f'); R(c,X+4,Y+1,1,14,'#c8b890'); R(c,X+11,Y+1,1,14,'#c8b890'); for(let k=0;k<4;k++) R(c,X+4,Y+3+k*3,8,1,'#a89870'); R(c,X+5,Y,6,2,'rgba(255,240,200,.35)'); }
         else if(o.k==='down'){ R(c,X+1,Y+2,14,12,'#0d0b09'); for(let k=0;k<4;k++) R(c,X+2+k,Y+3+k*3,12-k*2,2,'#4a423a'); }
         else if(o.k==='chest'||o.k==='chesto'){ const op=o.k==='chesto'; R(c,X+3,Y+7,10,7,'#7a4a22'); R(c,X+3,Y+7,10,2,op?'#3a2210':'#94602e'); R(c,X+3,Y+10,10,1,'#d9b04a'); if(!op) R(c,X+7,Y+9,2,3,'#d9b04a'); else R(c,X+3,Y+3,10,4,'#94602e'); }
@@ -4480,9 +4481,9 @@ function dgRender(time){ const D=DG, p=me(); if(!D||!p) return; const tp=Math.ro
         else if(o.k==='fonte'||o.k==='fonteo'){ const u=o.k==='fonteo'; R(c,X+3,Y+9,10,5,'#5a5a66'); R(c,X+4,Y+10,8,3,u?'#2a3a44':'#3a9ad0'); R(c,X+7,Y+4,2,6,'#6a6a76'); if(!u){ const g=.5+Math.sin(time*3)*.3; R(c,X+6,Y+3,4,2,`rgba(140,220,255,${g})`); } }
         else if(o.k==='altar'||o.k==='altaro'){ const u=o.k==='altaro'; R(c,X+3,Y+8,10,6,'#6a5a7a'); R(c,X+2,Y+7,12,2,'#8a7a9a'); if(!u){ const g=.5+Math.sin(time*2.4)*.4; R(c,X+6,Y+3,4,4,`rgba(230,120,255,${g})`); } else R(c,X+7,Y+5,2,2,'#5a4a6a'); }
         else if(o.k==='portal'){ const r=Math.sin(time*3)*1.5; R(c,X+2-r/2,Y+2-r/2,12+r,12+r,'#5a2a8a'); R(c,X+4,Y+4,8,8,'#9a5ae0'); R(c,X+6,Y+6,4,4,'#e0c0ff'); } } }
-    else { const face=y+1<D.h&&D.t[dgI(x,y+1)]; R(c,X,Y,T,T,'#1c1815'); if(face){ R(c,X,Y+8,T,8,'#2e2823'); R(c,X,Y+8,T,1,'#3e3630'); R(c,X+((a*11)|0)%14,Y+10,1,4,'#221d19'); }
+    else { const face=y+1<D.h&&D.t[dgI(x,y+1)]; R(c,X,Y,T,T,PAL.wall); if(face){ R(c,X,Y+8,T,8,PAL.face); R(c,X,Y+8,T,1,PAL.fl); R(c,X+((a*11)|0)%14,Y+10,1,4,PAL.dash); } if(PAL.decs) for(const f of PAL.decs){ try{ f(c,D,i,x,y,X,Y,false,o,time); }catch(e){} }
       if(o&&o.k==='ore'){ const col=DG_OREC[o.o]||['#aaa','#fff']; [[3,9],[9,11],[12,7],[6,12],[5,6]].forEach(([u,v],k)=>R(c,X+u,Y+v,2,2,col[k%2])); if(o.o===O.CRYSTAL||o.o===O.MITHRIL||o.o===O.GOLD){ if((Math.floor(time*1.5)+x+y)%4===0) R(c,X+10,Y+8,1,1,'#ffffff'); } }
-      if(o&&o.k==='torch'){ R(c,X+7,Y+9,2,5,'#5a3a1e'); R(c,X+6,Y+7,4,3,(Math.floor(time*6)+x)%2?'#ffb040':'#ff7a20'); R(c,X+7,Y+6,2,1,'#ffe080'); } } }
+      if(o&&o.k==='torch'){ if(PAL.lamp){ R(c,X+7,Y+4,2,2,'#2a2a30'); R(c,X+6,Y+6,4,6,'#3a3a40'); R(c,X+7,Y+7,2,4,(Math.floor(time*3)+x)%3?'#ffd070':'#ffe8a0'); R(c,X+6,Y+12,4,1,'#2a2a30'); } else { R(c,X+7,Y+9,2,5,'#5a3a1e'); R(c,X+6,Y+7,4,3,(Math.floor(time*6)+x)%2?'#ffb040':'#ff7a20'); R(c,X+7,Y+6,2,1,'#ffe080'); } } } }
   // monstros visíveis
   D.mon.forEach(m=>{ if(!dgLit(m.x,m.y)) return; const mx=lerp(m.fx,m.x,m.moveP), my=lerp(m.fy,m.y,m.moveP), sc=MON[m.kind].sc*(m.boss?1.35:m.mini?.6:1)*CS;
     c.save(); c.translate(mx*T+8,my*T+15); c.scale(sc,sc); c.translate(-8,-15); drawMon(c,m,0,0,m.moveP<1,m.face); c.restore();
@@ -15941,6 +15942,72 @@ function key336(ci,floor){ return ((S.seed||1)*7+ci.x*131+ci.y*977+floor*61+S.da
   const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F&&ci&&!ci.xp) torches336(F,key336(ci,floor)).forEach(i=>F.obj.set(i,{k:'torch'})); }catch(e){} return F; };
   window.__vila.u336={torches336,key336};
 }catch(e){ try{ console.warn('Parte 336',e); }catch(_){} } })();
+// ===== Parte 337: cada caverna com a cara do nome — Gelada tem gelo e estalactites, do Cristal tem cristais que brilham, das Aranhas tem teias e ovos, dos Ossos tem ossadas, Escura tem musgo que brilha, Esquecida tem ruínas, Funda tem poças e Mina abandonada tem trilhos, vigas e lampiões =====
+// O nome da caverna já existia, mas o visual era igual em todas. Só muda o desenho (e um pouco de luz própria); bichos, tesouro e andares seguem iguais.
+const TH337={
+  pedra:{n:'pedra',floor:['#4a423b','#453e37'],speck:'#4a433d',crack:'#26201c',wall:'#1c1815',face:'#2e2823',fl:'#3e3630',dash:'#221d19',bg:'#07060a',dk:'7,6,10'},
+  gelo:{n:'gelo e estalactites',floor:['#8fa9ba','#86a0b2'],speck:'#c8dcea',crack:'#5f7888',wall:'#18222c',face:'#34506a',fl:'#cfeaff',dash:'#28405a',bg:'#060a10',dk:'6,10,18'},
+  cristal:{n:'cristais que brilham',floor:['#3e3650','#39324a'],speck:'#57497a',crack:'#241e33',wall:'#140f1c',face:'#2a2240',fl:'#4a3a70',dash:'#1e1830',bg:'#08060e',dk:'8,6,16'},
+  aranha:{n:'teias e ovos de aranha',floor:['#3f4238','#3a3d34'],speck:'#4c5044',crack:'#22241e',wall:'#15160f',face:'#2a2c22',fl:'#3c3f31',dash:'#1c1e16',bg:'#060705',dk:'6,7,5'},
+  ossos:{n:'ossadas antigas',floor:['#5a5248','#544c43'],speck:'#6e655a',crack:'#2c2620',wall:'#1d1a17',face:'#36302a',fl:'#4c443b',dash:'#24201c',bg:'#08070a',dk:'8,7,10'},
+  musgo:{n:'musgo que brilha',floor:['#34403a','#303b35'],speck:'#3f5048',crack:'#1c2420',wall:'#121815',face:'#22302a',fl:'#2f4a3c',dash:'#18221d',bg:'#050807',dk:'5,8,7'},
+  ruinas:{n:'ruínas de pedra',floor:['#5c5650','#57514b'],speck:'#6a645d',crack:'#2e2a26',wall:'#1e1b19',face:'#3b3632',fl:'#55504a',dash:'#2a2623',bg:'#08070a',dk:'8,7,10'},
+  agua:{n:'poças e paredes molhadas',floor:['#3c4448','#384044'],speck:'#4a555a',crack:'#202629',wall:'#141a1d',face:'#26323a',fl:'#3a4c56',dash:'#1c262c',bg:'#05080a',dk:'5,8,10'},
+  mina:{n:'trilhos, vigas e lampiões',floor:['#5c4b3a','#564636'],speck:'#6c5a46',crack:'#30261c',wall:'#1f1914',face:'#3a2e24',fl:'#51412f',dash:'#2a2018',bg:'#090706',dk:'9,7,6',lamp:1},
+};
+var DEC337=[];
+// pura: tema pelo nome da caverna
+function theme337(n){ n=String(n||''); if(/Gelada/.test(n)) return 'gelo'; if(/Cristal/.test(n)) return 'cristal'; if(/Aranhas/.test(n)) return 'aranha'; if(/Ossos/.test(n)) return 'ossos';
+  if(/^Mina abandonada/.test(n)) return 'mina'; if(/Escura/.test(n)) return 'musgo'; if(/Esquecida/.test(n)) return 'ruinas'; if(/Funda/.test(n)) return 'agua'; return 'pedra'; }
+function pal337(D){ if(!cave335(D)) return null; const P=TH337[D.th337]||TH337.pedra; P.decs=DEC337; return P; }
+const hk337=(D,x,y)=>hash2(x,y,((D.floor|0)*13+337+((D.ci&&D.ci.t)|0))|0);
+// pura: o que enfeita cada casa (null = nada); g = brilha
+function deco337(th,h,floor,face){ if(floor){ switch(th){
+    case 'gelo': return h<.16?'neve':h<.2?'gelo_g':null; case 'cristal': return h<.08?'crist_g':null; case 'aranha': return h<.1?'teia':h<.14?'ovos':null;
+    case 'ossos': return h<.1?'osso':h<.14?'cranio':null; case 'musgo': return h<.08?'musgo_g':h<.22?'musgo':null; case 'ruinas': return h<.06?'coluna':'laje';
+    case 'agua': return h<.2?'poca':null; case 'mina': return h<.05?'carrinho':h<.12?'tabuas':null; } return null; }
+  if(!face) return null; switch(th){ case 'gelo': return 'estal'; case 'cristal': return h<.35?'crist_g':null; case 'aranha': return h<.45?'teia':null; case 'ossos': return h<.18?'nicho':null;
+    case 'musgo': return h<.2?'musgo_g':h<.5?'musgo':null; case 'ruinas': return 'tijolo'; case 'agua': return h<.4?'escorre':null; } return null; }
+const GL337={gelo_g:[1.3,'160,210,255',.12],crist_g:[1.8,'170,120,255',.2],musgo_g:[1.5,'110,240,190',.16]};
+// pura: luzes próprias do tema no andar (cristais, musgo, gelo)
+function glow337(D){ const out=[], th=D.th337; if(!th||th==='pedra') return out; const w=D.w|0, h=D.h|0;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=y*w+x, fl=!!D.t[i], fc=!fl&&y+1<h&&!!D.t[i+w]; if(!fl&&!fc) continue; if(D.obj&&D.obj.has(i)) continue; const k=deco337(th,hk337(D,x,y),fl,fc), g=k&&GL337[k]; if(g) out.push([x,y,g[0],g[1],g[2]]); }
+  return out; }
+function draw337(c,D,i,x,y,X,Y,fl,o,time){ const th=D.th337; if(!th||th==='pedra') return; const w=D.w, face=!fl&&y+1<D.h&&D.t[i+w]; if(o&&(fl||o.k==='ore'||o.k==='torch')) { if(!(th==='ruinas'&&fl)) return; }
+  const h=hk337(D,x,y), k=deco337(th,h,fl,face); if(th==='mina'&&fl){ const hz=!D.t[i-w]&&!D.t[i+w]&&D.t[i-1]&&D.t[i+1], vt=!D.t[i-1]&&!D.t[i+1]&&D.t[i-w]&&D.t[i+w];
+    if(hz){ for(let q=1;q<T;q+=4) R(c,X+q,Y+4,2,9,'#5a4028'); R(c,X,Y+5,T,1,'#8a8a90'); R(c,X,Y+11,T,1,'#8a8a90'); return; } if(vt){ for(let q=1;q<T;q+=4) R(c,X+4,Y+q,9,2,'#5a4028'); R(c,X+5,Y,1,T,'#8a8a90'); R(c,X+11,Y,1,T,'#8a8a90'); return; } }
+  if(th==='mina'&&face&&x%4===1){ R(c,X+6,Y,4,T,'#6a4a2a'); R(c,X+6,Y,1,T,'#8a6a42'); R(c,X,Y+7,T,2,'#5a3a1e'); return; }
+  if(!k) return; const P=TH337[th], g=.6+Math.sin(time*2+x*1.7+y)*.25;
+  switch(k){
+    case 'neve': R(c,X+2,Y+3,7,4,'#d8ecf8'); R(c,X+4,Y+2,4,1,'#eef8ff'); R(c,X+9,Y+9,4,3,'#d8ecf8'); R(c,X+10,Y+8,2,1,'#eef8ff'); break;
+    case 'gelo_g': R(c,X+6,Y+5,2,7,'#bfe4ff'); R(c,X+6,Y+5,1,6,'#f0faff'); R(c,X+9,Y+8,2,4,'#a8d4f0'); R(c,X+4,Y+9,2,3,'#a8d4f0'); break;
+    case 'estal': R(c,X,Y+8,T,1,P.fl); [2,7,12].forEach((u,j)=>{ const hh=hash2(x*3+j,y,41); if(hh<.75){ const L=2+((hh*6)|0); R(c,X+u,Y+9,2,L,'#bfe4ff'); R(c,X+u,Y+9+L,1,1,'#e8f6ff'); } }); break;
+    case 'crist_g': if(fl){ [[4,8,6],[7,5,9],[10,9,5]].forEach(([u,v,hh])=>{ R(c,X+u,Y+v,2,hh,'#9a7ae0'); R(c,X+u,Y+v,1,hh-1,'#e0d0ff'); }); R(c,X+7,Y+4,1,1,`rgba(255,240,255,${g})`); }
+      else { R(c,X+4,Y+9,2,7,'#7a5ac8'); R(c,X+4,Y+9,1,6,'#d6c4ff'); R(c,X+9,Y+11,2,5,'#7a5ac8'); R(c,X+9,Y+11,1,4,'#d6c4ff'); } break;
+    case 'teia': if(fl){ for(let q=0;q<7;q++){ R(c,X+2+q,Y+2+q,1,1,'#d8d8d0'); R(c,X+8-q,Y+2+q,1,1,'#c8c8c0'); } R(c,X+2,Y+5,7,1,'#b8b8b0'); R(c,X+5,Y+1,1,9,'#b8b8b0'); }
+      else { for(let q=0;q<6;q++) R(c,X+q*2,Y+9+q,2,1,'#c8c8c0'); R(c,X,Y+12,6,1,'#a8a8a0'); } break;
+    case 'ovos': R(c,X+4,Y+8,3,3,'#e8e4d8'); R(c,X+7,Y+9,3,3,'#e8e4d8'); R(c,X+5,Y+11,3,3,'#d8d4c8'); R(c,X+4,Y+8,1,1,'#fff'); break;
+    case 'osso': R(c,X+4,Y+9,8,2,'#d8d0bc'); R(c,X+3,Y+8,2,2,'#e8e0cc'); R(c,X+3,Y+11,2,1,'#e8e0cc'); R(c,X+11,Y+8,2,2,'#e8e0cc'); R(c,X+11,Y+11,2,1,'#e8e0cc'); break;
+    case 'cranio': R(c,X+5,Y+6,6,5,'#e0d8c4'); R(c,X+6,Y+11,4,2,'#d0c8b4'); R(c,X+6,Y+8,1,2,'#2a2420'); R(c,X+9,Y+8,1,2,'#2a2420'); R(c,X+7,Y+12,1,1,'#2a2420'); break;
+    case 'nicho': R(c,X+5,Y+9,6,6,'#141210'); R(c,X+6,Y+10,4,3,'#d8d0bc'); R(c,X+7,Y+11,1,1,'#2a2420'); R(c,X+8,Y+11,1,1,'#2a2420'); break;
+    case 'musgo': if(fl){ R(c,X+2,Y+3,5,3,'#2f6a4a'); R(c,X+3,Y+2,3,1,'#3f8a5a'); R(c,X+9,Y+10,4,2,'#2f6a4a'); } else { [3,8,12].forEach((u,j)=>R(c,X+u,Y+8,1,2+((hash2(x,j,7)*5)|0),'#2f6a4a')); } break;
+    case 'musgo_g': if(fl){ R(c,X+2,Y+3,6,4,'#2f6a4a'); R(c,X+3,Y+4,1,1,`rgba(140,255,210,${g})`); R(c,X+6,Y+5,1,1,`rgba(140,255,210,${g})`); R(c,X+9,Y+9,4,3,'#2f6a4a'); R(c,X+10,Y+10,1,1,`rgba(140,255,210,${g})`); }
+      else { [3,8,12].forEach((u,j)=>{ const L=2+((hash2(x,j,7)*5)|0); R(c,X+u,Y+8,1,L,'#2f6a4a'); R(c,X+u,Y+8+L,1,1,`rgba(140,255,210,${g})`); }); } break;
+    case 'laje': R(c,X,Y,T,1,P.crack); R(c,X,Y,1,T,P.crack); if(h<.18) R(c,X+3,Y+4,5,1,P.crack); break;
+    case 'coluna': R(c,X,Y,T,1,P.crack); R(c,X,Y,1,T,P.crack); R(c,X+4,Y+5,8,9,'#7a746c'); R(c,X+4,Y+5,8,2,'#9a948a'); R(c,X+5,Y+14,8,1,'rgba(0,0,0,.35)'); R(c,X+7,Y+7,1,6,'#6a645c'); break;
+    case 'tijolo': R(c,X,Y+11,T,1,P.dash); R(c,X,Y+14,T,1,P.dash); R(c,X+(y%2?3:9),Y+9,1,2,P.dash); R(c,X+(y%2?11:5),Y+12,1,2,P.dash); break;
+    case 'poca': R(c,X+3,Y+5,9,5,'#24465a'); R(c,X+4,Y+4,7,1,'#24465a'); R(c,X+4,Y+10,7,1,'#24465a'); R(c,X+5+((((time*2)|0)+x)%5),Y+6,2,1,'#7ab8d8'); break;
+    case 'escorre': R(c,X+5,Y+9,1,7,'#3a5a6a'); R(c,X+10,Y+10,1,5,'#3a5a6a'); break;
+    case 'carrinho': R(c,X+3,Y+6,10,6,'#5a4a3a'); R(c,X+3,Y+6,10,1,'#7a6a5a'); R(c,X+5,Y+5,6,2,'#8a7a6a'); R(c,X+4,Y+12,2,2,'#1a1a1a'); R(c,X+10,Y+12,2,2,'#1a1a1a'); break;
+    case 'tabuas': R(c,X+2,Y+7,12,2,'#7a5a34'); R(c,X+3,Y+10,10,2,'#6a4a2a'); R(c,X+5,Y+7,1,2,'#4a3018'); break; } }
+(function(){ try{
+  DEC337.push(draw337);
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F) F.th337=ci&&!ci.xp?theme337(ci.n):null; }catch(e){} return F; };
+  const f0=dgFloor; dgFloor=function(n){ const r=f0.apply(this,arguments); try{ if(cave335(DG)){ DG.pal337=TH337[DG.th337]||TH337.pedra; DG.lt335=(DG.lt335||[]).concat(glow337(DG)); } else if(DG) DG.pal337=null; }catch(e){} return r; };
+  // mapa do lugar (Parte 332) com as cores do tema
+  if(typeof plan332==='function'){ const p0=plan332, rgb=s=>[1,3,5].map(j=>parseInt(s.slice(j,j+2),16)); plan332=function(D,o){ const P=p0.apply(this,arguments); try{ if(cave335(D)&&D.th337&&D.th337!=='pedra'){ const Tm=TH337[D.th337], f=rgb(Tm.floor[0]), wl=rgb(Tm.face); P.px=P.px.map(v=>v===DGC332.floor?f:v===DGC332.wall?wl:v); } }catch(e){} return P; }; }
+  window.__vila.u337={theme337,deco337,glow337,TH337};
+}catch(e){ try{ console.warn('Parte 337',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
