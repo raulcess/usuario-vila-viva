@@ -15601,6 +15601,27 @@ function hc328(e){ if(!npc328(e)||!hex327(e.hair)) return null; const a=e.age|0;
   try{ SC117&&SC117.clear(); }catch(_){} try{ PTC305&&PTC305.clear(); }catch(_){}
   window.__vila.u328={hh328,npc328,var328,mix328,hc328};
 }catch(e){ try{ console.warn('Parte 328',e); }catch(_){} } })();
+// ===== Parte 329: troca mais fácil de achar — "Propor troca" no menu do botão direito sobre outro jogador e na lista de jogadores da aba Sala =====
+// A troca em si é a da Parte 139 (os dois confirmam). Aqui só ficam os caminhos para chegar nela.
+// pura: o rótulo e se dá para propor, vendo quem está com troca aberta
+function tr329(myId,otherId,trs){ const open=(trs||[]).filter(t=>t&&t.st!=='x'&&!(t.st==='ok'&&t.ap&&t.ap.a&&t.ap.b));
+  const mine=open.find(t=>t.a===myId||t.b===myId); if(mine) return {ok:false,t:(mine.a===otherId||mine.b===otherId)?'Troca aberta com essa pessoa':'Você já tem uma troca aberta'};
+  if(open.some(t=>t.a===otherId||t.b===otherId)) return {ok:false,t:'Essa pessoa já está trocando'};
+  return {ok:true,t:'Propor troca'}; }
+// é outro jogador (não morador, não eu)?
+function isPly329(id){ try{ const m=me(); return !!(remoteCtrl.has(id)&&(!m||m.id!==id)&&entOf(id)); }catch(e){ return false; } }
+function trGo329(id){ const p=me(), e=entOf(id); if(!p||!e) return; const s=tr329(p.id,id,S.tr139); if(!s.ok){ toast(s.t+'. Ela fica na janela de troca.'); return; }
+  trOp139('tn9',id); toast(`Troca proposta para ${e.name}. A janela de troca abre para os dois.`); sfx('pop'); }
+var CM329=null;
+(function(){ try{
+  // menu do botão direito: guarda quem está embaixo do mouse e acrescenta "Propor troca"
+  const c0=ctxMenu66; ctxMenu66=function(mx,my,cx,cy){ CM329=null; try{ if(!mouseCtx66()&&mouseOK46()){ const [tx,ty]=tileOfMouse46(mx,my), h=hover46(tx,ty); if(h&&h.kind==='person'&&h.e&&isPly329(h.e.id)) CM329=h.e.id; } }catch(e){} try{ return c0.apply(this,arguments); } finally{ CM329=null; } };
+  const o0=cmOpen66; cmOpen66=function(items,mx,my,cx,cy){ if(CM329!=null&&Array.isArray(items)){ const id=CM329, p=me(), s=p?tr329(p.id,id,S.tr139):{ok:false,t:''}; items.splice(Math.min(1,items.length),0,{t:s.ok?'Propor troca':s.t,f:()=>trGo329(id)}); } return o0.call(this,items,mx,my,cx,cy); };
+  // aba Sala: botão ao lado de "Ver ficha" de cada outro jogador
+  const s0=salaHTML106; salaHTML106=function(p){ let h=s0.apply(this,arguments); try{ const m=me(); if(!m) return h; plyList106().forEach(x=>{ if(x.eu) return; const s=tr329(m.id,x.e.id,S.tr139), key=`<button class="small-btn ghost" data-pid100="${x.e.id}">Ver ficha</button>`; h=h.replace(key,`<button class="small-btn" data-tr329="${x.e.id}"${s.ok?'':' disabled'} title="${esc(s.t)}">${s.ok?'Propor troca':'Troca aberta'}</button>`+key); }); }catch(e){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-tr329]'); if(!t||t.disabled) return; closeSheet(); trGo329(+t.dataset.tr329); });
+  window.__vila.u329={tr329,isPly329,trGo329};
+}catch(e){ try{ console.warn('Parte 329',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
