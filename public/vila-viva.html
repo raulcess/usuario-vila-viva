@@ -14327,7 +14327,7 @@ function hd288(c,e,time){
   const R=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(x,y,w,h); };
   const eq=e.equip||{}, f=e.face||[0,1], side=f[0]!==0, back=!side&&f[1]===-1, mv=e.moveP<1, bob=mv&&e.moveP>.25&&e.moveP<.75?1:0, stA=mv&&e.moveP<.5;
   const fr=fr288(e,time), br=fr>>1, blink=fr&1, fem=!!e.fem;
-  const rp=eq.roupa&&ITEMS[eq.roupa], shirt=rp?(rp.col||mat122(eq.roupa)):PROF[e.prof].shirt, sD=shade111(shirt,.72), sDD=shade111(shirt,.56), sL=shade111(shirt,1.25);
+  const rp=eq.roupa&&ITEMS[eq.roupa], shirt=rp?(rp.col||mat122(eq.roupa)):((typeof sh327==='function'&&sh327(e))||PROF[e.prof].shirt), sD=shade111(shirt,.72), sDD=shade111(shirt,.56), sL=shade111(shirt,1.25);
   const skin=e.skin||'#d9a066', skD=shade111(skin,.82), skL=shade111(skin,1.12), hair=e.hair||'#3a2a1a', hD=shade111(hair,.72), hL=shade111(hair,1.4), pn=pants125(e), pnD=shade111(pn,.78);
   const bIt=eq.botas&&ITEMS[eq.botas], boot=eq.botas?(eq.botas==='botas_aladas'?'#e8d080':shade111((bIt&&bIt.col)||mat122(eq.botas),.8)):'#2a2018', bootL=shade111(boot,1.35);
   const cape=rp&&/manto|capa/.test(eq.roupa), armor=rp&&/armadura/.test(eq.roupa), hs=hstyle125(e), Y0=-bob, Yu=Y0+br;
@@ -14396,6 +14396,7 @@ function hd288(c,e,time){
     if(hs===2){ R(hx+4,-1+hy,4,4,hair); R(hx+5,-1+hy,2,1,hL); R(hx+2,4+hy,2,1,hair); R(hx+8,4+hy,2,1,hair); }
     if(hs===3){ R(hx-1,4+hy,2,6,hair); R(hx+11,4+hy,2,6,hair); R(hx+3,4+hy,6,1,hair); R(hx+4,5+hy,2,1,hair); R(hx-1,9+hy,2,1,hD); R(hx+11,9+hy,2,1,hD); }
     if(hs===4){ R(hx+1,8+hy,1,3,hair); R(hx+10,8+hy,1,3,hair); R(hx+2,10+hy,8,2,hair); R(hx+3,11+hy,6,1,hD); R(hx+4,9+hy,4,1,hair); R(hx+5,10+hy,2,1,mouth); R(hx+3,4+hy,2,1,hair); } }
+  if(typeof ov327==='function') ov327(c,R,e,{hx,hy,side,back,hair,hD,hL,hs,fem,blink,skin,skD,skL,mouth}); // Parte 327: olhos, marcas, barba e penteados novos
   // chapéu
   const hat=eq.chapeu&&ITEMS[eq.chapeu];
   if(hat){ const hc=hat.col||mat122(eq.chapeu), hcD=shade111(hc,.7), hcL=shade111(hc,1.3);
@@ -15468,6 +15469,108 @@ var CSS326='.tr326{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;ma
   window.__vila.u326={step326,trail326,nav326,final326,CSS326};
   if(typeof lobby!=='undefined'&&lobby&&!$('entry').hidden) renderEntry();
 }catch(e){ try{ console.warn('Parte 326',e); }catch(_){} } })();
+// ===== Parte 327: mais personalização na chegada — cor dos olhos, 4 penteados novos (espetado, cacheado, careca, trança, moicano), barba e bigode separados do penteado, sardas ou pinta, cor da camisa e da calça, mais tons de pele e cabelo =====
+// Campos novos são opcionais (ey327, bd327, mk327, rc327, pc327; hs passa a ir de 0 a 9). Quem não tem fica igual a antes. Vão para o save e para a rede.
+var EYE327=[['Castanhos','#4a3424'],['Escuros','#1b1410'],['Mel','#9a6a2a'],['Verdes','#3f7a3a'],['Azuis','#3a6aa8'],['Cinzas','#707884']];
+var SKIN327=['#f8dcc4'].concat(SKIN,['#3e2416']);
+var HAIR327=HAIR164().concat(['#b8562a','#f0e4c0','#8c8c8c']);
+var HS327=[['Curto',0],['Longo',1],['Coque',2],['Rabo de cavalo',3],['Espetado',5],['Cacheado',6],['Careca',7],['Trança',8],['Moicano',9]];
+var BD327=[['Sem barba',0],['Barba',1],['Bigode',2],['Cavanhaque',3]], MK327=[['Nenhuma',0],['Sardas',1],['Pinta',2]];
+var RC327=['#b8463a','#c0703a','#d8b04a','#5a8a3a','#3d7a6a','#3d5a80','#5a4a8a','#8a3a6a','#e8e4d8','#4a4a4a'];
+var PC327=['#4a3a2a','#3a3a44','#2e4a5a','#3e4a2a','#5a4630','#6a5a4a','#2a2a2a','#7a6a50'];
+var F327=['ey327','bd327','mk327','rc327','pc327'];
+function hex327(v){ return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v); }
+// aparência efetiva (a Parte 328 completa para os moradores que não escolheram nada)
+function ap327(e){ e=e||{}; return {ey:hex327(e.ey327)?e.ey327:null, bd:Math.max(0,Math.min(3,e.bd327|0)), mk:Math.max(0,Math.min(2,e.mk327|0)), rc:hex327(e.rc327)?e.rc327:null, pc:hex327(e.pc327)?e.pc327:null}; }
+function sh327(e){ return ap327(e).rc; }
+function lk327(e){ const a=ap327(e); return [a.ey||'',a.bd,a.mk,a.rc||'',a.pc||''].join(','); }
+// pura: desenha por cima do boneco da Parte 288 (olhos, marcas, barba, penteados 5-9). R pinta, c só para limpar o topo da cabeça no careca.
+function ov327(c,R,e,o){ const a=ap327(e), {hx,hy,side,back,hair,hD,hL,hs,blink,skin,skD,skL,mouth}=o, Y=v=>v+hy;
+  if(!back){
+    if(a.ey&&!blink){ if(side){ R(19,Y(8),1,1,a.ey); R(20,Y(8),1,1,shade111(a.ey,.55)); } else { R(13,Y(8),1,1,a.ey); R(17,Y(8),1,1,a.ey); R(14,Y(8),1,1,shade111(a.ey,.55)); R(18,Y(8),1,1,shade111(a.ey,.55)); } }
+    const fc=shade111(skin,.72);
+    if(a.mk===1){ if(side){ R(17,Y(10),1,1,fc); R(18,Y(9),1,1,fc); R(16,Y(9),1,1,fc); } else { R(12,Y(10),1,1,fc); R(13,Y(9),1,1,fc); R(18,Y(9),1,1,fc); R(19,Y(10),1,1,fc); } }
+    if(a.mk===2){ if(side) R(18,Y(10),1,1,shade111(skin,.5)); else R(19,Y(10),1,1,shade111(skin,.5)); } }
+  const bald=()=>{ c.clearRect(hx-1,Y(-2),14,Y(3)-Y(-2)); c.clearRect(hx,Y(3),1,1); c.clearRect(hx+11,Y(3),1,1);
+    R(hx+2,Y(2),8,1,skin); R(hx+1,Y(3),10,1,skin);
+    if(back){ R(hx,Y(4),12,6,skin); R(hx+10,Y(4),2,6,skD); R(hx+1,Y(10),10,1,skD); }
+    else if(side){ R(hx,Y(4),12,2,skin); R(hx,Y(6),5,4,skin); R(hx,Y(6),1,3,skD); R(hx+3,Y(6),2,3,skD); R(hx+3,Y(7),1,1,shade111(skD,.85)); }
+    else { R(hx,Y(4),12,3,skin); R(hx+11,Y(5),1,2,skD); R(13,Y(5),2,1,hD); R(17,Y(5),2,1,hD); }
+    R(hx+3,Y(3),3,1,skL); };
+  if(hs===5){ R(hx+1,Y(0),2,2,hair); R(hx+4,Y(-1),2,3,hair); R(hx+7,Y(-1),2,3,hair); if(!side) R(hx+9,Y(0),2,2,hair); R(hx+4,Y(-1),1,1,hL); R(hx+7,Y(-1),1,1,hL); if(!side&&!back){ R(hx+2,Y(4),2,1,hair); R(hx+8,Y(4),2,1,hair); } }
+  else if(hs===6){ if(back){ R(hx-1,Y(1),14,4,hair); R(hx-2,Y(3),16,8,hair); }
+    else if(side){ R(hx-1,Y(1),9,4,hair); R(hx-2,Y(3),6,8,hair); R(hx+7,Y(3),1,2,hair); }
+    else { R(hx-1,Y(1),14,4,hair); R(hx+1,Y(0),10,1,hair); R(hx-2,Y(3),2,7,hair); R(hx+12,Y(3),2,7,hair); R(hx+2,Y(4),2,1,hair); R(hx+6,Y(4),3,1,hair); }
+    [[0,2],[3,1],[6,2],[9,1],[11,3],[-2,5],[-1,8],[1,3]].forEach(([x,y])=>R(hx+x,Y(y),1,1,hD)); if(!side) [[13,6],[12,8],[4,2],[8,3]].forEach(([x,y])=>R(hx+x,Y(y),1,1,hD)); R(hx+2,Y(1),2,1,hL); if(!side) R(hx+7,Y(1),2,1,hL); }
+  else if(hs===7){ bald(); if(back) R(hx,Y(8),12,1,hD); else if(side) R(hx,Y(7),1,2,hD); else { R(hx,Y(6),1,2,hD); R(hx+11,Y(6),1,2,hD); } }
+  else if(hs===8){ const br=(x,y0)=>{ R(x,Y(y0),2,8,hair); for(let k=1;k<8;k+=2) R(x,Y(y0+k),2,1,hD); R(x,Y(y0+8),2,1,'#e0405a'); R(x,Y(y0+9),2,1,hair); };
+    if(back) br(hx+5,10); else if(side) br(hx-1,7); else { R(hx+2,Y(4),3,1,hair); R(hx+2,Y(5),1,1,hair); br(hx+11,7); } }
+  else if(hs===9){ bald(); if(back){ R(hx+4,Y(-1),4,11,hair); R(hx+5,Y(-2),2,1,hair); } else if(side){ R(hx,Y(0),9,3,hair); R(hx+1,Y(-1),6,1,hair); R(hx+2,Y(-1),3,1,hL); } else { R(hx+4,Y(-1),4,5,hair); R(hx+5,Y(-2),2,1,hair); R(hx+5,Y(-1),1,3,hL); } }
+  if(!back&&a.bd&&hs!==4){ const B=hair;
+    if(a.bd===1){ if(side){ R(hx+5,Y(10),7,2,B); R(hx+9,Y(8),3,2,B); R(hx+8,Y(10),2,1,mouth); } else { R(hx+1,Y(8),1,3,B); R(hx+10,Y(8),1,3,B); R(hx+2,Y(10),8,2,B); R(hx+3,Y(11),6,1,hD); R(hx+4,Y(9),4,1,B); R(hx+5,Y(10),2,1,mouth); } }
+    else if(a.bd===2){ if(side){ R(hx+7,Y(9),3,1,B); R(hx+7,Y(10),1,1,B); } else { R(hx+4,Y(9),4,1,B); R(hx+3,Y(10),1,1,B); R(hx+8,Y(10),1,1,B); } }
+    else { if(side){ R(hx+7,Y(9),3,1,B); R(hx+9,Y(11),2,2,B); } else { R(hx+4,Y(9),4,1,B); R(hx+5,Y(11),2,2,B); R(hx+5,Y(12),2,1,hD); } } } }
+// tela de chegada: visual em três grupos
+function look327(b){ const sw=(at,k,v,col,lab,on)=>`<button type="button" class="sw164${on?' on':''}" ${at}="${k}:${v}" aria-pressed="${on}" title="${lab}" aria-label="${lab}" style="background:${col}"></button>`;
+  const seg=(at,k,ops,cur)=>`<div class="seg seg327">${ops.map(([n,v])=>`<button type="button" class="tab" ${at}="${k}:${v}" aria-selected="${cur===v}">${n}</button>`).join('')}</div>`;
+  const hs=b.hs==null?-1:(b.hs|0), ey=hex327(b.ey327)?b.ey327:EYE327[0][1];
+  const ofi=`<button type="button" class="sw164 of327${!hex327(b.rc327)?' on':''}" data-b327="rc:" aria-pressed="${!hex327(b.rc327)}" title="Cor do ofício" aria-label="Cor do ofício">ofício</button>`;
+  const ofp=`<button type="button" class="sw164 of327${!hex327(b.pc327)?' on':''}" data-b327="pc:" aria-pressed="${!hex327(b.pc327)}" title="Cor do ofício" aria-label="Cor do ofício">ofício</button>`;
+  return `<div class="look164 look327">
+    <div class="grp327"><h4>Rosto</h4>
+      <div class="field"><label>Pele</label><div class="sws164">${SKIN327.map((c,i)=>sw('data-b164','skin',c,c,'Pele '+(i+1),b.skin===c)).join('')}</div></div>
+      <div class="field"><label>Olhos</label><div class="sws164">${EYE327.map(([n,c])=>sw('data-b327','ey',c,c,'Olhos '+n.toLowerCase(),ey===c)).join('')}</div></div>
+      <div class="field"><label>Marcas</label>${seg('data-b327','mk',MK327,b.mk327|0)}</div></div>
+    <div class="grp327"><h4>Cabelo</h4>
+      <div class="field"><label>Cor</label><div class="sws164">${HAIR327.map((c,i)=>sw('data-b164','hair',c,c,'Cabelo '+(i+1),b.hair===c)).join('')}</div></div>
+      <div class="field"><label>Penteado</label>${seg('data-b164','hs',HS327,hs)}</div>
+      <div class="field"><label>Barba e bigode</label>${seg('data-b327','bd',BD327,b.bd327|0)}</div></div>
+    <div class="grp327"><h4>Roupa</h4>
+      <div class="field"><label>Camisa</label><div class="sws164">${ofi}${RC327.map((c,i)=>sw('data-b327','rc',c,c,'Camisa '+(i+1),b.rc327===c)).join('')}</div></div>
+      <div class="field"><label>Calça</label><div class="sws164">${ofp}${PC327.map((c,i)=>sw('data-b327','pc',c,c,'Calça '+(i+1),b.pc327===c)).join('')}</div></div></div></div>`; }
+function rand327(b){ const f=!!b.fem, r=a=>a[Math.floor(Math.random()*a.length)];
+  b.skin=r(SKIN327); b.hair=r(HAIR327.slice(0,-1)); b.hs=r(f?[0,1,1,2,3,3,6,8,8,7]:[0,0,2,3,5,5,6,7,9]); b.ey327=r(EYE327)[1];
+  b.bd327=f?0:(Math.random()<.4?r([1,2,3]):0); b.mk327=Math.random()<.22?r([1,1,2]):0; b.rc327=Math.random()<.5?'':r(RC327); b.pc327=Math.random()<.5?'':r(PC327); return b; }
+// pura: valida um registro vindo de save, rede ou rascunho
+function clean327(r){ if(!r||typeof r!=='object') return r;
+  if(r.hs!=null){ const v=+r.hs; if(!(v>=0&&v<=9)||v!==Math.floor(v)) delete r.hs; }
+  ['ey327','rc327','pc327'].forEach(k=>{ if(k in r&&r[k]!==''&&!hex327(r[k])) delete r[k]; });
+  [['bd327',3],['mk327',2]].forEach(([k,m])=>{ if(k in r){ const v=+r[k]; if(v>=0&&v<=m&&v===Math.floor(v)) r[k]=v; else delete r[k]; } });
+  return r; }
+function lookTxt327(b){ const hs=(HS327.find(x=>x[1]===(b.hs|0))||['Curto'])[0], ey=(EYE327.find(x=>x[1]===b.ey327)||EYE327[0])[0], bd=b.bd327|0, mk=b.mk327|0;
+  return [`Pele ${Math.max(1,SKIN327.indexOf(b.skin)+1)}`,`olhos ${ey.toLowerCase()}`,hs.toLowerCase(),bd?BD327[bd][0].toLowerCase():'',mk?MK327[mk][0].toLowerCase():'',hex327(b.rc327)?'camisa escolhida':'camisa do ofício'].filter(Boolean).join(' · '); }
+var CSS327='.look327{gap:10px!important}.grp327{border:1px solid rgba(240,215,176,.2);padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.12)}'+
+  '.grp327 h4{margin:0;font-family:var(--f-pixel);font-size:15px;color:#f0d7b0;letter-spacing:.02em}'+
+  '.sw164.of327{width:auto;min-width:56px;border-radius:16px;padding:0 9px;font-size:11px;font-weight:700;color:#2a1404;background:repeating-linear-gradient(45deg,#e8d6a8 0 6px,#d6c08a 6px 12px)!important}'+
+  '.seg327{flex-wrap:wrap}.seg327 .tab{flex:0 1 auto!important;padding-left:9px;padding-right:9px}';
+(function(){ try{ const st=document.createElement('style'); st.id='css327'; st.textContent=CSS327; document.head.appendChild(st);
+  // desenho e cache
+  const h0=hstyle125; hstyle125=function(e){ if(e&&e.hs!=null&&e.hs!==''){ const v=e.hs|0; if(v>=5&&v<=9) return v; } return h0(e); };
+  const p0=pants125; pants125=function(e){ return ap327(e).pc||p0(e); };
+  const k0=pkey117; pkey117=function(e){ const k=k0(e); return k?k+'|a'+lk327(e):k; };
+  const t0=ptKey305; ptKey305=function(e){ return t0(e)+'|'+(e?hstyle125(e):'')+'|'+lk327(e); };
+  // tela de chegada
+  HS164=function(){ return HS327; }; look164=look327; lookTxt326=lookTxt327;
+  const nb0=newBorn; newBorn=function(){ return Object.assign(nb0.apply(this,arguments),{ey327:EYE327[0][1],bd327:0,mk327:0,rc327:'',pc327:''}); };
+  const br0=bRandom223; bRandom223=function(){ br0.apply(this,arguments); try{ rand327(born); }catch(e){} };
+  $('ecard').addEventListener('click',ev=>{ const t=ev.target.closest&&ev.target.closest('[data-b327],[data-blook]'); if(!t||!born) return; ev.stopPropagation(); syncBorn();
+    if(t.dataset.blook){ rand327(born); } else { const i=t.dataset.b327.indexOf(':'), k=t.dataset.b327.slice(0,i)+'327', v=t.dataset.b327.slice(i+1); born[k]=(k==='bd327'||k==='mk327')?+v:v; }
+    renderEntry(); },true);
+  // rascunho (Parte 223) guarda e devolve os campos novos
+  const bs0=bSave223; bSave223=function(){ bs0.apply(this,arguments); try{ if(!born) return; const o=JSON.parse(localStorage.getItem(BK223)||'{}'); o.hs=born.hs; F327.forEach(k=>{ o[k]=born[k]; }); localStorage.setItem(BK223,JSON.stringify(o)); }catch(e){} };
+  const bl0=bLoad223; bLoad223=function(){ const out=bl0.apply(this,arguments); try{ const o=clean327(JSON.parse(localStorage.getItem(BK223)||'null')); if(!out||!o) return out;
+      if(o.hs!=null) out.hs=o.hs; if(HAIR327.includes(o.hair)) out.hair=o.hair; if(SKIN327.includes(o.skin)) out.skin=o.skin; F327.forEach(k=>{ if(k in o) out[k]=o[k]; });
+      if(out.hs===4){ out.hs=0; if(out.bd327==null) out.bd327=1; } }catch(e){} return out; };
+  // chegar: copia tudo para a pessoa nova
+  const bn0=bornNew; bornNew=function(o){ const src=o||born, cp={}; try{ if(src){ if(src.hs!=null) cp.hs=src.hs; F327.forEach(k=>{ if(src[k]!=null&&src[k]!=='') cp[k]=src[k]; }); clean327(cp); } }catch(_){} const e=bn0.apply(this,arguments); try{ if(e) Object.assign(e,cp); }catch(_){} return e; };
+  // save, rede e limpeza
+  F327.forEach(k=>{ if(!PFIELDS.includes(k)) PFIELDS.push(k); });
+  const cr0=cleanRec; cleanRec=function(r){ const x=cr0.apply(this,arguments); return x?clean327(x):x; };
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ (d.ents||[]).forEach(x=>{ const e=S.ents.find(o=>o.id===x.id); if(!e) return; if(e.hs!=null) x.hs=e.hs; F327.forEach(k=>{ if(e[k]!=null&&e[k]!=='') x[k]=e[k]; }); }); }catch(e){} return d; };
+  try{ SC117&&SC117.clear(); }catch(_){} try{ PTC305&&PTC305.clear(); }catch(_){}
+  window.__vila.u327={ap327,ov327,look327,rand327,clean327,lookTxt327,lk327,EYE327,HS327,BD327,MK327,RC327,PC327,SKIN327,HAIR327};
+  if(typeof lobby!=='undefined'&&lobby&&!$('entry').hidden) renderEntry();
+}catch(e){ try{ console.warn('Parte 327',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
