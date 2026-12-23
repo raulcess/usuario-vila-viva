@@ -16707,6 +16707,24 @@ function jrChip370(L){ const x=(L||[]).find(i=>i.pct<1&&i.pct>=.5); return x?{g1
   }
   window.__vila.u370={JR370,lvP370,jrSort370,jrItems370,jrHTML370,jrChip370};
 }catch(e){ try{ console.warn('Parte 370',e); }catch(_){} } })();
+// ===== Parte 371: XP pela dificuldade — veios e árvores difíceis dão mais experiência (ouro 6, carvalho negro 7, cristal 8, mithril 10, contra 2 de uma pedra comum), o seu ofício sobe mais rápido depois do nível 10 (até 2,5 vezes no 40) e cada andar mais fundo de caverna rende 15% a mais =====
+// Antes, do nível 30 ao 40 eram umas 2.160 coletas e um veio de ouro dava quase o mesmo que uma pedra. Vale só para jogadores; os moradores continuam como antes.
+var XPN371={}; [[O.TREE,2],[O.PINE,2],[O.ROCK,2],[O.CLAY,2],[O.BUSH,2],[O.BUSHE,2],[O.HERB,2],[O.HIVE,3],[O.COPPER,3],[O.COAL,3],[O.ORE,3],[O.TIN,4],[O.MARBLE,5],[O.GOLD,6],[O.OAK,7],[O.CRYSTAL,8],[O.MITHRIL,10]].forEach(([o,n])=>{ if(o!=null) XPN371[o]=n; });
+var LN371=null; // último recurso colhido pelo jogador (tipo, ofício, hora)
+// pura: quanto o nível multiplica a experiência (1 até o 10, sobe até 2,5 no 40)
+function lvMul371(L){ return 1+Math.max(0,Math.min(1.5,((L|0)-10)/20)); }
+// pura: quanto a profundidade da caverna multiplica (andar 1 = 1, +15% por andar, até 1,6)
+function dgMul371(floor){ return Math.min(1.6,1+.15*Math.max(0,(floor|0)-1)); }
+// pura: experiência base de uma coleta pelo tipo de recurso (n é o que o jogo daria antes)
+function nodeXP371(o,n){ return XPN371[o]!=null?XPN371[o]:n; }
+const isMe371=e=>!!(e&&S&&e.id===S.ctrl);
+(function(){ try{
+  const h0=harvest; harvest=function(x,y){ try{ const o=S.obj[idx(x,y)]; LN371={o,sk:NODE_SKILL[o]||(HARV_N.has(o)?'coletor':null),t:performance.now()}; }catch(e){ LN371=null; } return h0.apply(this,arguments); };
+  const g0=gainXP; gainXP=function(e,s,n){ try{ if(isMe371(e)&&n>0){
+      const L=LN371; if(L&&L.sk===s&&(n===2||n===4)&&performance.now()-L.t<80){ n=nodeXP371(L.o,n); LN371=null; }
+      n*=lvMul371(lvlOf(e,s)); if(DG&&DG.floor>1&&!DG.exp&&!DG.reg) n*=dgMul371(DG.floor); } }catch(x){} return g0.call(this,e,s,n); };
+  window.__vila.u371={XPN371,lvMul371,dgMul371,nodeXP371,hv:(x,y)=>harvest(x,y)};
+}catch(e){ try{ console.warn('Parte 371',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
