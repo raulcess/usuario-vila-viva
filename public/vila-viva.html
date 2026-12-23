@@ -15622,6 +15622,114 @@ var CM329=null;
   $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-tr329]'); if(!t||t.disabled) return; closeSheet(); trGo329(+t.dataset.tr329); });
   window.__vila.u329={tr329,isPly329,trGo329};
 }catch(e){ try{ console.warn('Parte 329',e); }catch(_){} } })();
+// ===== Parte 330: barraca na praça — cada jogador põe até 6 ofertas à venda pelo preço que quiser (Mercado → aba Barracas); os outros compram mesmo com o dono fora do jogo e o dono recolhe as moedas depois =====
+// Quem decide é o anfitrião (S.bar330, vai no save e para todos). Cada aparelho mexe só na própria mochila: separa antes de pedir e só devolve com recibo "não deu".
+// Pedido sem recibo é reenviado a cada 8 s (o anfitrião ignora pedido repetido). Nada de equipamento nem bicho: só o que fica na mochila em quantidade.
+const B330={max:6,tot:60,qmax:999,pmax:9999,rmax:150};
+function clean330(o){ const q={l:[],g:{},r:[]}; if(!o||typeof o!=='object') return q; const ci=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v||0)));
+  (Array.isArray(o.l)?o.l:[]).slice(0,B330.tot).forEach(x=>{ if(!x||typeof x!=='object') return; const k=String(x.k||''); if(!k||k==='moedas'||!/^[a-z0-9_]{1,30}$/.test(k)) return; const it={id:String(x.id||'').replace(/[^\w]/g,'').slice(0,12),o:x.o|0,on:String(x.on||'').replace(/[<>]/g,'').slice(0,40),k,q:ci(x.q,0,B330.qmax),pr:ci(x.pr,1,B330.pmax),d:x.d|0}; if(it.id&&it.q>0) q.l.push(it); });
+  if(o.g&&typeof o.g==='object') for(const id in o.g){ const v=ci(o.g[id],0,1e7); if(v>0&&(+id|0)>0) q.g[+id|0]=v; }
+  (Array.isArray(o.r)?o.r:[]).slice(-B330.rmax).forEach(x=>{ if(!x||typeof x!=='object') return; const r={r:String(x.r||'').replace(/[^\w]/g,'').slice(0,12),st:x.st==='ok'?'ok':'x',w:x.w|0}; if(x.k) r.k=String(x.k).slice(0,30); if(x.q) r.q=ci(x.q,0,B330.qmax); if(x.m) r.m=ci(x.m,0,1e7); if(r.r) q.r.push(r); });
+  return q; }
+function st330(){ return S.bar330&&Array.isArray(S.bar330.l)&&Array.isArray(S.bar330.r)&&S.bar330.g?S.bar330:(S.bar330=clean330(S.bar330)); }
+// ---------- anfitrião: pura sobre o estado B (pode ser testada sem o jogo) ----------
+function rcp330(B,r,st,w,x){ const o={r,st,w}; if(x) Object.assign(o,x); B.r.push(o); while(B.r.length>B330.rmax) B.r.shift(); return o; }
+function host330(B,op,pid,pname,a,day,okKey){ const r=String(a[0]||'').replace(/[^\w]/g,'').slice(0,12); if(!r) return null;
+  if(B.r.some(x=>x.r===r)||B.l.some(x=>x.id===r)) return null; // pedido repetido
+  const no=()=>rcp330(B,r,'x',pid);
+  if(op==='put'){ const k=String(a[1]||''), q=Math.floor(+a[2]||0), pr=Math.floor(+a[3]||0);
+    if(!okKey(k)||k==='moedas'||q<1||q>B330.qmax||pr<1||pr>B330.pmax) return no();
+    if(B.l.filter(x=>x.o===pid).length>=B330.max||B.l.length>=B330.tot) return no();
+    B.l.push({id:r,o:pid,on:String(pname||'').slice(0,40),k,q,pr,d:day|0}); return rcp330(B,r,'ok',pid); }
+  if(op==='buy'){ const L=B.l.find(x=>x.id===String(a[1]||'')), q=Math.floor(+a[2]||0), m=Math.floor(+a[3]||0);
+    if(!L||L.o===pid||q<1||q>L.q||m!==q*L.pr) return no();
+    L.q-=q; if(L.q<=0) B.l.splice(B.l.indexOf(L),1); B.g[L.o]=(B.g[L.o]||0)+m; return rcp330(B,r,'ok',pid,{k:L.k,q}); }
+  if(op==='back'){ const L=B.l.find(x=>x.id===String(a[1]||'')); if(!L||L.o!==pid) return no(); B.l.splice(B.l.indexOf(L),1); return rcp330(B,r,'ok',pid,{k:L.k,q:L.q}); }
+  if(op==='get'){ const m=B.g[pid]|0; if(m<=0) return no(); delete B.g[pid]; return rcp330(B,r,'ok',pid,{m}); }
+  return null; }
+// ---------- cada aparelho: o que fazer com o recibo do próprio pedido ----------
+// pend: {r,ty,k,q,m}. Volta o que mexer na mochila: {k:+n}.
+function apply330(pend,rc){ const d={}; if(!rc) return null;
+  if(rc.st==='x'){ if(pend.ty==='put') d[pend.k]=pend.q; else if(pend.ty==='buy') d.moedas=pend.m; return d; }
+  if(pend.ty==='buy'||pend.ty==='back'){ if(rc.k&&rc.q) d[rc.k]=rc.q; }
+  else if(pend.ty==='get'){ if(rc.m) d.moedas=rc.m; }
+  return d; }
+function okKey330(k){ return !!(k&&k!=='moedas'&&typeof LABEL!=='undefined'&&LABEL[k]&&!(typeof ITEMS!=='undefined'&&ITEMS[k])); }
+function rid330(){ return (Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,8)).replace(/[^\w]/g,'').slice(0,12); }
+const PK330=()=>CAD_KEY+'-bar330';
+var PEND330=(()=>{ try{ const a=JSON.parse(localStorage.getItem(PK330())||'[]'); return Array.isArray(a)?a.filter(x=>x&&x.r&&x.ty).slice(0,30):[]; }catch(e){ return []; } })();
+function pSave330(){ try{ localStorage.setItem(PK330(),JSON.stringify(PEND330)); }catch(e){} }
+var BUI330={k:null,q:1,pr:1,msg:''}, GSEEN330=null;
+function send330(pe,p){ pe.at=Date.now(); const a=pe.ty==='put'?[pe.r,pe.k,pe.q,pe.pr]:pe.ty==='buy'?[pe.r,pe.lid,pe.q,pe.m]:pe.ty==='back'?[pe.r,pe.lid]:[pe.r];
+  if(role==='guest') reqQ.push(['b330',pe.ty,...a]); else host330(st330(),pe.ty,p.id,p.name,a,S.day,okKey330); }
+function ask330(p,ty,x){ if(!p) return; if(PEND330.length>=12){ toast('Espere a vila confirmar os pedidos anteriores.'); return; }
+  const pe=Object.assign({r:rid330(),ty,pid:p.id,at:0},x);
+  if(ty==='put'){ if((p.bag[pe.k]|0)<pe.q){ toast('Você não tem tudo isso na mochila.'); return; } p.bag[pe.k]-=pe.q; }
+  if(ty==='buy'){ if((p.bag.moedas|0)<pe.m){ toast('Moedas não bastam.'); return; } p.bag.moedas-=pe.m; }
+  PEND330.push(pe); pSave330(); send330(pe,p); tick330(); try{ updateHUD(); }catch(e){} }
+function tick330(){ const p=(typeof lobby!=='undefined'&&lobby)?null:me(); if(!S||!p) return; const B=st330(); let ch=false;
+  for(let i=PEND330.length-1;i>=0;i--){ const pe=PEND330[i]; if(pe.pid!==p.id) continue; const rc=B.r.find(x=>x.r===pe.r&&x.w===p.id);
+    if(rc){ const d=apply330(pe,rc)||{}; for(const k in d) p.bag[k]=(p.bag[k]||0)+d[k]; PEND330.splice(i,1); ch=true;
+      const nm=k=>(LABEL[k]||k).toLowerCase();
+      if(rc.st==='x') toast(pe.ty==='put'?'Não deu para pôr na barraca (cheia ou dado inválido). Voltou para a mochila.':pe.ty==='buy'?'Alguém comprou antes. Suas moedas voltaram.':'Não deu: a barraca mudou.');
+      else if(pe.ty==='put') toast(`Na barraca: ${pe.q} ${nm(pe.k)} a ${pe.pr} moedas cada.`);
+      else if(pe.ty==='buy'){ toast(`Comprou ${rc.q} ${nm(rc.k)}. Está na mochila.`); sfx('coin'); }
+      else if(pe.ty==='back') toast(`${rc.q} ${nm(rc.k)} voltaram para a mochila.`);
+      else if(pe.ty==='get'){ toast(`Recolheu ${rc.m} moedas da barraca.`); sfx('coin'); }
+      continue; }
+    if(Date.now()-(pe.at||0)>8000) send330(pe,p); }
+  const g=B.g[p.id]|0; if(GSEEN330!=null&&g>GSEEN330) toast(`Venderam algo na sua barraca: +${g-GSEEN330} moedas para recolher (Mercado → Barracas).`); GSEEN330=g;
+  if(ch){ pSave330(); try{ updateHUD(); }catch(e){} if(sheetOpen&&lojaTab==='barracas') renderSheet(); } }
+function pendOf330(p){ return PEND330.filter(x=>x.pid===p.id); }
+function bagList330(p){ return Object.keys(p.bag||{}).filter(k=>(p.bag[k]|0)>0&&okKey330(k)).sort((a,b)=>String(LABEL[a]).localeCompare(String(LABEL[b]))); }
+function sug330(k){ try{ const C=(typeof CROPS!=='undefined'&&CROPS[k])||(typeof PROD!=='undefined'&&PROD[k]); const v=C&&C.v?C.v:(typeof VALUE!=='undefined'&&VALUE[k])||1; return Math.max(1,Math.round(v)); }catch(e){ return 1; } }
+function ic330(k){ return ICONS[k]?`<img class="ic111" src="${ICONS[k]}" alt="">`:''; }
+function barHTML330(p){ const B=st330(), mine=B.l.filter(x=>x.o===p.id), oth=B.l.filter(x=>x.o!==p.id), g=B.g[p.id]|0, pend=pendOf330(p), nm=k=>esc(LABEL[k]||k);
+  let h='<p class="hint">Sua barraca na praça: ponha à venda o que sobra na mochila pelo preço que quiser. Os amigos compram mesmo com você fora do jogo, e as moedas ficam guardadas aqui até você recolher.</p>';
+  if(pend.length) h+=`<p class="hint">⏳ Esperando a vila confirmar ${pend.length} pedido(s)…</p>`;
+  h+='<div class="sec">Sua barraca</div>';
+  h+=`<div class="row"><div class="grow"><b>Moedas para recolher</b><small>${g?`${g} moedas de vendas feitas.`:'Nenhuma venda nova.'}</small></div><button class="small-btn" data-bar330="get"${g&&!pend.some(x=>x.ty==='get')?'':' disabled'}>Recolher</button></div>`;
+  if(!mine.length) h+='<p class="hint">Nada à venda ainda.</p>';
+  mine.forEach(x=>{ h+=`<div class="row">${ic330(x.k)}<div class="grow"><b>${x.q} ${nm(x.k)}</b><small>${x.pr} moedas cada · desde o dia ${x.d}</small></div><button class="small-btn ghost" data-bar330="back:${x.id}"${pend.some(y=>y.lid===x.id)?' disabled':''}>Tirar</button></div>`; });
+  const bag=bagList330(p);
+  if(mine.length<B330.max){ h+=`<div class="sec">Pôr à venda (${mine.length} de ${B330.max})</div>`;
+    if(BUI330.k&&!bag.includes(BUI330.k)) BUI330.k=null;
+    if(BUI330.k){ const k=BUI330.k, have=p.bag[k]|0; BUI330.q=Math.max(1,Math.min(have,BUI330.q|0)); BUI330.pr=Math.max(1,Math.min(B330.pmax,BUI330.pr|0));
+      const st=(f,lbl)=>`<button class="small-btn ghost" data-bar330="${f}">${lbl}</button>`;
+      h+=`<div class="row" style="flex-direction:column;align-items:stretch"><b>${ic330(k)} ${nm(k)} · você tem ${have}</b>
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:4px"><span style="min-width:86px">Quantidade: <b>${BUI330.q}</b></span>${st('q:-10','−10')}${st('q:-1','−1')}${st('q:1','+1')}${st('q:10','+10')}${st('q:all','Tudo')}</div>
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:4px"><span style="min-width:86px">Preço cada: <b>${BUI330.pr}</b></span>${st('p:-10','−10')}${st('p:-1','−1')}${st('p:1','+1')}${st('p:10','+10')}</div>
+        <small>Total se vender tudo: ${BUI330.q*BUI330.pr} moedas. O mercado da vila paga perto de ${sug330(k)} cada.</small>
+        <div style="display:flex;gap:6px;margin-top:6px"><button class="small-btn" data-bar330="put">Pôr à venda</button><button class="small-btn ghost" data-bar330="cancel">Cancelar</button></div></div>`; }
+    else if(!bag.length) h+='<p class="hint">Sua mochila não tem nada que dê para vender aqui.</p>';
+    else bag.slice(0,40).forEach(k=>{ h+=`<div class="row">${ic330(k)}<div class="grow"><b>${nm(k)}</b><small>Você tem ${p.bag[k]|0}</small></div><button class="small-btn ghost" data-bar330="pick:${k}">Escolher</button></div>`; }); }
+  else h+='<p class="hint">Sua barraca está cheia (6 ofertas). Tire uma para pôr outra.</p>';
+  h+='<div class="sec">Barracas dos outros</div>';
+  if(!oth.length) h+='<p class="hint">Ninguém está vendendo agora.</p>';
+  const on=new Set([...remoteCtrl.keys(),S.ctrl]);
+  oth.forEach(x=>{ const c=p.bag.moedas|0, one=x.pr, all=x.q*x.pr, busy=pend.some(y=>y.lid===x.id);
+    h+=`<div class="row">${ic330(x.k)}<div class="grow"><b>${x.q} ${nm(x.k)} · ${x.pr} moedas cada</b><small>Barraca de ${esc(x.on||'alguém')}${on.has(x.o)?' (na vila agora)':''}</small></div><div style="display:flex;flex-direction:column;gap:4px"><button class="small-btn" data-bar330="buy:${x.id}:1"${c>=one&&!busy?'':' disabled'}>Comprar 1</button>${x.q>1?`<button class="small-btn ghost" data-bar330="buy:${x.id}:${x.q}"${c>=all&&!busy?'':' disabled'}>Tudo (${all})</button>`:''}</div></div>`; });
+  return h; }
+function act330(p,a){ const B=st330(); const [c,x,y]=String(a).split(':');
+  if(c==='pick'){ BUI330.k=x; BUI330.q=Math.min(p.bag[x]|0,10); BUI330.pr=sug330(x); }
+  else if(c==='cancel'){ BUI330.k=null; }
+  else if(c==='q'&&BUI330.k){ const have=p.bag[BUI330.k]|0; BUI330.q=x==='all'?have:Math.max(1,Math.min(have,BUI330.q+(+x|0))); }
+  else if(c==='p'&&BUI330.k){ BUI330.pr=Math.max(1,Math.min(B330.pmax,BUI330.pr+(+x|0))); }
+  else if(c==='put'&&BUI330.k){ ask330(p,'put',{k:BUI330.k,q:BUI330.q,pr:BUI330.pr}); BUI330.k=null; }
+  else if(c==='back'){ ask330(p,'back',{lid:x}); }
+  else if(c==='get'){ ask330(p,'get',{}); }
+  else if(c==='buy'){ const L=B.l.find(o=>o.id===x), q=Math.max(1,+y|0); if(!L){ toast('Essa oferta acabou.'); return; } ask330(p,'buy',{lid:x,k:L.k,q:Math.min(q,L.q),m:Math.min(q,L.q)*L.pr}); } }
+(function(){ try{
+  if(!META.includes('bar330')) META.push('bar330');
+  if(!LOJA_T.mercado.includes('barracas')) LOJA_T.mercado.splice(LOJA_T.mercado.indexOf('raridades'),0,'barracas'); LOJA_N.barracas='Barracas';
+  const m0=merc124; merc124=function(p,tb){ return tb==='barracas'?barHTML330(p):m0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='b330'){ const p=entOf(gid); if(!p||!opRate89(gid)||permOf89(gid)<1) return; host330(st330(),String(o[1]),p.id,p.name,o.slice(2,6),S.day,okKey330); return; } return r0.apply(this,arguments); };
+  const s0=snapshot; snapshot=function(){ const d=s0.apply(this,arguments); try{ if(S.bar330) d.bar330=clean330(S.bar330); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.bar330=clean330(d&&d.bar330); } }catch(e){} return ok; };
+  $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-bar330]'); if(!t||t.disabled) return; const p=me(); if(!p) return; act330(p,t.dataset.bar330); renderSheet(); });
+  setInterval(()=>{ try{ tick330(); }catch(e){} },1000);
+  window.__vila.u330={B330,clean330,host330,apply330,okKey330,barHTML330,act330,ask330,tick330,st330,PEND:()=>PEND330};
+}catch(e){ try{ console.warn('Parte 330',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
