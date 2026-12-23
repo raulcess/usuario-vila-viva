@@ -16516,6 +16516,18 @@ function rise353(w,day,alive,last,r,mul){ return w==='tempestade'&&day>=15&&!ali
     if(S.season===3&&far>12&&S.ground[idx(p.x,p.y)]===G.SAND&&nearWater(p.x,p.y,3)&&!(p.pet&&p.pet.k==='pinguim')) L.push('pinguim','pinguim'); }catch(e){} return L; };
   window.__vila.u357=1;
 }catch(e){ try{ console.warn('Parte 357',e); }catch(_){} } })();
+// ===== Parte 358: mamute-lanoso — gigante do inverno que anda longe da vila; só briga se provocado, mas bate muito forte; solta marfim (vira amuleto), lã grossa (vira pelego) e muita carne · épica · ★★★★ =====
+(function(){ try{
+  mat346('marfim','Marfim','chifre','#f4ecd8','#a89878',30,.8);
+  mat346('la_grossa','Lã grossa','saco','#9a6a3e','#5a3418',8,.5);
+  new346('mamute',{m:{n:'Mamute-lanoso',g:'o',hp:30,dmg:3,aggro:0,terr:30,spd:.7,run:.42,bite:1.9,xp:70,winter:true,loot:{marfim:3,la_grossa:4,carne:10},sc:1.45,max:0},spr:{"p":{"o":"#2a1a10","B":"#7a4a28","L":"#9a6a3e","D":"#5a3418","W":"#f4ecd8","e":"#141010"},"f":[["................","....oooooooo....","...oBLBLBLBBoo..","..oBBBBBBBBBBBo.",".oBLBBBBBBBBeBo.",".oBBBBBBBBBBBBBo",".oBLBBBBBBBBBoWW",".oBBBBBBBBBBBoBW",".oBBBBBBBBBBBoB.",".oDBBBBBBBBBDoB.","..oDDDDDDDDDDoD.","..oBBo.oBBo.oDo.","..oBBo.oBBo.....","..oBBo.oBBo.....","..oooo.oooo.....","................"],["....oooooooo....","...oBLBLBLBBoo..","..oBBBBBBBBBBBo.",".oBLBBBBBBBBeBo.",".oBBBBBBBBBBBBBo",".oBLBBBBBBBBBoWW",".oBBBBBBBBBBBoBW",".oBBBBBBBBBBBoB.",".oDBBBBBBBBBDoB.","..oDDDDDDDDDDoD.","................","..oBBo.oBBo.oDo.","..oBBo.oBBo.....","..oBBo.oBBo.....","..oooo.oooo.....","................"],["................","....oooooooo....","...oBLBLBLBBoo..","..oBBBBBBBBBBBo.",".oBLBBBBBBBBeBo.",".oBBBBBBBBBBBBBo",".oBLBBBBBBBBBoWW",".oBBBBBBBBBBBoBW",".oBBBBBBBBBBBoB.",".oDBBBBBBBBBDoB.","..oDDDDDDDDDDoD.","..oBBo.oBBo.oDo.","..oBBo.oBBo.....","..oBBo.oBBo.....","..oooo.oooo.....","................"]]},rar:3,dif:4,
+    onde:'campos longe da vila, no inverno',spot:(x,y,i,d)=>d>26&&S.ground[i]===G.GRASS});
+  rule346('mamute',{day:18,want:1,season:[3],chance:2,msg:a=>`Passos pesados ${dirName(a.x-S.center.x,a.y-S.center.y)} da vila: um mamute-lanoso apareceu. Só ataca se for provocado.`});
+  const d0=monDaily; monDaily=function(){ d0.apply(this,arguments); try{ if(role!=='guest'&&S.season!==3) S.animals.filter(a=>a.kind==='mamute').forEach(a=>killAnimal(a)); }catch(e){} };
+  rc346('pelego_mamute','tanque','curtume','curtidor','Tratar lã grossa',{la_grossa:3,agua:1},{pelego:2},30);
+  Object.assign(ITEMS,{amuleto_marfim:{n:'Amuleto de marfim',slot:'amuleto',b:{def:2,luck:1,warm:1},cost:{marfim:2,couro_curtido:1},at:'ferraria',lvl:2}});
+  window.__vila.u358=1;
+}catch(e){ try{ console.warn('Parte 358',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
