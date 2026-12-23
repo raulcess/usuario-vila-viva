@@ -16637,6 +16637,15 @@ function ok367(p,day){ return !!(p&&p.pet&&p.pet.k==='pombo'&&p.pombo367!==day);
   document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-pb367]'); if(!b) return; ev.stopPropagation(); try{ const p=me(), e=entOf(+b.dataset.pb367); if(send367(p,e)) toast(`${p.pet.n} levou o pedido até ${e.name}.`); else toast('O pombo não conseguiu levar esse pedido agora.'); renderSheet(); updateHUD(); }catch(e){} },true);
   window.__vila.u367={ok367,send367};
 }catch(e){ try{ console.warn('Parte 367',e); }catch(_){} } })();
+// ===== Parte 368: porco-espinho — na mata e nos campos, longe da vila; só reage se for atacado e espeta forte; solta espinhos (viram flechas) e carne · comum · ★★ =====
+(function(){ try{
+  mat346('espinho','Espinhos','flecha','#e8dcc0','#6a4a2a',3,.1);
+  new346('porco_espinho',{m:{n:'Porco-espinho',g:'o',hp:6,dmg:1.6,aggro:0,terr:6,spd:.55,run:.4,bite:1.3,xp:9,loot:{espinho:3,carne:1},sc:.8,max:0},spr:{"p":{"o":"#1a0e06","B":"#6a4a2a","W":"#e8dcc0","S":"#c8b8a0","D":"#4a3018","e":"#141010","P":"#e8a0a0"},"f":[["................","................","................","...W.W.W.W......","..WoWoWoWoW.....",".WoBWBWBWBoW....",".oBWBWBWBWBo....","WoBBBBBBBBBoo...",".oBWBWBWBWBSSo..","WoBBBBBBBBSSeSo.",".oBBBBBBBBSSSSPo","..oooooooooooo..","...oDo.oDo.oDo..","...ooo.ooo.ooo..","................","................"],["................","................","...W.W.W.W......","..WoWoWoWoW.....",".WoBWBWBWBoW....",".oBWBWBWBWBo....","WoBBBBBBBBBoo...",".oBWBWBWBWBSSo..","WoBBBBBBBBSSeSo.",".oBBBBBBBBSSSSPo","..oooooooooooo..","................","...oDo.oDo.oDo..","...ooo.ooo.ooo..","................","................"],["................","................","................","...W.W.W.W......","..WoWoWoWoW.....",".WoBWBWBWBoW....",".oBWBWBWBWBo....","WoBBBBBBBBBoo...",".oBWBWBWBWBSSo..","WoBBBBBBBBSSeSo.",".oBBBBBBBBSSSSPo","..oooooooooooo..","...oDo.oDo.oDo..","...ooo.ooo.ooo..","................","................"]]},rar:0,dif:2,
+    onde:'matas e campos',spot:(x,y,i,d)=>d>12&&S.ground[i]===G.GRASS});
+  rule346('porco_espinho',{day:4,want:3,chance:.9});
+  rc346('flecha_espinho','bancada_cac','cabana','cacador','Fazer flechas de espinho',{espinho:3,tabuas:1},{flecha:6},30);
+  window.__vila.u368=1;
+}catch(e){ try{ console.warn('Parte 368',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
