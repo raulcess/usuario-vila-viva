@@ -16601,6 +16601,16 @@ function stumps364(obj,STUMP){ let n=0; for(let i=0;i<obj.length;i++) if(obj[i]=
   Object.assign(ITEMS,{amuleto_curupira:{n:'Amuleto do curupira',slot:'amuleto',b:{luck:2,speed:.1,sight:1},cost:{semente_encantada:1,couro_fino:1},at:'alfaiataria',lvl:2}});
   window.__vila.u364={stumps364};
 }catch(e){ try{ console.warn('Parte 364',e); }catch(_){} } })();
+// ===== Parte 365: boto-cor-de-rosa — à noite, na beira de rios e lagos; não briga; chegue perto com 3 peixes na mochila e ele troca por uma pérola (uma vez por noite) · rara · não briga =====
+// pura: troca com o boto? (perto, com 3 peixes, uma vez por noite)
+function trade365(p,a,night){ if(!p||!a||Math.hypot(a.x-p.x,a.y-p.y)>1.6||(p.bag.peixe||0)<3||p.boto365===night) return false; p.bag.peixe-=3; p.bag.perola=(p.bag.perola||0)+1; p.boto365=night; return true; }
+(function(){ try{
+  new346('boto',{m:{n:'Boto-cor-de-rosa',g:'o',hp:8,dmg:0,neutral:1,aggro:0,terr:6,spd:.4,run:.3,bite:9,xp:0,loot:{},sc:1,max:0},spr:{"p":{"o":"#4a1a2a","P":"#f0a0b8","L":"#f8c8d4","W":"#ffffff","e":"#141010","A":"#2a5a9a","B":"#6aa0e0"},"f":[["................","................","................","................",".......oo.......","......oPPo......","...oooPPPPoooo..","..oPPPPPPPPPeWo.",".oPLLLLLLLLPPPPo","oPLLLLLLLLLLPo..",".o..oooooooo....","................","BBBBBBBBBBBBBBBB","AAAAAAAAAAAAAAAA","ABAAAAABAAAAAABA","AAAAAAAAAAAAAAAA"],["................","................","................",".......oo.......","......oPPo......","...oooPPPPoooo..","..oPPPPPPPPPeWo.",".oPLLLLLLLLPPPPo","oPLLLLLLLLLLPo..",".o..oooooooo....","................","................","BBBBBBBBBBBBBBBB","AAAAAAAAAAAAAAAA","ABAAAAABAAAAAABA",".AAAAAAAAAAAAAAA"],["................","................","................","................",".......oo.......","......oPPo......","...oooPPPPoooo..","..oPPPPPPPPPeWo.",".oPLLLLLLLLPPPPo","oPLLLLLLLLLLPo..",".o..oooooooo....","................","BBBBBBBBBBBBBBBB","AAAAAAAAAAAAAAAA","ABAAAAABAAAAAABA","AAAAAAAAAAAAAAAA"]]},rar:2,dif:1,night:1,
+    onde:'beira de rios e lagos, à noite',spot:(x,y,i,d)=>d>12&&(S.ground[i]===G.SAND||S.ground[i]===G.GRASS)&&nbAny203(x,y,j=>S.ground[j]===G.WATER)});
+  rule346('boto',{day:6,want:1,night:1,chance:1.5});
+  setInterval(()=>{ try{ if(!S||lobby||DG||S.inside) return; const p=me(); if(!p) return; for(const a of S.animals){ if(a.kind!=='boto') continue; if(trade365(p,a,S.day|0)){ toast('O boto levou 3 peixes e deixou uma pérola.'); floatText('+1 Pérola',p.x,p.y-1); try{ sfx('chest'); }catch(e){} hudCache=''; break; } } }catch(e){} },1500);
+  window.__vila.u365={trade365};
+}catch(e){ try{ console.warn('Parte 365',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
