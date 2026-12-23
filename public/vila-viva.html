@@ -16611,6 +16611,15 @@ function trade365(p,a,night){ if(!p||!a||Math.hypot(a.x-p.x,a.y-p.y)>1.6||(p.bag
   setInterval(()=>{ try{ if(!S||lobby||DG||S.inside) return; const p=me(); if(!p) return; for(const a of S.animals){ if(a.kind!=='boto') continue; if(trade365(p,a,S.day|0)){ toast('O boto levou 3 peixes e deixou uma pérola.'); floatText('+1 Pérola',p.x,p.y-1); try{ sfx('chest'); }catch(e){} hudCache=''; break; } } }catch(e){} },1500);
   window.__vila.u365={trade365};
 }catch(e){ try{ console.warn('Parte 365',e); }catch(_){} } })();
+// ===== Parte 366: mula-sem-cabeça — chefe das noites de lua cheia (do dia 16 em diante); corre muito e bate forte; solta a ferradura em brasa (botas que deixam você e a montaria mais rápidos) · épica · ★★★★ =====
+(function(){ try{
+  mat346('ferradura_brasa','Ferradura em brasa','garra','#f8902a','#3a2414',45,.6);
+  new346('mula_sc',{m:{n:'Mula-sem-cabeça',g:'a',hp:28,dmg:3,aggro:7,terr:20,spd:.26,run:.17,bite:1.3,xp:90,night:true,loot:{ferradura_brasa:1,moedas:20},sc:1.15,max:0},spr:{"p":{"o":"#1a0e06","B":"#5a3a24","L":"#7a5434","R":"#f8902a","Y":"#ffe050","D":"#3a2414","K":"#26262c"},"f":[["..........Y.....",".........YRY....","........YRRRY...",".........RRR....",".........oRo....","..ooooooooBo....",".oBBBBBBBBBo....","oRBLBBBBBBBo....","oRBBBBBBBBBo....",".oBBBBBBBBBo....",".oDBBBBBBBDo....","..oBo.oBo.oBo...","..oBo.oBo.oBo...","..oKo.oKo.oKo...",".RoKo.RKo.RKo...","..RYR.YRY.YRY..."],[".........YRY....","........YRRRY...",".........RRR....",".........oRo....","..ooooooooBo....",".oBBBBBBBBBo....","oRBLBBBBBBBo....","oRBBBBBBBBBo....",".oBBBBBBBBBo....",".oDBBBBBBBDo....","................","..oBo.oBo.oBo...","..oBo.oBo.oBo...","..oKo.oKo.oKo...",".RoKo.RKo.RKo...","...RYR.YRY.YRY.."],["..........Y.....",".........YRY....","........YRRRY...",".........RRR....",".........oRo....","..ooooooooBo....",".oBBBBBBBBBo....","oRBLBBBBBBBo....","oRBBBBBBBBBo....",".oBBBBBBBBBo....",".oDBBBBBBBDo....","..oBo.oBo.oBo...","..oBo.oBo.oBo...","..oKo.oKo.oKo...",".RoKo.RKo.RKo...","..RYR.YRY.YRY..."]]},rar:3,dif:4,night:1,
+    onde:'campos longe da vila, em noite de lua cheia',spot:(x,y,i,d)=>d>18&&S.ground[i]===G.GRASS});
+  rule346('mula_sc',{day:16,want:1,night:1,chance:2.5,ok:()=>(S.day|0)%8===0,msg:a=>`Um relincho sem cabeça e fogo no escuro ${dirName(a.x-S.center.x,a.y-S.center.y)} da vila: é a mula-sem-cabeça!`});
+  Object.assign(ITEMS,{botas_brasa:{n:'Botas de ferradura em brasa',slot:'botas',b:{speed:.2,warm:2},cost:{ferradura_brasa:1,couro_curtido:2},at:'ferraria',lvl:2}});
+  window.__vila.u366=1;
+}catch(e){ try{ console.warn('Parte 366',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
