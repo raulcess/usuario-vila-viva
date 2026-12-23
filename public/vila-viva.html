@@ -16577,6 +16577,17 @@ function save360(t,stock,meBag){ if(stock&&stock.pena_fenix>0){ stock.pena_fenix
   rc346('terra_adubo','mesa_ervas','herbario','coletor','Misturar terra fértil em adubo',{terra_fertil:1},{adubo:4},30);
   window.__vila.u362=1;
 }catch(e){ try{ console.warn('Parte 362',e); }catch(_){} } })();
+// ===== Parte 363: cogumelo andante — perto da água e das árvores, longe da vila; parado parece um cogumelo comum e acorda quando alguém chega perto (mais deles depois de chuva); solta esporos (viram adubo e remédio) e cogumelo · comum · ★ =====
+(function(){ try{
+  mat346('esporos','Esporos','saco','#e8dcc0','#d83a3a',4,.1);
+  new346('cogumelo_and',{m:{n:'Cogumelo andante',g:'o',hp:4,dmg:.9,aggro:3,terr:6,spd:.6,run:.42,bite:1.4,xp:6,disg:1,fx:'poison',loot:{esporos:2,cogumelo:1},sc:.85,max:0},spr:{"p":{"o":"#3a1010","R":"#d83a3a","W":"#f4ecd8","C":"#e8dcc0","D":"#a89878","e":"#141010"},"f":[["................","................",".....oooooo.....","...ooRRWRRRoo...","..oRRWWRRRWRRo..",".oRRRRRRRWWRRRo.",".oRWWRRRRRRRWRo.",".oooooooooooooo.",".....oCCCCo.....",".....oCeCeo.....",".....oCCCCo.....",".....oCDDCo.....",".....oCCCCo.....","....oCo..oCo....","....ooo..ooo....","................"],["................",".....oooooo.....","...ooRRWRRRoo...","..oRRWWRRRWRRo..",".oRRRRRRRWWRRRo.",".oRWWRRRRRRRWRo.",".oooooooooooooo.",".....oCCCCo.....",".....oCeCeo.....",".....oCCCCo.....",".....oCDDCo.....",".....oCCCCo.....","................","....oCo..oCo....","....ooo..ooo....","................"],["................","................",".....oooooo.....","...ooRRWRRRoo...","..oRRWWRRRWRRo..",".oRRRRRRRWWRRRo.",".oRWWRRRRRRRWRo.",".oooooooooooooo.",".....oCCCCo.....",".....oCeCeo.....",".....oCCCCo.....",".....oCDDCo.....",".....oCCCCo.....","....oCo..oCo....","....ooo..ooo....","................"]]},draw:draw203,rar:0,dif:1,
+    onde:'perto da água e das árvores',spot:(x,y,i,d)=>d>12&&S.ground[i]===G.GRASS&&nbAny203(x,y,isWater203,3)&&nbAny203(x,y,isTree203,2)});
+  rule346('cogumelo_and',{day:3,want:3,chance:.9});
+  const d0=monDaily; monDaily=function(){ d0.apply(this,arguments); try{ if(role!=='guest'&&S.weather==='chuva'&&(S.day|0)>=3) for(let n=0;n<2&&monCount('cogumelo_and')<5;n++) spawnMon('cogumelo_and'); }catch(e){} };
+  rc346('adubo_esporos','mesa_ervas','herbario','coletor','Misturar esporos em adubo',{esporos:2},{adubo:3},30);
+  rc346('remedio_esporos','mesa_ervas','herbario','coletor','Preparar remédio de esporos',{esporos:2,ervas:1},{remedio:2},30);
+  window.__vila.u363=1;
+}catch(e){ try{ console.warn('Parte 363',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
