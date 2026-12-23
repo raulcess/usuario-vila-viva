@@ -16657,6 +16657,56 @@ function order369(SP,MONS){ return Object.keys(SP).sort((a,b)=>((SP[a].season?0:
       if(left>0){ const sp=spawnMon; spawnMon=function(){ if(left<=0) return null; const a=sp.apply(this,arguments); if(a) left--; return a; }; try{ tick346(false); } finally{ spawnMon=sp; } } } }catch(e){} return d0.apply(this,arguments); };
   window.__vila.u369={room369,order369};
 }catch(e){ try{ console.warn('Parte 369',e); }catch(_){} } })();
+// ===== Parte 370: painel “Sua jornada” — uma aba no Personagem junta o que está perto de liberar (talento, skill da família, recurso novo, expedição, patente da guilda, era da vila e a conquista mais perto), com barra de progresso; o cartão do topo mostra a mais perto quando não há tarefa do dia =====
+// Antes isso ficava espalhado em vários menus e o jogador não sabia o que vinha depois.
+var JR370=[]; // cada item: função (p) => {k,ic,col,t,sub,c,m} ou lista; outras partes podem empurrar mais
+// pura: progresso de um nível até outro, pela experiência bruta
+function lvP370(raw,from,to){ const a=xpFor(Math.max(1,from)), b=xpFor(to); return {c:Math.max(0,(raw||0)-a),m:Math.max(1,b-a)}; }
+// pura: junta, calcula a fração e ordena da mais perto para a mais longe (as prontas por último entre as iguais)
+function jrSort370(L){ return L.filter(x=>x&&x.m>0).map(x=>Object.assign(x,{pct:Math.max(0,Math.min(1,x.c/x.m))})).sort((a,b)=>(b.pct>=1?-1:0)-(a.pct>=1?-1:0)||b.pct-a.pct); }
+function jrItems370(p){ const L=[]; JR370.forEach(f=>{ try{ const r=f(p); (Array.isArray(r)?r:[r]).forEach(x=>{ if(x) L.push(x); }); }catch(e){} }); return jrSort370(L); }
+const jrSk370=p=>p&&SKILLS.includes(p.prof)?p.prof:null;
+const jrNm370=(s,p)=>{ const P=PROF[s]; return P?((p&&p.fem&&P.f)||P.m||s):s; };
+// 1) próximo talento do ofício principal
+JR370.push(p=>{ const s=jrSk370(p); if(!s||!TALENTS[s]) return null; const L=lvlOf(p,s), t=[10,20,30,40].find(n=>n>L&&TALENTS[s][n]); if(!t) return null;
+  return Object.assign({k:'tal',ic:'T',col:'#5a8a3a',t:`Talento “${TALENTS[s][t].split(':')[0]}”`,sub:`${jrNm370(s,p)} nível ${t} · você: ${L}`},lvP370(p.sk&&p.sk[s],t-10,t)); });
+// 2) skill da família (Q, E no nível 20, R no 40) e melhoria de skill pronta
+JR370.push(p=>{ const k=famOf254(p.prof), F=k&&FAM254[k]; if(!F) return null; const out=[]; let top=F.ps[0],tl=0; F.ps.forEach(s=>{ if(SKILLS.includes(s)){ const l=lvlOf(p,s); if(l>tl){ tl=l; top=s; } } });
+  const nx=F.sk.map((x,i)=>[x,i]).find(([x])=>x[2]>tl); if(nx){ const [x,i]=nx; out.push(Object.assign({k:'skl',ic:['Q','E','R'][i]||'S',col:'#3a7ab8',t:`Skill ${['Q','E','R'][i]||''}: ${x[0]}`,sub:`ofício nível ${x[2]} · você: ${tl}`},lvP370(p.sk&&p.sk[top],x[2]===40?20:1,x[2]))); }
+  try{ if(skPend259(p)>0) out.push({k:'skup',ic:'+',col:'#3a7ab8',t:'Melhoria de skill pronta',sub:'Escolha em Profissões',c:1,m:1}); }catch(e){}
+  return out; });
+// 3) próximo recurso que o ofício principal libera (carvalho negro, estanho, ouro, mármore, cristal, mithril)
+JR370.push(p=>{ const s=jrSk370(p); if(!s) return null; const L=lvlOf(p,s); const R=Object.keys(NODE_REQ).map(o=>NODE_REQ[o]).filter(r=>r.sk===s&&r.lvl>L).sort((a,b)=>a.lvl-b.lvl)[0]; if(!R) return null;
+  const okT=toolTier(p,R.slot)>=R.tier; return Object.assign({k:'res',ic:'R',col:'#8a6a3a',t:R.n,sub:`${jrNm370(s,p)} nível ${R.lvl} e ${R.slot} de ${TIER_N[R.tier]}${okT?' ✓':''}`},lvP370(p.sk&&p.sk[s],Math.max(1,R.lvl-10),R.lvl)); });
+// 4) próxima expedição em grupo (pede o seu maior nível)
+JR370.push(p=>{ if(typeof XP277==='undefined') return null; const top=Math.max(1,...Object.keys(p.sk||{}).map(s=>lvlOf(p,s))); const E=Object.values(XP277).filter(x=>x.lv>top).sort((a,b)=>a.lv-b.lv)[0]; if(!E) return null;
+  const best=Object.keys(p.sk||{}).sort((a,b)=>(p.sk[b]||0)-(p.sk[a]||0))[0]; return Object.assign({k:'exp',ic:'X',col:'#6a4ab8',t:`Expedição: ${E.n}`,sub:`maior nível ${E.lv} · você: ${top}`},lvP370(best?p.sk[best]:0,E.lv-10,E.lv)); });
+// 5) próxima patente da guilda
+JR370.push(p=>{ if(typeof qs!=='function'||typeof grank!=='function') return null; const g=(qs(p).gp|0), rk=grank(p), nx=RANKS_G[rk+1]; if(!nx) return null; const a=RANKS_G[rk][1];
+  return {k:'gld',ic:'G',col:'#8a4ab8',t:`Patente ${nx[0]} na guilda`,sub:`${g} de ${nx[1]} pontos`,c:g-a,m:nx[1]-a}; });
+// 6) próxima era da vila
+JR370.push(p=>{ const k=(S.era|0)+1, E=ERAS[k]; if(!E) return null; const parts=[Math.min(1,pop()/Math.max(1,E.pop||1))]; if(E.day) parts.push(Math.min(1,(S.day|0)/E.day)); if(E.req) parts.push(E.req()?1:0);
+  const f=parts.reduce((a,b)=>a+b,0)/parts.length, miss=eraMissing(k); return {k:'era',ic:'V',col:'#b85a3a',t:`Era ${E.n}`,sub:miss.length?`Falta: ${miss.join(' · ')}`:'Quase lá',c:Math.round(f*100),m:100}; });
+// 7) conquista mais perto
+JR370.push(p=>{ const a=achNext(); if(!a) return null; const {A,t,v}=a, prev=t?A[2][t-1]:0; return {k:'ach',ic:'C',col:'#c8902a',t:`Conquista “${A[3][t]}”`,sub:`${A[1]}: ${v} de ${A[2][t]}`,c:v-prev,m:A[2][t]-prev}; });
+function jrHTML370(p){ const L=jrItems370(p);
+  let h=`<p class="hint">O que está perto de liberar, do mais perto para o mais longe.</p>`;
+  if(!L.length) return h+'<p class="hint">Nada para mostrar agora.</p>';
+  L.forEach(x=>{ const pc=Math.round(x.pct*100); h+=`<div class="row" data-jr370="${esc(x.k)}"><div style="flex:0 0 30px;height:30px;border-radius:50%;background:${x.col};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-right:8px">${esc(x.ic)}</div><div class="grow"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small><div style="height:6px;border-radius:3px;background:rgba(0,0,0,.15);margin-top:5px;overflow:hidden"><div style="width:${pc}%;height:100%;background:${x.col}"></div></div></div><span class="tag">${pc>=100?'Pronto':pc+'%'}</span></div>`; });
+  return h; }
+// pura: escolhe o item do cartão do topo (o mais perto que ainda não está pronto, a partir de 50%)
+function jrChip370(L){ const x=(L||[]).find(i=>i.pct<1&&i.pct>=.5); return x?{g144:'j370',t:x.t,sub:`${x.sub} · ${Math.round(x.pct*100)}%`}:null; }
+(function(){ try{
+  if(!JR370._on){ JR370._on=1;
+  const r0=renderSheet; renderSheet=function(){ const want=sheetOpen==='perso'&&tab==='jornada'; if(want) tab='ficha'; const out=r0.apply(this,arguments); if(want) tab='jornada';
+    if(sheetOpen==='perso'){ const T=$('tabs'); if(T&&!T.querySelector('[data-tab="jornada"]')){ const b=document.createElement('button'); b.className='tab'; b.setAttribute('role','tab'); b.dataset.tab='jornada'; b.textContent='Jornada'; T.insertBefore(b,T.children[1]||null); }
+      if(T) T.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+      if(want){ const p=me(); if(p) $('sheetBody').innerHTML=jrHTML370(p); } }
+    return out; };
+  const g0=goal144; goal144=function(p){ const r=g0.apply(this,arguments); try{ if(r&&r.g144==='dt') return r; const j=jrChip370(jrItems370(p)); if(j) return j; }catch(e){} return r; };
+  }
+  window.__vila.u370={JR370,lvP370,jrSort370,jrItems370,jrHTML370,jrChip370};
+}catch(e){ try{ console.warn('Parte 370',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
