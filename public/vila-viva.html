@@ -16176,6 +16176,22 @@ function mmBtns341(el){ let w=document.getElementById('mmz341'); const show=el&&
     el.setAttribute('aria-label',G?'Minimapa deste lugar: toque para abrir o mapa':'Minimapa: toque para abrir o mapa'); };
   window.__vila.u341={zr341,bcol341,edge341,dgCells341,BCAT341,BCOL341,ZR341,mmLvl341};
 }catch(e){ try{ console.warn('Parte 341',e); }catch(_){} } })();
+// ===== Parte 342: avisos de baixo em ordem — barra de decorar, "Seguir rotina", evento do dia e festa se empilham logo acima da barra rápida, sem um cobrir o outro =====
+// Antes cada faixa tinha altura fixa (96, 110/170, 156/222 e 196/262 px) e no celular a barra de decorar cobria o "Seguir rotina", e as faixas podiam cair em cima da barra rápida.
+const ORD342=['dec136bar','auto144','ev145','fest151'];
+// pura: dado o que está visível (de baixo para cima) com a altura de cada um, devolve onde fica a base de cada faixa
+function stack342(items,base,gap){ let y=Math.max(0,+base||0); const g=gap==null?6:+gap; return (items||[]).filter(it=>it&&it.h>0).map(it=>{ const o={id:it.id,bottom:Math.round(y)}; y+=it.h+g; return o; }); }
+// onde a pilha começa: em cima da barra rápida se ela estiver na tela, senão em cima dos botões de baixo
+function base342(){ const ih=innerHeight||0; try{ const hb=document.getElementById('hb160'); if(hb&&!hb.hidden){ const r=hb.getBoundingClientRect(); if(r.height>0) return Math.max(70,ih-r.top+6); } }catch(e){}
+  try{ const bar=document.querySelector('.controls .actions .side')||document.querySelector('.controls'), r=bar&&bar.getBoundingClientRect(); if(r&&r.height>0) return Math.max(70,ih-r.top+6); }catch(e){} return 96; }
+function lay342(){ const vis=[]; ORD342.forEach(id=>{ const el=document.getElementById(id); if(!el||el.hidden) return; let h=0; try{ h=el.getBoundingClientRect().height||el.offsetHeight||0; }catch(e){} if(h>0) vis.push({id,h,el}); });
+  if(!vis.length) return []; const L=stack342(vis,base342(),6); L.forEach((o,i)=>{ const s=vis[i].el.style, v=o.bottom+'px'; if(s.bottom!==v) s.bottom=v; }); return L; }
+(function(){ try{
+  const wrap342=f0=>function(){ const r=f0.apply(this,arguments); try{ lay342(); }catch(e){} return r; };
+  auto144=wrap342(auto144); ev145Tick=wrap342(ev145Tick); fest151Tick=wrap342(fest151Tick); dec136Bar=wrap342(dec136Bar);
+  setInterval(()=>{ try{ lay342(); }catch(e){} },250); addEventListener('resize',()=>{ try{ lay342(); }catch(e){} });
+  window.__vila.u342={stack342,base342,lay342,ORD342};
+}catch(e){ try{ console.warn('Parte 342',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
