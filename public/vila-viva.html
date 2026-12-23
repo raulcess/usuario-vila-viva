@@ -15929,6 +15929,18 @@ function dark335(D,p,R0,cx,cy,tp,ox,oy){ if(!cave335(D)) return false; if(!DK335
   const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F) F.lt335=[]; }catch(e){} return F; };
   window.__vila.u335={cave335,lights335,L335,LT335};
 }catch(e){ try{ console.warn('Parte 335',e); }catch(_){} } })();
+// ===== Parte 336: tochas nas salas — paredes de frente ganham tocha a cada 5 casas (na 2ª, 7ª, 12ª…) (antes só 2,5% das paredes, às vezes nenhuma na sala), e cogumelos, fonte e altar iluminam mais =====
+// pura: casas de parede (com chão embaixo) onde vai tocha; mesmo resultado para todos do grupo
+function torches336(F,key){ const w=F.w|0, h=F.h|0, T0=F.t, obj=F.obj, out=[];
+  for(let y=1;y<h-1;y++){ let run=0; for(let x=1;x<w-1;x++){ const i=y*w+x, face=!T0[i]&&!!T0[i+w]; if(!face){ run=0; continue; } run++;
+    if(obj.has(i)) continue; if(run%5===2) out.push(i); } }
+  return out; }
+function key336(ci,floor){ return ((S.seed||1)*7+ci.x*131+ci.y*977+floor*61+S.day*29)|0; }
+(function(){ try{
+  Object.assign(LT335,{mush:[2.4,'90,224,208',.22],fonte:[2.2,'140,220,255',.22],fonteo:[1.2,'140,220,255',.08],altar:[2,'230,120,255',.2]});
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F&&ci&&!ci.xp) torches336(F,key336(ci,floor)).forEach(i=>F.obj.set(i,{k:'torch'})); }catch(e){} return F; };
+  window.__vila.u336={torches336,key336};
+}catch(e){ try{ console.warn('Parte 336',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
