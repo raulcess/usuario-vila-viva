@@ -17049,6 +17049,37 @@ var OPS384=['gd384','ist384','lk384','bau384','gr384'];
   const ad0=arqDay176; arqDay176=function(){ const r=ad0.apply(this,arguments); try{ const A=arq176(); if(A&&A.po) for(const id in A.po){ const P=A.po[id]; if(P&&(P.cx|0)>CXMAX384) P.cx=CXMAX384; } }catch(e){} return r; };
   window.__vila.u384={hostOp384,hostRun384,pwOk384,OPS384,CXMAX384};
 }catch(e){ try{ console.warn('Parte 384',e); }catch(_){} } })();
+// ===== Parte 385: economia viva — o mercado da vila sente o que os jogadores compram e vendem: comprar muito de algo deixa o preço mais caro, vender muito deixa mais barato, e isso volta ao normal aos poucos (30% por dia); o que você vende ao mercado vai para o armazém da vila em vez de sumir; missões pagam 50% mais moedas =====
+// Antes o preço só olhava o estoque do armazém e a feira, e o que se vendia desaparecia.
+const P385=1;
+var MK385={step:.02,lo:-.4,hi:.8,cap:60,decay:.7};
+// pura: quanto a procura dos jogadores muda o preço (pr = saldo de compras menos vendas)
+function mul385(pr){ return 1+Math.max(MK385.lo,Math.min(MK385.hi,(pr||0)*MK385.step)); }
+// pura: novo saldo depois de uma compra (+n) ou venda (-n)
+function addPr385(pr,n){ return Math.max(-MK385.cap,Math.min(MK385.cap,(pr||0)+(n||0))); }
+// pura: saldo depois de um dia
+function decay385(pr){ const v=(pr||0)*MK385.decay; return Math.abs(v)<.5?0:Math.round(v*10)/10; }
+const pr385=k=>(S&&S.mk385&&S.mk385[k])||0;
+// anfitrião/solo: registra a compra ou venda; venda manda o que foi vendido ao armazém
+function apply385(k,n){ if(!S||!k||!n) return; S.mk385=S.mk385&&typeof S.mk385==='object'?S.mk385:{}; const v=addPr385(S.mk385[k],n); if(v) S.mk385[k]=v; else delete S.mk385[k];
+  if(n<0&&k in S.stock){ const cap=stockCap62(k); S.stock[k]=Math.min(Math.max(cap,S.stock[k]||0),(S.stock[k]||0)+(-n)); } }
+function note385(k,n){ if(!k||!n) return; if(role==='guest'){ reqQ.push(['mk385',k,n|0]); return; } apply385(k,n); }
+(function(){ try{
+  const t0=trade126; trade126=function(m){ const t=t0.apply(this,arguments); try{ const buy=!!m.cost.moedas, rk=Object.keys(buy?m.give:m.cost)[0], f=mul385(pr385(rk)); if(f!==1){ if(buy) return {cost:{moedas:Math.max(1,Math.round(t.cost.moedas*f))},give:t.give}; return {cost:t.cost,give:{moedas:Math.max(1,Math.round((t.give.moedas||0)*f))}}; } }catch(e){} return t; };
+  const p0=price126; price126=function(p,k){ const v=p0.apply(this,arguments); try{ const f=mul385(pr385(k)); if(f!==1) return Math.max(.1,Math.round(v*f*10)/10); }catch(e){} return v; };
+  const w0=why126; why126=function(p,k){ let t=w0.apply(this,arguments); try{ const pr=pr385(k); if(pr>=5) t+='<span style="color:#9fe07a"> ↑ muita gente comprando aqui</span>'; else if(pr<=-5) t+='<span style="color:#f0a070"> ↓ muita gente vendendo aqui</span>'; }catch(e){} return t; };
+  const s0=sell126; sell126=function(p,k,max){ const u0=(p&&p.sold&&p.sold.d===S.day&&p.sold.u&&p.sold.u[k])||0; const r=s0.apply(this,arguments); try{ const u1=(p&&p.sold&&p.sold.u&&p.sold.u[k])||0, q=u1-(p.sold.d===S.day?u0:0); if(q>0) note385(k,-q); }catch(e){} return r; };
+  const b0=bldAction; bldAction=function(a,p){ let m=null, t=null, ok=false; try{ const [cmd,arg]=String(a).split(':'); if(cmd==='trade'){ m=MARKET.find(x=>x.id===arg); if(m){ t=trade126(m); ok=has(p.bag,t.cost); } } }catch(e){} const r=b0.apply(this,arguments);
+    try{ if(m&&ok){ const buy=!!m.cost.moedas, rk=Object.keys(buy?m.give:m.cost)[0]; note385(rk,buy?(m.give[rk]|0):-(m.cost[rk]|0)); } }catch(e){} return r; };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='mk385'){ if(!entOf(gid)||!opRate89(gid)) return; const k=String(o[1]), n=Math.max(-200,Math.min(200,o[2]|0)); if((k in S.stock)||CROPS[k]||PROD[k]) apply385(k,n); return; } return r0.apply(this,arguments); };
+  const d0=stockDaily62; stockDaily62=function(){ const r=d0.apply(this,arguments); try{ if(role!=='guest'&&S.mk385){ for(const k in S.mk385){ const v=decay385(S.mk385[k]); if(v) S.mk385[k]=v; else delete S.mk385[k]; } } }catch(e){} return r; };
+  try{ if(!META.includes('mk385')) META.push('mk385'); }catch(e){}
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.mk385&&Object.keys(S.mk385).length) d.mk385=Object.assign({},S.mk385); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw), m=d&&d.mk385, o={}; if(m&&typeof m==='object') for(const k in m){ const v=+m[k]; if(isFinite(v)&&Math.abs(v)<=MK385.cap&&v) o[k]=v; } S.mk385=o; } }catch(e){} return ok; };
+  for(let i=0;i<QCOIN.length;i++) QCOIN[i]=Math.round(QCOIN[i]*1.5);
+  try{ VER214='385'; }catch(e){}
+  window.__vila.u385={MK385,mul385,addPr385,decay385,apply385,note385};
+}catch(e){ try{ console.warn('Parte 385',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
