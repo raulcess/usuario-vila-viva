@@ -16378,6 +16378,19 @@ function warn348(p,list,now,seen){ let best=null,bd=99; for(const a of list){ co
     toast(`${p.pet.n}: Cuidado! ${monArt(a).replace(/^./,ch=>ch.toUpperCase())} ${dirName(a.x-p.x,a.y-p.y)}!`); try{ sfx('pop'); }catch(e){} }catch(e){} },1500);
   window.__vila.u348={warn348};
 }catch(e){ try{ console.warn('Parte 348',e); }catch(_){} } })();
+// ===== Parte 349: mariposa-lua — à noite, nas bordas da vila perto das árvores; não ataca; solta pó lunar (vira amuleto que ilumina) e casulo (vira seda fina e roupa de seda) · incomum · ★ =====
+(function(){ try{
+  mat346('po_lunar','Pó lunar','saco','#e8e0ff','#8a7ac8',10,.1);
+  mat346('casulo','Casulo','ovo','#f4ecd8','#b8a888',7,.2);
+  mat346('seda_fina','Seda fina','rolo','#f8f0ff','#b8a8d8',26,.3);
+  new346('mariposa',{m:{n:'Mariposa-lua',g:'a',hp:3,dmg:0,neutral:1,aggro:0,terr:10,spd:.28,run:.2,bite:9,xp:6,night:true,loot:{po_lunar:1,casulo:1},sc:.8,max:0},spr:{"p":{"o":"#2a1e3a","W":"#c8d4f8","V":"#9aa8e0","Y":"#fff8c0","B":"#5a4a6a","e":"#141010"},"f":[["................","................",".....o....o.....","......o..o......","..oooo.oo.oooo..",".oWWWWoBBoWWWWo.",".oWYYWoBBoWYYWo.",".oWWWWoeeoWWWWo.","..oWWWoBBoWWWo..","..oVVVoBBoVVVo..",".oVVVVoBBoVVVVo.",".oVVVo.oo.oVVVo.","..ooo......ooo..","................","................","................"],["................",".....o....o.....","......o..o......","..oooo.oo.oooo..",".oWWWWoBBoWWWWo.",".oWYYWoBBoWYYWo.",".oWWWWoeeoWWWWo.","..oWWWoBBoWWWo..","..oVVVoBBoVVVo..",".oVVVVoBBoVVVVo.",".oVVVo.oo.oVVVo.","..ooo......ooo..","................","................","................","................"],["................","................",".....o....o.....","......o..o......","..oooo.oo.oooo..",".oWWWWoBBoWWWWo.",".oWYYWoBBoWYYWo.",".oWWWWoeeoWWWWo.","..oWWWoBBoWWWo..","..oVVVoBBoVVVo..",".oVVVVoBBoVVVVo.",".oVVVo.oo.oVVVo.","..ooo......ooo..","................","................","................"]]},rar:1,dif:1,fly:1,night:1,
+    onde:'bordas da vila perto das árvores, à noite',spot:(x,y,i,d)=>d>10&&d<28&&nbAny203(x,y,isTree203,2)});
+  rule346('mariposa',{day:4,want:3,night:1,chance:.9});
+  rc346('seda_fina','costura','alfaiataria','curtidor','Fiar seda fina',{casulo:3},{seda_fina:1},20);
+  Object.assign(ITEMS,{amuleto_lua:{n:'Amuleto de pó lunar',slot:'amuleto',b:{sight:2,light:1},cost:{po_lunar:3,vidro:1},at:'ferraria'},
+    roupa_seda:{n:'Roupa de seda fina',slot:'roupa',b:{luck:2,speed:.05},cost:{seda_fina:3,linha:1},at:'alfaiataria',lvl:2,col:'#e8e0f8'}});
+  window.__vila.u349=1;
+}catch(e){ try{ console.warn('Parte 349',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
