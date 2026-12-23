@@ -15659,7 +15659,7 @@ function rid330(){ return (Date.now().toString(36).slice(-5)+Math.random().toStr
 const PK330=()=>CAD_KEY+'-bar330';
 var PEND330=(()=>{ try{ const a=JSON.parse(localStorage.getItem(PK330())||'[]'); return Array.isArray(a)?a.filter(x=>x&&x.r&&x.ty).slice(0,30):[]; }catch(e){ return []; } })();
 function pSave330(){ try{ localStorage.setItem(PK330(),JSON.stringify(PEND330)); }catch(e){} }
-var BUI330={k:null,q:1,pr:1,msg:''}, GSEEN330=null;
+var BUI330={k:null,q:1,pr:1,msg:''}, GSEEN330=null; var LSD330=null; // save já lido ao abrir (outras partes reaproveitam sem ler de novo)
 function send330(pe,p){ pe.at=Date.now(); const a=pe.ty==='put'?[pe.r,pe.k,pe.q,pe.pr]:pe.ty==='buy'?[pe.r,pe.lid,pe.q,pe.m]:pe.ty==='back'?[pe.r,pe.lid]:[pe.r];
   if(role==='guest') reqQ.push(['b330',pe.ty,...a]); else host330(st330(),pe.ty,p.id,p.name,a,S.day,okKey330); }
 function ask330(p,ty,x){ if(!p) return; if(PEND330.length>=12){ toast('Espere a vila confirmar os pedidos anteriores.'); return; }
@@ -15725,7 +15725,7 @@ function act330(p,a){ const B=st330(); const [c,x,y]=String(a).split(':');
   const m0=merc124; merc124=function(p,tb){ return tb==='barracas'?barHTML330(p):m0.apply(this,arguments); };
   const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='b330'){ const p=entOf(gid); if(!p||!opRate89(gid)||permOf89(gid)<1) return; host330(st330(),String(o[1]),p.id,p.name,o.slice(2,6),S.day,okKey330); return; } return r0.apply(this,arguments); };
   const s0=snapshot; snapshot=function(){ const d=s0.apply(this,arguments); try{ if(S.bar330) d.bar330=clean330(S.bar330); }catch(e){} return d; };
-  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.bar330=clean330(d&&d.bar330); } }catch(e){} return ok; };
+  const l0=loadFrom; loadFrom=function(raw){ LSD330=null; const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=LSD330=checkSave(raw); S.bar330=clean330(d&&d.bar330); } }catch(e){} return ok; };
   $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-bar330]'); if(!t||t.disabled) return; const p=me(); if(!p) return; act330(p,t.dataset.bar330); renderSheet(); });
   setInterval(()=>{ try{ tick330(); }catch(e){} },1000);
   window.__vila.u330={B330,clean330,host330,apply330,okKey330,barHTML330,act330,ask330,tick330,st330,PEND:()=>PEND330};
@@ -15809,6 +15809,59 @@ function draw332(){ const D=DG; if(!D||!D.t) return false; let fr=[]; try{ fr=pa
   setInterval(()=>{ try{ if(MAP332&&!$('mapwrap').hidden){ if(DG) draw332(); else $('mapwrap').hidden=true; } }catch(e){} },500);
   window.__vila.u332={kind332,plan332,title332,zoom332,draw332,DGM332};
 }catch(e){ try{ console.warn('Parte 332',e); }catch(_){} } })();
+// ===== Parte 333: contratos em grupo na Guilda — uma caçada por vez para 2 a 4 jogadores; todos os que ajudaram dividem a recompensa, que cresce quando 2 ou mais participam =====
+// Quem conta é o anfitrião (abates de jogadores na superfície). O pagamento fica guardado por pessoa (S.gc333.pay) e cada aparelho recolhe com recibo, como a barraca (Parte 330).
+const GC333={pool:[['slime',2,7],['javali',2,5],['lobo',2,6],['aranha',2,6],['esqueleto',3,6],['urso',3,3]],days:2,bonus:1.5,rmax:60};
+function gcClean333(o){ const q={c:null,pay:{},r:[],h:[]}; if(!o||typeof o!=='object') return q; const ci=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v||0)));
+  const c=o.c; if(c&&typeof c==='object'&&/^[a-z_]{2,20}$/.test(String(c.k||''))){ const by={}, nm={}; if(c.by&&typeof c.by==='object') for(const id in c.by){ const v=ci(c.by[id],0,9999); if(v>0&&(+id|0)>0){ by[+id|0]=v; nm[+id|0]=String((c.nm||{})[id]||'').replace(/[<>]/g,'').slice(0,40); } }
+    q.c={id:String(c.id||'').replace(/[^\w]/g,'').slice(0,12),k:String(c.k),st:ci(c.st,1,5),n:ci(c.n,1,999),got:ci(c.got,0,999),d:c.d|0,until:c.until|0,by,nm,done:c.done?1:0}; }
+  if(o.pay&&typeof o.pay==='object') for(const id in o.pay){ const p=o.pay[id]; if(p&&(+id|0)>0){ const m=ci(p.m,0,1e6), g=ci(p.g,0,999); if(m||g) q.pay[+id|0]={m,g}; } }
+  (Array.isArray(o.r)?o.r:[]).slice(-GC333.rmax).forEach(x=>{ if(x&&x.r) q.r.push({r:String(x.r).replace(/[^\w]/g,'').slice(0,12),w:x.w|0,st:x.st==='ok'?'ok':'x',m:ci(x.m,0,1e6),g:ci(x.g,0,999)}); });
+  (Array.isArray(o.h)?o.h:[]).slice(-6).forEach(x=>{ if(x&&typeof x==='object') q.h.push({d:x.d|0,t:String(x.t||'').replace(/[<>]/g,'').slice(0,120)}); });
+  return q; }
+function gcS333(){ const G=S.gc333; return G&&Array.isArray(G.r)&&G.pay&&Array.isArray(G.h)?G:(S.gc333=gcClean333(G)); }
+// pura: novo contrato pelo número do dia (igual em todos os aparelhos que repetirem a conta)
+function gcNew333(day,seed){ const P=GC333.pool, r=((Math.imul((day|0)+1,2654435761)^Math.imul((seed|0)+7,40503))>>>0)%P.length, [k,st,n]=P[r]; return {id:'g'+(day|0)+'_'+r,k,st,n,got:0,d:day|0,until:(day|0)+GC333.days,by:{},nm:{},done:0}; }
+// pura: recompensa total e a parte de cada um
+function gcPay333(c){ const ids=Object.keys(c.by||{}).filter(id=>(c.by[id]|0)>0), many=ids.length>=2, coins=[5,12,25,50,100][Math.max(0,Math.min(4,c.st-1))]*4*(many?GC333.bonus:1), gp=[1,2,3,5,8][Math.max(0,Math.min(4,c.st-1))]*2;
+  const each=ids.length?Math.round(coins/ids.length):0; const out={}; ids.forEach(id=>{ out[id]={m:Math.max(1,each),g:gp+(many?1:0)}; }); return {each:out,many,total:Math.round(coins)}; }
+// pura: anfitrião registra um abate
+function gcKill333(G,kind,pid,pname){ const c=G.c; if(!c||c.done||kind!==c.k||!(pid>0)) return false; c.by[pid]=(c.by[pid]|0)+1; c.nm[pid]=String(pname||'').slice(0,40); c.got=Math.min(c.n,c.got+1);
+  if(c.got>=c.n){ c.done=1; const P=gcPay333(c); for(const id in P.each){ const q=G.pay[id]||(G.pay[id]={m:0,g:0}); q.m+=P.each[id].m; q.g+=P.each[id].g; } G.h.push({d:c.d,t:`${Object.values(c.nm).join(', ')} cumpriram juntos o contrato em grupo do dia ${c.d}.`}); while(G.h.length>6) G.h.shift(); return 'done'; } return true; }
+// pura: anfitrião entrega o pagamento guardado
+function gcClaim333(G,pid,r){ r=String(r||'').replace(/[^\w]/g,'').slice(0,12); if(!r||G.r.some(x=>x.r===r)) return null; const q=G.pay[pid]; const rc=q?{r,w:pid,st:'ok',m:q.m|0,g:q.g|0}:{r,w:pid,st:'x',m:0,g:0}; if(q) delete G.pay[pid]; G.r.push(rc); while(G.r.length>GC333.rmax) G.r.shift(); return rc; }
+const NM333=k=>{ try{ const q=QKILL[k]; return q?q[1]:k; }catch(e){ return k; } };
+function gcDaily333(){ if(!S||role==='guest'||S.praca) return; if(!blds().some(b=>b.type==='guilda'&&b.done)) return; const G=gcS333(), c=G.c;
+  if(c&&!c.done&&S.day<=c.until) return; if(c&&c.d===S.day) return;
+  if(c&&!c.done&&S.day>c.until){ G.h.push({d:c.d,t:`O contrato em grupo (${c.n} ${NM333(c.k)}) venceu com ${c.got} de ${c.n}.`}); while(G.h.length>6) G.h.shift(); }
+  G.c=gcNew333(S.day,S.seed); try{ addLog(`📜 A guilda abriu um contrato em grupo: ${G.c.n} ${NM333(G.c.k)} até o dia ${G.c.until}. Junte amigos: a recompensa cresce.`); }catch(e){} }
+var GCP333=null;
+function gcTick333(){ const p=(typeof lobby!=='undefined'&&lobby)?null:me(); if(!S||!p) return; if(role!=='guest') try{ gcDaily333(); }catch(e){}
+  const G=gcS333();
+  if(GCP333&&GCP333.pid===p.id){ const rc=G.r.find(x=>x.r===GCP333.r&&x.w===p.id); if(rc){ GCP333=null; if(rc.st==='ok'){ p.bag.moedas=(p.bag.moedas|0)+rc.m; try{ qs(p).gp+=rc.g; }catch(e){} sfx('chest'); toast(`Contrato em grupo pago: +${rc.m} moedas e +${rc.g} pontos de patente.`); try{ updateHUD(); }catch(e){} } }
+    else if(Date.now()-GCP333.at>8000) gcSend333(p); }
+  else if(G.pay[p.id]&&!GCP333){ GCP333={r:(Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,8)).slice(0,12),pid:p.id,at:0}; gcSend333(p); } }
+function gcSend333(p){ GCP333.at=Date.now(); if(role==='guest') reqQ.push(['gc333',GCP333.r]); else gcClaim333(gcS333(),p.id,GCP333.r); }
+function gcHTML333(p){ const G=gcS333(), c=G.c; let h='<div class="sec" style="margin-top:0">Contrato em grupo</div>';
+  if(!c){ h+='<p class="hint">A guilda abre um contrato em grupo por vez. Volte amanhã.</p>'; }
+  else { const by=Object.keys(c.by).map(id=>[c.nm[id]||'Alguém',c.by[id]|0]).sort((a,b)=>b[1]-a[1]), P=gcPay333(Object.assign({},c,{by:Object.assign({[p.id]:1},c.by)}));
+    h+=`<div class="row" style="flex-direction:column;align-items:stretch"><b>Caçada em grupo: ${c.n} ${esc(NM333(c.k))} ${'★'.repeat(c.st)}</b><small>${c.done?'Cumprido! O pagamento já está guardado para quem ajudou.':`Vale até o fim do dia ${c.until}. Conta todo abate de jogador na superfície; dentro de cavernas não conta.`}</small>
+      <div class="xpbar" style="margin-top:4px"><i style="width:${Math.round(c.got/c.n*100)}%"></i></div><small>${c.got} de ${c.n}${by.length?' · '+by.map(([n,v])=>`${esc(n)} ${v}`).join(', '):''}</small>
+      <small>Recompensa: ${P.total} moedas divididas entre quem ajudar${P.many?'':` (com 2 ou mais pessoas vira ${Math.round(P.total*GC333.bonus)})`}, mais pontos de patente para cada um.</small></div>`; }
+  const pay=G.pay[p.id]; if(pay) h+=`<p class="hint">💰 Seu pagamento (${pay.m} moedas) está chegando…</p>`;
+  if(G.h.length) h+=`<details class="how93"><summary>Contratos em grupo anteriores</summary><p class="hint">${G.h.slice().reverse().map(x=>`Dia ${x.d}: ${esc(x.t)}`).join('<br>')}</p></details>`;
+  return h; }
+(function(){ try{
+  if(!META.includes('gc333')) META.push('gc333');
+  const md0=monDie; monDie=function(a,killer){ try{ if(role!=='guest'&&a&&killer&&S.animals.includes(a)&&(killer.id===S.ctrl||remoteCtrl.has(killer.id))) gcKill333(gcS333(),a.kind,killer.id,killer.name); }catch(e){} return md0.apply(this,arguments); };
+  const wd0=wolfDie; wolfDie=function(a,killer){ try{ if(role!=='guest'&&a&&killer&&S.animals.includes(a)&&(killer.id===S.ctrl||remoteCtrl.has(killer.id))) gcKill333(gcS333(),'lobo',killer.id,killer.name); }catch(e){} return wd0.apply(this,arguments); };
+  const g0=guildHTML; guildHTML=function(p){ let h=''; try{ h=gcHTML333(p); }catch(e){} return h+g0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='gc333'){ if(!entOf(gid)||!opRate89(gid)) return; gcClaim333(gcS333(),gid,o[1]); return; } return r0.apply(this,arguments); };
+  const s0=snapshot; snapshot=function(){ const d=s0.apply(this,arguments); try{ if(S.gc333) d.gc333=gcClean333(S.gc333); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=LSD330||checkSave(raw); S.gc333=gcClean333(d&&d.gc333); } }catch(e){} return ok; };
+  setInterval(()=>{ try{ gcTick333(); }catch(e){} },1000);
+  window.__vila.u333={GC333,gcClean333,gcNew333,gcPay333,gcKill333,gcClaim333,gcHTML333,gcDaily333,gcTick333};
+}catch(e){ try{ console.warn('Parte 333',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
