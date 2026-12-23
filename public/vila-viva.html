@@ -16412,6 +16412,20 @@ function jelly350(b,day,before,after,cap){ if(!b||!(b.gr350>=day)) return after;
   const fd0=farmDaily; farmDaily=function(){ const bs=[]; try{ for(const b of blds()){ const F=FARM_B[b.type]; if(F&&F.bee&&b.gr350>=S.day) bs.push([b,(b.out&&b.out.mel)|0]); } }catch(e){} const r=fd0.apply(this,arguments); try{ for(const [b,m0] of bs){ b.out=b.out||{}; b.out.mel=jelly350(b,S.day,m0,b.out.mel|0,outCap(b)); } }catch(e){} return r; };
   window.__vila.u350={jelly350};
 }catch(e){ try{ console.warn('Parte 350',e); }catch(_){} } })();
+// ===== Parte 351: besouro-joia — nas cavernas do Cristal; foge mais que briga e solta casca brilhante (vira amuleto); perto da entrada das cavernas, à noite, dá para domar com cristal: toda manhã pode trazer minério ou gema · rara · ★★ =====
+// pura: troca alguns monstros da caverna do Cristal por besouros (1 a cada 4, menos o chefe)
+function swap351(mon,on,R,kind,mul){ if(!on||!mon) return 0; let n=0; for(const m of mon){ if(m.boss||R()>=.25) continue; const M=MON[kind]; m.kind=kind; m.hp=m.max=Math.round(M.hp*(mul||1)); m.dmg=M.dmg; m.speed=M.run*1.15; delete m.v; n++; } return n; }
+(function(){ try{
+  mat346('casca_joia','Casca de besouro-joia','escama','#3aa8b8','#e070e0',18,.2);
+  new346('besouro',{m:{n:'Besouro-joia',g:'o',hp:5,dmg:.8,aggro:0,terr:6,spd:.22,run:.16,bite:1.3,xp:14,loot:{casca_joia:1},sc:.8,max:0},spr:{"p":{"o":"#0e1a24","T":"#2a8a9a","L":"#3aa8b8","W":"#c0f8ff","P":"#e070e0","K":"#1a2a3a","e":"#ffffff"},"f":[["................","................","................","......o..o......",".......oo.......",".....oKKKKo.....","....oKeKKeKo....","...ooooooooo....",".ooLLLLoTTTTTo..","o.oLWWLoTTPTTo.o","..oLLLLoTTTTTo..",".ooLLPLoTTTTTo..","o.oLLLLoTTTTTo.o","..ooooooooooo...","..o..o...o..o...","................"],["................","................","......o..o......",".......oo.......",".....oKKKKo.....","....oKeKKeKo....","...ooooooooo....",".ooLLLLoTTTTTo..","o.oLWWLoTTPTTo.o","..oLLLLoTTTTTo..",".ooLLPLoTTTTTo..","o.oLLLLoTTTTTo.o","................","..ooooooooooo...","..o..o...o..o...","................"],["................","................","................","......o..o......",".......oo.......",".....oKKKKo.....","....oKeKKeKo....","...ooooooooo....",".ooLLLLoTTTTTo..","o.oLWWLoTTPTTo.o","..oLLLLoTTTTTo..",".ooLLPLoTTTTTo..","o.oLLLLoTTTTTo.o","..ooooooooooo...","..o..o...o..o...","................"]]},rar:2,dif:2,onde:'cavernas do Cristal'});
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F&&F.th337==='cristal'){ const R=rng32(((S.seed||1)*53+(floor|0)*311+(S.day|0)*7)|0); swap351(F.mon,true,R,'besouro',1+.4*((ci&&ci.t||1)-1)); } }catch(e){} return F; };
+  BICHO.besouro={n:'Besouro-joia',rare:1,food:'cristal',need:3,rar:2,dif:2,b:{luck:1,light:1},d:'Brilha no escuro e, de manhã, às vezes traz um minério ou uma gema.',names:['Safira','Brilho','Joia','Faísca','Turquesa']};
+  CRIT.besouro=(c,X,Y,f,m,t)=>{ const cv=spr202('besouro',m?1:0,false,false); if(f>0) c.drawImage(cv,X,Y-2); else { c.save(); c.translate(X+16,Y-2); c.scale(-1,1); c.drawImage(cv,0,0); c.restore(); } };
+  GIFT346.besouro=r=>{ const v=r(); return v<.12?{gema:1}:v<.6?{minerio:1}:null; };
+  const wk0=wildKinds; wildKinds=function(p){ const L=wk0.apply(this,arguments); try{ const h=hour(), night=h>=19.5||h<5; if(night&&nbAny203(p.x,p.y,j=>S.obj[j]===O.CAVE,4)&&Math.random()<rmul346(2)&&!(p.pet&&p.pet.k==='besouro')) L.push('besouro'); }catch(e){} return L; };
+  Object.assign(ITEMS,{amuleto_joia:{n:'Amuleto de besouro-joia',slot:'amuleto',b:{luck:3,light:1},cost:{casca_joia:3,barra_ouro:1},at:'ferraria',lvl:2}});
+  window.__vila.u351={swap351};
+}catch(e){ try{ console.warn('Parte 351',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
