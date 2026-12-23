@@ -14328,7 +14328,7 @@ function hd288(c,e,time){
   const eq=e.equip||{}, f=e.face||[0,1], side=f[0]!==0, back=!side&&f[1]===-1, mv=e.moveP<1, bob=mv&&e.moveP>.25&&e.moveP<.75?1:0, stA=mv&&e.moveP<.5;
   const fr=fr288(e,time), br=fr>>1, blink=fr&1, fem=!!e.fem;
   const rp=eq.roupa&&ITEMS[eq.roupa], shirt=rp?(rp.col||mat122(eq.roupa)):((typeof sh327==='function'&&sh327(e))||PROF[e.prof].shirt), sD=shade111(shirt,.72), sDD=shade111(shirt,.56), sL=shade111(shirt,1.25);
-  const skin=e.skin||'#d9a066', skD=shade111(skin,.82), skL=shade111(skin,1.12), hair=e.hair||'#3a2a1a', hD=shade111(hair,.72), hL=shade111(hair,1.4), pn=pants125(e), pnD=shade111(pn,.78);
+  const skin=e.skin||'#d9a066', skD=shade111(skin,.82), skL=shade111(skin,1.12), hair=(typeof hc328==='function'&&hc328(e))||e.hair||'#3a2a1a', hD=shade111(hair,.72), hL=shade111(hair,1.4), pn=pants125(e), pnD=shade111(pn,.78);
   const bIt=eq.botas&&ITEMS[eq.botas], boot=eq.botas?(eq.botas==='botas_aladas'?'#e8d080':shade111((bIt&&bIt.col)||mat122(eq.botas),.8)):'#2a2018', bootL=shade111(boot,1.35);
   const cape=rp&&/manto|capa/.test(eq.roupa), armor=rp&&/armadura/.test(eq.roupa), hs=hstyle125(e), Y0=-bob, Yu=Y0+br;
   const fist=held122(e,eq), fists=fist&&/punho|nucleo_tita/.test(fist), gl='#c8502a', glL='#ffb040';
@@ -15571,6 +15571,36 @@ var CSS327='.look327{gap:10px!important}.grp327{border:1px solid rgba(240,215,17
   window.__vila.u327={ap327,ov327,look327,rand327,clean327,lookTxt327,lk327,EYE327,HS327,BD327,MK327,RC327,PC327,SKIN327,HAIR327};
   if(typeof lobby!=='undefined'&&lobby&&!$('entry').hidden) renderEntry();
 }catch(e){ try{ console.warn('Parte 327',e); }catch(_){} } })();
+// ===== Parte 328: moradores com aparência variada — cada morador que não escolheu o visual ganha, pelo próprio número, penteado entre 9, cor de olho, barba ou bigode, sardas, tom próprio da roupa do ofício, calça própria e cabelo grisalho com a idade; moradores novos nascem com mais tons de pele e cabelo =====
+// Nada novo vai para o save: o visual sai do id do morador, então é o mesmo em todos os aparelhos. Quem escolheu o visual (jogadores) não muda.
+function hh328(e,k){ let x=(Math.imul((e&&e.id)|0,2654435761)^Math.imul(k+1,40503))>>>0; x^=x>>>15; x=Math.imul(x,2246822519)>>>0; x^=x>>>13; x=Math.imul(x,3266489917)>>>0; x^=x>>>16; return (x>>>0)%1000/1000; }
+function wpick328(r,L){ let s=0; for(const [v,w] of L){ s+=w; if(r<s) return v; } return L[L.length-1][0]; }
+// morador sem visual escolhido (adulto, sem penteado nem campo da Parte 327)
+function npc328(e){ if(!e||!PROF[e.prof]||PROF[e.prof].child) return false; if(e.hs!=null&&e.hs!=='') return false; return !F327.some(k=>e[k]!=null&&e[k]!==''); }
+// pura: o visual que o número do morador dá
+function var328(e){ const r=k=>hh328(e,k), old=(e.age|0)>=50;
+  const hs=e.fem?wpick328(r(1),[[1,.27],[2,.14],[3,.16],[0,.1],[6,.16],[8,.17]]):wpick328(r(1),[[0,.24],[2,.04],[3,.07],[5,.15],[6,.14],[7,old?.3:.1],[9,.05]]);
+  const ey=wpick328(r(2),[['#4a3424',.45],['#1b1410',.25],['#9a6a2a',.12],['#3f7a3a',.08],['#3a6aa8',.07],['#707884',.03]]);
+  const bd=e.fem||(e.age|0)<20?0:wpick328(r(3),[[0,.58],[1,.2],[2,.12],[3,.1]]);
+  const mk=wpick328(r(4),[[0,.8],[1,.14],[2,.06]]);
+  const P=PROF[e.prof], f=wpick328(r(5),[[1,.34],[.82,.16],[.9,.16],[1.12,.17],[1.25,.17]]);
+  const rc=f===1||!P||!P.shirt?null:shade111(P.shirt,f);
+  const pc=r(6)<.5?null:PC327[Math.floor(r(7)*PC327.length)];
+  return {hs,ey:ey==='#4a3424'?null:ey,bd,mk,rc,pc}; }
+// pura: mistura duas cores (para o grisalho)
+function mix328(a,b,t){ const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); const A=p(a),B=p(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+function hc328(e){ if(!npc328(e)||!hex327(e.hair)) return null; const a=e.age|0; if(a<55) return null; return mix328(e.hair,'#c8c4bc',a>=68?.78:a>=62?.55:.35); }
+(function(){ try{
+  const a0=ap327; ap327=function(e){ const a=a0(e); if(!npc328(e)) return a; const v=var328(e); return {ey:v.ey,bd:v.bd,mk:v.mk,rc:v.rc,pc:v.pc}; };
+  const h1=hstyle125; hstyle125=function(e){ return npc328(e)?var328(e).hs:h1(e); };
+  // a chave do cache de bonecos já leva penteado e lk327; o grisalho entra pela idade
+  const k1=pkey117; pkey117=function(e){ const k=k1(e); return k&&npc328(e)?k+'|g'+(hc328(e)||''):k; };
+  const t1=ptKey305; ptKey305=function(e){ return t1(e)+'|'+(npc328(e)?(hc328(e)||''):''); };
+  // moradores novos: mais tons de pele e de cabelo
+  const sv0=spawnVillager; spawnVillager=function(){ const e=sv0.apply(this,arguments); try{ if(e){ e.skin=SKIN327[Math.floor(Math.random()*SKIN327.length)]; e.hair=HAIR327[Math.floor(Math.random()*(HAIR327.length-1))]; } }catch(_){} return e; };
+  try{ SC117&&SC117.clear(); }catch(_){} try{ PTC305&&PTC305.clear(); }catch(_){}
+  window.__vila.u328={hh328,npc328,var328,mix328,hc328};
+}catch(e){ try{ console.warn('Parte 328',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
