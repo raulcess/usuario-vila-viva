@@ -16491,6 +16491,20 @@ function rise353(w,day,alive,last,r,mul){ return w==='tempestade'&&day>=15&&!ali
   NUT62.polvo_grelhado=[24,0,6];
   window.__vila.u355=1;
 }catch(e){ try{ console.warn('Parte 355',e); }catch(_){} } })();
+// ===== Parte 356: tubarão — na beira do mar fundo, longe da vila; morde forte; solta dente (vira anzol) e barbatana (vira sopa cara) · incomum · ★★★ =====
+(function(){ try{
+  mat346('dente_tubarao','Dente de tubarão','garra','#eef2f4','#6a7a8a',10,.1);
+  mat346('barbatana','Barbatana','escama','#6a7a8a','#2a3440',14,.4);
+  mat346('sopa_barbatana','Sopa de barbatana','pote','#e8d0a0','#8a6a3a',34,.5);
+  const deep=j=>S.ground[j]===G.DEEP;
+  new346('tubarao',{m:{n:'Tubarão',g:'o',hp:9,dmg:2,aggro:6,terr:5,spd:.4,run:.26,bite:1.4,xp:20,loot:{dente_tubarao:2,barbatana:1},sc:1,max:0},spr:{"p":{"o":"#1a2430","G":"#6a7a8a","L":"#9aaab8","W":"#eef2f4","e":"#101014","A":"#2a5a9a","B":"#6aa0e0"},"f":[["................","................","................",".......oo.......","......oGGo......",".....oGGGo......",".o..oGGGGGooo...","oGooGGGGGGGGGoo.","oGGGGGGGGGGGeGGo","oGooLLLLLLLWWWWo",".o..oLLLLLLWoWo.",".....oooooooo...","BBBBBBBBBBBBBBBB","AAAAAAAAAAAAAAAA","ABAAAAABAAAAAABA","AAAAAAAAAAAAAAAA"],["................","................",".......oo.......","......oGGo......",".....oGGGo......",".o..oGGGGGooo...","oGooGGGGGGGGGoo.","oGGGGGGGGGGGeGGo","oGooLLLLLLLWWWWo",".o..oLLLLLLWoWo.",".....oooooooo...","................","BBBBBBBBBBBBBBBB","AAAAAAAAAAAAAAAA","ABAAAAABAAAAAABA",".AAAAAAAAAAAAAAA"],["................","................","................",".......oo.......","......oGGo......",".....oGGGo......",".o..oGGGGGooo...","oGooGGGGGGGGGoo.","oGGGGGGGGGGGeGGo","oGooLLLLLLLWWWWo",".o..oLLLLLLWoWo.",".....oooooooo...","BBBBBBBBBBBBBBBB","AAAAAAAAAAAAAAAA","ABAAAAABAAAAAABA","AAAAAAAAAAAAAAAA"]]},rar:1,dif:3,
+    onde:'beira do mar fundo',spot:(x,y,i,d)=>d>18&&S.ground[i]===G.SAND&&nbAny203(x,y,deep,1)});
+  rule346('tubarao',{day:10,want:2,season:[0,1,2],chance:.9});
+  rc346('anzol_tubarao','bancada_pesc','cais','pescador','Lixar anzóis de dente de tubarão',{dente_tubarao:1},{anzol:2},30);
+  rc346('sopa_barbatana','forno_pao','padaria','padeiro','Cozinhar sopa de barbatana',{barbatana:1,agua:1,ervas:1},{sopa_barbatana:2},20);
+  NUT62.sopa_barbatana=[20,14,16];
+  window.__vila.u356=1;
+}catch(e){ try{ console.warn('Parte 356',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
