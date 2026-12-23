@@ -16528,6 +16528,23 @@ function rise353(w,day,alive,last,r,mul){ return w==='tempestade'&&day>=15&&!ali
   Object.assign(ITEMS,{amuleto_marfim:{n:'Amuleto de marfim',slot:'amuleto',b:{def:2,luck:1,warm:1},cost:{marfim:2,couro_curtido:1},at:'ferraria',lvl:2}});
   window.__vila.u358=1;
 }catch(e){ try{ console.warn('Parte 358',e); }catch(_){} } })();
+// ===== Parte 359: grifo — chefe dos picos, perto das montanhas bem longe da vila; mergulha do alto; solta penas e garras e, às vezes, um ovo de grifo que você choca em Bichos e vira a montaria mais rápida, que enxerga longe · épica · ★★★★★ =====
+// pura: chocar o ovo (gasta 1 ovo; a montaria antiga volta para a natureza)
+function hatch359(p,name){ if(!p||!(p.bag.ovo_grifo>0)) return null; p.bag.ovo_grifo--; const old=p.mount; p.mount={k:'grifo',n:name}; p.riding=false; return {old}; }
+(function(){ try{
+  mat346('pena_grifo','Pena de grifo','pena','#d8a858','#7a5420',22,.1);
+  mat346('ovo_grifo','Ovo de grifo','ovo','#f4ecd8','#b8823a',90,1);
+  new346('grifo',{m:{n:'Grifo',g:'o',hp:32,dmg:3.6,aggro:7,terr:18,spd:.34,run:.24,bite:1.5,xp:110,dive:1,loot:{pena_grifo:3,garra:3,moedas:25},sc:1.35,max:0},spr:{"p":{"o":"#2a1a0a","B":"#b8823a","L":"#d8a858","W":"#f4f0e6","Y":"#e8b030","D":"#7a5420","e":"#141010"},"f":[["...oo...........","..oDDo....oooo..","..oDDDo..oWWWWo.","...oDDDooWWeWYYo","....oDDDoWWWWoo.","...oooDDDoWWo...","..oBBBBBBBWWo...",".oBLBBBBBBBBo...","oBBBBBBBBBBBo...","oBBBLBBBBBBo....",".oBBBBBBBBBo....","..oBBoooBBo.....","..oYo...oYo.....","..oYo...oYo.....",".oYYo..oYYo.....","................"],["..oDDo....oooo..","..oDDDo..oWWWWo.","...oDDDooWWeWYYo","....oDDDoWWWWoo.","...oooDDDoWWo...","..oBBBBBBBWWo...",".oBLBBBBBBBBo...","oBBBBBBBBBBBo...","oBBBLBBBBBBo....",".oBBBBBBBBBo....","..oBBoooBBo.....","................","..oYo...oYo.....","..oYo...oYo.....",".oYYo..oYYo.....","................"],["...oo...........","..oDDo....oooo..","..oDDDo..oWWWWo.","...oDDDooWWeWYYo","....oDDDoWWWWoo.","...oooDDDoWWo...","..oBBBBBBBWWo...",".oBLBBBBBBBBo...","oBBBBBBBBBBBo...","oBBBLBBBBBBo....",".oBBBBBBBBBo....","..oBBoooBBo.....","..oYo...oYo.....","..oYo...oYo.....",".oYYo..oYYo.....","................"]]},rar:3,dif:5,fly:1,
+    onde:'perto dos picos, bem longe da vila',spot:(x,y,i,d)=>d>30&&nbAny203(x,y,isMount203,2)});
+  rule346('grifo',{day:25,want:1,chance:1.5,msg:a=>`Um grito agudo vem dos picos ${dirName(a.x-S.center.x,a.y-S.center.y)} da vila: um grifo fez ninho por lá.`});
+  BICHO.grifo={n:'Grifo',m:1,rare:1,food:'carne',need:99,rar:3,dif:5,b:{speed:1.15,sight:2,dmg:1},d:'Montado: o mais rápido de todos e enxerga longe.',names:['Céu','Tempestade','Garra de Ouro','Aurora','Vendaval']};
+  CRIT.grifo=(c,X,Y,f,m,t)=>{ const cv=spr202('grifo',m?1:0,false,false); if(f>0) c.drawImage(cv,X,Y-2); else { c.save(); c.translate(X+16,Y-2); c.scale(-1,1); c.drawImage(cv,0,0); c.restore(); } };
+  Object.assign(ITEMS,{capuz_grifo:{n:'Capuz de penas de grifo',slot:'chapeu',b:{sight:3,speed:.05,dmg:1},cost:{pena_grifo:4,tecido:1,couro_fino:1},at:'alfaiataria',lvl:3,col:'#d8a858'}});
+  const md0=monDie; monDie=function(a,killer){ const was=a&&a.kind==='grifo'; const r=md0.apply(this,arguments); try{ if(was&&killer&&killer.id===S.ctrl&&Math.random()<.25){ killer.bag.ovo_grifo=(killer.bag.ovo_grifo||0)+1; toast('O grifo deixou um ovo! Choque em Personagem › Bichos.'); } }catch(e){} return r; };
+  const b0=bichosHTML0; bichosHTML0=function(p){ let h=b0.apply(this,arguments); try{ if(p&&p.bag.ovo_grifo>0) h+=`<div class="row"><div class="grow"><b>Chocar ovo de grifo</b><small>Vira a sua montaria (a mais rápida do jogo).${p.mount?` ${esc(p.mount.n)} volta para a natureza.`:''} Você tem ${p.bag.ovo_grifo}.</small></div><button class="small-btn" data-gr359="1">Chocar</button></div>`; }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-gr359]'); if(!b) return; ev.stopPropagation(); try{ const p=me(); const r=hatch359(p,pick(BICHO.grifo.names)); if(!r) return; FOL.delete(p.id+':mount'); sfx('level'); addLog(`${p.name} chocou um ovo de grifo: ${p.mount.n}.`); toast(`${p.mount.n} nasceu e já é sua montaria!${r.old?` (${r.old.n} foi para a natureza)`:''}`); hudCache=''; updateHUD(); renderSheet(); }catch(e){} },true);
+  window.__vila.u359={hatch359};
+}catch(e){ try{ console.warn('Parte 359',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
