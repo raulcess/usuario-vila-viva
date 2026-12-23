@@ -1,0 +1,12 @@
+// Parte 393: três pessoas chegam antes de a sala responder; cada uma fica com o próprio personagem
+const {chromium}=require('playwright'); const {spawn}=require('child_process'); const path=require('path'); const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const PORT=3930+Math.floor(Math.random()*400)*10, B='http://localhost:'+PORT;
+let ok=0,n=0; const T=(c,l,x)=>{ n++; if(c) ok++; console.log((c?'ok  ':'FALHA ')+l,c?'':JSON.stringify(x)); };
+let SRV; (async()=>{ SRV=spawn('node',['server.js'],{cwd:path.join(__dirname,'..'),env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/vch'+Date.now(),UPSTASH_REDIS_REST_URL:'',GAME_FILE:process.argv[2]||''}),stdio:'ignore'}); await sleep(1300); const b=await chromium.launch(), errs=[];
+ const nova=async()=>{ const p=await (await b.newContext({viewport:{width:1000,height:640}})).newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.addInitScript(()=>localStorage.setItem('vila-viva-tut','1')); await p.goto(B+'/?visitante=1&sala=cheg'); await p.waitForFunction(()=>window.__vila&&window.__vila.S&&window.__vila.S.ents.length,null,{timeout:30000}); return p; };
+ const nasce=(p,name,prof)=>p.evaluate(([name,prof])=>{ const v=window.__vila,r=v.role; (v.u393?v.u393.bornNew:v.born)({name,fem:true,hair:'#222',skin:'#c68642',prof,sn:'Lima'}); const m=v.me(); m.sk.ferreiro=name==='Caio'?9999:0; return r; },[name,prof]);
+ const a=await nova(); await sleep(4500); await nasce(a,'Ana','mineiro'); await sleep(2500);
+ const g=[]; for(const [nm,pf] of [['Bia','carpinteiro'],['Caio','ferreiro']]){ const p=await nova(); const r=await nasce(p,nm,pf); T(r==='solo',nm+' nasce antes de a sala responder',r); g.push(p); }
+ await sleep(12000); const L=await Promise.all([a,...g].map(p=>p.evaluate(()=>{ const v=window.__vila,m=v.me(); return {role:v.role,id:v.S.ctrl,nome:m&&m.name,f:m&&m.sk.ferreiro}; })));
+ T(L.map(x=>x.role).join()==='host,guest,guest','um anfitrião e dois convidados',L); T(new Set(L.map(x=>x.id)).size===3,'três personagens diferentes',L); T(L.map(x=>x.nome).join()==='Ana,Bia,Caio','cada um com o seu nome',L); T(L[2].f>=9999,'Caio não perde o nível do ofício',L);
+ const H=await a.evaluate(()=>window.__vila.S.ents.map(e=>e.name)); T(['Ana','Bia','Caio'].every(x=>H.filter(y=>y===x).length===1),'o anfitrião vê os três, sem repetidos',H);
+ T(!errs.length,'sem erros',errs.slice(0,3)); console.log(`chegada-393: ${ok}/${n}`); await b.close(); SRV.kill(); process.exit(ok===n?0:1); })().catch(e=>{ try{ SRV&&SRV.kill(); }catch(x){} console.log('ERRO',e.message.slice(0,500)); process.exit(1); });
