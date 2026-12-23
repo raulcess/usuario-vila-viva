@@ -16725,6 +16725,47 @@ const isMe371=e=>!!(e&&S&&e.id===S.ctrl);
       n*=lvMul371(lvlOf(e,s)); if(DG&&DG.floor>1&&!DG.exp&&!DG.reg) n*=dgMul371(DG.floor); } }catch(x){} return g0.call(this,e,s,n); };
   window.__vila.u371={XPN371,lvMul371,dgMul371,nodeXP371,hv:(x,y)=>harvest(x,y)};
 }catch(e){ try{ console.warn('Parte 371',e); }catch(_){} } })();
+// ===== Parte 372: prêmio a cada 5 níveis — nos níveis 5, 15, 25, 35 e 45 de qualquer ofício (que antes não davam nada novo) você ganha: nv 5 um kit de material do ofício e 15 moedas; nv 15 o chapéu do ofício; nv 25 a ferramenta de mestre (ou avental de mestre nos ofícios sem ferramenta); nv 35 o título “Veterano(a)” do ofício; nv 45 o amuleto do ofício =====
+// Quem já passou desses níveis recebe o que faltou na próxima vez que ganhar experiência naquele ofício. Os itens novos não caem em baú nem entram no álbum de equipamentos.
+var MS372=[5,15,25,35,45];
+var SV372=['pr372'];
+var KIT372={lenhador:{tabuas:8},pedreiro:{pedra_lapidada:4,pedra:6},mineiro:{carvao:6,barra_cobre:2},cacador:{couro:3,carne:4},pescador:{peixe:5},coletor:{frutas:8,ervas:3},fazendeiro:{frutas:6,ervas:2},construtor:{tabuas:5,tijolo:5},explorador:{mapa_regiao:1},ferreiro:{barras:2,carvao:4},carpinteiro:{tabuas:10},padeiro:{farinha:4,pao:3},oleiro:{tijolo:8},curtidor:{couro_curtido:3},chef:{pao:3,frutas:4}};
+var HAT372={lenhador:[{wood:1},'#6a8a3a'],pedreiro:[{stone:1},'#8a8a8a'],mineiro:[{stone:1,light:1},'#c8a030'],cacador:[{hunt:1},'#5a4a2a'],pescador:[{fish:1},'#3a6a9a'],coletor:[{harvest:1},'#c8a860'],fazendeiro:[{harvest:1},'#d8b860'],construtor:[{carry:2},'#e0a020'],explorador:[{sight:1},'#8a6a3a'],ferreiro:[{warm:1},'#4a3a3a'],carpinteiro:[{wood:1},'#9a6a3a'],padeiro:[{warm:1},'#f0e8d8'],oleiro:[{stone:1},'#b86a3a'],curtidor:[{warm:1},'#7a4a2a'],chef:[{luck:1},'#f4f4f0']};
+var TOOL372={lenhador:['machado',{wood:3,luck:1}],carpinteiro:['machado',{wood:3,luck:1}],mineiro:['picareta',{stone:3,luck:1}],pedreiro:['picareta',{stone:3,luck:1}],oleiro:['picareta',{stone:3,luck:1}],coletor:['foice',{harvest:3,luck:1}],pescador:['vara',{fish:3,luck:1}],cacador:['arma',{dmg:3,luck:1}],fazendeiro:['enxada',{till:2,luck:1}]};
+const SLN372={machado:'Machado',picareta:'Picareta',foice:'Foice',vara:'Vara',arma:'Lança',enxada:'Enxada'};
+const ofN372=s=>((PROF[s]&&PROF[s].m)||s).toLowerCase();
+// itens dos prêmios: escondidos da lista (não caem em baú, não vão para o mercado nem para o álbum), mas valem para equipar e salvar
+function def372(id,o){ if(Object.prototype.hasOwnProperty.call(ITEMS,id)) return; Object.defineProperty(ITEMS,id,{value:Object.assign({p372:1},o),enumerable:false,configurable:true,writable:true}); }
+SKILLS.forEach(s=>{ const h=HAT372[s]||[{luck:1},'#7a6a5a']; def372('chapeu372_'+s,{n:`Chapéu de ${ofN372(s)}`,slot:'chapeu',b:h[0],col:h[1]});
+  const T=TOOL372[s]; if(T) def372('mestre372_'+s,{n:`${SLN372[T[0]]} de mestre ${s==='carpinteiro'||s==='oleiro'?'('+ofN372(s)+')':''}`.trim(),slot:T[0],tier:5,b:T[1]}); else def372('mestre372_'+s,{n:`Avental de mestre ${ofN372(s)}`,slot:'roupa',b:{warm:1,def:1,carry:2}});
+  def372('amuleto372_'+s,{n:`Amuleto de ${ofN372(s)}`,slot:'amuleto',b:Object.assign({luck:2},(h[0].warm||h[0].carry)?{def:1}:h[0])}); });
+// pura: o que cada marco dá
+function prize372(s,L){ if(L===5) return {kit:Object.assign({},KIT372[s]||{}),moedas:15}; if(L===15) return {item:'chapeu372_'+s}; if(L===25) return {item:'mestre372_'+s}; if(L===35) return {title:s,moedas:30}; if(L===45) return {item:'amuleto372_'+s}; return null; }
+// pura: texto curto do prêmio
+function prizeTxt372(s,L){ const z=prize372(s,L); if(!z) return ''; if(z.kit) return `kit de ${ofN372(s)} e 15 moedas`; if(z.title) return `título “${vetT372(s,false)}”`; const it=ITEMS[z.item]; return it?it.n.toLowerCase():''; }
+const vetT372=(s,fem)=>`${fem?'Veterana':'Veterano'} de ${ofN372(s)}`;
+// pura: marcos que já deveriam ter saído e ainda não saíram
+function due372(lvl,got){ return MS372.filter(m=>lvl>=m&&!(got||[]).includes(m)); }
+function spAdd372(s,fem){ const k='v372_'+s; if(!SP165[k]) SP165[k]={t:vetT372(s,fem!=null?!!fem:!!(me()&&me().fem)),d:`Chegou ao nível 35 de ${ofN372(s)}.`,h:'Chegue ao nível 35 num ofício.'}; return k; }
+function grant372(p,s,L){ const z=prize372(s,L); if(!z) return '';
+  if(z.kit) for(const k in z.kit){ if(RES.includes(k)) p.bag[k]=(p.bag[k]||0)+z.kit[k]; }
+  if(z.moedas) p.bag.moedas=(p.bag.moedas|0)+z.moedas;
+  if(z.item&&ITEMS[z.item]) giveItem(p,z.item);
+  if(z.title){ const k=spAdd372(s,p.fem); try{ CAD.a=CAD.a||{}; if(!CAD.a['sp_'+k]){ CAD.a['sp_'+k]=1; cadSave(); } }catch(e){} }
+  return prizeTxt372(s,L); }
+function check372(p,s){ if(!p||!SKILLS.includes(s)) return; const P=p.pr372=Object.assign({},p.pr372&&typeof p.pr372==='object'?p.pr372:{}), got=(Array.isArray(P[s])?P[s]:[]).filter(m=>MS372.includes(m)), L=lvlOf(p,s), due=due372(L,got); if(!due.length) return;
+  const txt=due.map(m=>{ got.push(m); return `nível ${m}: ${grant372(p,s,m)}`; }); P[s]=got; p.pr372=P;
+  try{ sfx('level'); }catch(e){} toast(`Prêmio de ${ofN372(s)}! ${txt.join(' · ')}.`); try{ addLog(`${p.name} ganhou prêmio de ${ofN372(s)} (${txt.join('; ')}).`); }catch(e){} }
+(function(){ try{
+  try{ if(!PFIELDS.includes('pr372')) PFIELDS.push('pr372'); if(!OWN.includes('pr372')) OWN.push('pr372'); }catch(e){}
+  // campos novos do personagem que vão para o save local (as Partes seguintes também usam esta lista)
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ (d.ents||[]).forEach(x=>{ const e=S.ents.find(o=>o.id===x.id); if(!e) return; SV372.forEach(k=>{ if(e[k]!=null&&typeof e[k]==='object') x[k]=JSON.parse(JSON.stringify(e[k])); }); }); }catch(e){} return d; };
+  try{ Object.keys((CAD&&CAD.a)||{}).forEach(k=>{ const m=/^sp_v372_(\w+)$/.exec(k); if(m&&SKILLS.includes(m[1])) spAdd372(m[1]); }); }catch(e){}
+  const g0=gainXP; gainXP=function(e,s,n){ const r=g0.apply(this,arguments); try{ if(e&&S&&e.id===S.ctrl&&!lobby) check372(e,s); }catch(x){} return r; };
+  if(typeof JR370!=='undefined') JR370.push(p=>{ const s=SKILLS.includes(p.prof)?p.prof:null; if(!s) return null; const L=lvlOf(p,s), got=(p.pr372&&p.pr372[s])||[], m=MS372.find(x=>x>L&&!got.includes(x)); if(!m) return null;
+    return Object.assign({k:'pr372',ic:'★',col:'#c8902a',t:`Prêmio do nível ${m}: ${prizeTxt372(s,m)}`,sub:`${(PROF[s]&&PROF[s].m)||s} nível ${m} · você: ${L}`},lvP370(p.sk&&p.sk[s],m-5,m)); });
+  window.__vila.u372={SV372,MS372,KIT372,prize372,prizeTxt372,due372,check372,grant372};
+}catch(e){ try{ console.warn('Parte 372',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
