@@ -16588,6 +16588,19 @@ function save360(t,stock,meBag){ if(stock&&stock.pena_fenix>0){ stock.pena_fenix
   rc346('remedio_esporos','mesa_ervas','herbario','coletor','Preparar remédio de esporos',{esporos:2,ervas:1},{remedio:2},30);
   window.__vila.u363=1;
 }catch(e){ try{ console.warn('Parte 363',e); }catch(_){} } })();
+// ===== Parte 364: curupira — protetor da mata; aparece quando a vila deixa muitos tocos de árvore (25 ou mais) e vai embora sozinho quando a mata cresce de volta (menos de 10 tocos); quem vence ganha a semente encantada (vira amuleto) · rara · ★★★★ =====
+// pura: quantos tocos há no mapa
+function stumps364(obj,STUMP){ let n=0; for(let i=0;i<obj.length;i++) if(obj[i]===STUMP) n++; return n; }
+(function(){ try{
+  mat346('semente_encantada','Semente encantada','folhas','#6ac04a','#e85a1a',60,.1);
+  new346('curupira',{m:{n:'Curupira',g:'o',hp:26,dmg:2.6,aggro:6,terr:16,spd:.3,run:.2,bite:1.3,xp:80,loot:{semente_encantada:1,moedas:15},sc:1,max:0},spr:{"p":{"o":"#1a0e06","R":"#e85a1a","O":"#f8902a","S":"#c87a4a","G":"#3a8a3a","L":"#6ac04a","e":"#141010","W":"#f4ecd8"},"f":[[".....oRRRo......","....oRORORo.....","...oRRORRORo....","...oRORRRORo....","....oSSSSSo.....","....oSeSeSo.....","....oSSWSSo.....",".....oSSSo......","...ooGGGGGoo....","..oSoGLGLGoSo...","..oSoGGGGGoSo...","....oGLGGGo.....","....oSo.oSo.....","....oSo.oSo.....","....oSSo.oSSo...","....ooo...ooo..."],["....oRORORo.....","...oRRORRORo....","...oRORRRORo....","....oSSSSSo.....","....oSeSeSo.....","....oSSWSSo.....",".....oSSSo......","...ooGGGGGoo....","..oSoGLGLGoSo...","..oSoGGGGGoSo...","....oGLGGGo.....","................","....oSo.oSo.....","....oSo.oSo.....","....oSSo.oSSo...",".....ooo...ooo.."],[".....oRRRo......","....oRORORo.....","...oRRORRORo....","...oRORRRORo....","....oSSSSSo.....","....oSeSeSo.....","....oSSWSSo.....",".....oSSSo......","...ooGGGGGoo....","..oSoGLGLGoSo...","..oSoGGGGGoSo...","....oGLGGGo.....","....oSo.oSo.....","....oSo.oSo.....","....oSSo.oSSo...","....ooo...ooo..."]]},rar:2,dif:4,
+    onde:'mata, quando a vila corta árvores demais',spot:(x,y,i,d)=>d>14&&S.ground[i]===G.GRASS&&nbAny203(x,y,isTree203)});
+  const d0=monDaily; monDaily=function(){ d0.apply(this,arguments); try{ if(role==='guest'||(S.day|0)<10) return; const n=stumps364(S.obj,O.STUMP), alive=S.animals.some(a=>a.kind==='curupira');
+    if(alive&&n<10){ S.animals.filter(a=>a.kind==='curupira').forEach(a=>killAnimal(a)); addLog('A mata cresceu de volta e o curupira sumiu entre as árvores.'); }
+    else if(!alive&&n>=25&&Math.random()<.6*rmul346(2)*2.5){ const a=spawnMon('curupira'); if(a) addLog(`Pegadas viradas para trás ${dirName(a.x-S.center.x,a.y-S.center.y)} da vila: o curupira veio cobrar as ${n} árvores cortadas. Ele some quando a mata crescer de volta.`); } }catch(e){} };
+  Object.assign(ITEMS,{amuleto_curupira:{n:'Amuleto do curupira',slot:'amuleto',b:{luck:2,speed:.1,sight:1},cost:{semente_encantada:1,couro_fino:1},at:'alfaiataria',lvl:2}});
+  window.__vila.u364={stumps364};
+}catch(e){ try{ console.warn('Parte 364',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
