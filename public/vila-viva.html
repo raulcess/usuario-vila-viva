@@ -16044,6 +16044,41 @@ function draw338(c,D,i,x,y,X,Y,fl,o,time){ if(!fl||!D.dec338) return; const k=D.
   const r0=dgReveal; dgReveal=function(){ const r=r0.apply(this,arguments); try{ const D=DG, q=D&&D.sp338; if(q&&!q.told&&D.seen[q.y*D.w+q.x]){ q.told=1; toast(SP338[q.k]); } }catch(e){} return r; };
   window.__vila.u338={rough338,special338,SP338};
 }catch(e){ try{ console.warn('Parte 338',e); }catch(_){} } })();
+// ===== Parte 339: detalhes vivos nas cavernas — poeira brilhando na luz, gotas pingando das paredes, morcegos passando ao fundo, poeirinha (ou neve, ou respingo) nos passos, pedrinhas e musgo nas cavernas de pedra =====
+// Só enfeite: não muda nada no jogo. Desliga no modo leve.
+var LV339={t:0,drops:[],puffs:[],bat:null,nextBat:8,nextDrop:0,lx:null,ly:null};
+// pura: pedrinhas e musgo (cavernas de pedra) — o que vai em cada casa
+function deco339(th,h,fl,face){ if(fl) return h<.07?'pedras':null; if(face&&(th==='pedra'||!th)) return h<.22?'musgo':h<.3?'racha':null; return null; }
+function draw339(c,D,i,x,y,X,Y,fl,o,time){ if(o) return; const face=!fl&&y+1<D.h&&D.t[i+D.w], k=deco339(D.th337,hash2(x,y,((D.floor|0)*17+339)|0),fl,face); if(!k) return;
+  if(k==='pedras'){ R(c,X+3,Y+11,2,2,'#6a6058'); R(c,X+4,Y+11,1,1,'#857a70'); R(c,X+9,Y+6,3,2,'#5e554d'); R(c,X+10,Y+6,1,1,'#7a6f65'); R(c,X+12,Y+12,1,1,'#6a6058'); }
+  else if(k==='musgo'){ R(c,X+1,Y+14,5,2,'#3d5a34'); R(c,X+2,Y+13,2,1,'#4f7040'); R(c,X+10,Y+15,4,1,'#3d5a34'); }
+  else if(k==='racha'){ R(c,X+8,Y+9,1,3,'#15110e'); R(c,X+9,Y+12,1,2,'#15110e'); R(c,X+7,Y+13,1,2,'#15110e'); } }
+// pura: força da luz numa casa (0 a 1) para os enfeites que mexem
+function lit339(D,x,y,R0){ const d=Math.hypot(x-D.px,y-D.py); return Math.max(0,Math.min(1,1.25-d/Math.max(.5,R0))); }
+function live339(time){ const D=DG, p=me(); if(!D||!p||!cave335(D)) return; try{ if(liteOn()) return; }catch(e){}
+  const L=LV339, dt=Math.max(0,Math.min(.1,L.t?time-L.t:0)); L.t=time; const tp=Math.round(tilePx()*1.1), s=tp/T, px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp), R0=dgLightR(p);
+  const th=D.th337||'pedra', c=ctx; c.save(); c.setTransform(DPR*s,0,0,DPR*s,DPR*ox,DPR*oy);
+  // poeira no ar, só onde a luz pega
+  for(let k=0;k<16;k++){ const h1=hash2(k,1,339), h2=hash2(k,2,339), wx=px+(((h1*10+time*.12*(.4+h2))%10)+10)%10-5, wy=py+(((hash2(k,3,339)*8+Math.sin(time*.4+k)*.6+time*.05*(h2-.5))%8)+8)%8-4, a=lit339(D,wx,wy,R0)*(.25+.25*Math.sin(time*1.3+k*2));
+    if(a>.03){ c.fillStyle=th==='gelo'?`rgba(235,245,255,${a})`:th==='cristal'?`rgba(220,200,255,${a})`:th==='musgo'?`rgba(170,255,220,${a})`:`rgba(255,230,190,${a})`; c.fillRect(wx*T+8,wy*T+8,1,1); } }
+  // gotas pingando das paredes perto de você
+  L.nextDrop-=dt; if(L.nextDrop<=0){ L.nextDrop=.25+Math.random()*.5; for(let a=0;a<6;a++){ const tx=D.px+((Math.random()*11)|0)-5, ty=D.py+((Math.random()*9)|0)-4; if(tx<0||ty<0||tx>=D.w||ty+1>=D.h) continue; const i=ty*D.w+tx; if(D.seen[i]&&!D.t[i]&&D.t[i+D.w]){ L.drops.push({x:tx*T+3+Math.random()*10,y:ty*T+15,y0:ty*T+15,vy:0,end:ty*T+20+Math.random()*12,sp:0}); break; } } }
+  L.drops=L.drops.filter(d=>{ if(d.sp){ d.sp-=dt; } else { d.vy+=200*dt; d.y+=d.vy*dt; if(d.y>=d.end){ d.sp=.25; d.y=d.end; } } const a=lit339(D,d.x/T,d.y/T,R0)*.85; if(a>.03){ c.fillStyle=`rgba(160,205,235,${a})`; if(d.sp){ const r=(.25-d.sp)*12; c.fillRect(d.x-r,d.y,1,1); c.fillRect(d.x+r,d.y,1,1); c.fillRect(d.x,d.y-r*.5,1,1); } else c.fillRect(d.x,d.y,1,2); } return d.sp===0||d.sp>0; });
+  if(L.drops.length>14) L.drops.splice(0,L.drops.length-14);
+  // poeirinha nos passos (neve na Gelada, respingo na Funda)
+  if(L.lx!==D.px||L.ly!==D.py){ if(L.lx!=null) for(let k=0;k<3;k++) L.puffs.push({x:(D.fx+.5)*T+(Math.random()-.5)*6,y:(D.fy+1)*T-2,vx:(Math.random()-.5)*10,vy:-6-Math.random()*6,life:.45}); L.lx=D.px; L.ly=D.py; }
+  const pc=th==='gelo'?'240,248,255':th==='agua'?'150,200,230':th==='musgo'?'120,170,140':'170,150,130';
+  L.puffs=L.puffs.filter(q=>{ q.life-=dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy+=14*dt; if(q.life<=0) return false; c.fillStyle=`rgba(${pc},${(q.life/.45)*.6})`; c.fillRect(q.x,q.y,1,1); return true; });
+  // morcego passando ao fundo de vez em quando
+  L.nextBat-=dt; if(!L.bat&&L.nextBat<=0){ L.nextBat=14+Math.random()*16; const dir=Math.random()<.5?1:-1; L.bat={x:(px+(dir>0?-9:9))*T,y:(py-2.5+Math.random()*4)*T,dir,t:0}; }
+  if(L.bat){ const b=L.bat; b.t+=dt; b.x+=b.dir*70*dt; const by=b.y+Math.sin(b.t*6)*3, up=Math.floor(b.t*14)%2; c.fillStyle='rgba(18,14,20,.75)'; c.fillRect(b.x-1,by,3,2); if(up){ c.fillRect(b.x-4,by-2,3,1); c.fillRect(b.x+2,by-2,3,1); } else { c.fillRect(b.x-4,by+1,3,1); c.fillRect(b.x+2,by+1,3,1); } if(Math.abs(b.x/T-px)>10) L.bat=null; }
+  c.restore(); }
+(function(){ try{
+  DEC337.push(draw339);
+  const r0=dgRender; dgRender=function(time){ const r=r0.apply(this,arguments); try{ live339(time); }catch(e){} return r; };
+  const e0=dgFloor; dgFloor=function(n){ LV339.drops=[]; LV339.puffs=[]; LV339.bat=null; LV339.lx=null; return e0.apply(this,arguments); };
+  window.__vila.u339={deco339,lit339,LV339};
+}catch(e){ try{ console.warn('Parte 339',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
