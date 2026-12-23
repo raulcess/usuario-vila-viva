@@ -466,9 +466,9 @@ details.how93 .hint{ margin-top:6px }
         <button class="btn dk" id="persoBtn" data-kb="K">Personagem</button>
         <button class="btn dk" id="cadBtn" data-kb="C">Caderno</button>
         <button class="btn dk" id="guiaBtn" data-kb="H">Guia</button>
-        <button class="btn" id="rideBtn" data-kb="R" style="display:none">Montar</button>
+        <button class="btn" id="rideBtn" data-kb="U" style="display:none">Montar</button>
         <button class="btn" id="trapBtn" data-kb="T" style="display:none">Armar</button>
-        <button class="btn" id="eatBtn" data-kb="Q" style="display:none">Comer</button>
+        <button class="btn" id="eatBtn" data-kb="O" style="display:none">Comer</button>
         <button class="btn" id="shootBtn" data-kb="X" style="display:none">Atirar</button>
       </div>
       <button class="act idle" id="actBtn" data-kb="Espaço">Ação</button>
@@ -2990,7 +2990,7 @@ addEventListener('keydown',ev=>{ markInput(); if(MG){ mgKey(ev,true); return; } 
   else if(ev.code==='KeyI') openSheet('mochila','itens');
   else if(ev.code==='KeyK') openSheet('perso','ficha');
   else if(ev.code==='KeyH'||ev.key==='?'||ev.code==='F1'){ ev.preventDefault(); openSheet('vila','guia'); }
-  else if(ev.code==='KeyG'||ev.code==='KeyF') give();
+  else if(ev.code==='KeyG') give(); // Parte 380: F é só esquiva
   else if(ev.code==='KeyX') shootBow59();
   else if(ev.code==='KeyO') eat62();
   else if(ev.code==='KeyL') cal159Open();
@@ -16949,6 +16949,18 @@ var TK379='';
   if(!ITEMS.colar_serpente) ITEMS.colar_serpente={n:'Colar de dentes de serpente',slot:'amuleto',b:{fish:2,def:1,luck:1},cost:{dente_serpente:3,perola:1,barras:1},at:'ferraria',lvl:2};
   window.__vila.u379={tk379,giftDest379,extra379,cestoWhy379,gstVal379,KIT379,SAVE379};
 }catch(e){ try{ console.warn('Parte 379',e); }catch(_){} } })();
+// ===== Parte 380: teclas — F só esquiva (antes também doava a mochila inteira perto do armazém ou da fogueira) e os botões do lado mostram a tecla certa: Comer O, Montar U, e as teclas que você trocou em Configurações =====
+const P380=1;
+var BTNK380={chatBtn:'Enter',mapBtn:'KeyM',zoomBtn:'KeyZ',buildBtn:'KeyB',giveBtn:'KeyG',villageBtn:'KeyV',bagBtn:'KeyI',persoBtn:'KeyK',cadBtn:'KeyC',guiaBtn:'KeyH',rideBtn:'KeyU',trapBtn:'KeyT',eatBtn:'KeyO',shootBtn:'KeyX',actBtn:'Space'};
+// pura: nome curto de uma tecla física
+function lab380(code){ if(!code) return ''; if(code==='Space') return 'Espaço'; if(/^Key[A-Z]$/.test(code)) return code.slice(3); if(/^Digit\d$/.test(code)) return code.slice(5); if(/^Numpad\d$/.test(code)) return 'Num '+code.slice(6);
+  return {Enter:'Enter',Tab:'Tab',ShiftLeft:'Shift',ShiftRight:'Shift',Backquote:'`',Minus:'-',Equal:'=',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\'}[code]||code; }
+function relabel380(){ for(const id in BTNK380){ const b=$(id); if(!b) continue; let ph=BTNK380[id]; try{ ph=kbPhys159(ph); }catch(e){} const t=ph?lab380(ph):''; if(t){ if(b.dataset.kb!==t) b.dataset.kb=t; } else if(b.dataset.kb) delete b.dataset.kb; } }
+(function(){ try{
+  relabel380();
+  const s0=savePref; savePref=function(){ const r=s0.apply(this,arguments); try{ relabel380(); }catch(e){} return r; };
+  window.__vila.u380={BTNK380,lab380,relabel380};
+}catch(e){ try{ console.warn('Parte 380',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
