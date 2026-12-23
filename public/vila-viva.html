@@ -16646,6 +16646,17 @@ function ok367(p,day){ return !!(p&&p.pet&&p.pet.k==='pombo'&&p.pombo367!==day);
   rc346('flecha_espinho','bancada_cac','cabana','cacador','Fazer flechas de espinho',{espinho:3,tabuas:1},{flecha:6},30);
   window.__vila.u368=1;
 }catch(e){ try{ console.warn('Parte 368',e); }catch(_){} } })();
+// ===== Parte 369: criaturas novas nascem antes do teto de monstros — o jogo tem um teto de 40 monstros soltos (Parte 206) e os monstros antigos nasciam primeiro e enchiam tudo; agora, de manhã, as criaturas das Partes 346 em diante nascem antes, mas só até 40% do teto (as de estação e as mais raras primeiro), e os antigos ocupam o resto =====
+// pura: quantas criaturas novas ainda cabem hoje
+function room369(cap,novas){ return Math.max(0,Math.floor((cap|0)*.4)-(novas|0)); }
+// pura: ordem de nascer: de estação primeiro, depois as mais raras
+function order369(SP,MONS){ return Object.keys(SP).sort((a,b)=>((SP[a].season?0:1)-(SP[b].season?0:1))||(((MONS[b]||{}).rar|0)-((MONS[a]||{}).rar|0))); }
+(function(){ try{
+  { const ks=order369(SP346,MON), tmp={}; ks.forEach(k=>{ tmp[k]=SP346[k]; delete SP346[k]; }); ks.forEach(k=>{ SP346[k]=tmp[k]; }); }
+  const d0=monDaily; monDaily=function(){ try{ if(role!=='guest'&&(S.day|0)>=2){ const novas=S.animals.filter(a=>MON[a.kind]&&MON[a.kind].rar!=null&&!a.boss).length; let left=room369(CAP206,novas);
+      if(left>0){ const sp=spawnMon; spawnMon=function(){ if(left<=0) return null; const a=sp.apply(this,arguments); if(a) left--; return a; }; try{ tick346(false); } finally{ spawnMon=sp; } } } }catch(e){} return d0.apply(this,arguments); };
+  window.__vila.u369={room369,order369};
+}catch(e){ try{ console.warn('Parte 369',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
