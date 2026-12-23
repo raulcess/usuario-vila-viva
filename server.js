@@ -279,11 +279,13 @@ async function api(req,res,u){
     const sl=slug(b.sala); if(sl&&n) MK.salas[sl]=now; if(n) mkDirty=true; return jsonRes(res,200,mkSnap()); }
   if(u==='/api/noticias'&&req.method==='GET'){ const ex=String(new URL(req.url,'http://x').searchParams.get('exceto')||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32); return jsonRes(res,200,{noticias:noticias(ex)}); }
   if(u==='/api/salas'&&req.method==='GET'){ const q=new URL(req.url,'http://x').searchParams, nk=q.get('tok')?ACC.verify(q.get('tok')):null; return jsonRes(res,200,{salas:listaSalas(nk?accId(nk):null,khOf(q.get('own'))),max:MAX_ROOMS,limite:MAX_PEERS,visitante:ALLOW_GUESTS}); }
-  if(u==='/api/eu'&&req.method==='GET'){ const tok=new URL(req.url,'http://x').searchParams.get('tok'); const nick=ACC.verify(tok); return nick&&await ACC.exists(nick)?jsonRes(res,200,{nick}):jsonRes(res,401,{err:'Sessão inválida.'}); }
+  if(u==='/api/eu'&&req.method==='GET'){ const tok=new URL(req.url,'http://x').searchParams.get('tok'); const nick=await ACC.valid(tok); return nick?jsonRes(res,200,{nick,rec:await ACC.hasCode(nick)}):jsonRes(res,401,{err:'Sessão inválida.'}); }
   if((u==='/api/registrar'||u==='/api/entrar')&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
-    const r=u==='/api/registrar'?await ACC.register(b.nick,b.senha,clientIp(req)):await ACC.login(b.nick,b.senha,clientIp(req)); return r.err?jsonRes(res,r.code||400,{err:r.err}):jsonRes(res,200,{nick:r.nick,tok:r.tok}); }
+    const r=u==='/api/registrar'?await ACC.register(b.nick,b.senha,clientIp(req)):await ACC.login(b.nick,b.senha,clientIp(req)); return r.err?jsonRes(res,r.code||400,{err:r.err}):jsonRes(res,200,{nick:r.nick,tok:r.tok,rec:r.rec}); }
+  if((u==='/api/recuperar'||u==='/api/conta/senha')&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
+    const r=u==='/api/recuperar'?await ACC.recover(b.nick,b.codigo,b.senha,clientIp(req)):await ACC.change(b.tok,b.atual,b.nova==null?null:b.nova,clientIp(req)); if(!r.err&&(u==='/api/recuperar'||b.nova!=null)) rooms.forEach(rm=>rm.peers.forEach(pe=>{ if(pe.nick===r.nick) try{ pe.ws.close(4002,'senha trocada'); }catch(e){} })); return r.err?jsonRes(res,r.code||400,{err:r.err}):jsonRes(res,200,{nick:r.nick,tok:r.tok,rec:r.rec}); }
   if(u==='/api/sala/excluir'&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
-    const n=slug(b.sala), nk=b.tok?ACC.verify(b.tok):null, acc=nk?accId(nk):null, kh=khOf(b.own), adm=adminOk(req);
+    const n=slug(b.sala), nk=b.tok?await ACC.valid(b.tok):null, acc=nk?accId(nk):null, kh=khOf(b.own), adm=adminOk(req);
     if(!(n in META)&&!rooms.has(n)) return jsonRes(res,404,{err:'Essa vila não existe mais.'});
     if(n===PRACA&&!adm) return jsonRes(res,403,{err:'A Praça do Mundo é de todas as vilas e não pode ser excluída.'});
     if(!adm&&!isOwner(n,acc,kh)) return jsonRes(res,403,{err:'Só quem criou a vila pode excluir.'});
@@ -350,7 +352,7 @@ wss.on('connection',(ws,req)=>{
 async function onConn(ws,req,early,col){
   const q=new URL(req.url,'http://x').searchParams, name=slug(q.get('sala')); let id=String(q.get('id')||'').replace(/[^\w]/g,'').slice(0,24);
   const tok=q.get('tok'); let nick=null, link=0;
-  if(tok){ nick=ACC.verify(tok); if(!nick||!(await ACC.exists(nick))){ ws.close(4002,'sessao invalida'); return; } id=accId(nick); link=await ACC.getLink(nick,name); }
+  if(tok){ nick=await ACC.valid(tok); if(!nick){ ws.close(4002,'sessao invalida'); return; } id=accId(nick); link=await ACC.getLink(nick,name); }
   else if(!ALLOW_GUESTS){ ws.close(4003,'login necessario'); return; }
   const r=getRoom(name); if(!r||!id){ ws.close(1008,'sala indisponivel'); return; }
   if(name!==PRACA&&!r.owner&&!(META[name]&&META[name].own)){ const kh=khOf(q.get('own')); if(nick||kh){ r.owner={acc:nick?accId(nick):null,kh,nick:nick||null}; if(META[name]){ META[name].own=r.owner; metaDirty=true; saveMeta().catch(()=>{}); } } }

@@ -5,7 +5,7 @@ const PORT=3556, DIR='/tmp/vlogin'+Date.now(), B='http://localhost:'+PORT;
   const b=await chromium.launch(); const errs=[]; const out={}; let ok=true; const chk=(k,v)=>{ out[k]=v; if(!v) ok=false; };
   const ctx=await b.newContext({viewport:{width:900,height:640}}); const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.addInitScript(()=>{localStorage.setItem('vila-viva-tut','1');});
   await p.goto(B); await p.waitForSelector('#vv #vvn',{timeout:8000}); chk('loginVisivel',true);
-  await p.click('#vv .tab:nth-child(2)'); await p.fill('#vvn','Raul_Teste'); await p.fill('#vvp','senhaforte1'); await p.click('#vv .pri'); 
+  await p.click('#vv .tab:nth-child(2)'); await p.fill('#vvn','Raul_Teste'); await p.fill('#vvp','senhaforte1'); await p.click('#vv .pri'); await p.click('#ok377',{timeout:8000});
   await p.waitForSelector('#vv .room, #vv .sec',{timeout:8000}); chk('lobbyVisivel',(await p.textContent('#vv')).includes('Escolha uma vila'));
   await p.fill('#vv input[placeholder="ex.: vila-dos-amigos"]','amigos'); await p.click('#vv button.pri:has-text("Criar vila")'); await sleep(5000);
   chk('lobbyFechou',(await p.$('#vv'))===null); chk('urlSala',p.url().includes('sala=amigos'));
@@ -19,7 +19,7 @@ const PORT=3556, DIR='/tmp/vlogin'+Date.now(), B='http://localhost:'+PORT;
   const ctx2=await b.newContext({viewport:{width:900,height:640}}); const q=await ctx2.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.addInitScript(([t])=>{localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-tok',t); localStorage.setItem('vila-nick','Raul_Teste');},[tok]);
   await q.goto(B+'/?sala=amigos'); await sleep(7000); chk('entraDireto',(await q.$('#vv'))===null);
   const ent=await q.evaluate(()=>document.getElementById('ecard')?document.getElementById('ecard').innerText:'');
-  chk('continuar',/Continuar como Raulzinho/.test(ent)); chk('semErros',errs.length===0);
+  chk('continuar',/Continuar como\s+Raulzinho/.test(ent)); chk('semErros',errs.length===0);
   // login com senha errada
   const ctx3=await b.newContext(); const r=await ctx3.newPage(); await r.goto(B); await r.waitForSelector('#vvn'); await r.fill('#vvn','Raul_Teste'); await r.fill('#vvp','errada!!'); await r.click('#vv .pri'); await sleep(1200); chk('erroSenha',/incorretos/.test(await r.textContent('#vv')));
   out.errs=errs; console.log(JSON.stringify(out)); console.log(ok?'OK login65':'FALHOU login65'); await b.close(); srv.kill(); process.exit(0); })();
