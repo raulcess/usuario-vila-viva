@@ -10821,7 +10821,7 @@ const SHIP176={tabuas:40,tecido:12,linha:6,barras:4}, POSTO176={tabuas:40,pedra:
 var Q176=[];
 function arqApply176(op){ const A=arq176(); if(!A||!Array.isArray(op)) return; const k=op[0], id=op[1]|0; if(k!=='ship'&&(id<0||id>8)) return; const P=A.po[id];
   if(k==='ship') A.ship=1; else if(k==='f'){ if(!A.f[id]) A.f[id]=S.day||1; } else if(k==='po'){ if(A.f[id]&&!P&&Object.keys(A.po).length<3) A.po[id]={lv:1,m:'col',d:S.day}; }
-  else if(k==='up'&&P){ P.lv=Math.min(3,Math.max(P.lv|0,op[2]|0)); } else if(k==='mode'&&P){ P.m=op[2]==='com'?'com':'col'; } else if(k==='cx'&&P){ P.cx=Math.max(0,(P.cx|0)-Math.max(0,op[2]|0)); } }
+  else if(k==='up'&&P){ P.lv=Math.min(3,Math.max(P.lv|0,op[2]|0)); } else if(k==='mode'&&P){ P.m=op[2]==='com'?'com':'col'; } else if(k==='cx'&&P){ P.cx=Math.max(0,(P.cx|0)-Math.max(0,op[2]|0)); if(op[3]!=null){ P.cb=P.cb&&typeof P.cb==='object'?P.cb:{}; for(const q in P.cb) if(P.cb[q]!==S.day) delete P.cb[q]; P.cb[op[3]|0]=S.day; } } } // Parte 384: quem pegou hoje
 function arqDo176(op){ arqApply176(op); if(role==='guest') Q176.push(op); }
 // ---------- ilha gerada (usa o motor das cavernas) ----------
 function islGen176(I,vis){ const B=BIO176[I.bio], R=rng32(((S.seed||1)*131+I.id*7919+vis*31)|0), w=38, h=30, T0=new Uint8Array(w*h), id=(x,y)=>y*w+x, obj=new Map();
@@ -10933,7 +10933,7 @@ function chart176(){ const A=arq176(); let o=document.getElementById('arq176'); 
     else if(a==='go'&&I){ o.remove(); voyage176(p2,I); return; }
     else if(a==='po'&&I&&A2.f[I.id]&&!A2.po[I.id]&&Object.keys(A2.po).length<3&&has(p2.bag,POSTO176)){ pay(p2.bag,POSTO176); arqDo176(['po',I.id]); addLog(`${p2.name} montou um posto avançado na ${I.n}.`); toast('Posto montado! Ele manda recursos todo dia.'); sfx('done'); }
     else if(a==='up'&&I&&A2.po[I.id]){ const P=A2.po[I.id], up=UPP176[Math.max(1,P.lv|0)]; if(up&&has(p2.bag,up)){ pay(p2.bag,up); arqDo176(['up',I.id,Math.max(1,P.lv|0)+1]); addLog(`O posto da ${I.n} subiu para o nível ${P.lv}.`); toast(`Posto nível ${P.lv}!`); } }
-    else if(a==='cx'&&I&&A2.po[I.id]){ const P=A2.po[I.id], n=P.cx|0; if(n>0){ arqDo176(['cx',I.id,n]); p2.bag.moedas=(p2.bag.moedas|0)+n; sfx('coin'); toast(`+${n} moedas da rota de comércio.`); } }
+    else if(a==='cx'&&I&&A2.po[I.id]){ const P=A2.po[I.id], n=P.cx|0; if(P.cb&&P.cb[p2.id]===S.day){ toast('Você já pegou a caixa deste posto hoje.'); } else if(n>0){ arqDo176(['cx',I.id,n,p2.id]); p2.bag.moedas=(p2.bag.moedas|0)+n; sfx('coin'); toast(`+${n} moedas da rota de comércio.`); } } // Parte 384: uma vez por dia
     else if(a==='mode'&&I&&A2.po[I.id]){ const P=A2.po[I.id]; arqDo176(['mode',I.id,P.m==='com'?'col':'com']); toast(P.m==='com'?'Agora o posto faz comércio e manda moedas.':'Agora o posto coleta recursos.'); }
     try{ updateHUD(); }catch(e){} chart176(); };
   o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-a176]'); if(b){ act(b.dataset.a176); return; } const g=ev.target.closest('[data-isl]'); if(g){ SEL176=+g.dataset.isl; chart176(); } });
@@ -17023,6 +17023,32 @@ function dayMul383(day,era){ return {h:1+Math.min(1.2,(day||0)/90,.1+(era|0)*.2)
   dayMul61=function(){ return dayMul383(S.day,S.era); };
   window.__vila.u383={dropOk383,lvMul383,goMul383,dayMul383,TOP383};
 }catch(e){ try{ console.warn('Parte 383',e); }catch(_){} } })();
+// ===== Parte 384: mais de um jogador — oferenda e bênção do Guardião, piso e parede da casa, elogio à casa, senha do baú e geleia real feitos por quem entra como convidado agora chegam à vila do anfitrião; a caixa do posto de comércio guarda no máximo 400 moedas e cada jogador pega uma vez por dia =====
+const P384=1;
+var CXMAX384=400;
+// roda um comando de painel no anfitrião em nome do convidado, sem avisos na tela do anfitrião
+function hostRun384(b,fn){ const sb=sheetBld, t0=toast, s0=sfx; sheetBld=b; toast=function(){}; sfx=function(){}; try{ return fn(); }finally{ sheetBld=sb; toast=t0; sfx=s0; } }
+// pura: guarda da senha que veio do convidado (só o código, nunca a senha)
+const pwOk384=h=>typeof h==='string'&&/^h[0-9a-z]{1,13}$/.test(h);
+function hostOp384(o,p){ const b=S.blds[o[1]|0]; if(!b) return;
+  if(o[0]==='gd384'){ if(b.type!=='mon_guardiao') return; const c=String(o[2]||''), [a,k]=c.split(':'); if(a==='of'&&GOF170[k]){ const bag=p.bag; p.bag=Object.assign({},bag,{[k]:GOF170[k][0]}); const f0=p.fame; try{ hostRun384(b,()=>gdCmd170(p,c)); }finally{ p.bag=bag; p.fame=f0; } } else if(a==='bl') hostRun384(b,()=>gdCmd170(p,c)); return; }
+  if(o[0]==='ist384'){ hostRun384(b,()=>ist173Cmd(p,String(o[2]||''))); return; }
+  if(o[0]==='lk384'){ const f0=p.fame; hostRun384(b,()=>lk173Cmd(p)); p.fame=f0; return; }
+  if(o[0]==='bau384'){ if(b.own!==p.id) return; if(o[2]==='clear') delete b.bpw; else if(o[2]==='set'&&pwOk384(o[3])) b.bpw=o[3]; return; }
+  if(o[0]==='gr384'){ const F=FARM_B[b.type]; if(!F||!F.bee||b.own!==p.id||b.gr350>=S.day) return; b.gr350=(S.day|0)+2; return; } }
+var OPS384=['gd384','ist384','lk384','bau384','gr384'];
+(function(){ try{
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&OPS384.includes(o[0])){ const p=entOf(gid); if(!p||!opRate89(gid)||permOf89(gid)<1) return; try{ hostOp384(o,p); }catch(e){} return; } return r0.apply(this,arguments); };
+  const gq=(op)=>{ if(role==='guest') reqQ.push(op); };
+  const g0=gdCmd170; gdCmd170=function(p,c){ const b=sheetBld; let before=null; try{ const g=b&&b.type==='mon_guardiao'?gdS170(b):null; before=g?JSON.stringify([g.of&&g.of[p.id],g.bd]):null; }catch(e){} const r=g0.apply(this,arguments);
+    try{ if(role==='guest'&&b&&before!=null){ const g=gdS170(b); if(JSON.stringify([g.of&&g.of[p.id],g.bd])!==before) gq(['gd384',b.id,c]); } }catch(e){} return r; };
+  const i0=ist173Cmd; ist173Cmd=function(p,c){ const b=sheetBld, r=i0.apply(this,arguments); try{ if(b&&b.type==='casa'&&b.own===p.id) gq(['ist384',b.id,c]); }catch(e){} return r; };
+  const l0=lk173Cmd; lk173Cmd=function(p){ const b=sheetBld, was=b&&b.lk173?b.lk173[p.id]:null, r=l0.apply(this,arguments); try{ if(b&&b.lk173&&b.lk173[p.id]===S.day&&was!==S.day) gq(['lk384',b.id]); }catch(e){} return r; };
+  const b0=bauCmd158; bauCmd158=function(p,c){ const b=sheetBld, had=b?b.bpw:null, r=b0.apply(this,arguments); try{ if(b&&b.own===p.id&&(c==='set'||c==='clear')&&b.bpw!==had) gq(['bau384',b.id,c,b.bpw||null]); }catch(e){} return r; };
+  const pc0=penCmd; penCmd=function(p,b,cmd){ const was=b?b.gr350:null, r=pc0.apply(this,arguments); try{ if(cmd==='geleia350'&&b&&b.gr350!==was) gq(['gr384',b.id]); }catch(e){} return r; };
+  const ad0=arqDay176; arqDay176=function(){ const r=ad0.apply(this,arguments); try{ const A=arq176(); if(A&&A.po) for(const id in A.po){ const P=A.po[id]; if(P&&(P.cx|0)>CXMAX384) P.cx=CXMAX384; } }catch(e){} return r; };
+  window.__vila.u384={hostOp384,hostRun384,pwOk384,OPS384,CXMAX384};
+}catch(e){ try{ console.warn('Parte 384',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
