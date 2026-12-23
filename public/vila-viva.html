@@ -16505,6 +16505,17 @@ function rise353(w,day,alive,last,r,mul){ return w==='tempestade'&&day>=15&&!ali
   NUT62.sopa_barbatana=[20,14,16];
   window.__vila.u356=1;
 }catch(e){ try{ console.warn('Parte 356',e); }catch(_){} } })();
+// ===== Parte 357: pinguim — bicho de estimação das praias no inverno; domado com peixe, pesca para você (peixe quase todo dia, às vezes pena ou ovo) · comum · domar ★ =====
+(function(){ try{
+  SPR202.pinguim={"p":{"o":"#0a0e14","K":"#1e2430","W":"#f4f6f8","Y":"#f0b030","e":"#101010"},"f":[["................","................","................","......oooo......",".....oKKKKo.....",".....oKWeKo.....",".....oKWWKYYo...","....oKWWWWKo....","...oKKWWWWKKo...","...oKKWWWWKKo...","...oKKWWWWKKo...","....oKWWWWKo....",".....oKWWKo.....",".....oYooYo.....","....oYY.oYY.....","................"],["................","................","......oooo......",".....oKKKKo.....",".....oKWeKo.....",".....oKWWKYYo...","....oKWWWWKo....","...oKKWWWWKKo...","...oKKWWWWKKo...","...oKKWWWWKKo...","....oKWWWWKo....",".....oKWWKo.....","................",".....oYooYo.....","....oYY.oYY.....","................"],["................","................","................","......oooo......",".....oKKKKo.....",".....oKWeKo.....",".....oKWWKYYo...","....oKWWWWKo....","...oKKWWWWKKo...","...oKKWWWWKKo...","...oKKWWWWKKo...","....oKWWWWKo....",".....oKWWKo.....",".....oYooYo.....","....oYY.oYY.....","................"]]};
+  BICHO.pinguim={n:'Pinguim',food:'peixe',need:3,rar:0,dif:1,b:{fish:2,warm:1},d:'Pesca para você: quase todo dia traz um peixe; às vezes uma pena ou um ovo.',names:['Gelinho','Frac','Picolé','Polar','Neve','Tuxedo']};
+  CRIT.pinguim=(c,X,Y,f,m,t)=>{ const cv=spr202('pinguim',m?1:0,false,false); if(f>0) c.drawImage(cv,X,Y-2); else { c.save(); c.translate(X+16,Y-2); c.scale(-1,1); c.drawImage(cv,0,0); c.restore(); } };
+  GIFT346.pinguim=r=>{ const v=r(); return v<.1?{ovo:1}:v<.25?{pena:2}:v<.7?{peixe:1}:null; };
+  QTAME.pinguim=[2,'um pinguim'];
+  const wk0=wildKinds; wildKinds=function(p){ const L=wk0.apply(this,arguments); try{ const far=Math.hypot(p.x-S.center.x,p.y-S.center.y);
+    if(S.season===3&&far>12&&S.ground[idx(p.x,p.y)]===G.SAND&&nearWater(p.x,p.y,3)&&!(p.pet&&p.pet.k==='pinguim')) L.push('pinguim','pinguim'); }catch(e){} return L; };
+  window.__vila.u357=1;
+}catch(e){ try{ console.warn('Parte 357',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
