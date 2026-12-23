@@ -16815,6 +16815,37 @@ function esfHTML374(){ const pts=Math.floor(S.esf374||0), k=(S.era|0)+1, E=ERAS[
   const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); const v=d&&+d.esf374; S.esf374=v>0&&v<1e7?v:0; } }catch(e){} return ok; };
   window.__vila.u374={ESF374,cut374,eraDay374,esfAdd374,esfHTML374};
 }catch(e){ try{ console.warn('Parte 374',e); }catch(_){} } })();
+// ===== Parte 375: conquistas que valem a pena — além das moedas, o 2º nível de cada conquista dá um item útil (mapa do tesouro, gemas, remédios, ferramentas, barras ou mapa da região) e o 3º nível libera uma moldura colorida para o seu retrato, que os outros jogadores também veem; escolha a moldura em Caderno › Conquistas =====
+// Antes as 53 conquistas pagavam só 10, 30 e 80 moedas. Quem já tinha conquistas no 3º nível ganha as molduras ao abrir o jogo.
+var GIFT375=[['mapa_tesouro',1],['gema',2],['remedio',3],['ferramentas',2],['barras',3],['mapa_regiao',1]];
+var FR375={ouro:['Moldura dourada','#e0b040'],prata:['Moldura de prata','#c8ccd4'],rubi:['Moldura de rubi','#d0405a'],esmeralda:['Moldura de esmeralda','#3aa860'],safira:['Moldura de safira','#3a78d0'],ametista:['Moldura de ametista','#9a5ad0']};
+const FRK375=Object.keys(FR375);
+// pura: número estável de uma chave
+function h375(k){ let h=7; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0; return h; }
+// pura: item do 2º nível de uma conquista
+function gift375(k){ return GIFT375[h375(k)%GIFT375.length]; }
+// pura: moldura do 3º nível de uma conquista
+function frame375(k){ return FRK375[h375(k+'*')%FRK375.length]; }
+function frUnlock375(k){ CAD.fr375=Array.isArray(CAD.fr375)?CAD.fr375:[]; const f=frame375(k); if(CAD.fr375.includes(f)) return null; CAD.fr375.push(f); try{ cadSave(); }catch(e){} return f; }
+// desenha o retrato com moldura (só quando a pessoa escolheu uma)
+function frPortrait375(e,base){ const f=FR375[e.fr375]; if(!f) return base; const k='fr|'+e.fr375+'|'+ptKey305(e); if(PTC305.has(k)) return PTC305.get(k);
+  const c=document.createElement('canvas'); c.width=c.height=24; const x=c.getContext('2d'); x.fillStyle=f[1]; x.fillRect(0,0,24,24); x.fillStyle='rgba(0,0,0,.35)'; x.fillRect(1,1,22,22); x.fillStyle=f[1]; x.fillRect(2,2,20,20); x.fillStyle='#2a2018'; x.fillRect(3,3,18,18);
+  x.save(); x.beginPath(); x.rect(3,3,18,18); x.clip(); x.translate(2,2); ptDraw305(x,e); x.restore(); x.fillStyle='rgba(255,255,255,.55)'; x.fillRect(2,2,20,1); x.fillRect(2,2,1,20);
+  const u=c.toDataURL(); PTC305.set(k,u); return u; }
+(function(){ try{
+  try{ if(!PFIELDS.includes('fr375')) PFIELDS.push('fr375'); if(!OWN.includes('fr375')) OWN.push('fr375'); }catch(e){}
+  try{ ACH.forEach(A=>{ if((CAD.a[A[0]]|0)>=3) frUnlock375(A[0]); }); }catch(e){}
+  const a0=achCheck; achCheck=function(k){ const got=(CAD.a&&CAD.a[k])|0; const r=a0.apply(this,arguments); try{ const now=(CAD.a&&CAD.a[k])|0, p=me(); if(p&&now>got){
+      if(got<=1&&now>=2){ const [res,n]=gift375(k); if(RES.includes(res)){ p.bag[res]=(p.bag[res]||0)+n; toast(`Prêmio da conquista: ${n} ${(LABEL[res]||res).toLowerCase()}.`); } }
+      if(got<=2&&now>=3){ const f=frUnlock375(k); if(f){ toast(`${FR375[f][0]} liberada! Escolha em Caderno › Conquistas.`); try{ addLog(`${p.name} ganhou a ${FR375[f][0].toLowerCase()}.`); }catch(e){} } } } }catch(e){} return r; };
+  const pt0=portrait; portrait=function(e){ const u=pt0.apply(this,arguments); try{ if(e&&e.fr375&&FR375[e.fr375]&&PROF[e.prof]&&!PROF[e.prof].child) return frPortrait375(e,u); }catch(x){} return u; };
+  const c0=cadAchHTML; cadAchHTML=function(p){ let h=c0.apply(this,arguments); try{ const L=Array.isArray(CAD.fr375)?CAD.fr375.filter(f=>FR375[f]):[];
+      h+=`<div class="sec">Molduras do retrato · ${L.length}/${FRK375.length}</div><p class="hint">O 3º nível de uma conquista libera uma moldura. Os outros jogadores veem a moldura no seu retrato.</p>`;
+      if(L.length) h+=`<div class="seg" style="flex-wrap:wrap">${[['','Sem moldura'],...L.map(f=>[f,FR375[f][0]])].map(([f,n])=>`<button class="tab" data-fr375="${f}" aria-selected="${(p.fr375||'')===f}"${f?` style="border-color:${FR375[f][1]}"`:''}>${esc(n)}</button>`).join('')}</div>`; }catch(e){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-fr375]'); if(!t) return; const p=me(); if(!p) return; const f=t.dataset.fr375; if(f&&!(Array.isArray(CAD.fr375)&&CAD.fr375.includes(f))) return; p.fr375=f||undefined; if(!f) delete p.fr375; try{ renderSheet(); }catch(e){} });
+  if(typeof SV372!=='undefined'){ const s0=snapshot; snapshot=function(){ const d=s0.apply(this,arguments); try{ (d.ents||[]).forEach(x=>{ const e=S.ents.find(o=>o.id===x.id); if(e&&FR375[e.fr375]) x.fr375=e.fr375; }); }catch(e){} return d; }; }
+  window.__vila.u375={GIFT375,FR375,gift375,frame375,frUnlock375,frPortrait375};
+}catch(e){ try{ console.warn('Parte 375',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
