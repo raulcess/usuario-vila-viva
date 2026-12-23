@@ -16463,6 +16463,19 @@ function rise353(w,day,alive,last,r,mul){ return w==='tempestade'&&day>=15&&!ali
   const md0=monDie; monDie=function(a,killer){ const was=a&&a.kind==='serpente'; const r=md0.apply(this,arguments); try{ if(was&&killer&&killer.id===S.ctrl){ if(!killer.items.includes('arpao_serpente')&&Math.random()<.35){ giveItem(killer,'arpao_serpente'); toast('A serpente deixou o Arpão da Serpente!'); colMark('itens','arpao_serpente'); } addLog(`${killer.name} derrotou a serpente do mar!`); } }catch(e){} return r; };
   window.__vila.u353={rise353};
 }catch(e){ try{ console.warn('Parte 353',e); }catch(_){} } })();
+// ===== Parte 354: lontra — bicho de estimação dos rios e lagos; domada com peixe, traz um peixe quase todo dia e às vezes solta pelo (vira gorro de chuva) · incomum · domar ★★ =====
+(function(){ try{
+  mat346('pelo_lontra','Pelo de lontra','pele','#7a5030','#3a2414',9,.2);
+  SPR202.lontra={"p":{"o":"#1e1208","B":"#7a5030","L":"#9a6a40","W":"#e8d8b8","e":"#101010","K":"#1a1010"},"f":[["................","................","................","................","................","..........oooo..",".........oBBBBo.",".........oBeBBKo","..oooooooBBWWWo.",".oBBBBBBBBBWWo..","oBLLLLLLLLLBo...","oBBBBBBBBBBBo...",".ooBo.oBo.oBo...","...oo.oo..oo....","................","................"],["................","................","................","................","..........oooo..",".........oBBBBo.",".........oBeBBKo","..oooooooBBWWWo.",".oBBBBBBBBBWWo..","oBLLLLLLLLLBo...","oBBBBBBBBBBBo...","................",".ooBo.oBo.oBo...","...oo.oo..oo....","................","................"],["................","................","................","................","................","..........oooo..",".........oBBBBo.",".........oBeBBKo","..oooooooBBWWWo.",".oBBBBBBBBBWWo..","oBLLLLLLLLLBo...","oBBBBBBBBBBBo...",".ooBo.oBo.oBo...","...oo.oo..oo....","................","................"]]};
+  BICHO.lontra={n:'Lontra',food:'peixe',need:4,rar:1,dif:2,b:{fish:2,luck:1},d:'Pesca junto: quase todo dia traz um peixe e às vezes solta pelo macio.',names:['Lili','Bigode','Nadadora','Ondinha','Pipa','Correnteza']};
+  CRIT.lontra=(c,X,Y,f,m,t)=>{ const cv=spr202('lontra',m?1:0,false,false); if(f>0) c.drawImage(cv,X,Y-2); else { c.save(); c.translate(X+16,Y-2); c.scale(-1,1); c.drawImage(cv,0,0); c.restore(); } };
+  GIFT346.lontra=r=>{ const v=r(); return v<.15?{pelo_lontra:1}:v<.75?{peixe:1}:null; };
+  QTAME.lontra=[3,'uma lontra'];
+  const wk0=wildKinds; wildKinds=function(p){ const L=wk0.apply(this,arguments); try{ const h=hour(), day=!(h>=19.5||h<5), far=Math.hypot(p.x-S.center.x,p.y-S.center.y);
+    if(day&&far>10&&nearWater(p.x,p.y,3)&&Math.random()<rmul346(1)&&!(p.pet&&p.pet.k==='lontra')) L.push('lontra'); }catch(e){} return L; };
+  Object.assign(ITEMS,{gorro_chuva:{n:'Gorro de lontra',slot:'chapeu',b:{warm:1,fish:1},cost:{pelo_lontra:3,tecido:1},at:'alfaiataria',col:'#7a5030'}});
+  window.__vila.u354=1;
+}catch(e){ try{ console.warn('Parte 354',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
