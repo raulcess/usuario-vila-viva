@@ -4493,7 +4493,7 @@ function dgRender(time){ const D=DG, p=me(); if(!D||!p) return; const tp=Math.ro
   drawMiniDG(c,p,px,py,time); drawFlames(c,time);
   const tg=dgTarget(p); if(tg&&tg.x!=null){ c.strokeStyle='rgba(240,181,74,.9)'; c.lineWidth=1; c.strokeRect(tg.x*T+.5,tg.y*T+.5,T-1,T-1); }
   // escuridão
-  ctx.setTransform(DPR,0,0,DPR,0,0); const R0=dgLightR(p)*tp, cx=(px+.5)*tp+ox, cy=(py+.5)*tp+oy, g=ctx.createRadialGradient(cx,cy,R0*.35,cx,cy,R0*1.15); g.addColorStop(0,'rgba(7,6,10,0)'); g.addColorStop(1,'rgba(7,6,10,.88)'); ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  ctx.setTransform(DPR,0,0,DPR,0,0); const R0=dgLightR(p)*tp, cx=(px+.5)*tp+ox, cy=(py+.5)*tp+oy; let dk335=false; try{ dk335=dark335(D,p,R0,cx,cy,tp,ox,oy); }catch(e){} if(!dk335){ const g=ctx.createRadialGradient(cx,cy,R0*.35,cx,cy,R0*1.15); g.addColorStop(0,'rgba(7,6,10,0)'); g.addColorStop(1,'rgba(7,6,10,.88)'); ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH); }
   ctx.globalCompositeOperation='lighter'; D.obj.forEach((o,i)=>{ if(!D.seen[i]) return; const tx=i%D.w, ty=(i/D.w)|0; const lt=o.k==='torch'?[2.6,'255,150,50',.22]:o.k==='mush'?[1.4,'90,224,208',.14]:o.k==='portal'?[2,'170,100,240',.25]:null; if(!lt) return;
     const fx=(tx+.5)*tp+ox, fy=(ty+.5)*tp+oy, r=tp*lt[0], gg=ctx.createRadialGradient(fx,fy,0,fx,fy,r); gg.addColorStop(0,`rgba(${lt[1]},${lt[2]})`); gg.addColorStop(1,`rgba(${lt[1]},0)`); ctx.fillStyle=gg; ctx.fillRect(fx-r,fy-r,r*2,r*2); });
   if(bonus(p,'light')){ const r=R0*.9, gg=ctx.createRadialGradient(cx,cy,0,cx,cy,r); gg.addColorStop(0,'rgba(255,170,80,.12)'); gg.addColorStop(1,'rgba(255,170,80,0)'); ctx.fillStyle=gg; ctx.fillRect(cx-r,cy-r,r*2,r*2); }
@@ -4503,7 +4503,7 @@ function dgRender(time){ const D=DG, p=me(); if(!D||!p) return; const tp=Math.ro
   drawParts63(ctx,tp,ox,oy); drawFloats63(ctx,tp,ox,oy);
   const nm=`${D.ci.n} ${'★'.repeat(D.ci.t)} · andar ${D.floor}/${D.ci.floors}`; ctx.font=`800 ${Math.max(13,tp*.36)|0}px "Nunito Sans", system-ui, sans-serif`; const tw=ctx.measureText(nm).width+20, ty=VH-((window.innerWidth<700)?190:120);
   ctx.fillStyle='rgba(16,26,22,.85)'; ctx.fillRect(VW/2-tw/2,ty-18,tw,26); ctx.fillStyle='#f0b54a'; ctx.fillText(nm,VW/2,ty);
-  if(!bonus(p,'light')){ ctx.font=`700 ${Math.max(11,tp*.28)|0}px "Nunito Sans", system-ui, sans-serif`; ctx.fillStyle='rgba(240,230,200,.8)'; ctx.fillText('Escuro demais: faça uma tocha na fogueira (madeira + resina).',VW/2,ty+22); } }
+  if(!bonus(p,'light')){ ctx.font=`700 ${Math.max(11,tp*.28)|0}px "Nunito Sans", system-ui, sans-serif`; ctx.fillStyle='rgba(240,230,200,.8)'; ctx.fillText('Uma tocha ilumina bem mais longe: madeira + resina, na fogueira.',VW/2,ty+22); } }
 
 // ================= Salvar =================
 const KEY='vila-viva-save-v4';
@@ -15901,6 +15901,34 @@ function add334(k,d){ const B=IN334?PT334.cur:PT334.bt; B[k]=(B[k]||0)+d; }
   hook(); setInterval(()=>{ try{ hook(); }catch(e){} },3000);
   window.__vila.u334={sum334,PT:()=>PT334};
 }catch(e){ try{ console.warn('Parte 334',e); }catch(_){} } })();
+// ===== Parte 335: luz melhor nas cavernas — sem tocha você vê 2,8 casas (era 1,6), o que já viu fica na penumbra em vez de quase preto, e tochas, cogumelos e portal abrem a escuridão de verdade =====
+// Só nas cavernas comuns (ilhas, regiões e expedições já são claras). A escuridão vira uma camada com "buracos" de luz, como a noite da vila.
+const L335={base:1.2,mem:.58,edgeIn:.45,edgeOut:1.3};
+const LT335={torch:[3.4,'255,150,50',.30],mush:[1.6,'90,224,208',.16],portal:[2.6,'170,100,240',.28]};
+var DK335=null;
+// pura: é caverna comum?
+function cave335(D){ return !!(D&&D.ci&&!D.isl&&D.reg==null&&D.exp==null&&!D.ci.xp); }
+// pura: fontes de luz nas casas já vistas → [x,y,raio,cor,força]
+function lights335(D){ const out=[]; if(!D||!D.obj||!D.seen) return out; const w=D.w|0;
+  D.obj.forEach((o,i)=>{ if(!o||!D.seen[i]) return; const L=LT335[o.k]; if(L) out.push([i%w,(i/w)|0,L[0],L[1],L[2]]); else if(o.k==='ore'&&(o.o===O.CRYSTAL||o.o===O.MITHRIL||o.o===O.GOLD)) out.push([i%w,(i/w)|0,1.3,'200,170,255',.10]); });
+  (D.lt335||[]).forEach(q=>{ if(q&&D.seen[(q[1]|0)*w+(q[0]|0)]) out.push(q); });
+  return out; }
+// desenha a escuridão do andar; devolve false fora das cavernas comuns (aí vale o desenho antigo)
+function dark335(D,p,R0,cx,cy,tp,ox,oy){ if(!cave335(D)) return false; if(!DK335) DK335=document.createElement('canvas');
+  const cw=Math.max(1,Math.round(VW/2)), ch=Math.max(1,Math.round(VH/2)), k=cw/VW; if(DK335.width!==cw||DK335.height!==ch){ DK335.width=cw; DK335.height=ch; }
+  const L=DK335.getContext('2d'), dk=(D.pal337&&D.pal337.dk)||'7,6,10', mem=D.mem340!=null?D.mem340:L335.mem;
+  L.setTransform(1,0,0,1,0,0); L.globalCompositeOperation='source-over'; L.clearRect(0,0,cw,ch); L.fillStyle=`rgba(${dk},${mem})`; L.fillRect(0,0,cw,ch);
+  L.globalCompositeOperation='destination-out';
+  const hole=(x,y,r0,r1,a)=>{ if(!(r1>0)) return; const g=L.createRadialGradient(x*k,y*k,Math.max(0,r0)*k,x*k,y*k,r1*k); g.addColorStop(0,`rgba(0,0,0,${a})`); g.addColorStop(1,'rgba(0,0,0,0)'); L.fillStyle=g; L.fillRect((x-r1)*k,(y-r1)*k,r1*2*k,r1*2*k); };
+  hole(cx,cy,R0*L335.edgeIn,R0*L335.edgeOut,1);
+  lights335(D).forEach(([x,y,r,,a])=>{ const sx=(x+.5)*tp+ox, sy=(y+.5)*tp+oy, rr=r*tp; if(sx<-rr||sy<-rr||sx>VW+rr||sy>VH+rr) return; hole(sx,sy,rr*.25,rr,Math.min(1,.55+a*1.5)); });
+  L.globalCompositeOperation='source-over'; ctx.drawImage(DK335,0,0,VW,VH); return true; }
+(function(){ try{
+  const l0=dgLightR; dgLightR=function(p){ const r=l0(p); return cave335(DG)?r+L335.base:r; };
+  // cada andar novo começa sem luzes extras (as partes seguintes acrescentam)
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(F) F.lt335=[]; }catch(e){} return F; };
+  window.__vila.u335={cave335,lights335,L335,LT335};
+}catch(e){ try{ console.warn('Parte 335',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
