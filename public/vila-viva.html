@@ -16961,6 +16961,36 @@ function relabel380(){ for(const id in BTNK380){ const b=$(id); if(!b) continue;
   const s0=savePref; savePref=function(){ const r=s0.apply(this,arguments); try{ relabel380(); }catch(e){} return r; };
   window.__vila.u380={BTNK380,lab380,relabel380};
 }catch(e){ try{ console.warn('Parte 380',e); }catch(_){} } })();
+// ===== Parte 381: itens que não serviam para nada ganham uso — plantas têm peso e preço, comida da horta sai da mochila quando você doa ou cuida de alguém, ração e farinha de osso alimentam os bichos da fazenda, tapete, vaso, barril, estatueta, almofada, mobília fina, vitral, sino e coluna viram móveis da casa, e lâmina de mithril, couro de troll, manto de seda, pingente de garra, anel de pérola, óleo de peixe e garrafa viram equipamento; bolacha vira comida =====
+const P381=1;
+// móveis que também podem ser feitos com o que sai das oficinas (usa esse material primeiro)
+var ALT381={tapete:{tapete:1},vaso:{vaso:1},barril:{barril:1},estatua:{estatueta:1},sofa:{almofada:3,tabuas:2},estante:{mobilia_fina:1},cortina:{vitral:1},relogio:{sino:1,tabuas:1},planta_g:{vaso:1,ervas:2},fonte:{coluna:2,marmore:2,moedas:250}};
+var ITEMS381={
+  espada_lamina:{n:'Espada de lâmina de mithril',slot:'arma',b:{hunt:2,dmg:6,def:1},cost:{lamina_mithril:1,aco:1,couro_curtido:1},at:'ferraria',lvl:4},
+  couraca_troll:{n:'Couraça de couro de troll',slot:'roupa',b:{def:4,warm:2},cost:{couro_troll:2,tecido:1},at:'alfaiataria',lvl:3,col:'#7a8ea0'},
+  manto_nobre:{n:'Manto de seda nobre',slot:'roupa',b:{warm:2,luck:2,def:1},cost:{manto_seda:1,couro_curtido:1},at:'alfaiataria',lvl:3,col:'#c8c0f0'},
+  colar_garra:{n:'Colar com pingente de garra',slot:'amuleto',b:{dmg:1,hunt:2,luck:1},cost:{pingente_garra:1,couro_curtido:1},at:'ferraria',lvl:2},
+  anel_perola_eq:{n:'Anel de pérola encantado',slot:'amuleto',b:{luck:3,fish:1},cost:{anel_perola:1,gema:1},at:'ferraria',lvl:3},
+  lampiao_oleo:{n:'Lampião a óleo de peixe',slot:'luz',b:{light:2,sight:1},cost:{oleo_peixe:2,garrafa_vidro:1,barras:1},at:'ferraria'}};
+var FEED381={galinheiro:['racao','farinha_osso'],chiqueiro:['racao'],celeiro:['racao']};
+// pura: peso de uma planta da horta
+function cropW381(k){ return /abobora|melancia|jaca|coco/.test(k)?1.5:.5; }
+// pura: tira comida da mochila até somar v (das mais baratas para as mais caras); devolve o que tirou
+function takeFood381(bag,v){ let got=0; const ks=FOOD.filter(k=>bag[k]>0).sort((a,b)=>(VALUE[a]||1)/FOODV[a]-(VALUE[b]||1)/FOODV[b]); for(const k of ks){ while(got<v&&bag[k]>0){ bag[k]--; got+=FOODV[k]; } if(got>=v) break; } return got; }
+const altTxt381=c=>Object.entries(c).map(([k,n])=>`${n} ${(k==='moedas'?'moedas':(LABEL[k]||k)).toLowerCase()}`).join(' + ');
+(function(){ try{
+  for(const k in CROPS){ if(WEIGHT[k]==null) WEIGHT[k]=cropW381(k); if(VALUE[k]==null&&CROPS[k].v) VALUE[k]=CROPS[k].v/3; }
+  if(VALUE.carne==null) VALUE.carne=2;
+  takeFood=takeFood381;
+  if(FOODV.bolacha==null){ FOODV.bolacha=1; FOOD.push('bolacha'); } if(!NUT62.bolacha) NUT62.bolacha=[9,0,0];
+  for(const b in FEED381){ const F=FARM_B[b]; if(F&&Array.isArray(F.feed)) FEED381[b].slice().reverse().forEach(k=>{ if(!F.feed.includes(k)) F.feed.unshift(k); }); }
+  for(const k in ITEMS381) if(!ITEMS[k]) ITEMS[k]=ITEMS381[k];
+  for(const k in ALT381) if(DECOR[k]) DECOR[k].alt=ALT381[k];
+  const hc0=houseCmd; houseCmd=function(cmd,arg,b,p){ try{ if(cmd==='dmake'){ const D=DECOR[arg]; if(D&&D.alt&&b&&p&&b.own===p.id&&has(p.bag,D.alt)){ pay(p.bag,D.alt); b.dinv=b.dinv||{}; b.dinv[arg]=(b.dinv[arg]||0)+1; gainXP(p,'construtor',3); sfx('pick'); toast(`Você fez: ${D.n}, usando ${altTxt381(D.alt)}. Toque em Colocar para pôr na casa.`); try{ renderSheet(); }catch(e){} return true; } } }catch(e){} return hc0.apply(this,arguments); };
+  const hh0=houseHTML; houseHTML=function(b,p){ let h=hh0.apply(this,arguments); try{ for(const k in ALT381){ const D=DECOR[k]; if(!D||!D.alt) continue; const tag=`<button class="small-btn ghost" data-b="dmake:${k}"`, i=h.indexOf(tag); if(i<0) continue; const ok=has(p.bag,D.alt);
+      let rest=h.slice(i); if(ok) rest=rest.replace(/^(<button class="small-btn ghost" data-b="dmake:[a-z_]+") disabled>/,'$1>'); h=h.slice(0,i)+`<small style="flex-basis:100%">ou com ${esc(altTxt381(D.alt))}${ok?' (você tem)':''}</small>`+rest; } }catch(e){} return h; };
+  window.__vila.u381={ALT381,ITEMS381,FEED381,cropW381,takeFood381,altTxt381};
+}catch(e){ try{ console.warn('Parte 381',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
