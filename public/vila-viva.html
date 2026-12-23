@@ -16620,6 +16620,23 @@ function trade365(p,a,night){ if(!p||!a||Math.hypot(a.x-p.x,a.y-p.y)>1.6||(p.bag
   Object.assign(ITEMS,{botas_brasa:{n:'Botas de ferradura em brasa',slot:'botas',b:{speed:.2,warm:2},cost:{ferradura_brasa:1,couro_curtido:2},at:'ferraria',lvl:2}});
   window.__vila.u366=1;
 }catch(e){ try{ console.warn('Parte 366',e); }catch(_){} } })();
+// ===== Parte 367: pombo-correio — bicho de estimação perto da vila; domado com trigo, entrega um pedido de morador por dia sem você ir até ele (no Caderno › Pedidos) · comum · domar ★ =====
+// (Troca com outro jogador já funciona de qualquer distância desde a Parte 139.)
+// pura: o pombo pode entregar hoje?
+function ok367(p,day){ return !!(p&&p.pet&&p.pet.k==='pombo'&&p.pombo367!==day); }
+(function(){ try{
+  SPR202.pombo={"p":{"o":"#1e222a","G":"#8a92a0","L":"#b8c0cc","T":"#3a8a8a","P":"#8a5ab0","W":"#f4f0e8","Y":"#e8a030","e":"#e84a2a"},"f":[["................","................","................","................","..........ooo...",".........oGeGYo.",".........oTPGo..","...oooooooTPGo..","..oLLGGGGGGGGo..",".oLLLLGGGGGGo...",".oWWLLLGGGGo....","..ooWWWGGGo.....","....ooooooo.....","......oYoYo.....","......oo.oo.....","................"],["................","................","................","..........ooo...",".........oGeGYo.",".........oTPGo..","...oooooooTPGo..","..oLLGGGGGGGGo..",".oLLLLGGGGGGo...",".oWWLLLGGGGo....","..ooWWWGGGo.....","....ooooooo.....","................","......oYoYo.....","......oo.oo.....","................"],["................","................","................","................","..........ooo...",".........oGeGYo.",".........oTPGo..","...oooooooTPGo..","..oLLGGGGGGGGo..",".oLLLLGGGGGGo...",".oWWLLLGGGGo....","..ooWWWGGGo.....","....ooooooo.....","......oYoYo.....","......oo.oo.....","................"]]};
+  BICHO.pombo={n:'Pombo-correio',food:'trigo',need:3,rar:0,dif:1,b:{sight:1,speed:.05},d:'Leva um pedido de morador por dia, sem você ir até ele (Caderno › Pedidos).',names:['Carteiro','Recado','Bilhete','Asa Leve','Cinzinha']};
+  CRIT.pombo=(c,X,Y,f,m,t)=>{ const cv=spr202('pombo',m?1:0,false,false); if(f>0) c.drawImage(cv,X,Y-2); else { c.save(); c.translate(X+16,Y-2); c.scale(-1,1); c.drawImage(cv,0,0); c.restore(); } };
+  QTAME.pombo=[2,'um pombo-correio'];
+  const wk0=wildKinds; wildKinds=function(p){ const L=wk0.apply(this,arguments); try{ const h=hour(), day=!(h>=19.5||h<5), far=Math.hypot(p.x-S.center.x,p.y-S.center.y); if(day&&far<14&&!(p.pet&&p.pet.k==='pombo')) L.push('pombo'); }catch(e){} return L; };
+  // entregar de longe: o morador "vem" até você só durante a entrega
+  function send367(p,e){ if(!ok367(p,S.day|0)||!e) return false; const r=reqOf(e); if(!r||!reqCan(p,r)) return false; const ox=e.x, oy=e.y; let done=false; try{ e.x=p.x; e.y=p.y; const n0=(S.reqs||[]).length; reqDeliver(p,e); done=(S.reqs||[]).length<n0||!reqOf(e)||reqOf(e)!==r; } finally{ e.x=ox; e.y=oy; } if(done){ p.pombo367=S.day|0; addLog(`${p.pet.n}, o pombo de ${p.name}, levou o pedido até ${e.name}.`); } return done; }
+  const c0=cadReqHTML_old; cadReqHTML_old=function(p){ let h=c0.apply(this,arguments); try{ if(p&&p.pet&&p.pet.k==='pombo'){ const can=(S.reqs||[]).filter(r=>{ const e=entOf(r.eid); return e&&reqCan(p,r); });
+      h+=`<div class="sec">Pombo-correio</div>`+(!ok367(p,S.day|0)?`<p class="hint">${esc(p.pet.n)} já levou um pedido hoje. Amanhã leva outro.</p>`:can.length?can.slice(0,6).map(r=>{ const e=entOf(r.eid); return `<div class="row"><div class="grow"><b>${esc(e.name)}</b><small>Mandar pelo pombo, sem ir até lá.</small></div><button class="small-btn" data-pb367="${r.eid}">Mandar</button></div>`; }).join(''):'<p class="hint">Nenhum pedido que você já possa cumprir.</p>'); } }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-pb367]'); if(!b) return; ev.stopPropagation(); try{ const p=me(), e=entOf(+b.dataset.pb367); if(send367(p,e)) toast(`${p.pet.n} levou o pedido até ${e.name}.`); else toast('O pombo não conseguiu levar esse pedido agora.'); renderSheet(); updateHUD(); }catch(e){} },true);
+  window.__vila.u367={ok367,send367};
+}catch(e){ try{ console.warn('Parte 367',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
