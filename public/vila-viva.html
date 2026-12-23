@@ -3318,7 +3318,7 @@ function onGuestDiff(m){ const d=m.data||{};
   if(Array.isArray(d.f184)) d.f184.slice(0,10).forEach(op=>{ try{ fvApply184(op); }catch(e){} });
   if(Array.isArray(d.l186)){ let gid=null; remoteCtrl.forEach((pe,eid)=>{ if(pe===m.peer) gid=eid; }); d.l186.slice(0,10).forEach(op=>{ try{ if(Array.isArray(op)&&op[0]==='rep') lsApplyRep186(op[1],gid); if(Array.isArray(op)&&op[0]==='voto'&&gid!=null) vote243(gid,String(op[1])); if(Array.isArray(op)&&op[0]==='cxo'&&gid!=null) cxApply251(gid,op[1]|0); if(Array.isArray(op)&&op[0]==='grito'&&gid!=null) grito256(gid); if(Array.isArray(op)&&op[0]==='sk257'&&gid!=null) skHost257(gid,String(op[1]),op[2]); if(Array.isArray(op)&&op[0]==='sk260'&&gid!=null) skHost260(gid,String(op[1]),op[2]); if(Array.isArray(op)&&op[0]==='sk261'&&gid!=null) skHost261(gid,String(op[1])); if(Array.isArray(op)&&op[0]==='ap265'&&gid!=null) ap265(gid); if(Array.isArray(op)&&op[0]==='rg279'&&gid!=null) rgApply279(String(op[1]),String(op[2])); if(Array.isArray(op)&&op[0]==='cam274'&&gid!=null&&op[1]>=0&&op[1]<=2) camHost274(gid,op[1]|0); if(Array.isArray(op)&&op[0]==='emp'&&gid!=null) emp245(gid,op[1]); if(Array.isArray(op)&&op[0]==='papel'&&gid!=null) lsApplyRole192(gid,String(op[1])); }catch(e){} }); }
   if(Array.isArray(d.ti)) applyTiles(d.ti,false);
-  if(d.s&&typeof d.s==='object') for(const k in d.s){ if(k in S.stock){ const v=+d.s[k]||0; S.stock[k]=Math.max(0,S.stock[k]+Math.max(-500,Math.min(500,v))); } }
+  if(d.s&&typeof d.s==='object') for(const k in d.s){ if(k in S.stock){ const v=+d.s[k]||0; S.stock[k]=Math.max(0,S.stock[k]+Math.max(-500,Math.min(500,v))); } } try{ if(d.s&&typeof d.s==='object'&&typeof gstVal379==='function'&&typeof esfAdd374==='function'){ const v=gstVal379(d.s,S.stock); if(v>0) esfAdd374(v/ESF374.doar,'doação'); } }catch(e){} // Parte 379: doação de convidado conta no esforço
   if(d.me) applyEnt(d.me,false,true);
   if(Array.isArray(d.fx)) d.fx.forEach(([id,n])=>{ const b=S.blds[id]; if(b&&b.fire>0) b.fire=Math.max(0,b.fire-Math.min(10,+n||0)); });
   if(Array.isArray(d.heal)) d.heal.forEach(id=>{ const e=S.ents.find(o=>o.id===id); if(e) e.sick=0; });
@@ -16913,6 +16913,42 @@ function apply378(D){ const k=key378(D); if(!k) return 0; snap378(D); const r=me
   addEventListener('pagehide',()=>{ try{ if(DG&&DG.fr378) save378(DG); }catch(e){} });
   window.__vila.u378={mem378,per378,key378,snap378,diff378,save378,apply378,prune378};
 }catch(e){ try{ console.warn('Parte 378',e); }catch(_){} } })();
+// ===== Parte 379: consertos das Partes 345 a 376 — criaturas sorteadas uma vez só por manhã e por noite (o teto de 40% volta a valer), prêmio de conquista com ferramentas que chega, cesto da loja que respeita o limite, esforço da vila que vale com convidados, presentes diários que não voltam ao recarregar, kit do nível 5 para curandeiro, guarda, professor e bardo, e um colar para o dente de serpente =====
+const P379=1;
+// pura: chave do sorteio (um por dia de dia, um por dia de noite)
+function tk379(day,night){ return (day|0)+(night?'n':'d'); }
+// pura: o que a conquista dá de fato (ferramentas vão para o armazém da vila; o resto para a mochila)
+function giftDest379(res){ return res==='ferramentas'?'stock':(RES.includes(res)?'bag':null); }
+// pura: carga extra que o jogador já tem de carrinho, cestos e bolsa
+function extra379(p){ return (p.carrP||0)*6+(p.cestos||0)*4+(p.bolsa||0); }
+function cestoWhy379(p){ if(!p) return ''; if((p.cestos|0)>=3) return 'Você já tem 3 cestos na cintura.'; if(extra379(p)>=24) return 'Sua carga extra já está no teto de +24.'; return ''; }
+// pura: valor das doações que um convidado mandou ao armazém (só o que entrou)
+function gstVal379(ds,stock){ let v=0; for(const k in ds){ const n=+ds[k]||0; if(n>0&&stock&&k in stock&&RES.includes(k)) v+=Math.min(500,n)*(VALUE[k]||1); } return v; }
+var KIT379={curandeiro:{remedio:2,ervas:4},guarda:{barras:2,remedio:1},professor:{pergaminho:3,tabuas:4},bardo:{fibra:6,flor_silvestre:4}};
+var SAVE379=['g346','boto365','pombo367'];
+var TK379='';
+(function(){ try{
+  // 1) criaturas novas: a Parte 369 sorteia com teto e depois a 346 sorteava de novo sem teto
+  const t0=tick346; tick346=function(night){ const k=tk379(S.day,night); if(TK379===k) return; TK379=k; try{ const U=window.__vila.u369; if(!night&&U&&typeof CAP206!=='undefined'){ const novas=S.animals.filter(a=>MON[a.kind]&&MON[a.kind].rar!=null&&!a.boss).length; if(U.room369(CAP206,novas)<=0) return; } }catch(e){} return t0.apply(this,arguments); };
+  // 2) prêmio do 2º nível: ferramentas não estão na mochila, vão para o armazém
+  const a0=achCheck; achCheck=function(k){ const got=(CAD.a&&CAD.a[k])|0; const r=a0.apply(this,arguments); try{ const now=(CAD.a&&CAD.a[k])|0, p=me(); if(p&&got<=1&&now>=2){ const [res,n]=gift375(k); if(giftDest379(res)==='stock'){
+      if(role==='guest'){ p.bag.barras=(p.bag.barras||0)+1; toast('Prêmio da conquista: 1 barra de ferro (as ferramentas ficam com a vila do anfitrião).'); }
+      else { S.stock.ferramentas=(S.stock.ferramentas||0)+n; toast(`Prêmio da conquista: ${n} ferramentas para o armazém da vila.`); } } } }catch(e){} return r; };
+  // 3) cesto da loja da guilda: mesmo limite do cesto trançado
+  const c0=can376; can376=function(it){ try{ if(it&&it.id==='cesto'){ const w=cestoWhy379(me()); if(w) return w; } }catch(e){} return c0.apply(this,arguments); };
+  const b0=buy376; buy376=function(p,id){ try{ if(id==='cesto'){ const w=cestoWhy379(p); if(w){ toast(w); return false; } } }catch(e){} return b0.apply(this,arguments); };
+  // 4) esforço da vila: convidados veem os pontos
+  try{ if(!META.includes('esf374')) META.push('esf374'); }catch(e){}
+  // 5) presentes diários do bicho, do boto e do pombo vão para o save
+  try{ SAVE379.forEach(k=>{ if(!PFIELDS.includes(k)) PFIELDS.push(k); if(!OWN.includes(k)) OWN.push(k); }); }catch(e){}
+  const s0=snapshot; snapshot=function(){ const d=s0.apply(this,arguments); try{ (d.ents||[]).forEach(x=>{ const e=S.ents.find(o=>o.id===x.id); if(!e) return; SAVE379.forEach(k=>{ if(e[k]!=null) x[k]=typeof e[k]==='object'?JSON.parse(JSON.stringify(e[k])):e[k]; }); }); }catch(e){} return d; };
+  // 6) kit do nível 5 para os ofícios que não tinham + texto do nível 35 com as moedas
+  Object.keys(KIT379).forEach(s=>{ if(!KIT372[s]) KIT372[s]=KIT379[s]; });
+  const pt0=prizeTxt372; prizeTxt372=function(s,L){ const t=pt0.apply(this,arguments); return L===35&&t?`${t} e 30 moedas`:t; };
+  // 7) dente de serpente vira colar
+  if(!ITEMS.colar_serpente) ITEMS.colar_serpente={n:'Colar de dentes de serpente',slot:'amuleto',b:{fish:2,def:1,luck:1},cost:{dente_serpente:3,perola:1,barras:1},at:'ferraria',lvl:2};
+  window.__vila.u379={tk379,giftDest379,extra379,cestoWhy379,gstVal379,KIT379,SAVE379};
+}catch(e){ try{ console.warn('Parte 379',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
