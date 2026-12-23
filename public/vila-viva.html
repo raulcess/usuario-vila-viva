@@ -16360,6 +16360,24 @@ function gift346(p,day,rnd){ if(!p||!p.pet||!GIFT346[p.pet.k]) return null; p.g3
   Object.assign(ITEMS,{colete_carapaca:{n:'Colete de carapaça',slot:'roupa',b:{def:4},cost:{carapaca:4,couro_curtido:1,linha:1},at:'alfaiataria',lvl:2,col:'#c8482a'}});
   window.__vila.u347=1;
 }catch(e){ try{ console.warn('Parte 347',e); }catch(_){} } })();
+// ===== Parte 348: papagaio — bicho de estimação das matas (fora do inverno); avisa quando um monstro chega perto e às vezes deixa uma pena colorida (vira chapéu) · incomum · domar ★★ =====
+var PAP348={};
+// pura: monstro que merece aviso (bravo, perto, ainda não avisado nos últimos 20 s)
+function warn348(p,list,now,seen){ let best=null,bd=99; for(const a of list){ const M=MON[a.kind]; if(!M||M.neutral||!M.dmg||a.dead) continue; const d=Math.hypot(a.x-p.x,a.y-p.y); if(d>7||d>=bd) continue; if(seen[a.id]&&now-seen[a.id]<20000) continue; best=a; bd=d; } return best; }
+(function(){ try{
+  mat346('pena_colorida','Pena colorida','pena','#2aa83a','#d83a2a',8,.1);
+  SPR202.papagaio={"p":{"o":"#0e2a10","G":"#2aa83a","L":"#5ad06a","R":"#d83a2a","B":"#2a6ad8","Y":"#e8c030","W":"#f0e0c0","e":"#101010"},"f":[["................",".......oRRo.....","......oGGGGoo...","......oGGeGYYo..","......oGGGGWYo..",".....oRGGGGoo...",".....oRGGGGo....","....oRRGLGGo....","....oRRGLGGo....","....oBRGGGGo....","....oBBGGGGo....",".....oBBGGo.....","......oYoYo.....",".....oBBo.......",".....oBo........","......o........."],[".......oRRo.....","......oGGGGoo...","......oGGeGYYo..","......oGGGGWYo..",".....oRGGGGoo...",".....oRGGGGo....","....oRRGLGGo....","....oRRGLGGo....","....oBRGGGGo....","....oBBGGGGo....",".....oBBGGo.....","......oYoYo.....","................",".....oBBo.......",".....oBo........",".......o........"],["................",".......oRRo.....","......oGGGGoo...","......oGGeGYYo..","......oGGGGWYo..",".....oRGGGGoo...",".....oRGGGGo....","....oRRGLGGo....","....oRRGLGGo....","....oBRGGGGo....","....oBBGGGGo....",".....oBBGGo.....","......oYoYo.....",".....oBBo.......",".....oBo........","......o........."]]};
+  BICHO.papagaio={n:'Papagaio',food:'frutas',need:4,rar:1,dif:2,b:{sight:2,luck:1},d:'Avisa quando um monstro chega perto e às vezes deixa uma pena colorida.',names:['Loro','Kiwi','Pipoca','Tagarela','Verdinho','Zé Louro']};
+  CRIT.papagaio=(c,X,Y,f,m,t)=>{ const cv=spr202('papagaio',m?1:0,false,false); if(f>0) c.drawImage(cv,X,Y-2); else { c.save(); c.translate(X+16,Y-2); c.scale(-1,1); c.drawImage(cv,0,0); c.restore(); } };
+  GIFT346.papagaio=r=>r()<.35?{pena_colorida:1}:null;
+  QTAME.papagaio=[3,'um papagaio'];
+  Object.assign(ITEMS,{chapeu_papagaio:{n:'Chapéu de penas coloridas',slot:'chapeu',b:{luck:2,sight:1},cost:{pena_colorida:4,tecido:1},at:'alfaiataria',col:'#2aa83a'}});
+  const wk0=wildKinds; wildKinds=function(p){ const L=wk0.apply(this,arguments); try{ const h=hour(), day=!(h>=19.5||h<5), far=Math.hypot(p.x-S.center.x,p.y-S.center.y);
+    if(day&&S.season!==3&&far>16&&nearWood(p.x,p.y,3)&&Math.random()<rmul346(1)&&!(p.pet&&p.pet.k==='papagaio')) L.push('papagaio'); }catch(e){} return L; };
+  setInterval(()=>{ try{ if(!S||lobby||DG||S.inside) return; const p=me(); if(!p||!p.pet||p.pet.k!=='papagaio') return; const a=warn348(p,S.animals,Date.now(),PAP348); if(!a) return; PAP348[a.id]=Date.now();
+    toast(`${p.pet.n}: Cuidado! ${monArt(a).replace(/^./,ch=>ch.toUpperCase())} ${dirName(a.x-p.x,a.y-p.y)}!`); try{ sfx('pop'); }catch(e){} }catch(e){} },1500);
+  window.__vila.u348={warn348};
+}catch(e){ try{ console.warn('Parte 348',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
