@@ -16476,6 +16476,21 @@ function rise353(w,day,alive,last,r,mul){ return w==='tempestade'&&day>=15&&!ali
   Object.assign(ITEMS,{gorro_chuva:{n:'Gorro de lontra',slot:'chapeu',b:{warm:1,fish:1},cost:{pelo_lontra:3,tecido:1},at:'alfaiataria',col:'#7a5030'}});
   window.__vila.u354=1;
 }catch(e){ try{ console.warn('Parte 354',e); }catch(_){} } })();
+// ===== Parte 355: polvo gigante — nas praias com mar fundo perto, longe da vila; cospe tinta de longe e deixa lento; solta tinta (vira tinta para tingir) e tentáculo (vira polvo grelhado) · rara · ★★★ =====
+(function(){ try{
+  mat346('tinta_polvo','Tinta de polvo','pote','#2a1830','#7a3a6a',12,.3);
+  mat346('tentaculo','Tentáculo','carne','#c84a8a','#6a1a40',9,.4);
+  mat346('polvo_grelhado','Polvo grelhado','carne','#d87a5a','#7a2a1a',22,.4);
+  const deep=j=>S.ground[j]===G.DEEP;
+  new346('polvo',{m:{n:'Polvo gigante',g:'o',hp:9,dmg:1.6,aggro:5,terr:6,spd:.5,run:.36,bite:1.5,xp:22,rng:3,fx:'slow',loot:{tinta_polvo:2,tentaculo:2},sc:.95,max:0},spr:{"p":{"o":"#3a0e30","P":"#c84a8a","L":"#e87ab0","W":"#f4ecd8","e":"#141010","K":"#2a0820"},"f":[["................","................",".....oooooo.....","....oPPLLPPo....","...oPPLLLLPPo...","...oPPPPPPPPo...","...oPWePPWePo...","...oPPPPPPPPo...","....oPPKKPPo....","...oPoPPPPoPo...","..oPo.oPPo.oPo..","..oPo.oPPo.oPo..",".oPo..oPPo..oPo.",".oLo.oPo.oPo.oLo","..o..oLo.oLo..o.","......o...o....."],["................",".....oooooo.....","....oPPLLPPo....","...oPPLLLLPPo...","...oPPPPPPPPo...","...oPWePPWePo...","...oPPPPPPPPo...","....oPPKKPPo....","...oPoPPPPoPo...","..oPo.oPPo.oPo..","................","..oPo.oPPo.oPo..",".oPo..oPPo..oPo.",".oLo.oPo.oPo.oLo","..o..oLo.oLo..o.",".......o...o...."],["................","................",".....oooooo.....","....oPPLLPPo....","...oPPLLLLPPo...","...oPPPPPPPPo...","...oPWePPWePo...","...oPPPPPPPPo...","....oPPKKPPo....","...oPoPPPPoPo...","..oPo.oPPo.oPo..","..oPo.oPPo.oPo..",".oPo..oPPo..oPo.",".oLo.oPo.oPo.oLo","..o..oLo.oLo..o.","......o...o....."]]},rar:2,dif:3,
+    onde:'praias com mar fundo perto',spot:(x,y,i,d)=>d>18&&S.ground[i]===G.SAND&&nbAny203(x,y,deep,2)});
+  rule346('polvo',{day:9,want:2,chance:.9});
+  const sh0=shoot62; shoot62=function(a,t){ sh0.apply(this,arguments); try{ if(a&&a.kind==='polvo'){ const ar=arrows[arrows.length-1]; if(ar) ar.col='#2a1830'; } }catch(e){} };
+  rc346('tinta_polvo','prensa_flor','herbario','coletor','Diluir tinta de polvo',{tinta_polvo:1,agua:1},{tinta_vegetal:3},30);
+  rc346('polvo_grelhado','forno_pao','padaria','padeiro','Grelhar polvo',{tentaculo:2,sal:1},{polvo_grelhado:2},30);
+  NUT62.polvo_grelhado=[24,0,6];
+  window.__vila.u355=1;
+}catch(e){ try{ console.warn('Parte 355',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
