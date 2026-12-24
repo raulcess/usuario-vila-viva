@@ -19777,6 +19777,48 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u450={stop450,push450,kbOff450,mark450,hitstop450,slow450,HS450};
 }catch(e){ try{ console.warn('Parte 450',e); }catch(_){} } })();
 
+// ===== Parte 451: saque que voa até você — o que o bicho ou o chefe solta pula do corpo como ícone e voa para a mochila; raro e de chefe brilham na cor da raridade =====
+// Só desenho: o saque continua entrando na mochila na hora, como antes.
+(function(){ try{
+  const FLY451=[], BEAM451=[], IMG451={};
+  const RCOL451=['#f2ece0','#7ad06a','#5aa8f0','#c07af0','#ffa030'];
+  // pura: raridade (0 comum, 1 verde, 2 azul, 3 roxo, 4 de chefe)
+  function rar451(k,isItem,val,items){ if(isItem){ const it=(items||{})[k]; return it&&it.boss?4:it&&it.rare?3:2; } const v=(val||{})[k]||0; return v>=20?3:v>=8?2:v>=3?1:0; }
+  // pura: o que entrou na mochila entre antes e depois
+  function diff451(b0,b1,i0,i1,d0,d1){ const out=[]; for(const k in b1){ const n=(b1[k]|0)-((b0||{})[k]|0); if(n>0) out.push({k,n}); }
+    (i1||[]).forEach(id=>{ if(!(i0||[]).includes(id)) out.push({k:id,n:1,item:1}); });
+    for(const k in (d1||{})){ const n=(d1[k]|0)-((d0||{})[k]|0); if(n>0) out.push({k,n,deco:1}); } return out; }
+  // pura: posição do ícone no voo (u de 0 a 1): sobe em arco e depois vai até quem pegou
+  function pos451(u,sx,sy,ex,ey,vx){ if(u<.4){ const v=u/.4; return [sx+vx*v,sy-Math.sin(v*Math.PI*.9)*.9]; } const v=Math.min(1,(u-.4)/.6), e=v*v*(3-2*v), ax=sx+vx, ay=sy-Math.sin(Math.PI*.9)*.9; return [ax+(ex-ax)*e,ay+(ey-ay)*e-.15*Math.sin(v*Math.PI)]; }
+  function snap451(p){ return {b:Object.assign({},p.bag),i:(p.items||[]).slice(),d:Object.assign({},p.dc137||{})}; }
+  function spawn451(p,s0,x,y){ const L=diff451(s0.b,p.bag,s0.i,p.items,s0.d,p.dc137).filter(q=>q.k!=='moedas'||q.n>0); if(!L.length) return;
+    L.sort((a,b)=>rar451(b.k,b.item||b.deco,VALUE,ITEMS)-rar451(a.k,a.item||a.deco,VALUE,ITEMS)); const now=performance.now(), sp=DG?'dg':'w';
+    L.slice(0,6).forEach((q,i)=>{ const r=q.deco?3:rar451(q.k,q.item,VALUE,ITEMS); FLY451.push({k:q.k,item:q.item,deco:q.deco,r,x:x,y:y,vx:(Math.random()-.5)*1.4,t0:now+i*90,dur:900,sp}); if(r>=3) BEAM451.push({x,y,t0:now,dur:1600,col:RCOL451[r],sp}); });
+    while(FLY451.length>24) FLY451.shift(); }
+  function img451(q){ const key=(q.item?'i:':'r:')+q.k; let im=IMG451[key]; if(im!==undefined) return im; let src=null; try{ src=q.item?itIcon111(q.k):ICONS[q.k]; }catch(e){} if(!src||typeof Image==='undefined'){ IMG451[key]=null; return null; } im=new Image(); im.src=src; return IMG451[key]=im; }
+  function dest451(){ if(DG) return [lerp(DG.fx,DG.px,DG.moveP),lerp(DG.fy,DG.py,DG.moveP)]; const p=me(); if(!p) return null; const q=entPos(p); return [q[0],q[1]-.3]; }
+  function draw451(c,tp,ox,oy){ if(!FLY451.length&&!BEAM451.length) return; const now=performance.now(), sp=DG?'dg':'w', d=dest451(); if(!d) return; c.save(); c.imageSmoothingEnabled=false;
+    for(let i=BEAM451.length-1;i>=0;i--){ const b=BEAM451[i], u=(now-b.t0)/b.dur; if(u>=1){ BEAM451.splice(i,1); continue; } if(b.sp!==sp) continue; const X=(b.x+.5)*tp+ox, Y=(b.y+.6)*tp+oy, a=(1-u)*.55, w=tp*.35;
+      const g=c.createLinearGradient(0,Y-tp*3,0,Y); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,b.col); c.globalAlpha=a; c.fillStyle=g; c.fillRect(X-w/2,Y-tp*3,w,tp*3); c.globalAlpha=a*.8; c.fillStyle=b.col; c.beginPath(); c.ellipse(X,Y,tp*.45*(.6+u),tp*.16*(.6+u),0,0,Math.PI*2); c.fill(); }
+    for(let i=FLY451.length-1;i>=0;i--){ const q=FLY451[i], u=(now-q.t0)/q.dur; if(u>=1){ FLY451.splice(i,1); if(q.sp===sp&&!q.pop){ q.pop=1; try{ if(!FLY451.some(o=>o.sp===sp)) sfx('pop'); }catch(e){} } continue; } if(u<0||q.sp!==sp) continue;
+      const P=pos451(u,q.x,q.y,d[0],d[1],q.vx), X=(P[0]+.5)*tp+ox, Y=(P[1]+.5)*tp+oy, z=Math.max(12,tp*.48)*(u>.85?1-(u-.85)*3:1), col=RCOL451[q.r]||RCOL451[0];
+      if(q.r>=1){ c.globalAlpha=.35+.25*Math.sin(now/90+i); c.fillStyle=col; c.beginPath(); c.arc(X,Y,z*.85,0,Math.PI*2); c.fill(); }
+      c.globalAlpha=1; c.fillStyle='rgba(20,14,8,.65)'; c.fillRect(X-z/2-1,Y-z/2-1,z+2,z+2); c.strokeStyle=col; c.lineWidth=q.r>=2?2:1; c.strokeRect(X-z/2-1,Y-z/2-1,z+2,z+2);
+      const im=img451(q); if(im&&im.complete&&im.naturalWidth) c.drawImage(im,X-z/2+1,Y-z/2+1,z-2,z-2); else { c.fillStyle=col; c.fillRect(X-z/4,Y-z/4,z/2,z/2); }
+      if(q.n>1&&u<.85){ c.font=`800 ${Math.max(9,z*.45)|0}px system-ui,sans-serif`; c.textAlign='left'; c.fillStyle='#fff'; c.strokeStyle='rgba(0,0,0,.8)'; c.lineWidth=2.5; c.strokeText('×'+q.n,X+z*.35,Y+z*.55); c.fillText('×'+q.n,X+z*.35,Y+z*.55); }
+      if(q.r>=3&&Math.random()<.3){ try{ burst63(P[0],P[1],[col,'#fff'],1,.8,{g:-1,life:.4,sz:2}); }catch(e){} } }
+    c.restore(); }
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ dp0.apply(this,arguments); try{ if(fxOn63()) draw451(c,tp,ox,oy); }catch(e){} };
+  // mundo
+  const md0=monDie; monDie=function(a,killer){ let s0=null; try{ if(killer&&killer.id===S.ctrl&&killer.bag) s0=snap451(killer); }catch(e){} const r=md0.apply(this,arguments); try{ if(s0) spawn451(killer,s0,a.x,a.y); }catch(e){} return r; };
+  // cavernas
+  const dk0=dgKill; dgKill=function(m,p){ let s0=null; try{ if(p&&p.bag) s0=snap451(p); }catch(e){} const x=m.x, y=m.y; const r=dk0.apply(this,arguments); try{ if(s0&&p.id===S.ctrl) spawn451(p,s0,x,y); }catch(e){} return r; };
+  // baú do chefe
+  try{ const bc0=bossChest152; bossChest152=function(p,t){ const s0=snap451(p); const r=bc0.apply(this,arguments); try{ spawn451(p,s0,t.x,t.y); }catch(e){} return r; }; }catch(e){}
+  try{ VER214='451'; }catch(e){}
+  window.__vila.u451={rar451,diff451,pos451,spawn451,FLY451,BEAM451,RCOL451};
+}catch(e){ try{ console.warn('Parte 451',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
