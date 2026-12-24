@@ -19265,6 +19265,31 @@ function caeOn431(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return false;
   window.__vila.u431={caeLine431,caeOn431};
 }catch(e){ try{ console.warn('Parte 431',e); }catch(_){} } })();
 
+// ===== Parte 432: o final C com o que o roteiro pede — a Lua de Sangue que a vila marca passa a se chamar Noite dos Pesadelos; Caetano, se ouviu o recado de Naiá e passou o dia inteiro com a vila, acorda velho de vez, conta histórias na taverna por sete dias e é enterrado ao lado de Tainá; e Corina, se ficou na vila, dá aula da cantiga certa na escola =====
+const P432=1;
+const CAEH432=['Quando eu era menino, a baía tinha três faróis e nenhuma noite era escura de verdade.','A Naiá cantava tão alto que os peixes vinham ver.','Trezentos anos mudando de idade todo dia. Agora eu fico velho e pronto. É bom, sabia?','O Brás fazia anzol de ouro só para mostrar que sabia. Ninguém pescava nada com eles.','Ela piscou para mim hoje de manhã. Eu acho que ela lembra de mim.'];
+function finC432(){ const F=S&&S.hs403&&S.hs403.f; return !!(F&&F.fin==='C'); }
+function caeOld432(){ const F=S.hs403&&S.hs403.f; return !!(F&&F.fin==='C'&&F.cae15&&F.cf_dia&&!F.caeD); }
+function nm432(t){ return finC432()&&typeof t==='string'?t.replace(/Lua de Sangue/g,'Noite dos Pesadelos').replace(/Luas de Sangue/g,'Noites dos Pesadelos'):t; }
+function renameTree432(o){ if(!o||!finC432()) return; const w=document.createTreeWalker(o,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(/Luas? de Sangue/.test(n.nodeValue)) n.nodeValue=nm432(n.nodeValue); } }
+function caeBury432(){ const F=S.hs403.f; if(F.caeD) return; F.caeD=S.day|0; const g=(S.graves||[]).find(x=>x.ti==='Cartógrafa da Ilha'); let sp=null; if(g){ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1]]){ const x=g.x+dx, y=g.y+dy; if(inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!(S.graves||[]).some(q=>q.x===x&&q.y===y)){ sp={x,y}; break; } } } if(!sp){ const s=spot405(S.center.x,S.center.y,6,16,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y),600); if(s) sp=s; }
+  if(sp){ (S.graves||(S.graves=[])).push({n:'Caetano',f:0,a:300,d:S.day|0,c:'morreu de velhice, contando histórias',x:sp.x,y:sp.y,ph:'Caetano, o Barqueiro. Viveu três idades por dia por trezentos anos, e a última até o fim.',ti:'O Barqueiro'}); if(S.graves.length>60) S.graves.shift(); try{ redrawArea(sp.x,sp.y,sp.x,sp.y); }catch(e){} }
+  addLog('Caetano morreu de velhice, dormindo na cadeira da taverna. Foi enterrado ao lado de Tainá.'); }
+function near432(p){ const F=S.hs403&&S.hs403.f; if(!F||F.fin!=='C'||S.inside||DG) return null; const h=hour();
+  if(caeOld432()){ const tv=blds().find(b=>b.done&&b.type==='taverna'); const t=tv||fire405(); if(Math.hypot(p.x-t.x,p.y-t.y)<=3.5) return {k:'cae432',t:'Ouvir Caetano contar uma história'}; }
+  if(F.e2==='mao'&&h>=8&&h<17){ const es=blds().find(b=>b.done&&b.type==='escola'); if(es&&Math.hypot(p.x-es.x,p.y-es.y)<=3.5) return {k:'cor432',t:'Ouvir a aula de Corina'}; }
+  return null; }
+(function(){ try{
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near432(p); };
+  const ac0=act405; act405=function(k,a){ if(k==='cae432'){ toast('Caetano, velho: “'+CAEH432[((S.day|0)+((Math.random()*3)|0))%CAEH432.length]+'”'); return; } if(k==='cor432'){ toast('Corina, na escola: “Alguém tem que ensinar a cantiga certa. Repitam comigo.”'); try{ canPlay408(4); }catch(e){} return; } return ac0.apply(this,arguments); };
+  const lp0=lsPanel186; lsPanel186=function(){ const r=lp0.apply(this,arguments); try{ renameTree432(document.getElementById('lsp186')); }catch(e){} return r; };
+  const al0=addLog; addLog=function(t){ return al0.apply(this,[nm432(t),...[].slice.call(arguments,1)]); };
+  const to0=toast; toast=function(t){ return to0.apply(this,[nm432(t),...[].slice.call(arguments,1)]); };
+  setInterval(()=>{ try{ if(role==='guest'||!S||!S.hs403) return; const F=S.hs403.f; if(F.fin==='C'&&F.cae15&&F.cf_dia&&!F.caeD&&(S.day|0)>=(F.find|0)+7) caeBury432(); if(F.fin==='C'&&F.cae15&&F.cf_dia&&!F.caeT){ F.caeT=1; addLog('Caetano acordou velho e não voltou a ser menino. Agora ele passa o dia na taverna, contando histórias.'); } }catch(e){} },2000);
+  try{ VER214='432'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u432={nm432,caeOld432,caeBury432,near432,renameTree432};
+}catch(e){ try{ console.warn('Parte 432',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
