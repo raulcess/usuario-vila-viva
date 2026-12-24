@@ -20158,7 +20158,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   function stun458(a,ms,dg){ if(!a||a.boss||a.dragon||a.big279||a.mboss) return false; const now=performance.now(); if(dg||(DG&&DG.mon.includes(a))){ if(typeof dgStun273==='function'&&!dgStun273(a,ms)) return false; } else a.bite=Math.max(a.bite||0,ms/1000); a.st458=now+ms; return true; }
   POST458.push(c=>{ if(c.sec||c.wolf||c.killed) return; const C=c.cat&&CAT458[c.cat]; if(C&&C.stun&&Math.random()<C.stun&&stun458(c.a,1400,c.dg)) floatText('Tonto!',c.a.x,c.a.y-.8,{col:'255,230,120'}); if(c.costas) floatText('pelas costas!',c.a.x,c.a.y-.9,{col:'255,200,140',sm:1}); });
   // estrelinhas sobre quem está tonto
-  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ dm0.apply(this,arguments); try{ const now=performance.now(); if(a&&((a.st458||0)>now||((a.st273||0)>now&&DG))){ const tp=(typeof f==='number'&&f>4)?f:(typeof tilePx==='function'?tilePx():32); c.save(); c.fillStyle='#ffe066'; c.font=`${Math.max(9,tp*.3)|0}px sans-serif`; c.textAlign='center'; for(let i=0;i<3;i++){ const an=now/260+i*2.09; c.fillText('★',X+tp*.5+Math.cos(an)*tp*.32,Y-tp*.12+Math.sin(an)*tp*.1); } c.restore(); } }catch(e){} };
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ dm0.apply(this,arguments); try{ const now=performance.now(); if(a&&((a.st458||0)>now||((a.st273||0)>now&&DG))){ const tp=16; c.save(); c.fillStyle='#ffe066'; c.font=`${Math.max(9,tp*.3)|0}px sans-serif`; c.textAlign='center'; for(let i=0;i<3;i++){ const an=now/260+i*2.09; c.fillText('★',X+tp*.5+Math.cos(an)*tp*.32,Y-tp*.12+Math.sin(an)*tp*.1); } c.restore(); } }catch(e){} };
   // texto do item: categoria e o que ela faz
   BONUS_TXT.dmg=n=>`dano +${n}`;
   BONUS_TXT.cat458=cat=>{ const C=CAT458[cat]; if(!C) return ''; return `${C.n}: ${C.d} (${TIPO458[C.tipo]})`; };
@@ -20695,6 +20695,31 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   try{ VER214='471'; }catch(e){}
   window.__vila.u471={TEL471,chargeLine471,front471,flank471,behind471,common471,base471};
 }catch(e){ try{ console.warn('Parte 471',e); }catch(_){} } })();
+
+// ===== Parte 472: postura e queda — bichos fortes (vida 9 ou mais), elites e chefes ganham uma barrinha amarela de equilíbrio embaixo; cada golpe enche um pouco, martelo e punhos enchem o dobro, golpe final, golpe carregado e contra-ataque depois de aparar enchem muito; cheia, o bicho cai por 2 s, não ataca e leva 50% a mais =====
+// A barra esvazia sozinha se você parar de bater por 2 s. Também conserta o tamanho das estrelinhas de tonto (Parte 458), que saíam grandes e para o lado.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const MAX472=100, DOWN472=2000, BOOST472=1.5;
+  // pura: quem tem postura
+  function has472(a,maxhp){ return !!a&&(!!a.boss||!!a.dragon||!!a.elite||!!a.mboss||!!a.big279||(+maxhp||0)>=9); }
+  // pura: quanto o golpe enche
+  function gain472(c){ let g=10; const C=c.cat&&U.CAT458[c.cat]; if(C&&C.tipo==='impacto') g*=2; if(c.final460) g+=25; if(c.heavy461) g+=40; if(c.rip463) g+=30; if(c.a&&(c.a.boss||c.a.dragon)) g*=.6; return g; }
+  // pura: esvaziar com o tempo (15 por segundo depois de 2 s sem golpe)
+  function decay472(v,since,dt){ return since>2000?Math.max(0,v-15*dt):v; }
+  function maxOf472(a){ try{ return a.max||(typeof monMax==='function'?monMax(a):0)||(MON[a.kind]&&MON[a.kind].hp)||0; }catch(e){ return 0; } }
+  function down472(a){ return (a.down472||0)>performance.now(); }
+  function fall472(c){ const a=c.a, now=performance.now(); a.po472=0; a.down472=now+DOWN472; a.st458=now+DOWN472;
+    if(c.dg) a.st273=Math.max(a.st273||0,now+DOWN472); else a.bite=Math.max(a.bite||0,DOWN472/1000);
+    try{ floatText('Caiu!',a.x,a.y-1.2,{col:'255,220,90',big:1}); shake63(4,.2); burst63(a.x,a.y,['#ffe066','#fff6c0','#bfae8a'],12,3,{up:.8}); const H=window.__vila.u450; if(H) H.hitstop450(90); if(SND.ctx&&sndVol()) tone('sine',140,60,.25,.4*fxVol108()); }catch(e){} }
+  U.MUL458.push(c=>c.a&&down472(c.a)?BOOST472:1);
+  U.POST458.push(c=>{ if(c.wolf||!c.a||c.killed) return; const a=c.a; if(!has472(a,maxOf472(a))||down472(a)) return; const now=performance.now(); a.po472=Math.min(MAX472,(a.po472||0)+(c.sec?4:gain472(c))); a.pt472=now; if(a.po472>=MAX472) fall472(c); });
+  setInterval(()=>{ try{ const now=performance.now(); const L=[].concat(S&&S.animals||[],DG&&DG.mon||[]); for(const a of L){ if(a&&a.po472>0) a.po472=decay472(a.po472,now-(a.pt472||0),.25); } }catch(e){} },250);
+  // barrinha amarela embaixo do bicho
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ dm0.apply(this,arguments); try{ if(a&&(a.po472>0||down472(a))){ const v=down472(a)?1:a.po472/MAX472; c.save(); c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(X+2,Y+16.5,12,1.6); c.fillStyle=down472(a)?(Math.floor(performance.now()/120)%2?'#fff6c0':'#ffd24a'):'#f0c040'; c.fillRect(X+2,Y+16.5,12*v,1.6); c.restore(); } }catch(e){} };
+  try{ VER214='472'; }catch(e){}
+  window.__vila.u472={MAX472,has472,gain472,decay472,down472,fall472,maxOf472};
+}catch(e){ try{ console.warn('Parte 472',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
