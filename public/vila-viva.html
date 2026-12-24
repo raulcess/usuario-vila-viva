@@ -20169,6 +20169,50 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u458={CAT458,TIPO458,catOf458,weak458,weakTxt458,cd458,costas458,line458,face458,wcat458,hostile458,begin458,end458,extraHit458,stun458,far458,PRE458,POST458,MUL458,DGCD458,get CTX(){ return CTX458; },tag458};
 }catch(e){ try{ console.warn('Parte 458',e); }catch(_){} } })();
 
+// ===== Parte 459: golpe próprio de cada categoria — a espada corta em arco e pega as 3 casas da frente, a lança estoca e atravessa até o bicho de trás, o martelo bate no chão com onda e poeira, a adaga risca em X e os punhos soltam estrelinhas; cada uma com o seu som =====
+// Os bichos do lado (espada) e de trás (lança) levam metade do dano. Respeita "menos movimento" (sem rastro nem tremida quando os efeitos estão desligados).
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const PT459=[];
+  // pura: direção reta de quem bate para o alvo
+  function dir459(px,py,ax,ay){ let dx=Math.sign(ax-px), dy=Math.sign(ay-py); if(dx&&dy){ if(Math.abs(ax-px)>=Math.abs(ay-py)) dy=0; else dx=0; } return [dx,dy]; }
+  // pura: casas extras de cada categoria (espada: dos lados do alvo; lança: atrás do alvo)
+  function extra459(cat,px,py,ax,ay){ const [dx,dy]=dir459(px,py,ax,ay); if(!dx&&!dy) return []; if(cat==='espada') return [[ax+dy,ay+dx],[ax-dy,ay-dx]]; if(cat==='lanca') return [[ax+dx,ay+dy]]; return []; }
+  // pura: o efeito que cada categoria desenha
+  const FX459={espada:'arco',lanca:'estoca',martelo:'onda',adaga:'xis',punhos:'pow',arco:'estoca'};
+  function fxOf459(cat){ return FX459[cat]||'pow'; }
+  function on459(){ try{ return fxOn63(); }catch(e){ return true; } }
+  function add459(k,x,y,tx,ty,life){ if(!on459()||PT459.length>40) return; PT459.push({k,x,y,tx,ty,t:0,life:life||.2,ang:Math.atan2(ty-y,tx-x)}); }
+  // som de cada categoria (usa o mesmo volume dos efeitos)
+  function snd459(cat,x,y){ try{ if(!SND.ctx||!sndVol()||document.hidden) return; let v=fxVol108(); const p=me(); let pan=0; if(x!=null&&p&&!DG){ const d=Math.hypot(x-p.x,y-p.y); v*=Math.max(0,1-d/16); pan=Math.max(-.8,Math.min(.8,(x-p.x)/10)); } if(v<=0) return; const r=.92+Math.random()*.16;
+      if(cat==='espada'){ hiss('bandpass',2600*r,2.5,.12,.32*v,0,pan); tone('triangle',900*r,1400,.08,.07*v,.01,pan); }
+      else if(cat==='lanca'||cat==='arco'){ hiss('highpass',1800*r,1.2,.07,.3*v,0,pan); tone('square',420*r,260,.06,.08*v,.02,pan); }
+      else if(cat==='martelo'){ tone('sine',95*r,40,.28,.6*v,0,pan); hiss('lowpass',420,.8,.22,.5*v,0,pan); tone('triangle',180*r,70,.14,.2*v,.03,pan); }
+      else if(cat==='adaga'){ hiss('highpass',4200*r,2,.05,.22*v,0,pan); hiss('highpass',4600*r,2,.05,.2*v,.07,pan); }
+      else { tone('sine',150*r,80,.08,.35*v,0,pan); hiss('bandpass',900,1.4,.06,.25*v,0,pan); }
+    }catch(e){} }
+  const ti0=tick63; tick63=function(dt){ const r=ti0.apply(this,arguments); try{ for(let i=PT459.length-1;i>=0;i--){ const q=PT459[i]; q.t+=dt; if(q.t>=q.life) PT459.splice(i,1); } }catch(e){} return r; };
+  function draw459(c,tp,ox,oy){ if(!PT459.length) return; c.save(); c.lineCap='round';
+    for(const q of PT459){ const u=q.t/q.life, a=1-u, X=(q.x+.5)*tp+ox, Y=(q.y+.5)*tp+oy, TX=(q.tx+.5)*tp+ox, TY=(q.ty+.5)*tp+oy;
+      if(q.k==='arco'){ const sw=2.6, a0=q.ang-sw/2, a1=a0+sw*Math.min(1,u*1.8); c.strokeStyle=`rgba(255,250,235,${.85*a})`; c.lineWidth=Math.max(3,tp*.16); c.beginPath(); c.arc(X,Y,tp*1.05,a0,a1); c.stroke(); c.strokeStyle=`rgba(190,220,255,${.5*a})`; c.lineWidth=Math.max(1.5,tp*.07); c.beginPath(); c.arc(X,Y,tp*.8,a0,a1); c.stroke(); }
+      else if(q.k==='estoca'){ const k=Math.min(1,u*2.4), ex=X+(TX-X)*k*1.08, ey=Y+(TY-Y)*k*1.08; c.strokeStyle=`rgba(255,245,220,${.9*a})`; c.lineWidth=Math.max(2,tp*.1); c.beginPath(); c.moveTo(X+(TX-X)*.2,Y+(TY-Y)*.2); c.lineTo(ex,ey); c.stroke(); c.fillStyle=`rgba(255,255,255,${a})`; c.beginPath(); c.arc(ex,ey,Math.max(2,tp*.09),0,Math.PI*2); c.fill(); }
+      else if(q.k==='onda'){ c.strokeStyle=`rgba(230,200,140,${.8*a})`; c.lineWidth=Math.max(2,tp*.12*a); c.beginPath(); c.ellipse(TX,TY+tp*.25,tp*(.3+1.2*u),tp*(.15+.6*u),0,0,Math.PI*2); c.stroke(); }
+      else if(q.k==='xis'){ const s=tp*.38, k=Math.min(1,u*3); c.strokeStyle=`rgba(255,255,255,${.95*a})`; c.lineWidth=Math.max(2,tp*.07); c.beginPath(); c.moveTo(TX-s,TY-s); c.lineTo(TX-s+2*s*k,TY-s+2*s*k); if(u>.3){ const k2=Math.min(1,(u-.3)*3); c.moveTo(TX+s,TY-s); c.lineTo(TX+s-2*s*k2,TY-s+2*s*k2); } c.stroke(); }
+      else { c.strokeStyle=`rgba(255,230,150,${.9*a})`; c.lineWidth=Math.max(2,tp*.07); c.beginPath(); for(let i=0;i<6;i++){ const an=i*Math.PI/3+.3, r0=tp*.15, r1=tp*(.3+.35*u); c.moveTo(TX+Math.cos(an)*r0,TY+Math.sin(an)*r0); c.lineTo(TX+Math.cos(an)*r1,TY+Math.sin(an)*r1); } c.stroke(); } }
+    c.restore(); }
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ const r=dp0.apply(this,arguments); try{ draw459(c,tp,ox,oy); }catch(e){} return r; };
+  // quem está numa casa (mundo ou caverna)
+  function foeAt459(x,y,dg){ if(dg){ const m=DG&&dgMonAt(x,y); return m&&!(m.hp<=0)?m:null; } if(!inb(x,y)) return null; const a=animalGrid.get(idx(x,y)); return a&&MON[a.kind]&&U.hostile458(a)?a:null; }
+  U.POST458.push(c=>{ if(c.sec||c.wolf) return; const cat=c.cat||'punhos', a=c.a, px=c.dg&&DG?DG.px:c.p.x, py=c.dg&&DG?DG.py:c.p.y, ax=a.x, ay=a.y;
+    snd459(c.cat?cat:'soco',ax,ay); const k=fxOf459(cat);
+    add459(k,px,py,ax,ay,k==='onda'?.32:k==='arco'?.2:.18);
+    if(cat==='martelo'){ try{ burst63(ax,ay,['#bfae8a','#8a7a5a','#e8dcc0'],8,2.2,{up:.6,g:2,life:.45,sz:2.5}); if(on459()) shake63(c.crit?5.5:3.2,.16); }catch(e){} }
+    const L=extra459(c.cat,px,py,ax,ay); let n=0; L.forEach(([x,y])=>{ const b=foeAt459(x,y,c.dg); if(b&&b!==a){ U.extraHit458(c.p,b,.5); n++; } });
+    if(n&&cat==='espada') floatText(n>1?'corte duplo!':'corte em arco!',ax,ay-1,{col:'230,240,255',sm:1}); if(n&&cat==='lanca') floatText('atravessou!',ax,ay-1,{col:'230,240,255',sm:1}); });
+  try{ VER214='459'; }catch(e){}
+  window.__vila.u459={dir459,extra459,fxOf459,FX459,PT459,draw459,snd459,foeAt459};
+}catch(e){ try{ console.warn('Parte 459',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
