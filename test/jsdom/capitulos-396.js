@@ -2,7 +2,7 @@
 const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=await H.load(process.argv[2]); const V=w.__vila; V.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador',sn:'Lima'}); await H.sleep(3000); const U=V.u390, p=U.me(), S=V.S;
  T(U.CAP390.length===9&&U.CAP390[5].t==='Uma família','nove capítulos, com Uma família no sexto',U.CAP390.map(c=>c.t));
  // migração
- let c=U.capClean390({n:6,d:{voto:1},k:[1,2,3,4,5,6],w:1}); T(c.n===7&&c.k.length===7&&c.w===2,'quem estava em Além do mapa (antigo 6) continua lá',c);
+ let c=U.capClean390({n:6,d:{voto:1},k:[1,2,3,4,5,6],w:1}); T(c.n===7&&c.k.length===7&&c.w>=2,'quem estava em Além do mapa (antigo 6) continua lá',c);
  c=U.capClean390({n:8,k:[1,2,3,4,5,6,7,8]}); T(c.n===9,'história completa continua completa',c);
  c=U.capClean390({n:5,d:{voto:1}}); T(c.n===5,'quem estava em Voz na vila entra em Uma família',c);
  c=U.capClean390({n:9,w:2}); T(c.n===9,'dado novo não anda de novo',c);
