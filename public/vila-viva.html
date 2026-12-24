@@ -19249,6 +19249,22 @@ function draw430(c){ const F=S&&S.hs403&&S.hs403.f; if(!F||F.fin!=='A'||S.inside
   window.__vila.u430={spots430,sink430,encOn430,host430,near430,ENC430,gen:(I,v)=>islGen176(I,v),setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p)};
 }catch(e){ try{ console.warn('Parte 430',e); }catch(_){} } })();
 
+// ===== Parte 431: a memória de Caetano — depois do capítulo 7, o menino do barquinho lembra de quem devolveu o barquinho: de manhã ele fala com essa pessoa pelo nome e, gerações depois, reconhece os netos pela família (“Você tem o nariz do seu avô!”); as outras pessoas ganham uma fala de menino =====
+const P431=1;
+// pura: o que o menino diz para cada pessoa
+function caeLine431(F,p){ if(!F||!p||F.bqby==null) return 'Bom dia! Você viu um barquinho de casca por aí? Eu sempre perco.';
+  if(p.id===F.bqby) return `${p.name}! Foi você que achou o meu barquinho. Eu lembro de tudo de manhã.`;
+  if(F.bqsn&&p.sn===F.bqsn) return `Você tem o nariz ${F.bqfem?'da sua avó':'do seu avô'}! ${F.bqnm?F.bqnm+' achou':'Alguém da sua família achou'} o meu barquinho, faz tempo. Fala que eu mandei um beijo.`;
+  return 'Bom dia! Você é da vila nova, né? Eu sou o Caetano. De manhã eu sou assim.'; }
+function caeOn431(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return false; const F=H.f, i7=CH403.findIndex(c=>c.id==='c7'); if(i7<0||H.c<=i7||F.csx==null) return false; if(F.fin==='B'&&F.cae15&&F.cf_dia) return false; return caeAge407(hour())==='m'&&Math.hypot(p.x-F.csx,p.y-F.csy)<=2.5; }
+(function(){ try{
+  const n0=near405; near405=function(p){ const r=n0.apply(this,arguments); if(r) return r; try{ if(caeOn431(p)) return {k:'cae431',t:'Dar bom dia ao menino Caetano'}; }catch(e){} return null; };
+  const ac0=act405; act405=function(k,a){ if(k==='cae431'){ const p=me(); if(p) toast('Caetano: “'+caeLine431(S.hs403.f,p)+'”'); return; } return ac0.apply(this,arguments); };
+  setInterval(()=>{ try{ if(role==='guest'||!S||!S.hs403) return; const F=S.hs403.f; if(F.bqby!=null&&F.bqsn===undefined){ const e=entOf(F.bqby); F.bqsn=e&&e.sn||''; F.bqfem=e&&e.fem?1:0; F.bqnm=e?String(e.name).slice(0,24):''; } }catch(e){} },2000);
+  try{ VER214='431'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u431={caeLine431,caeOn431};
+}catch(e){ try{ console.warn('Parte 431',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
