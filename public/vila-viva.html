@@ -19649,6 +19649,72 @@ function html447(){ const V=clean447(S&&S.voc447); let h='<div class="sec">Voca�
   window.__vila.u447={VOC447,day447,roll447,pick447,share447,clean447,close447,bonus447,html447};
 }catch(e){ try{ console.warn('Parte 447',e); }catch(_){} } })();
 
+// ===== Parte 448: plano da vila — quem administra marca áreas para casas, oficinas e campo, a vila constrói cada coisa na área certa, e dá para mudar um prédio de lugar =====
+// Antes a vila sorteava o lugar de cada obra em volta do centro, e prédio pronto não saía mais do lugar. Marcar área e mudar prédio: quem hospeda, o prefeito ou um gestor (cargo da Parte 89).
+const P448=1;
+var ZN448={r:7,max:9,cost:.25,near:6,cats:{casas:{n:'Casas',c:'#d67848'},oficinas:{n:'Oficinas',c:'#e8c458'},campo:{n:'Campo',c:'#6aa84a'}}};
+const CAMPO448=new Set(['fazenda','galinheiro','apiario','chiqueiro','celeiro','moinho','horta']);
+const OFIC448=new Set(['serraria','ferraria','olaria','curtume','padaria','alfaiataria','mercado','pedreira','herbario','canteiro','salao','cozinha','cabana','cais','acampamento','posto_min','posto_exp','deposito']);
+// pura: que área combina com o tipo de obra
+const cat448=t=>t==='casa'?'casas':CAMPO448.has(t)?'campo':OFIC448.has(t)?'oficinas':null;
+const zones448=()=>Array.isArray(S&&S.zn448)?S.zn448:[];
+// pura: pontos de um lugar pelo plano (dentro da área certa ganha, dentro da área de outra coisa perde)
+function zscore448(Z,cx,cy,t){ if(!Z.length) return 0; const c=cat448(t); let inMine=false, inOther=null, mineExists=false;
+  for(const z of Z){ const d=Math.hypot(cx-z.x,cy-z.y); if(z.k===c) mineExists=true; if(d<=ZN448.r+.5){ if(z.k===c) inMine=true; else inOther=z.k; } }
+  if(c){ if(inMine) return 8; if(inOther) return -6; return mineExists?-2:0; } return inOther==='campo'?-4:0; }
+function clean448(a){ if(!Array.isArray(a)) return []; return a.slice(0,ZN448.max).filter(z=>z&&ZN448.cats[z.k]&&inb(z.x|0,z.y|0)).map(z=>({x:z.x|0,y:z.y|0,k:z.k})); }
+const canPlan448=p=>!!p&&(role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id);
+function redrawZ448(z){ try{ redrawArea(z.x-ZN448.r-1,z.y-ZN448.r-1,z.x+ZN448.r+1,z.y+ZN448.r+1); }catch(e){} }
+function addZone448(k,x,y,who){ if(!ZN448.cats[k]||!inb(x,y)) return false; const Z=clean448(S.zn448); const near=Z.findIndex(z=>Math.hypot(z.x-x,z.y-y)<4); if(near>=0){ redrawZ448(Z[near]); Z.splice(near,1); } if(Z.length>=ZN448.max) return false;
+  const z={x,y,k}; Z.push(z); S.zn448=Z; redrawZ448(z); addLog(`${who||'Alguém'} marcou uma área de ${ZN448.cats[k].n.toLowerCase()} no plano da vila.`); return true; }
+function delZone448(i){ const Z=clean448(S.zn448); if(!Z[i]) return false; const z=Z.splice(i,1)[0]; S.zn448=Z; redrawZ448(z); return true; }
+// custo de mudar um prédio: 1/4 do material da obra, pago pelo armazém
+function mvCost448(t){ const c=BD[t]&&BD[t].cost||{}, o={}; for(const k in c) o[k]=Math.max(1,Math.ceil(c[k]*ZN448.cost)); return o; }
+const movable448=b=>!!b&&b.done&&!b.st&&!b.upg&&b.fire==null&&!b.own&&!['fogueira','horta','poste'].includes(b.type)&&!!BD[b.type];
+function move448(b,px,py,who){ if(!movable448(b)) return 'Esse prédio não pode mudar agora.'; if(S.inside&&S.inside.id===b.id) return 'Saia do prédio antes de mudar.';
+  const cost=mvCost448(b.type); if(!has(S.stock,cost)) return 'Falta material no armazém para a mudança.';
+  const old=[]; for(let yy=0;yy<b.h;yy++)for(let xx=0;xx<b.w;xx++){ const i=idx(b.x+xx,b.y+yy); if(S.bmap[i]===b.id){ old.push([i,S.obj[i]]); S.obj[i]=O.NONE; S.bmap[i]=0; } }
+  const C=[]; for(let dy=-ZN448.near;dy<=ZN448.near;dy++)for(let dx=-ZN448.near;dx<=ZN448.near;dx++){ const x=px+dx, y=py+dy; if(px>=x&&px<x+b.w&&py>=y&&py<y+b.h) continue; C.push([Math.hypot(dx+b.w/2-.5,dy+b.h/2-.5),x,y]); }
+  C.sort((a,b2)=>a[0]-b2[0]); const sp=C.find(([,x,y])=>!(x===b.x&&y===b.y)&&fits(x,y,b.w,b.h,true));
+  if(!sp){ old.forEach(([i,o])=>{ S.obj[i]=o; S.bmap[i]=b.id; }); return 'Não há lugar livre perto de você para esse prédio.'; }
+  pay(S.stock,cost); const ox=b.x, oy=b.y; b.x=sp[1]; b.y=sp[2]; try{ clear282(b.x,b.y,b.w,b.h); }catch(e){}
+  for(let yy=0;yy<b.h;yy++)for(let xx=0;xx<b.w;xx++){ const i=idx(b.x+xx,b.y+yy); S.obj[i]=O.BLD; S.bmap[i]=b.id; }
+  try{ redrawArea(ox-1,oy-3,ox+b.w,oy+b.h); redrawArea(b.x-1,b.y-3,b.x+b.w,b.y+b.h); }catch(e){} try{ HC282.t=-9; }catch(e){} try{ link443(b); }catch(e){}
+  addLog(`${who||'A vila'} mudou ${BD[b.type].n.toLowerCase()} de lugar.`); return true; }
+function where448(x,y){ const dx=x-S.center.x, dy=y-S.center.y, d=Math.round(Math.hypot(dx,dy)); return d<3?'no centro da vila':`${dirName(dx,dy)} do centro, a ${d} casas`; }
+function zdraw448(x,y){ for(const z of zones448()){ const col=ZN448.cats[z.k].c, X=x*T, Y=y*T;
+    if(z.x===x&&z.y===y){ R(gctx,X+7,Y+2,1,12,'#5a3a1e'); R(gctx,X+8,Y+2,6,4,col); R(gctx,X+8,Y+5,5,1,'rgba(0,0,0,.25)'); }
+    else if((Math.abs(z.x-x)===ZN448.r&&z.y===y)||(Math.abs(z.y-y)===ZN448.r&&z.x===x)){ R(gctx,X+7,Y+6,2,8,'#6a4424'); R(gctx,X+7,Y+5,2,2,col); } } }
+function html448(p){ const Z=clean448(S.zn448), can=canPlan448(p); let h='<div class="sec">Plano da vila</div><p class="hint">Áreas com raio de 7 casas: a vila tenta construir cada coisa na área certa e deixa o campo livre para fazendas e criações.</p>';
+  if(can){ if(S.inside) h+='<p class="hint">Saia do prédio e abra Vila › Governo no lugar onde quer a área.</p>'; else h+=`<div class="row"><div class="grow"><b>Marcar área onde você está</b><small>Uma área perto de outra troca de lugar. Até ${ZN448.max}.</small></div></div><div class="row">`+Object.keys(ZN448.cats).map(k=>`<button class="small-btn" data-b="z448:${k}">${ZN448.cats[k].n} aqui</button>`).join(' ')+'</div>'; }
+  else h+='<p class="hint">Quem hospeda, o prefeito ou um gestor marca as áreas.</p>';
+  h+=Z.length?Z.map((z,i)=>`<div class="row" style="border-left:3px solid ${ZN448.cats[z.k].c}"><div class="grow"><b>${ZN448.cats[z.k].n}</b><small>${where448(z.x,z.y)}</small></div>${can?`<button class="small-btn ghost" data-b="z448d:${i}">Tirar</button>`:''}</div>`).join(''):'<p class="hint">Nenhuma área marcada: a vila constrói em volta do centro, como antes.</p>';
+  if(can&&!S.inside){ const L=blds().filter(movable448).sort((a,b)=>BD[a.type].n.localeCompare(BD[b.type].n)); if(L.length){ h+=`<div class="sec">Mudar prédio de lugar</div><p class="hint">Fique onde quer o prédio. Ele vai para o lugar livre mais perto de você. Custa 1/4 do material da obra, pago pelo armazém; nível e móveis vão junto.</p><div class="row"><div class="grow"><select id="mv448sel" style="width:100%">${L.map(b=>`<option value="${b.id}">${esc(BD[b.type].n)} · ${where448(b.x,b.y)}</option>`).join('')}</select></div><button class="small-btn" data-b="mv448">Mudar para cá</button></div>`; } }
+  return h; }
+(function(){ try{
+  SPOT443.push((x,y,w,h,t)=>zscore448(zones448(),x+w/2-.5,y+h/2-.5,t));
+  WIDE443.push(t=>{ const c=cat448(t); return !!c&&zones448().some(z=>z.k===c); });
+  const d0=drawGround; drawGround=function(x,y){ const r=d0.apply(this,arguments); try{ if(zones448().length) zdraw448(x,y); }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html448(p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':');
+    if(s[0]==='z448'||s[0]==='z448d'||s[0]==='mv448'){ if(!canPlan448(p)){ toast('Só quem hospeda, o prefeito ou um gestor mexe no plano.'); return; }
+      let mv=0; if(s[0]==='mv448'){ const el=$('mv448sel'); mv=el?+el.value:0; if(!mv) return; }
+      if(role==='guest'){ reqQ.push(s[0]==='z448'?['z448',s[1]]:s[0]==='z448d'?['z448d',s[1]|0]:['mv448',mv]); toast('Pedido enviado para quem hospeda a vila.'); return; }
+      if(s[0]==='z448'){ if(!addZone448(s[1],p.x,p.y,p.name)) toast('Já tem áreas demais: tire uma antes.'); else toast(`Área de ${ZN448.cats[s[1]].n.toLowerCase()} marcada.`); return; }
+      if(s[0]==='z448d'){ delZone448(s[1]|0); return; }
+      const r=move448(S.blds[mv],p.x,p.y,p.name); toast(r===true?'Prédio mudou de lugar.':r); return; }
+    return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&(o[0]==='z448'||o[0]==='z448d'||o[0]==='mv448')){ const e=entOf(gid); if(!e||!opRate89(gid)||!(permOf89(gid)>=2||S.mayor===e.id)) return;
+      if(o[0]==='z448') addZone448(String(o[1]),e.x|0,e.y|0,e.name); else if(o[0]==='z448d') delZone448(o[1]|0); else move448(S.blds[o[1]|0],e.x|0,e.y|0,e.name); return; } return r0.apply(this,arguments); };
+  const ab=applyBld; applyBld=function(raw,keep){ try{ const cur=raw&&S.blds[raw.id]; if(cur&&((raw.x|0)!==cur.x||(raw.y|0)!==cur.y)){ for(let yy=0;yy<cur.h;yy++)for(let xx=0;xx<cur.w;xx++){ const i=idx(cur.x+xx,cur.y+yy); if(S.bmap[i]===cur.id) S.bmap[i]=0; } try{ redrawArea(cur.x-1,cur.y-3,cur.x+cur.w,cur.y+cur.h); }catch(e){} } }catch(e){} return ab.apply(this,arguments); };
+  let zj=''; setInterval(()=>{ try{ if(role!=='guest'||!S) return; const j=JSON.stringify(S.zn448||[]); if(j!==zj){ const was=zj?JSON.parse(zj):[]; zj=j; [...was,...zones448()].forEach(redrawZ448); } }catch(e){} },1500);
+  try{ if(!META.includes('zn448')) META.push('zn448'); }catch(e){}
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const Z=clean448(S.zn448); if(Z.length) d.zn448=Z; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.zn448=clean448(d&&d.zn448); } }catch(e){} return ok; };
+  try{ VER214='448'; }catch(e){}
+  window.__vila.u448={ZN448,cat448,zscore448,clean448,addZone448,delZone448,mvCost448,movable448,move448,html448};
+}catch(e){ try{ console.warn('Parte 448',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
