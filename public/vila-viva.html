@@ -20968,6 +20968,31 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u477={K477,HP477,TR477,isD477,dps477,judge477,spot477,manage477,panel477,kill477};
 }catch(e){ console.warn('Parte 477',e) } })();
 
+// ===== Parte 478: fraquezas à vista — o nome do alvo no botão de ação mostra a arma que funciona ("Lutar: Golem · use martelo", ou "martelo ✓" quando você já está com ela); o número de dano fica dourado quando acerta a fraqueza e cinza quando o bicho resiste =====
+// Vale no mundo e nas cavernas. O primeiro golpe na fraqueza de cada bicho avisa "fraqueza!".
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const BEST478=[['impacto','martelo'],['perfura','lança'],['corte','espada']];
+  // pura: qual tipo de dano é a fraqueza do bicho (ou nada)
+  function weakType478(kind){ for(const [t] of BEST478) if(U.weak458(kind,t)>1) return t; return null; }
+  function weakName478(kind){ const t=weakType478(kind); const r=BEST478.find(x=>x[0]===t); return r?r[1]:null; }
+  // pura: multiplicador da arma de agora contra o bicho
+  function mulNow478(kind,cat){ const C=cat&&U.CAT458[cat]; return U.weak458(kind,C?C.tipo:'impacto'); }
+  // pura: o pedaço que vai no nome do alvo
+  function tag478(kind,cat){ const w=weakName478(kind); if(!w) return ''; const m=mulNow478(kind,cat); if(m>1){ const C=cat&&U.CAT458[cat]; return ` · ${C?C.n.toLowerCase():w} ✓`; } return ` · use ${w}`; }
+  function kindOf478(a){ return a&&(a.kind||''); }
+  const ta0=targetAt; targetAt=function(x,y){ const t=ta0.apply(this,arguments); try{ if(t&&t.kind==='hunt'&&/^Lutar: /.test(t.label||'')){ const a=animalGrid.get(idx(x,y)); const p=me(); if(a&&!a.dummy477){ const s=tag478(kindOf478(a),U.wcat458(p)); if(s) t.label+=s; } } }catch(e){} return t; };
+  const dt0=dgTarget; dgTarget=function(p){ const t=dt0.apply(this,arguments); try{ if(t&&t.k==='mon'&&t.m&&typeof t.label==='string'&&!t.w478){ const s=tag478(kindOf478(t.m),U.wcat458(p)); if(s){ t.label+=s; t.w478=1; } } }catch(e){} return t; };
+  // antes do golpe: guarda se é fraqueza ou resistência
+  U.PRE458.push(c=>{ if(!c.a) return; const C=c.cat&&U.CAT458[c.cat]; c.w478=U.weak458(kindOf478(c.a),C?C.tipo:'impacto'); });
+  // número de dano dourado (fraqueza) ou cinza (resiste)
+  const ft0=floatText; floatText=function(t,x,y,o){ try{ const c=U.CTX; if(c&&c.w478&&c.w478!==1&&/^(Crítico! )?-\d/.test(String(t))) o=Object.assign({},o||{},{col:c.w478>1?'255,196,40':'165,165,170'}); }catch(e){} return ft0.call(this,t,x,y,o); };
+  U.POST458.push(c=>{ if(c.sec||!(c.w478>1)||!c.a||c.a.wk478) return; c.a.wk478=1; try{ ft0('fraqueza!',c.a.x,c.a.y-1.15,{col:'255,196,40',sm:1}); }catch(e){} });
+  try{ const h0=help177; help177=function(){ const s=h0.apply(this,arguments); return typeof s==='string'?s.replace('<br>Na forja dá para','<br>O botão de ação mostra a fraqueza do alvo ("use martelo"). Dano <b style="color:#ffc428">dourado</b> é fraqueza; cinza é bicho que resiste à sua arma.<br>Na forja dá para'):s; }; }catch(e){}
+  VER214='478';
+  window.__vila.u478={weakType478,weakName478,mulNow478,tag478};
+}catch(e){ console.warn('Parte 478',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
