@@ -19372,6 +19372,56 @@ function sinkGuest441(){ if(role!=='guest'||!S||!S.hs403) return 0; const L=S.hs
   window.__vila.u441={cleanList441,pdSpawn441,sinkList441,sinkGuest441,clean:o=>hsClean403(o),setRole:r=>{ role=r; }};
 }catch(e){ try{ console.warn('Parte 441',e); }catch(_){} } })();
 
+// ===== Parte 442: balanço da vila — no armazém, quanto entra e sai por dia de cada recurso, quantos dias o estoque dura e o que está travando as obras =====
+// Antes o armazém mostrava só a quantidade de cada recurso. Quem hospeda (ou joga sozinho) mede o estoque a cada 2 s; o fim de cada dia vira uma linha do histórico (até 3 dias), que vai para os convidados.
+const P442=1;
+var BAL442={prev:null,cur:{i:{},o:{}},d:0,s:null,keep:3,mx:8};
+// pura: soma a diferença entre duas fotos do estoque nas contas de entrada (i) e saída (o)
+function diff442(prev,now,acc){ for(const k in now){ const a=+prev[k]||0, b=+now[k]||0, d=b-a; if(!d||!isFinite(d)) continue; if(d>0) acc.i[k]=(acc.i[k]||0)+d; else acc.o[k]=(acc.o[k]||0)-d; } return acc; }
+// pura: média por dia de um recurso (ou de uma lista de recursos) num histórico [{i,o}]
+function avg442(h,ks){ ks=Array.isArray(ks)?ks:[ks]; if(!h||!h.length) return {i:0,o:0}; let i=0,o=0; h.forEach(r=>ks.forEach(k=>{ i+=(r.i&&+r.i[k])||0; o+=(r.o&&+r.o[k])||0; })); return {i:Math.round(i/h.length*10)/10,o:Math.round(o/h.length*10)/10}; }
+// pura: quantos dias o estoque dura com esse ritmo; null = não acaba (entra mais do que sai)
+function last442(have,i,o){ const net=(i||0)-(o||0); if(net>=-0.05) return null; return Math.max(0,Math.floor((have||0)/(-net))); }
+// pura: limpa o histórico que chega pela rede ou do save
+function clean442(h){ if(!Array.isArray(h)) return []; return h.slice(-BAL442.keep).map(r=>{ const q={i:{},o:{}}; ['i','o'].forEach(s=>{ const m=r&&r[s]; if(m&&typeof m==='object') Object.keys(m).slice(0,80).forEach(k=>{ const v=+m[k]; if(/^[a-z_0-9]{1,24}$/.test(k)&&isFinite(v)&&v>0) q[s][k]=Math.min(99999,Math.round(v*10)/10); }); }); return q; }); }
+const FOODK442=()=>{ try{ return FOOD.slice(); }catch(e){ return []; } };
+// anfitrião/solo: mede o estoque; quando o dia vira, fecha o dia anterior no histórico
+function tick442(){ if(!S||!S.stock||role==='guest') return; if(BAL442.s!==S){ BAL442.s=S; BAL442.prev=null; BAL442.cur={i:{},o:{}}; BAL442.d=S.day; }
+  if(BAL442.d!==S.day){ if(BAL442.d&&S.day>BAL442.d){ const h=Array.isArray(S.bal442)?S.bal442:[]; h.push(BAL442.cur); S.bal442=h.slice(-BAL442.keep); try{ day442(BAL442.cur); }catch(e){} } BAL442.cur={i:{},o:{}}; BAL442.d=S.day; }
+  const now=Object.assign({},S.stock); if(BAL442.prev) diff442(BAL442.prev,now,BAL442.cur); BAL442.prev=now; try{ after442(now); }catch(e){} }
+// ganchos para partes seguintes (vocação usa o dia fechado e o estoque medido)
+var day442=function(){}, after442=function(){};
+const hist442=()=>{ const h=clean442(S&&S.bal442); if(!h.length&&role!=='guest'&&BAL442.s===S&&Object.keys(BAL442.cur.i).length+Object.keys(BAL442.cur.o).length) return [BAL442.cur]; return h; };
+// linhas do balanço: comida junta e os recursos que mais se mexem
+function rows442(){ const h=hist442(), st=S.stock, out=[], F=FOODK442(); if(!h.length) return out;
+  const fa=avg442(h,F), fh=F.reduce((a,k)=>a+(st[k]||0),0); out.push({k:'comida',n:'Comida',have:fh,i:fa.i,o:fa.o,dur:last442(fh,fa.i,fa.o)});
+  const seen=new Set(F), cand=[];
+  h.forEach(r=>['i','o'].forEach(s=>Object.keys(r[s]).forEach(k=>{ if(!seen.has(k)&&(k in st)){ seen.add(k); cand.push(k); } })));
+  cand.map(k=>{ const a=avg442(h,k); return {k,n:(LABEL[k]||k),have:st[k]||0,i:a.i,o:a.o,dur:last442(st[k]||0,a.i,a.o)}; }).filter(r=>r.i+r.o>=0.5).sort((a,b)=>(a.dur==null?1e9:a.dur)-(b.dur==null?1e9:b.dur)||(b.i+b.o)-(a.i+a.o)).slice(0,BAL442.mx-1).forEach(r=>out.push(r));
+  return out; }
+// o que está travando: recurso que acaba logo, obra parada, próxima obra sem material
+function block442(rows){ const L=[];
+  rows.filter(r=>r.dur!=null&&r.dur<=3).forEach(r=>L.push(r.dur===0?`${r.n}: acabou ou acaba hoje.`:`${r.n}: acaba em ${r.dur} ${r.dur>1?'dias':'dia'} nesse ritmo.`));
+  try{ blds().filter(b=>STK282.has(b.id)&&!b.done).slice(0,2).forEach(b=>L.push(`Obra parada: ${BD[b.type].n.toLowerCase()}. Ninguém está conseguindo chegar ou trabalhar nela.`)); }catch(e){}
+  try{ const W=wants282(); for(const w of W.slice(0,4)){ const c=BD[w]&&BD[w].cost||{}, miss=Object.keys(c).filter(k=>(S.stock[k]||0)<c[k]); if(miss.length){ L.push(`Próxima obra da vila, ${BD[w].n.toLowerCase()}: faltam ${miss.map(k=>`${c[k]-(S.stock[k]||0)} ${String(LABEL[k]||k).toLowerCase()}`).join(', ')}.`); break; } } }catch(e){}
+  return L.slice(0,5); }
+function html442(){ const rows=rows442(); let h='<div class="sec">Balanço da vila</div>';
+  if(!rows.length) return h+'<p class="hint">O balanço aparece depois do primeiro dia inteiro: aqui vai mostrar quanto entra e sai de cada recurso por dia.</p>';
+  const n=hist442().length; h+=`<p class="hint">Média por dia ${n>1?`dos últimos ${n} dias`:'do último dia'}. Entra: o que moradores e jogadores trazem. Sai: comida, lenha, obras, oficinas e ferramentas gastas.</p>`;
+  rows.forEach(r=>{ const col=r.dur==null?'#9fd27f':r.dur<=3?'#f08a6a':'#e0c050', dur=r.dur==null?'sobra':`dura ${r.dur} ${r.dur===1?'dia':'dias'}`, w=r.dur==null?100:Math.max(4,Math.min(100,Math.round(r.dur/12*100)));
+    h+=`<div class="row"><div class="grow"><b>${esc(r.n)}</b> <span class="tag" style="color:${col}">${dur}</span><small>Tem ${Math.floor(r.have)} · entra ${r.i}/dia · sai ${r.o}/dia</small><div class="xpbar"><i style="width:${w}%;background:${col}"></i></div></div></div>`; });
+  const B=block442(rows); h+='<div class="sec">Travando agora</div>'+(B.length?B.map(t=>`<div class="row" style="border-left:3px solid #f08a6a"><div class="grow"><small>${esc(t)}</small></div></div>`).join(''):'<p class="hint">Nada travando agora.</p>');
+  return h; }
+(function(){ try{
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='armazem'&&!b.st&&lojaTabOf('armazem')!=='vender'&&lojaTabOf('armazem')!=='comprar') h+=html442(); }catch(e){} return h; };
+  setInterval(()=>{ try{ tick442(); }catch(e){} },2000);
+  try{ if(!META.includes('bal442')) META.push('bal442'); }catch(e){}
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.bal442&&S.bal442.length) d.bal442=clean442(S.bal442); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.bal442=clean442(d&&d.bal442); } }catch(e){} return ok; };
+  try{ VER214='442'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u442={BAL442,diff442,avg442,last442,clean442,tick442,rows442,block442,html442};
+}catch(e){ try{ console.warn('Parte 442',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
