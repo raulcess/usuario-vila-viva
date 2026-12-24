@@ -19087,7 +19087,6 @@ function bless423(p,k){ const b=gdB170(); if(!b||finOf423()!=='C'||!GBL170[k]||k
 var SOP423=-1;
 function sopro423(){ if(role==='guest'||finOf423()!=='C') return; const d=S.day|0; if(SOP423===d) return; if(SOP423<0){ SOP423=d; return; } SOP423=d; let n=0; for(let i=0;i<S.obj.length;i++) if(S.obj[i]===O.STUMP&&Math.random()<.34){ S.amt[i]=(S.amt[i]|0)+1; n++; } return n; }
 (function(){ try{
-  const i0=isles176; isles176=function(){ const L=i0.apply(this,arguments); try{ if(finOf423()==='B'&&!L.some(I=>I.id===LUM423.id)) L.push(LUM423); }catch(e){} return L; };
   const g0=islGen176; islGen176=function(I,vis){ const F=g0.apply(this,arguments); try{ if(I&&I.lum){ F.mon=[]; let n=0; for(const [dx,dy] of [[3,-3],[-3,-3],[4,-6],[-4,-6],[0,-8]]){ const i=(F.sy+dy)*F.w+F.sx+dx; if(F.t[i]&&!F.obj.has(i)){ F.obj.set(i,{k:'chest'}); n++; } } } }catch(e){} return F; };
   const s0=gdSpirit170; gdSpirit170=function(){ if(finOf423()==='C') return; return s0.apply(this,arguments); };
   const h0=gdHTML170; gdHTML170=function(b,p){ const h=h0.apply(this,arguments); try{ if(finOf423()==='C') return memHTML423(b,p,h); }catch(e){} return h; };
@@ -19150,6 +19149,30 @@ function mulaNight426(){ const H=S.hs403; if(!H||H.off) return false; const C=CH
   try{ VER214='426'; VERD214='24/12/2026'; }catch(e){}
   window.__vila.u426={fullIn426,mulaNight426,omen:()=>omenStart83(),wolves:r=>spawnWolves(r)};
 }catch(e){ try{ console.warn('Parte 426',e); }catch(_){} } })();
+
+// ===== Parte 427: as viagens da história pelo mar — a Ilha que Some aparece na carta náutica nas noites em que o farol velho e o Farol Apagado brilham juntos (e fica nela depois que alguém pisa lá), Lumiar entra na carta depois do final B, os três barcos-acampamento dos Filhos da Maré do conto “Pão na Maré” ficam nas três ilhas mais perto do arquipélago, e Tainá vai como passageira no barco de quem a leva ao farol da ilhota =====
+const P427=1;
+var SEL427=null;
+// pura: quais ilhas da história aparecem na carta agora
+function extra427(){ const F=S.hs403&&S.hs403.f, L=[]; if(!F) return L; try{ if(F.som||(both416()&&night405())) L.push(SOM416); }catch(e){} try{ if(F.fin==='B') L.push(LUM423); }catch(e){} return L; }
+function pos427(I){ return [200+Math.cos(I.a)*I.d*55,160+Math.sin(I.a)*I.d*48]; }
+function boatIsl427(){ return isles176().filter(I=>I.d===1).slice(0,3).map(I=>I.id); }
+(function(){ try{
+  // a carta náutica com as ilhas da história
+  const c0=chart176; chart176=function(){ const r=c0.apply(this,arguments); try{ const o=document.getElementById('arq176'); const X=extra427(); if(!o||!X.length) return r; const svg=o.querySelector('svg'); if(svg){ let g=''; X.forEach(I=>{ const [x,y]=pos427(I); g+=`<g class="is${SEL427===I.id?' sel':''}" data-x427="${I.id}" tabindex="0" role="button" aria-label="${esc(I.n)}"><circle class="ring" cx="${x}" cy="${y}" r="14" fill="${I.som?'#c8d8f0':'#e8dcb0'}" stroke="${I.som?'#5a7ab8':'#2a7a8a'}" stroke-width="2" stroke-dasharray="${I.som?'3 2':''}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14">${I.som?'🌫️':'🏛️'}</text><text x="${x}" y="${y+27}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a2a3a">${esc(I.n)}</text></g>`; }); svg.insertAdjacentHTML('beforeend',g); }
+    const I=X.find(x=>x.id===SEL427); if(I){ const pn=o.querySelector('.pn'); if(pn) pn.innerHTML=`<b>${esc(I.n)} ${I.som?'🌫️':'🏛️'}</b><small>${I.som?'Só aparece de noite, quando os dois faróis brilham juntos. Depois que alguém pisa lá, fica na carta.':'A cidade de baixo voltou à luz. Ruínas, baús antigos e o Farol de Lumiar.'}</small><p>${I.som?'O cais dos Filhos da Maré, a parede de nomes e a Concha-Trompa.':'Os Filhos da Maré moram lá agora.'}</p><button data-x427go="${I.id}">⛵ Navegar até lá</button>`; }
+    o.addEventListener('click',ev=>{ const g=ev.target.closest('[data-x427]'); if(g){ ev.stopPropagation(); SEL427=+g.dataset.x427; SEL176=null; chart176(); return; } const b=ev.target.closest('[data-x427go]'); if(b){ ev.stopPropagation(); const I2=extra427().find(x=>x.id===+b.dataset.x427go), p=me(); if(I2&&p){ o.remove(); SEL427=null; voyage176(p,I2); } return; } const g2=ev.target.closest('[data-isl]'); if(g2) SEL427=null; },true); }catch(e){} return r; };
+  // os barcos do Pão na Maré nas ilhas
+  const g0=islGen176; islGen176=function(I,vis){ const F=g0.apply(this,arguments); try{ const H=S.hs403; if(H&&!I.som&&!I.lum&&ctOn418('pao')){ const j=boatIsl427().indexOf(I.id); if(j>=0&&!H.f['pbd'+j]){ for(const [dx,dy] of [[-3,-2],[3,-2],[-2,-4],[2,-4],[0,-3]]){ const i=(F.sy+dy)*F.w+F.sx+dx; if(F.t[i]&&!F.obj.has(i)){ F.obj.set(i,{k:'posto',pb427:j}); break; } } } } }catch(e){} return F; };
+  const t0=dgTarget; dgTarget=function(p){ const D=DG; if(D&&D.isl&&ctOn418('pao')){ for(const [x,y] of [[D.px+D.face[0],D.py+D.face[1]],...DIRS.map(([a,b])=>[D.px+a,D.py+b])]){ if(x<0||y<0||x>=D.w||y>=D.h) continue; const o=D.obj.get(y*D.w+x); if(o&&o.pb427!=null) return {k:'pb427',o,x,y,label:'Levar comida ao barco dos Filhos (arma guardada)'}; } } return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&D.isl){ const t=dgTarget(p); if(t&&t.k==='pb427'){ const F=S.hs403.f, before=F['pbd'+t.o.pb427]; act405('pb'+t.o.pb427); if(role==='guest'||F['pbd'+t.o.pb427]!==before) D.obj.delete(t.y*D.w+t.x); return; } } return a0.apply(this,arguments); };
+  // os barcos do continente somem: o acampamento é nas ilhas
+  setInterval(()=>{ try{ if(role==='guest'||!S||!S.hs403) return; const F=S.hs403.f; if(ctOn418('pao')) for(let i=0;i<3;i++){ F['pc'+i+'x']=-99; F['pc'+i+'y']=-99; }
+    // Tainá passageira
+    const H=S.hs403, C=CH403[H.c]; if(C&&C.id==='c13'&&F.tesc&&!F.tfa){ const t=tai405(), e=S.ents.find(o=>o.id===F.tesc); if(t&&e&&isWater(e.x,e.y)){ t.x=t.fx=e.x; t.y=t.fy=e.y; t.path=[]; t.state='idle'; t.timer=2; if(!F.tpas){ F.tpas=1; addLog(`Tainá subiu no barco de ${e.name} como passageira, segurando a borda com as duas mãos.`); } } } }catch(e){} },500);
+  try{ VER214='427'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u427={extra427,boatIsl427,chart:()=>chart176(),gen:(I,v)=>islGen176(I,v),setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),isles:()=>isles176()};
+}catch(e){ try{ console.warn('Parte 427',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

@@ -2,8 +2,7 @@
 const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=await H.load(process.argv[2]); const V=w.__vila; V.born({name:'Ana',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador',sn:'Lima'}); await H.sleep(3000);
  const U=V.u423, U3=V.u403, S=V.S, p=S.ents.find(e=>e.id===S.ctrl);
  S.hs403=null; U3.hsTick403(); const Hs=U3.hs403();
- T(!U.isles().some(I=>I.lum),'antes do final, Lumiar não está na carta');
- Hs.f.fin='B'; T(U.isles().some(I=>I.lum&&I.n==='Lumiar'),'no final B, Lumiar entra na carta náutica');
+ Hs.f.fin='B'; T(!U.isles().some(I=>I.lum),'Lumiar não mexe na lista das ilhas sorteadas (entra na carta pela Parte 427)');
  const Fm=U.gen(U.LUM423,0); T([...Fm.obj.values()].filter(o=>o.k==='chest').length>=3&&!Fm.mon.length,'Lumiar tem baús antigos e nenhum monstro');
  U.town423(); const t=U.towns().find(t=>t.id==='lumiar'); T(!!t&&U.towns().length===7,'Lumiar vira a sétima cidade das caravanas'); T(t&&t.spec.length>0&&t.want.length>0,'com o que vende e o que quer'); U.town423(); T(U.towns().filter(t=>t.id==='lumiar').length===1,'não duplica');
  // final C
