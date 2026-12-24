@@ -3190,7 +3190,7 @@ function contaHTML200(p){ let h='';
   h+=`<div class="sec">Seu personagem</div><div class="row"><div class="grow"><b>Sair de ${esc(p.name)}</b><small>Volta para a tela de entrada. ${esc(p.name)} continua vivendo como morador.</small></div><button class="small-btn ghost" data-act="leave">Sair</button></div>`;
   h+=`<div class="row"><div class="grow"><b>Dicas de chegada</b><small>Um vizinho explica o básico de novo.</small></div><button class="small-btn ghost" data-act="tut">Ver dicas</button></div>`;
   h+=`<div class="sec">Foto</div><div class="row"><div class="grow"><b>Tirar foto da vila</b><small>Salva uma imagem do que está na tela, com o nome da vila e o dia.${fine()?' Atalho: <kbd>P</kbd>.':''}</small></div><button class="small-btn ghost" data-act="photo">Foto</button></div>`;
-  if(fine()) h+=`<div class="sec">Teclado (PC)</div><div class="keys"><span><kbd>WASD</kbd> <kbd>setas</kbd></span><span>Andar</span><span><kbd>Espaço</kbd></span><span>Ação</span><span><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd></span><span>Skills da família</span><span><kbd>F</kbd></span><span>Esquivar</span><span><kbd>Tab</kbd></span><span>Defender (segurar)</span><span><kbd>O</kbd></span><span>Comer ou beber</span><span><kbd>U</kbd></span><span>Montar</span><span><kbd>Enter</kbd></span><span>Chat</span><span><kbd>1</kbd>–<kbd>6</kbd></span><span>Reações</span><span><kbd>P</kbd></span><span>Foto</span><span><kbd>C</kbd></span><span>Caderno</span><span><kbd>B</kbd></span><span>Construir</span><span><kbd>G</kbd></span><span>Doar</span><span><kbd>V</kbd></span><span>Vila</span><span><kbd>I</kbd></span><span>Mochila</span><span><kbd>M</kbd></span><span>Mapa</span><span><kbd>Z</kbd> <kbd>+</kbd> <kbd>−</kbd> roda</span><span>Zoom</span><span><kbd>H</kbd> <kbd>?</kbd></span><span>Guia</span><span><kbd>1</kbd>–<kbd>9</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span>Trocar de aba</span><span><kbd>Esc</kbd></span><span>Fechar</span></div>`;
+  if(fine()) h+=`<div class="sec">Teclado (PC)</div><div class="keys"><span><kbd>WASD</kbd> <kbd>setas</kbd></span><span>Andar</span><span><kbd>Espaço</kbd></span><span>Ação</span><span><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd></span><span>Skills da família</span><span><kbd>F</kbd></span><span>Esquivar</span><span><kbd>Tab</kbd></span><span>Defender (segurar)</span><span><kbd>Y</kbd></span><span>Trocar de arma</span><span><kbd>O</kbd></span><span>Comer ou beber</span><span><kbd>U</kbd></span><span>Montar</span><span><kbd>Enter</kbd></span><span>Chat</span><span><kbd>1</kbd>–<kbd>6</kbd></span><span>Reações</span><span><kbd>P</kbd></span><span>Foto</span><span><kbd>C</kbd></span><span>Caderno</span><span><kbd>B</kbd></span><span>Construir</span><span><kbd>G</kbd></span><span>Doar</span><span><kbd>V</kbd></span><span>Vila</span><span><kbd>I</kbd></span><span>Mochila</span><span><kbd>M</kbd></span><span>Mapa</span><span><kbd>Z</kbd> <kbd>+</kbd> <kbd>−</kbd> roda</span><span>Zoom</span><span><kbd>H</kbd> <kbd>?</kbd></span><span>Guia</span><span><kbd>1</kbd>–<kbd>9</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span>Trocar de aba</span><span><kbd>Esc</kbd></span><span>Fechar</span></div>`;
   h+=`<div class="sec">Save</div><p class="hint">O jogo salva sozinho a cada minuto, ao amanhecer e ao sair, neste navegador. Um backup do dia anterior fica guardado.</p>`;
   if(pendingImport) h+=`<div class="row"><div class="grow"><b>Carregar ${esc(pendingImport.name)} (dia ${pendingImport.day})?</b><small>Vem do ${esc(pendingImport.src)}. Isso substitui a vila atual.</small></div><button class="small-btn ghost" data-act="impNo">Cancelar</button><button class="small-btn warn" data-act="impYes">Carregar</button></div>`;
   h+=`<div class="row"><div class="grow"><b>Salvar agora</b></div><button class="small-btn ghost" data-act="save">Salvar</button></div>`;
@@ -20779,6 +20779,47 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   VER214='473';
   window.__vila.u473={BW473,SP473,tier473,mulOf473,rangeOf473,special473,canDraw473,tension473,start473,release473,fire473,cancel473};
 }catch(e){ console.warn('Parte 473',e) } })();
+
+// ===== Parte 474: duas armas e troca rápida — a arma que você usava antes vira a 2ª arma; Y (ou o botão ⇄) troca as duas na hora, sem abrir a Mochila; o primeiro golpe logo depois da troca bate 20% mais =====
+// Dá para escolher a 2ª arma na Mochila › Equipamento. Ex.: martelo para golem, lança para bichos que voam. A 2ª arma fica salva.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const SW474={until:0,last:0,id:null,w:null};
+  try{ if(!PFIELDS.includes('arma2474')) PFIELDS.push('arma2474'); if(!OWN.includes('arma2474')) OWN.push('arma2474'); if(typeof SAVE379!=='undefined'&&!SAVE379.includes('arma2474')) SAVE379.push('arma2474'); }catch(e){}
+  function isW474(k){ return !!(k&&ITEMS[k]&&ITEMS[k].slot==='arma'); }
+  // pura: a 2ª arma vale? (é arma e você tem)
+  function ok474(p,k){ return !!(p&&isW474(k)&&(p.items||[]).includes(k)); }
+  function second474(p){ const k=p&&p.arma2474; return ok474(p,k)&&k!==(p.equip&&p.equip.arma)?k:null; }
+  function swap474(){ const p=me(); if(!p||lobby||work||MG) return false; const b=second474(p);
+    if(!b){ toast('Sem 2ª arma ainda. Equipe outra arma (a de antes vira a 2ª) ou escolha na Mochila › Equipamento.'); return false; }
+    const now=performance.now(); if(now-SW474.last<300) return false; SW474.last=now;
+    const a=p.equip.arma||null; p.equip.arma=b; p.arma2474=a&&ok474(p,a)?a:null; SW474.id=p.id; SW474.w=b; SW474.until=now+1200;
+    try{ const D=DG; floatText('⇄ '+ITEMS[b].n,D?D.px:p.x,(D?D.py:p.y)-1,{col:'220,230,255',sm:1}); }catch(e){}
+    try{ sfx('pick',p.x,p.y); }catch(e){} try{ p.swing=Math.max(p.swing||0,.15); }catch(e){} try{ updateHUD(); }catch(e){} try{ hbRender160(); }catch(e){} return true; }
+  // a arma de antes vira a 2ª (Mochila, barra rápida, loja...)
+  setInterval(()=>{ try{ const p=!lobby&&S&&me(); if(!p) return; const cur=(p.equip&&p.equip.arma)||null;
+    if(SW474.id!==p.id){ SW474.id=p.id; SW474.w=cur; return; }
+    if(cur!==SW474.w){ if(SW474.w&&ok474(p,SW474.w)&&SW474.w!==cur) p.arma2474=SW474.w; SW474.w=cur; } }catch(e){} },250);
+  // golpe de troca: o primeiro golpe até 1,2 s depois da troca bate 20% mais
+  U.MUL458.push(c=>{ if(c.sec||!c.p||c.p.id!==S.ctrl) return 1; if(performance.now()<SW474.until){ c.sw474=1; return 1.2; } return 1; });
+  U.POST458.push(c=>{ if(c.sw474){ SW474.until=0; try{ floatText('golpe de troca!',c.a.x,c.a.y-1.2,{col:'200,220,255',sm:1}); }catch(e){} } });
+  addEventListener('keydown',ev=>{ try{ if(ev.code!=='KeyY'||ev.repeat) return; if(typeof typing==='function'&&typing(ev)) return; if(typeof chatOpen!=='undefined'&&chatOpen) return; if(sheetOpen||MG) return; ev.preventDefault(); swap474(); }catch(e){} });
+  // celular: botão ⇄
+  (function(){ try{ const b=document.createElement('button'); b.id='sw474'; b.type='button'; b.className='btn'; b.textContent='⇄'; b.setAttribute('aria-label','Trocar de arma'); b.title='Trocar de arma (Y)'; b.hidden=true; b.style.cssText='position:fixed;z-index:31;width:52px;min-width:0;padding:0;height:44px;border-radius:12px;font-size:20px;user-select:none;-webkit-user-select:none'; document.body.appendChild(b);
+    b.addEventListener('click',e=>{ e.preventDefault(); swap474(); });
+    setInterval(()=>{ try{ const r=document.getElementById('run160'), p=!lobby&&S&&me(); const show=!!(r&&!r.hidden&&r.getBoundingClientRect().width>0&&p&&second474(p)&&!S.inside); b.hidden=!show; if(!show) return; const q=r.getBoundingClientRect(); b.style.left=Math.round(q.left+q.width-52-116)+'px'; b.style.top=Math.round(q.top-50)+'px'; b.title='Trocar para '+ITEMS[second474(p)].n+' (Y)'; }catch(e){} },400); }catch(e){} })();
+  // Mochila › Equipamento: escolher a 2ª arma
+  function html474(p){ const ws=(p.items||[]).filter(k=>isW474(k)&&k!==(p.equip&&p.equip.arma)); if(!ws.length&&!p.arma2474) return '';
+    const cur=second474(p)||''; const o=['<option value="">(nenhuma)</option>'].concat(ws.map(k=>`<option value="${k}"${k===cur?' selected':''}>${esc(ITEMS[k].n)}</option>`)).join('');
+    return `<div class="sec">2ª arma</div><p class="hint">Aperte <b>Y</b>${typeof fine==='function'&&!fine()?' (ou o botão ⇄)':''} para trocar na hora. O primeiro golpe depois da troca bate 20% mais.</p><select data-sw474="1" style="width:100%;margin-bottom:8px">${o}</select>`; }
+  const rs0=renderSheet; renderSheet=function(){ const r=rs0.apply(this,arguments); try{ if(sheetOpen==='mochila'&&tab==='equip'){ const p=me(), el=$('sheetBody'); if(p&&el&&!el.querySelector('[data-sw474]')){ const h=html474(p); if(h){ const box=el.querySelector('[data-ms466]'); const div=document.createElement('div'); div.setAttribute('data-sw474w','1'); div.innerHTML=h; if(box&&box.nextSibling) el.insertBefore(div,box.nextSibling); else el.insertBefore(div,el.firstChild);
+        div.querySelector('select').addEventListener('change',ev=>{ const v=ev.target.value; p.arma2474=ok474(p,v)?v:null; toast(v?`2ª arma: ${ITEMS[v].n}. Aperte Y para trocar.`:'Sem 2ª arma.'); }); } } } }catch(e){} return r; };
+  // save: só arma que você tem
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S) S.ents.forEach(e=>{ if(e.arma2474!=null&&!ok474(e,e.arma2474)) e.arma2474=null; }); }catch(e){} return ok; };
+  try{ const h0=help177; help177=function(){ const s=h0.apply(this,arguments); return typeof s==='string'?s.replace('<br>Na forja dá para','<br>Aperte <b>Y</b> (ou ⇄) para trocar para a <b>2ª arma</b>: a que você usava antes. O primeiro golpe depois da troca bate 20% mais.<br>Na forja dá para'):s; }; }catch(e){}
+  VER214='474';
+  window.__vila.u474={SW474,isW474,ok474,second474,swap474,html474};
+}catch(e){ console.warn('Parte 474',e) } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
