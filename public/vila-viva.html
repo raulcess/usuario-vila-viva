@@ -18936,7 +18936,7 @@ function req420(){ const H=S.hs403, F=H.f, L=lit420();
   const sino7=F.e4==='devolver'?[(F.coro|0)>=need420(),`O Coro da Vila com ${need420()} vozes na vigília (agora ${F.coro|0})`]:[!!F.sse,'O Sino dos Sete Elos, fundido com o Martelo de Brás'];
   return {A:[[elos420()&&!F.sse,'Os sete elos guardados (sem fundir)'],[!!F.mart,'O Martelo de Brás'],[L[0],'O farol velho aceso'],[L[1],'O Farol Apagado aceso'],[L[2],'O Farol de Lumiar aceso']],
     B:[[F.e2==='mao','Os Filhos da Maré aliados'],[!!F.sino,'O Sino de Lumiar'],[!!F.cf_touro,'O conto “O Touro da Estrela” feito']],
-    C:[[hsMood403().st==='Calma','A Ilha Calma'],[gd420()>=5,'O Guardião Ancestral'],[!!F.ofo,'O Olho de Fogo'],[(F.cnt|0)>=3&&F.fr4!=null,'As quatro frases da Cantiga'],[F.e5!=='vender','Nenhum contrato de mineração valendo'],sino7]}; }
+    C:[[hsMood403().st==='Calma','A Ilha Calma'],[gd420()>=5,'O Guardião Ancestral'],[!!F.ofo,'O Olho de Fogo'],[(F.cnt|0)>=3&&F.fr4!=null,'As quatro frases da Cantiga'],[!(F.e5==='vender'&&!F.ctrx),'Nenhum contrato de mineração valendo'],sino7]}; }
 function okFin420(k){ const R=req420()[k]; return !!R&&R.every(x=>x[0]); }
 const FNM420={A:'Cantiga de Ninar',B:'A Troca',C:'O Despertar Manso',D:'O Guardião Canta Sozinho'};
 const FDS420={A:'Ela dorme por mais uma era. Os faróis ficam acesos e os Filhos ganham um cais na ilha.',B:'Lumiar volta à luz e os Filhos se mudam para lá. A água sobe na beira da ilha.',C:'Ela acorda mansa. O Guardião volta para ela e a lua deixa de ficar vermelha sozinha.'};
@@ -19042,6 +19042,20 @@ function drawHead420(c){ if(!S||!S.hs403||S.inside||DG||!headOn420()) return; co
   try{ VER214='420'; VERD214='24/12/2026'; }catch(e){}
   window.__vila.u420={V:()=>VOTE406,som:()=>[SOM416.n,both416()],hd:()=>HD404.c25,gd:()=>gdB170(),host420,req420,avail420,fin420,okFin420,vgTick420,vgOn420,voices420,need420,apply420,retry420,camHTML420,mel420,headOn420,head420,visits420,finLines420,lit420};
 }catch(e){ try{ console.warn('Parte 420',e); }catch(_){} } })();
+
+// ===== Parte 421: romper o contrato de mineração — quem vendeu o direito de mineração ao Marechal (escolha IV) pode romper o contrato pela Crônica: a vila devolve parte do carregamento, os mineiros do Norte vão embora, o ouro de todo dia acaba, a ilha deixa de perder 2 pontos de humor e o final C volta a ser possível; a Cidadela fica magoada =====
+const P421=1;
+Object.assign(PG403,{ctrx:'O contrato com a Cidadela foi rompido. Os mineiros do Norte desceram as serras de volta. O Marechal mandou uma carta seca: "Lamentamos a decisão."'});
+function ctrOn421(){ const F=S.hs403&&S.hs403.f; return !!(F&&F.e5==='vender'&&F.ctr&&!F.ctrx); }
+function ctrCost421(){ return {barra_ouro:Math.min(8,S.stock.barra_ouro|0),aco:Math.min(10,S.stock.aco|0)}; }
+function host421(p,k){ const H=hs403(), F=H.f; if(k!=='rx'||!ctrOn421()||p.id!==S.ctrl) return false; const c=ctrCost421(); S.stock.barra_ouro=(S.stock.barra_ouro|0)-c.barra_ouro; S.stock.aco=(S.stock.aco|0)-c.aco; F.ctrx=S.day|0; try{ const K=tk50('cidadela'); K.xp=Math.max(0,(K.xp|0)-10); }catch(e){} hsPage403(H,'ctrx'); addLog(`A vila rompeu o contrato de mineração e devolveu ${c.barra_ouro} barras de ouro e ${c.aco} de aço à Cidadela. Os mineiros foram embora, e a ilha respira melhor.`); return true; }
+function ctrHTML421(){ if(!ctrOn421()) return ''; const c=ctrCost421(), host=role!=='guest'; return `<div class="cap390 hs403"><small>Contrato de mineração</small><p>Os mineiros do Norte cavam as serras e a ilha perde 2 pontos de humor enquanto o contrato valer. Com ele, o final C não acontece.</p>${host?`<div class="row"><div class="grow"><small>Romper devolve ${c.barra_ouro} barras de ouro e ${c.aco} de aço do armazém, acaba com o ouro de todo dia e deixa a Cidadela magoada.</small></div><button class="small-btn ghost" data-rx421="1">Romper o contrato</button></div>`:'<p class="hint">Só o dono da sala pode romper o contrato.</p>'}</div>`; }
+(function(){ try{
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const x=ctrHTML421(); if(x) h=h.replace('<div class="hsrow403">',x+'<div class="hsrow403">'); }catch(e){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-rx421]'); if(!b) return; ev.stopPropagation(); const p=me(); if(!p) return; if(role!=='guest') host421(p,'rx'); try{ renderSheet(); }catch(e){} },true);
+  try{ VER214='421'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u421={host421,ctrOn421,ctrHTML421};
+}catch(e){ try{ console.warn('Parte 421',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
