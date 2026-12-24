@@ -17343,6 +17343,132 @@ function rdPut394(x0,y0,x1,y1){ x0=Math.max(0,x0-1); y0=Math.max(0,y0-1); x1=Mat
   window.__vila.u394={rdPut394,fila:()=>rdQ91.length,tick:n=>rdTick91(n),redraw:(...a)=>redrawArea(...a),novoDia:()=>newDay(),cx:(f)=>cx(f)(),drawAll:()=>drawAll(),
     camadas:()=>[gctx,octx].map(c=>c.getImageData(0,0,W*T,H*T).data),abertura:()=>nd394n};
 }catch(e){ try{ console.warn('Parte 394',e); }catch(_){} } })();
+// ===== Parte 403: modo história, o motor — a história da vila fica nos dados da vila (não no personagem nem no aparelho); cada capítulo tem metas que qualquer jogador ajuda a cumprir, guarda quem ajudou e paga cada um; aba Crônica da Ilha (Vila › Mundo e ajuda) com o capítulo, o anel da Cobra e o Humor da Ilha; o capítulo entra no cartão do alto, revezando com o que já estava; o anfitrião pode desligar =====
+// Roteiro "A Ilha que Dorme". Esta parte traz o prólogo; os capítulos seguintes chegam nas próximas partes e só se somam à lista CH403.
+const P403=1;
+// metas: k = nome, n = quantidade, t = texto, h = dica, ty = 's' (olha o estado da vila) ou 'c' (conta ações: c = contadores do Caderno que valem), f = valor atual (só 's'), sc = cresce com quem joga
+var CH403=[
+  {id:'pro',act:0,t:'A Primeira Fogueira',x:'Seis pioneiros acendem a primeira fogueira. Ninguém sabe ainda em cima do que está pisando.',m:15,pg:'pro',
+   g:[{k:'madeira',n:20,t:'Guarde {n} madeiras no armazém da vila',h:'Corte árvores e doe no armazém.',ty:'s',f:()=>(S.stock&&S.stock.madeira)||0},
+      {k:'pedra',n:20,t:'Guarde {n} pedras no armazém da vila',h:'Quebre pedras e doe no armazém.',ty:'s',f:()=>(S.stock&&S.stock.pedra)||0}]}
+];
+// páginas da Crônica (texto fixo, liberadas pela história)
+var PG403={pro:'Esta ilha dá e dá de novo. Alguém deveria anotar por quê.',anel:'Um desenho que estava riscado no chão, perto da fogueira, na primeira manhã: uma cobra enrolada, com a cauda longe da boca.'};
+var ATO403=['Prólogo','Ato I: A Ilha que Respira','Ato II: O Povo da Maré','Ato III: A Lua de Olhos Vermelhos','Ato IV: Fogo e Água','Ato V: O Despertar'];
+var RING403=['Bem aberto','4 palmos','3 palmos','2 palmos','1 palmo','Encostando'];
+// pura: limpa o que veio de save ou da rede
+function hsClean403(o){ const q={v:1,off:0,c:0,st:0,d:{},n:{},w:{},k:[],nm:[],pg:[],rw:[],f:{}}; if(!o||typeof o!=='object'||Array.isArray(o)) return q;
+  q.off=o.off?1:0; q.c=Math.max(0,Math.min(999,o.c|0)); q.st=Math.max(0,o.st|0);
+  const num=(src,max)=>{ const r={}; if(src&&typeof src==='object'&&!Array.isArray(src)) for(const k in src){ if(!/^[a-z0-9_]{1,24}$/.test(k)) continue; const v=+src[k]; if(v>0) r[k]=Math.min(max,Math.floor(v)); } return r; };
+  q.d=num(o.d,100000); q.n=num(o.n,100000);
+  if(o.w&&typeof o.w==='object'&&!Array.isArray(o.w)) for(const k in o.w){ if(!/^\d{1,3}$/.test(k)||!Array.isArray(o.w[k])) continue; q.w[k]=o.w[k].map(x=>x|0).filter(x=>x>0).slice(0,40); }
+  if(Array.isArray(o.k)) q.k=o.k.slice(0,999).map(x=>Math.max(0,x|0));
+  if(Array.isArray(o.nm)) q.nm=o.nm.slice(0,999).map(a=>Array.isArray(a)?a.slice(0,12).map(s=>String(s||'').replace(/[<>&"]/g,'').slice(0,30)):[]);
+  if(Array.isArray(o.pg)) q.pg=o.pg.filter(x=>Array.isArray(x)&&PG403[x[0]]).slice(0,200).map(x=>[String(x[0]),Math.max(0,x[1]|0)]);
+  if(Array.isArray(o.rw)) q.rw=o.rw.filter(r=>r&&typeof r==='object'&&typeof r.k==='string').slice(-80).map(r=>({k:r.k.slice(0,40),e:r.e|0,m:Math.max(0,Math.min(500,r.m|0)),f:Math.max(0,Math.min(20,r.f|0)),t:String(r.t||'').replace(/[<>&"]/g,'').slice(0,60)}));
+  if(o.f&&typeof o.f==='object'&&!Array.isArray(o.f)) for(const k in o.f){ if(!/^[a-z0-9_]{1,24}$/.test(k)) continue; const v=o.f[k]; if(typeof v==='number'||typeof v==='boolean') q.f[k]=v; else if(typeof v==='string') q.f[k]=v.replace(/[<>&"]/g,'').slice(0,60); }
+  return q; }
+function hs403(){ if(S.hs403&&typeof S.hs403==='object'&&S.hs403.v===1) return S.hs403; const q=hsClean403(S.hs403); if(role!=='guest') S.hs403=q; return q; }
+const hsTxt403=s=>String(s).replace(/\{vila\}/g,S.name||'a vila');
+// quantos jogadores estão na vila agora (o anfitrião e os convidados)
+function hsOn403(){ const L=[]; const p=S.ents.find(e=>e.id===S.ctrl); if(p&&!lobby) L.push(p); for(const id of remoteCtrl.keys()){ const e=S.ents.find(o=>o.id===id); if(e) L.push(e); } return L; }
+// pura: quantidade da meta com N jogadores (+50% por jogador a mais, só nas que crescem)
+const hsN403=(g,N)=>g.sc?Math.ceil(g.n*(1+.5*Math.max(0,(N|0)-1))):g.n;
+const hsNeed403=(H,g)=>H.n[g.k]||g.n;
+// pura: o capítulo i está aberto? (o capítulo pode pedir uma era ou um dia; devolve true ou o texto do que falta)
+function hsOpen403(C,H){ if(!C) return false; if(!C.open) return true; try{ return C.open(H); }catch(e){ return false; } }
+function hsCredit403(H,id){ if(!(id>0)) return; const L=H.w[H.c]||(H.w[H.c]=[]); if(!L.includes(id)&&L.length<40) L.push(id); }
+function hsAdd403(H,k,v,id){ const C=CH403[H.c]; if(!C||!H.st||H.off) return false; const g=C.g.find(x=>x.k===k&&x.ty==='c'); if(!g) return false; const N=hsNeed403(H,g), had=H.d[k]||0; if(had>=N) return false; H.d[k]=Math.min(N,had+Math.max(1,Math.min(9,v|0))); hsCredit403(H,id); return true; }
+function hsPage403(H,id){ if(!PG403[id]||H.pg.some(x=>x[0]===id)) return; H.pg.push([id,S.day|0]); }
+var HSEV403=[]; // outras partes escutam: fn(tipo,índice) com tipo 'open' ou 'close'
+function hsEv403(t,i){ HSEV403.forEach(f=>{ try{ f(t,i); }catch(e){} }); }
+// fecha o capítulo atual: grava o dia e quem ajudou, paga cada um, libera a página e passa para o próximo
+function hsClose403(H){ const i=H.c, C=CH403[i]; if(!C) return; const on=hsOn403(); on.forEach(e=>hsCredit403(H,e.id)); const ids=H.w[i]||[];
+  H.k[i]=S.day|0; H.nm[i]=ids.map(id=>{ const e=S.ents.find(o=>o.id===id); return e?String(e.name).slice(0,30):''; }).filter(Boolean).slice(0,12);
+  ids.forEach(id=>{ H.rw.push({k:`${C.id}:${id}`,e:id,m:C.m|0,f:2+(C.act|0),t:C.t}); }); while(H.rw.length>80) H.rw.shift();
+  if(C.pg) hsPage403(H,C.pg); if(i===0) hsPage403(H,'anel');
+  try{ if(C.end) C.end(H); }catch(e){}
+  addLog(`Crônica da Ilha: a vila fechou “${C.t}”${H.nm[i].length?`. Ajudaram: ${H.nm[i].join(', ')}`:''}.`);
+  H.c=i+1; H.st=0; H.d={}; H.n={}; hsEv403('close',i); }
+// o anfitrião roda a história; o convidado só manda o que fez
+function hsTick403(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const C=CH403[H.c]; if(!C) return;
+  if(!H.st){ if(hsOpen403(C,H)!==true) return; H.st=Math.max(1,S.day|0); const N=hsOn403().length||1; H.n={}; C.g.forEach(g=>{ const n=hsN403(g,N); if(n!==g.n) H.n[g.k]=n; }); addLog(`Crônica da Ilha: começa “${C.t}”.`); hsEv403('open',H.c); }
+  C.g.forEach(g=>{ if(g.ty!=='s') return; let v=0; try{ v=Math.floor(+g.f(H)||0); }catch(e){} const N=hsNeed403(H,g); v=Math.max(0,Math.min(N,v)); if(v) H.d[g.k]=v; else delete H.d[g.k]; });
+  if(C.g.every(g=>(H.d[g.k]||0)>=hsNeed403(H,g))) hsClose403(H); }
+// o que conta para a história quando o Caderno conta algo
+function hsCnt403(k,v){ if(!(v>0)||lobby||auto||!S) return; const H=S.hs403; if(!H||H.off||!H.st) return; const C=CH403[H.c]; if(!C) return;
+  C.g.forEach(g=>{ if(g.ty!=='c'||!g.c||!g.c.includes(k)) return; if(role==='guest') reqQ.push(['hs403',H.c,g.k,Math.min(9,Math.ceil(v))]); else hsAdd403(H,g.k,v,S.ctrl); }); }
+// cada jogador recebe o que a história deixou para ele, no próprio aparelho
+function hsClaim403(){ const p=me(); if(!p||lobby||!S||!S.hs403||!Array.isArray(S.hs403.rw)) return; const P=Array.isArray(p.hsc403)?p.hsc403:(p.hsc403=[]); let m=0,f=0; const got=[];
+  for(const r of S.hs403.rw){ if(r.e!==p.id||P.includes(r.k)) continue; P.push(r.k); m+=r.m|0; f+=r.f|0; got.push(r.t); }
+  if(!got.length) return; if(P.length>120) P.splice(0,P.length-120); p.bag.moedas=(p.bag.moedas||0)+m; p.fame=(p.fame||0)+f; toast(`Crônica da Ilha: +${m} moedas e +${f} de fama por “${got.join('”, “')}”.`); sfx('level'); hudCache=''; try{ updateHUD(); }catch(e){} saveT=Math.min(saveT,2); }
+// Humor da Ilha: soma pontos do que a vila já guarda (roteiro, seção 2.5)
+var STU403={t:0,n:0};
+function hsMood403(){ let pts=0; const why=[]; const j=S.joy==null?50:S.joy;
+  if(j>60){ pts+=2; why.push(['A vila está feliz',2]); } else if(j>=40){ pts+=1; why.push(['A vila está de bom humor',1]); } else if(j<30){ pts-=2; why.push(['A vila está infeliz',-2]); }
+  try{ if((S.goH131||[]).some(x=>x&&x.k==='farol')){ pts+=1; why.push(['O Farol da Colina está pronto',1]); } }catch(e){}
+  try{ const b=gdB170(), g=b&&b.gd170; if(g){ if(gdLv170(+g.xp||0)>=3){ pts+=1; why.push(['O Guardião já é Chama ou mais',1]); } if(g.of&&Object.values(g.of).some(d=>(S.day|0)-(d|0)<=3)){ pts+=1; why.push(['Teve oferenda no santuário nos últimos 3 dias',1]); } } }catch(e){}
+  try{ const t=performance.now(); if(t-STU403.t>10000){ STU403.t=t; STU403.n=stumps364(S.obj,O.STUMP); } const n=STU403.n; if(n>25){ pts-=2; why.push([`${n} tocos de árvore perto da vila`,-2]); } else if(n>12){ pts-=1; why.push([`${n} tocos de árvore perto da vila`,-1]); } }catch(e){}
+  const far=(S.hs403&&S.hs403.f&&S.hs403.f.far)|0; if(far){ pts+=far; why.push([`${far} farol${far>1?'is':''} de ninar aceso${far>1?'s':''}`,far]); }
+  return {pts,st:pts>=4?'Calma':pts>=1?'Inquieta':'Agitada',why}; }
+// pura: em que ponto do anel está a história (0 = prólogo e ato I, 5 = ato V)
+function hsRing403(H){ const C=CH403[H.c]; const a=C?(C.act|0):((CH403[CH403.length-1]||{}).act|0)+1; return Math.max(0,Math.min(5,a-1)); }
+function hsRingSVG403(r){ const gap=[110,85,62,40,20,4][r]||4, R=34, cx=44, cy=44, a0=(-90+gap/2)*Math.PI/180, a1=(270-gap/2)*Math.PI/180;
+  const P=a=>`${(cx+R*Math.cos(a)).toFixed(1)},${(cy+R*Math.sin(a)).toFixed(1)}`;
+  return `<svg class="ring403" viewBox="0 0 88 88" width="88" height="88" role="img" aria-label="Anel da Cobra: ${RING403[r]}"><path d="M${P(a0)} A${R},${R} 0 1 1 ${P(a1)}" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".9"/><circle cx="${P(a1).split(',')[0]}" cy="${P(a1).split(',')[1]}" r="8" fill="currentColor"/><circle cx="${(+P(a1).split(',')[0]+2).toFixed(1)}" cy="${(+P(a1).split(',')[1]-2).toFixed(1)}" r="1.8" fill="#c0392b"/></svg>`; }
+function hsGoalTxt403(H,g){ const N=hsNeed403(H,g); return hsTxt403(g.t.replace('{n}',N)); }
+function hsHTML403(){ const H=hs403(), host=role!=='guest'; let h=`<div class="sec" style="margin-top:0">Crônica da Ilha</div>`;
+  if(H.off){ return h+`<p class="hint">O modo história está desligado nesta vila. Nada da história acontece até alguém ligar de novo.</p>`+(host?`<button class="small-btn" data-hs403="on">Ligar o modo história</button>`:'<p class="hint">Só quem é dono da sala pode ligar.</p>'); }
+  const C=CH403[H.c];
+  if(C){ const op=H.st?true:hsOpen403(C,H); h+=`<div class="cap390 hs403"><small>${esc(ATO403[C.act|0]||'')}</small><b>${esc(C.t)}</b><p>${esc(hsTxt403(C.x))}</p>`;
+    if(!H.st) h+=`<p class="hint">${op===true?'Começa em instantes.':esc(typeof op==='string'?op:'Ainda não começou.')}</p>`;
+    else h+=C.g.map(g=>{ const N=hsNeed403(H,g), v=Math.min(N,H.d[g.k]||0), ok=v>=N; return `<div class="cg390${ok?' ok':''}"><i aria-hidden="true">${ok?'✓':''}</i><div><b>${esc(hsGoalTxt403(H,g))}${N>1?` <em>${v} de ${N}</em>`:''}</b>${ok?'':`<small>${esc(g.h||'')}</small>`}</div></div>`; }).join('')+`<p class="pr390">Ao concluir: ${C.m|0} moedas e fama para cada pessoa que ajudou.</p>`;
+    const w=(H.w[H.c]||[]).map(id=>{ const e=S.ents.find(o=>o.id===id); return e?e.name:''; }).filter(Boolean); if(w.length) h+=`<p class="hint">Ajudando agora: ${esc(w.join(', '))}</p>`; h+='</div>'; }
+  else h+=`<div class="cap390 hs403"><b>A ilha ainda guarda segredos</b><p>Os capítulos que já chegaram ao jogo foram vividos. A história continua nas próximas atualizações.</p></div>`;
+  const r=hsRing403(H), M=hsMood403();
+  h+=`<div class="hsrow403"><div class="hsring403">${hsRingSVG403(r)}<small>Cauda e boca: ${RING403[r]}</small></div><div class="grow"><b>Humor da Ilha: ${M.st}</b><small>${M.pts} ${Math.abs(M.pts)===1?'ponto':'pontos'}. Calma com 4 ou mais, Agitada com 0 ou menos.</small><ul>${M.why.map(x=>`<li>${esc(x[0])} <em>${x[1]>0?'+':''}${x[1]}</em></li>`).join('')||'<li>Nada pesando agora.</li>'}</ul></div></div>`;
+  if(H.pg.length) h+=`<div class="sec">Páginas da Crônica · ${H.pg.length}</div><ul class="hspg403">${H.pg.map(([id,d])=>`<li><small>Dia ${d}</small>${esc(hsTxt403(PG403[id]))}</li>`).join('')}</ul>`;
+  const done=Math.min(H.c,CH403.length); if(done) h+=`<div class="sec">Capítulos vividos · ${done}</div><ol class="cl390">${CH403.slice(0,done).map((c,i)=>`<li class="ok"><span>✓</span>${esc(c.t)}<small>dia ${H.k[i]||'?'}${(H.nm[i]||[]).length?` · ${esc(H.nm[i].join(', '))}`:''}</small></li>`).join('')}</ol>`;
+  if(host) h+=`<div class="sec">Ajuste do dono da sala</div><button class="small-btn" data-hs403="off">Desligar o modo história</button><p class="hint">Desligado, nada da história acontece. Dá para ligar de novo aqui, e a história volta de onde parou.</p>`;
+  return h; }
+// cartão do alto: o capítulo da história reveza com o que já aparecia, a cada 15 segundos
+function hsChip403(){ const H=S&&S.hs403; if(!H||H.off||!H.st) return null; const C=CH403[H.c]; if(!C) return null; const g=C.g.find(x=>(H.d[x.k]||0)<hsNeed403(H,x)); if(!g) return null; const N=hsNeed403(H,g), done=C.g.filter(x=>(H.d[x.k]||0)>=hsNeed403(H,x)).length;
+  return {g144:'hs403',t:`História: ${C.t}`,sub:`${hsGoalTxt403(H,g)}${N>1?` · ${Math.floor(H.d[g.k]||0)} de ${N}`:''} · ${done}/${C.g.length}`}; }
+// faixa quando um capítulo fecha ou começa (aparece para todos, pelo que chega do anfitrião)
+var SEEN403=null;
+function hsBanner403(txt,sub){ let o=$('hs403b'); if(o) o.remove(); o=document.createElement('div'); o.id='hs403b'; o.setAttribute('role','status'); o.innerHTML=`<small>Crônica da Ilha</small><b>${esc(txt)}</b>${sub?`<i>${esc(sub)}</i>`:''}`; document.body.appendChild(o); setTimeout(()=>o.remove(),8000); }
+function hsWatch403(){ const H=S&&S.hs403; if(!H||lobby) { return; } const key=`${H.c}:${H.st?1:0}`; if(SEEN403===null){ SEEN403=key; return; } if(key===SEEN403) return; const [c0,s0]=SEEN403.split(':').map(Number); SEEN403=key;
+  if(H.c>c0&&CH403[c0]) hsBanner403(`“${CH403[c0].t}” concluído`,CH403[H.c]?`A seguir: ${CH403[H.c].t}.`:'A ilha ainda guarda segredos.');
+  else if(H.st&&!s0&&CH403[H.c]) hsBanner403(`Começa: ${CH403[H.c].t}`,hsTxt403(CH403[H.c].x)); }
+(function(){ try{
+  if(!META.includes('hs403')) META.push('hs403'); [PFIELDS,OWN,SV372].forEach(L=>{ if(!L.includes('hsc403')) L.push('hsc403'); });
+  const st=document.createElement('style'); st.textContent=`.hsrow403{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px;padding:10px;border:1px solid rgba(138,106,58,.6);border-radius:4px;background:rgba(241,226,189,.06)}.hsring403{flex:0 0 96px;text-align:center;color:#6aa84f}.hsring403 small{display:block;color:#c7b08a;font-size:12px}.hsrow403 ul{margin:4px 0 0;padding-left:18px}.hsrow403 em{font-style:normal;opacity:.8}.hspg403{list-style:none;margin:0 0 8px;padding:0}.hspg403 li{padding:6px 8px;border-left:3px solid #d9902b;margin:4px 0;background:rgba(241,226,189,.06);font-style:italic}.hspg403 small{display:block;font-style:normal;opacity:.75}#hs403b{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;pointer-events:none;max-width:min(92vw,460px);background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:1px solid #8a6a3a;border-radius:4px;padding:10px 16px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}#hs403b small{display:block;color:#7a4a12;font-weight:700}#hs403b b{display:block;font:400 22px "Vila Pixel","Pixelify Sans",system-ui,sans-serif;line-height:1.15}#hs403b i{display:block;font-style:normal;margin-top:3px;color:#4a3218}`; document.head.appendChild(st);
+  // salvar e abrir: a história vai junto com a vila
+  const s0=snapshot; snapshot=function(){ const d=s0.apply(this,arguments); try{ if(S.hs403) d.hs403=hsClean403(S.hs403); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=LSD330||checkSave(raw); S.hs403=hsClean403(d&&d.hs403); } }catch(e){} return ok; };
+  // a primeira leitura da vila roda antes desta parte existir: relê a história do save aqui
+  try{ if(S&&!S.hs403&&role!=='guest'){ const d=checkSave(localStorage.getItem(KEY)); if(d&&d.hs403) S.hs403=hsClean403(d.hs403); } }catch(e){}
+  // o convidado manda o que fez; o anfitrião grava
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs403'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; const H=hs403(); if((o[1]|0)!==H.c) return; hsAdd403(H,String(o[2]||''),o[3]|0,gid); return; } return r0.apply(this,arguments); };
+  const c0=cnt; cnt=function(k,n){ const r=c0.apply(this,arguments); try{ hsCnt403(k,n==null?1:+n); }catch(e){} return r; };
+  // cartão do alto
+  const g0=goal144; goal144=function(p){ const r=g0.apply(this,arguments); try{ const c=hsChip403(); if(c&&(!r||Math.floor(Date.now()/15000)%2===0)) return c; }catch(e){} return r; };
+  $('goalChip').addEventListener('click',ev=>{ if(goalCur&&goalCur.g144==='hs403'){ ev.stopImmediatePropagation(); openSheet('vila','cronica'); } },true);
+  // aba Crônica da Ilha, a primeira de Mundo e ajuda
+  const G=VGRP94.find(g=>g[0]==='mundo'); if(G&&!G[2].includes('cronica')) G[2].unshift('cronica');
+  try{ if(!VTAB343.some(x=>x[0]==='cronica')) VTAB343.push(['cronica','Crônica da Ilha','historia modo historia cronica ilha cobra capitulo']); }catch(e){}
+  const rs0=renderSheet; renderSheet=function(){ const want=sheetOpen==='vila'&&tab==='cronica'; if(want) tab='estacoes'; let out; try{ out=rs0.apply(this,arguments); } finally{ if(want) tab='cronica'; }
+    try{ if(sheetOpen==='vila'){ const T=$('tabs'), sub=T&&T.querySelector('.sub94'); if(sub&&sub.querySelector('[data-tab="estacoes"]')&&!sub.querySelector('[data-tab="cronica"]')){ const b=document.createElement('button'); b.className='tab s94'; b.setAttribute('role','tab'); b.dataset.tab='cronica'; b.textContent='Crônica da Ilha'; sub.insertBefore(b,sub.firstChild); }
+      if(T) T.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+      if(want) $('sheetBody').innerHTML=hsHTML403(); } }catch(e){} return out; };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-hs403]'); if(!b) return; ev.stopPropagation(); if(role==='guest') return; const H=hs403(), v=b.dataset.hs403;
+    if(v==='off'){ if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='Tem certeza? Toque de novo para desligar'; return; } H.off=1; addLog('O dono da sala desligou o modo história.'); toast('Modo história desligado. Dá para ligar de novo na Crônica da Ilha.'); }
+    else if(v==='on'){ H.off=0; addLog('O modo história voltou a valer nesta vila.'); toast('Modo história ligado. A história volta de onde parou.'); }
+    saveT=Math.min(saveT,2); if(sheetOpen) try{ renderSheet(); }catch(e){} },true);
+  try{ VER214='403'; VERD214='24/12/2026'; }catch(e){}
+  setInterval(()=>{ try{ hsTick403(); }catch(e){} try{ hsClaim403(); }catch(e){} try{ hsWatch403(); }catch(e){} },2000);
+  window.__vila.u403={CH403,PG403,hsClean403,hs403,hsTick403,hsClose403,hsAdd403,hsCnt403,hsClaim403,hsMood403,hsRing403,hsHTML403,hsChip403,hsN403,hsOpen403,HSEV403,cnt:(k,n)=>cnt(k,n),req:(o,g)=>reqApply(o,g),goal:()=>goal144(me()),snap:()=>snapshot(),load:r=>loadFrom(r),setRole:r=>{ role=r; },reqQ:()=>reqQ,open:(k,t)=>openSheet(k,t),save:()=>save()};
+}catch(e){ try{ console.warn('Parte 403',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
