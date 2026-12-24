@@ -20494,6 +20494,27 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u466={LV466,SP466,lv466,next466,mul466,clean466,xpOf466,add466,special466,msHTML466};
 }catch(e){ try{ console.warn('Parte 466',e); }catch(_){} } })();
 
+// ===== Parte 467: luvas e braçadeiras — espaço novo de Mãos na Mochila: luvas de couro, de seda e de garra deixam o golpe mais rápido, braçadeiras de bronze e de ferro dão defesa e as manoplas de aço fazem o golpe final empurrar 2 casas =====
+// Feitas na alfaiataria (luvas) e na forja (braçadeiras e manoplas). O golpe mais rápido soma até 30% no total.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const HAND467={luvas_couro:{n:'Luvas de couro',slot:'maos',b:{aspd:.08},cost:{couro_curtido:2,linha:1},at:'alfaiataria',col:'#8a5a32'},
+    luvas_garra:{n:'Luvas de garra',slot:'maos',b:{aspd:.06,dmg:1},cost:{garra:3,couro_curtido:1},at:'alfaiataria',col:'#6a4a2a'},
+    luvas_seda:{n:'Luvas de seda',slot:'maos',b:{aspd:.12,luck:1},cost:{seda:3,couro_curtido:1},at:'alfaiataria',lvl:2,col:'#d8d0e8'},
+    bracadeiras_bronze:{n:'Braçadeiras de bronze',slot:'maos',b:{def:1},cost:{bronze:2,couro:1},at:'ferraria',col:'#b07a3a'},
+    bracadeiras_ferro:{n:'Braçadeiras de ferro',slot:'maos',b:{def:2},cost:{barras:2,couro_curtido:1},at:'ferraria',lvl:2,col:'#9aa4ae'},
+    manoplas_aco:{n:'Manoplas de aço',slot:'maos',b:{def:1,dmg:1,push:1},cost:{aco:2,couro_curtido:1},at:'ferraria',lvl:2,col:'#cdd5de'}};
+  Object.keys(HAND467).forEach(k=>{ if(!ITEMS[k]) ITEMS[k]=HAND467[k]; });
+  try{ if(!SLOTS.some(s=>s[0]==='maos')){ let i=SLOTS.findIndex(s=>s[0]==='escudo'); if(i<0) i=SLOTS.findIndex(s=>s[0]==='arma'); SLOTS.splice(i<0?SLOTS.length:i+1,0,['maos','Mãos']); } }catch(e){}
+  try{ SLOTPIX111.maos=['..........','..m.m.m...','..m.m.m.m.','..mmmmmmm.','..mmmmmmm.','h.mmmmmmd.','.hmmmmmd..','..mmmmmd..','..dddddd..','..aaaaaa..']; }catch(e){}
+  try{ MAT111.unshift([/^luvas_couro/,'#8a5a32'],[/^luvas_garra/,'#6a4a2a'],[/^luvas_seda/,'#d8d0e8']); }catch(e){}
+  BONUS_TXT.push=()=>'o golpe final empurra 2 casas';
+  // pura: soma do golpe mais rápido, com teto de 30%
+  function aspd467(list){ return Math.min(.3,(list||[]).reduce((s,v)=>s+(+v||0),0)); }
+  try{ VER214='467'; }catch(e){}
+  window.__vila.u467={HAND467,aspd467};
+}catch(e){ try{ console.warn('Parte 467',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
