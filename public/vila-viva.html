@@ -18032,6 +18032,112 @@ function draw408(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; con
   window.__vila.u408={tick408,act408,near408,dir408,rfHost408,elHost408,g8Host408,pzHost408,ord408,partTxt408,cantiga408,pzOn408,circ408,setDG:d=>{ DG=d; },kill:(m,p)=>dgKill(m,p),prog:(i,v,m)=>prog277(i,v,m),shStart:b=>shStart277(b),cul:()=>[MON.cultista.n,(CAMPT62.find(c=>c.id==='cul')||{}).n,(CAMPT62.find(c=>c.id==='cul')||{mem:[]}).mem.includes('zumbi')]};
 }catch(e){ try{ console.warn('Parte 408',e); }catch(_){} } })();
 
+// ===== Parte 409: ato III da história, capítulos 11 e 12 — a Lua de Olhos Vermelhos (a primeira Lua de Sangue do capítulo vira a noite da história: meta na onda 5, ou 3 com até 2 pessoas, o Rei da Lua Rubra entra na última onda com falas novas e a lua ganha uma pupila que segue o jogador; no caminho "Estender a mão", um radical apaga o farol na véspera), e o Ninho dos Sonhos Roubados (na Toca do Ninho Profundo cada ovo quebrado solta uma luz que segue quem quebrou; levar as luzes ao santuário antes de amanhecer, perdendo uma a cada golpe à noite; as luzes perdidas voltam e podem ser pegas na Guilda; falas da Rainha; o segredo da corrente com Caetano ou com Dita, a mensageira dos Filhos) =====
+const P409=1;
+Object.assign(SPK404,{dita:()=>({name:'Dita, mensageira dos Filhos',ic:'🐚'}),rei:()=>({name:'Rei da Lua Rubra',ic:'👑'})});
+Object.assign(SC404,{
+  narr3:{t:'Ato III: A Lua de Olhos Vermelhos',get l(){ const k=narr97(), T={serio:'{vila} virou cidade. Cresceu o bastante para que a ilha, enfim, reparasse nela.',bobo:'Parabéns, {vila}: agora vocês são uma cidade! E cidade grande, como todo mundo sabe, tem noites esquisitas.',drama:'Mais casas, mais vozes, mais luz. E, no fundo do sono, um olho cansado começa a se abrir.'}; return [['narr',T[k]||T.serio]]; }},
+  c11p:{t:'Ele não fala por nós',l:[['narr','Na véspera, alguém subiu no farol velho por dentro e apagou a luz.'],['corina','(num recado trazido pela praia) Foi um dos do Tibúrcio, infiltrado entre nós. Ele não fala por nós.']]},
+  c11a:{t:'O olho vermelho',l:[['guardiao','Ela está se virando no sono... logo ela abre o olho.'],['tai','Que olho?'],['guardiao','O vermelho. Eu não gosto quando ela abre.'],['narr','Logo: a Lua de Olhos Vermelhos. Quem manda na vila marca a Lua de Sangue no painel, e esta será a noite da história.']]},
+  c11b:{t:'De madrugada',get l(){ const F=(S.hs403&&S.hs403.f)||{}; return F.olho===2?[['narr','A pupila se fecha devagar. A lua fica branca.'],['tai','Ela abriu o olho e a gente não aguentou. Mas a gente viu. Agora a gente sabe.'],['caen','(de longe) Agora vocês viram o que eu vi.']]:[['narr','A pupila se fecha devagar. A lua fica branca.'],['tai','Aquilo não era uma lua. Era um olho.'],['caen','(de longe) Agora vocês viram o que eu vi.']]; }},
+  c12a:{t:'Pedaços que voltaram',l:[['guardiao','(mais brilhante) Voltaram uns pedaços... eu lembro de uma coisa agora.'],['guardiao','Antes da vila, antes da cidade de pedra, ela era só mar e sono. Aí alguém amarrou o rabo dela. Doía.']]},
+  c12c:{t:'O martelo no vulcão',l:[['caen','A corrente foi o Brás que fez. O ferreiro. Eu ouço o martelo dele de noite, lá no vulcão, onde Lumiar jurou que nunca ia cavar. Se alguém sabe refazer aquilo, ou desfazer, é ele.']]},
+  c12d:{t:'O recado de Dita',l:[['dita','A corrente foi o Brás que fez. O ferreiro. A gente ouve o martelo dele de noite, lá no vulcão, onde Lumiar jurou que nunca ia cavar. Se alguém sabe refazer aquilo, ou desfazer, é ele.']]}
+});
+Object.assign(CORD404,{c11:'A lua subiu vermelha\ne abriu uma pupila;\nas crias vieram em ondas\ncomo formiga em fila.\nA vila lutou a noite\ne o sol nasceu na vila.',
+  c12:'Lá no ninho mais profundo\na rainha come sonho;\nquebra os ovos, solta a luz\nque sobe num voo risonho.\nCada ovo era um desejo\nde um sono longo e tristonho.'});
+Object.assign(HD404,{c11:'A lua abriu um olho sobre a vila',c12:'Luzes do ninho voltam ao santuário e o Guardião lembra da corrente'});
+Object.assign(PG403,{olho:'A Lua de Sangue é o olho dela. As crias são pesadelos. O Rei da Lua Rubra chama a Cobra de Mãe.',
+  carta5:'Carta dos Antigos nº 5, derrubada pelo Rei: "Quando ela abre um olho, sonha pesadelos. Quando abrir os dois, acorda."',
+  carta6:'Carta dos Antigos nº 6, no trono da Rainha: "O ferro foi forjado no fogo que não se cava. Quem o forjou não pode morrer enquanto ele prender."',
+  corrente:'A corrente: alguém amarrou o rabo da Cobra antes de Lumiar existir, e doía. Quem fez os elos foi Brás, o ferreiro, que ainda bate o martelo no vulcão.'});
+const RING409=1;
+function goal409(){ return hsOn403().length<=2?3:5; }
+function storyLs409(){ const H=S.hs403, L=S.ls186; return !!(H&&L&&L.ph!=='fim'&&H.f.ls11&&H.f.ls11===L.id); }
+CH403.push(
+  {id:'c11',act:3,t:'O Primeiro Olho',x:'A história marca uma noite de Lua de Sangue, a única que ela marca. No meio da luta, a lua abre uma pupila e a vila entende: a Lua de Sangue sempre foi o olho da Dormente.',m:80,pg:'olho',sc0:'c11a',at0:()=>{ const b=gdB170(); return b?{x:b.x,y:b.y}:null; },
+   open:H=>{ const i=CH403.findIndex(c=>c.id==='c10'), d=H.k[i]|0; if(S.era>=5) return true; if(S.era>=4&&d&&(S.day|0)>=d+10) return true; return 'Começa quando {vila} virar Cidade, ou na Pequena cidade 10 dias depois do fim do ato II.'; },
+   g:[{k:'farol',n:1,t:'Reacenda o farol, se o apagaram (10 madeiras e 2 barras)',h:'Só no caminho de estender a mão: um radical apaga o farol por dentro na véspera.',ty:'s',f:H=>!H.f.c11off||H.f.c11f?1:0},
+      {k:'lua',n:1,t:'Enfrente a Lua de Olhos Vermelhos',h:'Quem manda na vila marca a Lua de Sangue (menu Vila › Eventos). A meta é a onda 5, ou a 3 com até 2 pessoas. O Rei da Lua Rubra vem na última onda.',ty:'s',f:H=>H.f.olho?1:0}],
+   end:H=>{ hsPage403(H,'carta5'); hsOn403().forEach(p=>giveTitle406(H,p.id,'olho409','Encarou o Olho')); (H.f.lsw||[]).forEach(id=>{ if(!hsOn403().some(p=>p.id===id)) giveTitle406(H,id,'olho409','Encarou o Olho'); }); }},
+  {id:'c12',act:3,t:'O Ninho dos Sonhos Roubados',x:'A Rainha do Ninho vive de roubar os sonhos da Dormente, e os ovos dela são sonhos presos. Quebrar os ovos solta a luz, e a vila precisa levar essas luzes ao santuário antes de o dia nascer.',m:80,pg:'corrente',
+   g:[{k:'rainha',n:1,t:'Vença a Rainha na Toca do Ninho Profundo',h:'Na Guilda, em Viagens. Cada ovo que você quebra solta uma luz que segue você. Nível 20 é só sugestão.',ty:'s',f:H=>H.f.rq?1:0},
+      {k:'luzes',n:3,t:'Leve {n} luzes soltas ao santuário antes de amanhecer',h:'Quem leva uma luz e é atingido à noite perde a luz. As perdidas voltam e podem ser pegas na Guilda. Quanto mais luzes, mais força para o Guardião.',ty:'s',f:H=>Math.min(3,H.f.lzd|0)}],
+   end:H=>{ H.f.elo2=1; hsPage403(H,'carta6'); { const b=gdB170(); hsScene404('c12a',b?{x:b.x,y:b.y}:null); } hsScene404(H.f.e2==='mao'?'c12d':'c12c',null); for(const x in H.f){ if(!x.startsWith('lzc_')) continue; const id=+x.slice(4), n=H.f[x]|0; if(id>0&&n>0) H.rw.push({k:'luz409:'+id,e:id,m:0,f:Math.min(10,n*2),t:'Luzes levadas ao santuário'}); } while(H.rw.length>80) H.rw.shift(); addLog('O trono da Rainha era um elo de ferro escuro. O 2º Elo da Corrente foi para a prefeitura.'); }}
+);
+// o que acontece fora das metas, no anfitrião
+var LZB409=0;
+function tick409(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, on=hsOn403(), C=CH403[H.c]||{};
+  if(C.id==='c11'&&H.st){
+    if(F.e2==='mao'&&!F.c11x){ F.c11x=1; if(S.farol152){ S.farol152=0; F.c11off=1; addLog('Um radical infiltrado apagou o farol velho por dentro.'); hsScene404('c11p',null); } }
+    const L=S.ls186;
+    if(L&&L.ph!=='fim'&&!F.ls11&&!F.olho){ F.ls11=L.id; F.lsg=goal409(); addLog(`Esta é a noite da história: a Lua de Olhos Vermelhos. A meta é a onda ${F.lsg}.`); }
+    if(storyLs409()){ F.lsw=[...new Set([...(F.lsw||[]),...on.map(p=>p.id)])].slice(0,40);
+      const rei=S.animals.find(a=>a.kind==='ls_rei'&&!a.gone207);
+      if(rei&&!F.reiS){ F.reiS=1; F.pup=1; addLog('O Rei da Lua Rubra: "A Mãe está sonhando com vocês. Que pesadelo bonito."'); try{ floatText('"A Mãe está sonhando com vocês. Que pesadelo bonito."',rei.x,rei.y-1,{col:'255,200,200',big:1}); }catch(e){} }
+      if(!rei&&F.reiS&&!F.reiK&&!F.reiF){ F.reiF=1; F.pup=0; addLog('O Rei da Lua Rubra: "Volto quando ela piscar."'); }
+      if(L.ph==='respiro'&&L.w>=(F.lsg|0)&&!F.olho){ F.olho=1; F.pup=0; } } }
+  if(C.id==='c12'&&H.st){
+    // morcegos atrás das luzes, de noite
+    if(F.rq&&(F.lzd|0)<3&&night405()&&Date.now()-LZB409>40000&&S.animals.filter(a=>a.st409).length<3&&on.length){ LZB409=Date.now(); const p=on[(Math.random()*on.length)|0]; const sp=spot405(p.x,p.y,6,10,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!S.animals.some(o=>o.x===x&&o.y===y),200); if(sp&&MON.morcego){ const a=mkAnimal('morcego',sp.x,sp.y); a.hx=p.x; a.hy=p.y; a.mode='wild'; a.st409=1; a.angry=6; S.animals.push(a); } } } }
+// no anfitrião: pedidos de cada aparelho
+function lzHost409(p,k,n){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c12'||!H.st) return false; n=Math.max(0,Math.min(20,n|0));
+  if(k==='rq'){ if(H.f.rq) return false; H.f.rq=1; hsCredit403(H,p.id); return true; }
+  if(k==='lost'){ if(!n) return false; H.f.lzp=Math.min(40,(H.f.lzp|0)+n); return true; }
+  if(k==='dlv'){ if(!n) return false; const b=gdB170(); if(!b||Math.hypot(p.x-b.x,p.y-b.y)>4) return false; H.f.lzd=(H.f.lzd|0)+n; H.f['lzc_'+p.id]=(H.f['lzc_'+p.id]|0)+n; hsCredit403(H,p.id); addLog(`${p.name} levou ${n} ${n===1?'luz solta':'luzes soltas'} ao santuário. O Guardião brilha mais.`); return true; }
+  if(k==='pool'){ const m=H.f.lzp|0; if(!m) return false; H.f.lzp=0; H.f.lzs=(H.f.lzs|0)+1; H.rw.push({k:`lz:${p.id}:${H.f.lzs}`,e:p.id,m:0,f:0,t:'Luzes soltas',lz:m}); while(H.rw.length>80) H.rw.shift(); return true; }
+  return false; }
+function lzSend409(k,n){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs409',k,n|0]); else lzHost409(p,k,n); }
+function c12On409(){ const H=S.hs403; if(!H||H.off) return false; const C=CH403[H.c]; return !!(C&&C.id==='c12'&&H.st); }
+// cada aparelho: luzes que você leva
+function lzTick409(){ const p=me(); if(!p||lobby) return; if((p.lz409|0)>0){ if(!c12On409()){ p.lz409=0; return; } if(Math.floor(+S.t||0)>Math.floor(+p.lzT409||0)){ const n=p.lz409|0; p.lz409=0; lzSend409('lost',n); toast(n===1?'O dia nasceu e a luz que você levava voltou para o ninho.':`O dia nasceu e as ${n} luzes que você levava voltaram para o ninho.`); } } }
+function act409(k){ const p=me(); if(!p) return;
+  if(k==='rf2'){ if((p.bag.madeira|0)<10||(p.bag.barras|0)<2){ toast('Para reacender: 10 madeiras e 2 barras.'); return; } p.bag.madeira-=10; p.bag.barras-=2; sfx('done'); if(role==='guest') reqQ.push(['hs409','rf2',0]); else rf2Host409(p); }
+  else if(k==='dlv'){ const n=p.lz409|0; if(!n) return; p.lz409=0; sfx('level'); toast(n===1?'Você entregou 1 luz ao Guardião.':`Você entregou ${n} luzes ao Guardião.`); lzSend409('dlv',n); }
+  else if(k==='pool'){ lzSend409('pool',0); toast('Você pegou as luzes que voltaram do ninho.'); }
+  try{ actBtn405(true); }catch(e){} }
+function rf2Host409(p){ const H=hs403(), C=CH403[H.c]; const f=farol406(); if(!C||C.id!=='c11'||!H.f.c11off||H.f.c11f||!f||Math.hypot(p.x-f.x,p.y-f.y)>3) return false; S.farol152=S.day|0; H.f.c11f=1; hsCredit403(H,p.id); addLog(`${p.name} reacendeu o farol velho.`); return true; }
+function near409(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const C=CH403[H.c]||{}, F=H.f; if(!H.st) return null;
+  if(C.id==='c11'&&F.c11off&&!F.c11f){ const f=farol406(); if(f&&Math.hypot(p.x-f.x,p.y-f.y)<=2.5) return {k:'rf2',t:'Reacender o farol (10 madeiras, 2 barras)'}; }
+  if(C.id==='c12'){ const b=gdB170(); if((p.lz409|0)>0&&b&&Math.hypot(p.x-b.x,p.y-b.y)<=3.5) return {k:'dlv',t:`Entregar ${p.lz409} ${p.lz409===1?'luz':'luzes'} ao Guardião`}; const g=blds().find(b=>b.done&&b.type==='guilda')||fire405(); if((F.lzp|0)>0&&Math.hypot(p.x-g.x,p.y-g.y)<=3.5) return {k:'pool',t:`Pegar ${F.lzp} ${F.lzp===1?'luz que voltou':'luzes que voltaram'}`}; }
+  return null; }
+function dir409(){ const H=S.hs403, p=me(); if(!H||!p||!H.st) return ''; const C=CH403[H.c]||{}, F=H.f;
+  if(C.id==='c11'){ if(F.c11off&&!F.c11f){ const f=farol406(); if(f) return `O farol fica ${dirName(f.x-p.x,f.y-p.y)} de você, a ${Math.round(Math.hypot(f.x-p.x,f.y-p.y))} passos.`; } if(!F.olho) return storyLs409()?`Lua de Olhos Vermelhos: chegue à onda ${F.lsg|0}.`:'Logo: a Lua de Olhos Vermelhos. Quem manda na vila marca a Lua de Sangue no painel.'; }
+  if(C.id==='c12'){ const b=gdB170(); if((p.lz409|0)>0&&b) return `Você leva ${p.lz409} ${p.lz409===1?'luz':'luzes'}. O santuário fica ${dirName(b.x-p.x,b.y-p.y)}, a ${Math.round(Math.hypot(b.x-p.x,b.y-p.y))} passos.`; if((F.lzp|0)>0) return `${F.lzp} ${F.lzp===1?'luz voltou':'luzes voltaram'} do ninho. Pegue na Guilda.`; if(F.rq) return `Luzes no santuário: ${F.lzd|0} de 3.`; }
+  return ''; }
+// luzes em volta de quem leva
+function draw409(c){ const p=me(); if(!p||!(p.lz409>0)||S.inside||DG) return; const t=performance.now()/1000, n=Math.min(6,p.lz409|0); for(let i=0;i<n;i++){ const a=t*1.6+i*6.2832/n, X=p.x*T+8+Math.cos(a)*9, Y=p.y*T+4+Math.sin(a)*5; c.save(); c.globalAlpha=.75; c.fillStyle='#fff6c8'; c.beginPath(); c.arc(X,Y,2.2,0,7); c.fill(); c.globalAlpha=.25; c.beginPath(); c.arc(X,Y,4.5,0,7); c.fill(); c.restore(); } }
+(function(){ try{
+  scBuild404();
+  try{ if(!PFIELDS.includes('lz409')) PFIELDS.push('lz409','lzT409'); if(!OWN.includes('lz409')) OWN.push('lz409','lzT409'); }catch(e){}
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs409'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[1]==='rf2') rf2Host409(p); else lzHost409(p,String(o[1]),o[2]); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near409(p); };
+  const a0=act405; act405=function(k,a){ if(k==='rf2'||k==='dlv'||k==='pool') return act409(k); return a0.apply(this,arguments); };
+  // a noite da história: o Rei na onda da meta
+  const pl0=lsPlan186; lsPlan186=function(w){ const q=pl0.apply(this,arguments); try{ const H=S.hs403; if(storyLs409()&&w===(H.f.lsg|0)&&Array.isArray(q)&&!q.includes('ls_rei')&&!H.f.reiS) q.push('ls_rei'); }catch(e){} return q; };
+  const e0=lsEnd186; lsEnd186=function(res){ const was=storyLs409(), L=S.ls186; let F=null; try{ F=S.hs403&&S.hs403.f; }catch(e){} const r=e0.apply(this,arguments); try{ if(was&&role!=='guest'&&F){ F.pup=0; if(!F.olho){ if(res==='caiu') F.olho=2; else if(L&&L.w>=(F.lsg|0)) F.olho=1; else { delete F.ls11; delete F.reiS; delete F.reiF; } } if(F.olho&&!F.sc_c11b) F.c11b=1; } }catch(e){} return r; };
+  // a lua com pupila
+  const sk0=lsSky186; lsSky186=function(c,time){ const r=sk0.apply(this,arguments); try{ const H=S.hs403, L=S.ls186; if(H&&H.f.pup&&L&&L.ph!=='fim'&&!S.inside&&!DG){ const mx=VW*.64, my=VH*.13, rr=Math.min(VW,VH)*.05, dx=VW/2-mx, dy=VH/2-my, d=Math.hypot(dx,dy)||1; c.save(); c.fillStyle='#14040a'; c.beginPath(); c.ellipse(mx+dx/d*rr*.25,my+dy/d*rr*.25,rr*.16,rr*.62,0,0,7); c.fill(); c.restore(); } }catch(e){} return r; };
+  // o Rei cai
+  const md0=monDie; monDie=function(a,killer){ const st=a&&a.kind==='ls_rei'&&role!=='guest'&&storyLs409(); const r=md0.apply(this,arguments); try{ if(st){ const H=hs403(); H.f.reiK=1; H.f.pup=0; addLog('O Rei da Lua Rubra: "Ela vai... abrir os dois..."'); floatText('"Ela vai... abrir os dois..."',a.x,a.y-1,{col:'255,200,200',big:1}); } }catch(e){} return r; };
+  // o Ninho: ovos viram luzes, falas da Rainha
+  const p0=prog277; prog277=function(i,v,mine){ const D=DG, o=D&&D.obj.get(i), was=o&&o.on; const r=p0.apply(this,arguments); try{ if(mine&&D&&D.exp==='ninho'&&o&&o.k==='sel277'&&!was&&o.on&&c12On409()){ const p=me(); if(p){ p.lz409=Math.min(20,(p.lz409|0)+1); p.lzT409=+S.t||0; floatText('Uma luz solta segue você',i%D.w,((i/D.w)|0)-.6,{col:'255,246,200'}); } } }catch(e){} return r; };
+  const sd0=shDone277; shDone277=function(mine){ const ninho=DG&&DG.exp==='ninho'&&c12On409(); const r=sd0.apply(this,arguments); try{ if(ninho) toast('Rainha do Ninho: "Meus sonhos! Meus sonhos bonitos!"'); }catch(e){} return r; };
+  const f0=dgFloor; dgFloor=function(n){ const r=f0.apply(this,arguments); try{ if(DG&&DG.exp==='ninho'&&c12On409()&&DG.last) toast('Rainha do Ninho: "Sonho de cobra é doce..."'); }catch(e){} return r; };
+  const k0=dgKill; dgKill=function(m,p){ const D=DG, ok=D&&D.exp==='ninho'&&m&&m.boss&&c12On409()&&!(S.hs403.f.rq); const r=k0.apply(this,arguments); try{ if(ok&&(DG!==D||!D.mon.includes(m)||m.hp<=0)){ floatText('"Ela nem sente falta... ela sonha tanto..."',m.x,m.y-1,{col:'255,220,255',big:1}); lzSend409('rq',0); } }catch(e){} return r; };
+  // golpe à noite apaga uma luz
+  const ah0=applyHit; applyHit=function(dmg,src){ const r=ah0.apply(this,arguments); try{ const p=me(); if(p&&(p.lz409|0)>0&&!DG&&night405()&&c12On409()){ p.lz409--; lzSend409('lost',1); toast('Uma luz se apagou com o golpe e voltou para o ninho.'); } }catch(e){} return r; };
+  // luzes devolvidas pela Guilda chegam pelo registro de prêmios
+  const cm0=hsClaim403; hsClaim403=function(){ try{ const p=me(), H=S.hs403; if(p&&H&&Array.isArray(H.rw)){ const P=Array.isArray(p.hsc403)?p.hsc403:(p.hsc403=[]); for(const r of H.rw){ if(r.e!==p.id||!String(r.k).startsWith('lz:')||P.includes(r.k)) continue; P.push(r.k); p.lz409=Math.min(20,(p.lz409|0)+(r.lz|0)); p.lzT409=+S.t||0; } } }catch(e){} return cm0.apply(this,arguments); };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const d=dir409(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); }catch(e){} return h; };
+  const g0=hsChip403; hsChip403=function(){ const c=g0.apply(this,arguments); try{ const d=dir409(); const H=S.hs403; if(c&&d&&!(H&&H.f.vk)) c.sub=d; }catch(e){} return c; };
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ draw409(c); }catch(e){} return r; };
+  // a madrugada depois da noite da história
+  setInterval(()=>{ try{ tick409(); const H=S&&S.hs403; if(H&&role!=='guest'&&H.f.c11b&&!H.f.sc_c11b&&!S.ls186) hsScene404('c11b',null); }catch(e){} try{ lzTick409(); }catch(e){} },1000);
+  try{ VER214='409'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u409={tick409,act409,near409,dir409,lzHost409,lzTick409,rf2Host409,goal409,storyLs409,setDG:d=>{ DG=d; },prog:(i,v,m)=>prog277(i,v,m),kill:(m,p)=>dgKill(m,p),plan:w=>lsPlan186(w),end:r=>lsEnd186(r),hit:d=>applyHit(d)};
+}catch(e){ try{ console.warn('Parte 409',e); }catch(_){} } })();
+
 // ===== Parte 410: um personagem, uma pessoa — quem fica parado continua dono, e dois que escolhem o mesmo morador no mesmo instante não ficam presos nele =====
 var TK410={id:0,at:0}, CF410=0, PV410=null;
 const NEW410=10000; // até 10 s depois de assumir a pessoa ainda é "recém-chegada" ao personagem
