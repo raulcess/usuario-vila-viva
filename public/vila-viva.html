@@ -19124,6 +19124,21 @@ function tick424(){ if(role==='guest'||!S||!S.hs403) return; const F=S.hs403.f;
   window.__vila.u424={host424,tick424,bards424,guard424,host420:(p,k,n)=>host420(p,k,n),cam:()=>camHTML420()};
 }catch(e){ try{ console.warn('Parte 424',e); }catch(_){} } })();
 
+// ===== Parte 425: o Boitatá vira chefe — se a ilha estiver Agitada quando a vila desce à Câmara do Boitatá (capítulo 19), ele ataca antes de conversar: um chefe de fogo com duas fases; vencer faz ele recuar sem dar nada, e a câmara volta a ter a conversa, que só dá o Olho de Fogo quando a ilha acalmar =====
+const P425=1;
+try{ kin277('boitata425',{m:{n:'Boitatá, a Serpente de Fogo',g:'o',hp:50,dmg:2.8,aggro:8,spd:.6,run:.5,bite:1.4,xp:160,loot:{},sc:1.3,max:0},b:{n:'Boitatá, a Serpente de Fogo',a:'o',hp:190,dmg:2.8,loot:{carvao:6,moedas:60}},
+  x:(c,a,X,Y,m,f)=>{ const t=performance.now()/1000; c.save(); for(let i=5;i>=0;i--){ const ox=(f>0?-1:1)*i*2.4, oy=Math.sin(t*6+i)*1.6; c.fillStyle=i===0?'#ffb030':(i%2?'#e0501c':'#ff8a1c'); c.fillRect(X+5+ox,Y+7+oy,6,5); } c.fillStyle='#7ad0ff'; c.fillRect(X+(f>0?10:5),Y+8+Math.sin(t*6)*1.6,2,2); c.globalAlpha=.35+Math.sin(t*9)*.2; c.fillStyle='#ffd060'; c.fillRect(X+2,Y+2,12,3); c.restore(); }}); }catch(e){}
+function agit425(){ try{ return hsMood403().st==='Agitada'; }catch(e){ return false; } }
+function boiFight425(){ const H=S.hs403; return !!(H&&onCh415('c19')&&H.f.el6&&agit425()&&!(H.f.boiW&&agit425()&&(S.day|0)-(H.f.boiW|0)<1)); }
+(function(){ try{
+  const g0=rgGen279; rgGen279=function(id){ const F=g0.apply(this,arguments); try{ if(id==='vulcao'&&boiFight425()){ const i=F.by*F.w+F.bx; const o=F.obj.get(i); if(o&&o.boi){ F.obj.delete(i); const B=BOSS.boitata425, M=MON.boitata425; F.mon.push({id:F.mon.length+1,kind:'boitata425',x:F.bx,y:F.by,fx:F.bx,fy:F.by,moveP:1,speed:M.run,face:-1,hp:B.hp,max:B.hp,dmg:B.dmg*.6,cd:1,bite:0,angry:1,boi425:1,ax:F.bx,ay:F.by}); F.boi425=1; } } }catch(e){} return F; };
+  const t0=dg152Tick; dg152Tick=function(p,dt){ const r=t0.apply(this,arguments); try{ const D=DG; if(D&&D.boi425){ const b=D.mon.find(m=>m.boi425); if(b&&!b.ph425&&b.hp<b.max/2){ b.ph425=1; b.dmg*=1.3; b.speed*=1.2; toast('O Boitatá incendeia a câmara! Primeiro cuidem da mata, ele ruge.'); try{ sfx('hit'); }catch(e){} } } }catch(e){} return r; };
+  const k0=dgKill; dgKill=function(m,p){ const D=DG, ok=D&&m&&m.boi425; const ax=ok?m.ax:0, ay=ok?m.ay:0; const r=k0.apply(this,arguments); try{ if(ok&&(DG!==D||!D.mon.includes(m))){ const H=S.hs403; if(role!=='guest'&&H){ H.f.boiW=S.day|0; addLog('O Boitatá recuou para o fundo do vulcão, sem dar nada. A conversa volta quando a ilha acalmar.'); } else if(role==='guest') reqQ.push(['hs425','w',0]); if(DG===D) D.obj.set(ay*D.w+ax,{k:'altar',boi:1}); D.boi425=0; toast('O Boitatá recua para o fundo do vulcão. Ele não deu nada. Cuidem da mata e voltem para conversar.'); } }catch(e){} return r; };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs425'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; const H=S.hs403; if(H&&onCh415('c19')&&o[1]==='w') H.f.boiW=S.day|0; return; } return r0.apply(this,arguments); };
+  try{ VER214='425'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u425={boiFight425,agit425,gen:id=>rgGen279(id),setDG:d=>{ DG=d; },kill:(m,p)=>dgKill(m,p)};
+}catch(e){ try{ console.warn('Parte 425',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
