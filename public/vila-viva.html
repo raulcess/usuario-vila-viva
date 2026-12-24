@@ -20821,6 +20821,62 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u474={SW474,isW474,ok474,second474,swap474,html474};
 }catch(e){ console.warn('Parte 474',e) } })();
 
+// ===== Parte 475: itens de combate na barra rápida — bomba de pó (deixa tontos os inimigos em volta por 2 s), óleo de fogo (a arma queima por 60 s) e facas de arremesso (acertam até 4 casas à frente) =====
+// Feitos no herbário (bomba e óleo) e na ferraria (facas). Ponha na barra rápida (Mochila › Itens) e use com a tecla do número. Chefes não ficam tontos com a bomba, mas perdem equilíbrio.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const CI475={
+    bomba_po:{n:'Bomba de pó',ic:'saco',c:'#8a8a92',b:'#3a3a40',v:6,em:'💣',d:'Deixa tontos por 2 s os inimigos até 2 casas de você. Chefes perdem equilíbrio.'},
+    oleo_fogo:{n:'Óleo de fogo',ic:'garrafa',c:'#ff7a2a',b:'#6a2a10',v:8,em:'🔥',d:'Sua arma pega fogo por 60 s: cada golpe queima 0,6 por segundo por 3 s.'},
+    faca_arremesso:{n:'Facas de arremesso',ic:'garra',c:'#c8ccd6',b:'#4a4a52',v:3,em:'🗡️',d:'Lança uma faca até 4 casas à frente. Às vezes dá para pegar de volta.'}};
+  const R475={bomb:2,stun:2000,oil:60000,knife:4,cd:900};
+  for(const k in CI475){ const c=CI475[k]; try{ mat346(k,c.n,c.ic,c.c,c.b,c.v,.3); if(PROD[k]) PROD[k].d=c.d; }catch(e){} }
+  try{ rc346('bomba_po','mesa_ervas','herbario','coletor','Fazer bombas de pó',{carvao:2,pedra:1},{bomba_po:2},20);
+       rc346('oleo_fogo','mesa_ervas','herbario','coletor','Fazer óleo de fogo',{oleo:1,carvao:1},{oleo_fogo:1},10);
+       rc346('faca_arremesso','fornalha','ferraria','ferreiro','Forjar facas de arremesso',{barras:1,couro:1},{faca_arremesso:4},30); }catch(e){}
+  const ST475={at:0};
+  // pura: dano da faca pela arma
+  function knifeDmg475(p){ let b=0; try{ b=bonus(p,'dmg')||0; }catch(e){} return Math.max(1.5,r155((2+b)*.6)); }
+  function where475(p){ const D=DG; return D?{x:D.px,y:D.py}:{x:p.x,y:p.y}; }
+  function bomb475(p){ const w=where475(p); let n=0, res=0; const now=performance.now();
+    const list=DG?dgMons273(R475.bomb,w.x,w.y):S.animals.filter(a=>hostile245(a)&&Math.hypot(a.x-w.x,a.y-w.y)<=R475.bomb);
+    list.forEach(a=>{ if(U.stun458(a,R475.stun,!!DG)){ n++; } else { res++; a.po472=Math.min(99,(a.po472||0)+35); a.pt472=now; try{ floatText('equilíbrio −',a.x,a.y-1,{col:'255,220,90',sm:1}); }catch(e){} } });
+    try{ burst63(w.x,w.y,['#c8c8d0','#8a8a92','#f0f0f0','#ffe080'],18,6); shake63(2,.15); sfx('boom',w.x,w.y); floatText(n?`tontos: ${n}`:'pó!',w.x,w.y-1.2,{col:'230,230,240'}); }catch(e){}
+    return {n,res}; }
+  function oil475(p){ p.oil475=performance.now()+R475.oil; try{ const w=where475(p); floatText('arma em chamas!',w.x,w.y-1,{col:'255,150,60'}); burst63(w.x,w.y,['#ff8a2a','#ffd060','#c03a10'],10,4); sfx('crackle',w.x,w.y); }catch(e){} return true; }
+  function knife475(p){ const [fx,fy]=U.face458(p), dm=knifeDmg475(p);
+    if(DG){ const D=DG; for(let d=1;d<=R475.knife;d++){ const x=D.px+fx*d, y=D.py+fy*d; if(!dgWalk(x,y)) break; const m=dgMonAt(x,y); if(m&&m.hp>0){ dgHurt273(p,m,dm); try{ sfx('arrowhit',x,y); }catch(e){} return {hit:m,d}; } } try{ sfx('arrowmiss',D.px,D.py); }catch(e){} return {hit:null}; }
+    let hit=null, last=0; for(let d=1;d<=R475.knife;d++){ const x=p.x+fx*d, y=p.y+fy*d; if(arrowBlock59(x,y)) break; last=d; const a=animalGrid.get(idx(x,y)); if(a&&a.kind!=='ovelha'){ hit=a; break; } }
+    const x1=hit?hit.x:p.x+fx*Math.max(1,last), y1=hit?hit.y:p.y+fy*Math.max(1,last);
+    ARR59.push({x0:p.x+.5,y0:p.y+.5,x1:x1+.5,y1:y1+.5,t:0,dur:.05+Math.hypot(x1-p.x,y1-p.y)*.03,a:hit,p,ty:'faca_arremesso',dmg:dm,knife475:1});
+    try{ sfx('bow',p.x,p.y); p.swing=Math.max(p.swing||0,.2); }catch(e){} return {hit}; }
+  function use475(p,k){ if(!p||!CI475[k]) return false; if(!(p.bag[k]>0)){ toast(`Sem ${CI475[k].n.toLowerCase()} na mochila.`); return false; }
+    if(S.inside&&!DG){ toast('Aqui dentro não dá.'); return false; }
+    const now=performance.now(); if(now-ST475.at<R475.cd) return false; ST475.at=now;
+    p.bag[k]--; if(k==='bomba_po') bomb475(p); else if(k==='oleo_fogo') oil475(p); else knife475(p);
+    try{ updateHUD(); }catch(e){} return true; }
+  // arma em chamas: cada golpe queima
+  U.POST458.push(c=>{ if(!c.p||!(c.p.oil475>performance.now())||c.killed) return; const u=window.__vila.u464; if(u&&u.dot464) u.dot464(c.a,c.p,c.dg,'brasa',.6,3); });
+  // barra rápida: aceita os itens de combate
+  hbGet160=function(){ const a=Array.isArray(PREF.hb160)?PREF.hb160:[], o=[]; for(let i=0;i<9;i++){ const v=a[i]; o.push(v&&typeof v==='object'&&typeof v.k==='string'&&typeof v.t==='string'&&'fdic'.includes(v.t)&&(v.t!=='c'||CI475[v.k])?{t:v.t,k:v.k}:null); } return o; };
+  const hi0=hbInfo160; hbInfo160=function(p,s){ if(s&&s.t==='c'){ const c=CI475[s.k]; if(!c) return null; return {ic:ICONS[s.k]||'',em:c.em,n:c.n,c:(p.bag[s.k]|0)}; } return hi0.apply(this,arguments); };
+  const hu0=hbUse160; hbUse160=function(i){ const s=hbGet160()[i]; if(s&&s.t==='c'){ const p=me(); if(!p||lobby||sheetOpen) return; try{ markInput(); }catch(e){} use475(p,s.k); try{ hbRender160(); }catch(e){} return; } return hu0.apply(this,arguments); };
+  const hh0=hbHTML160; hbHTML160=function(p){ let h=hh0.apply(this,arguments); try{ const L=hbGet160(); const have=Object.keys(CI475).filter(k=>p.bag[k]>0);
+      h=h.replace('para comer, beber ou trocar de ferramenta na hora.','para comer, beber, trocar de ferramenta ou usar bomba, óleo de fogo e facas na hora.');
+      let i=-1; h=h.replace(/(<select data-hb160="(\d)"[^>]*>)([\s\S]*?)(<\/select>)/g,(m,a,idx,body,z)=>{ const s=L[+idx], v=s?s.t+':'+s.k:''; let add='';
+        for(const k of have){ const val='c:'+k; if(val===v) continue; add+=`<option value="${val}">${esc(CI475[k].em+' '+CI475[k].n)} (${p.bag[k]|0})</option>`; }
+        if(s&&s.t==='c'&&CI475[s.k]) body=body.replace(new RegExp('(<option value="c:'+s.k+'"[^>]*>)[^<]*'),'$1'+esc(CI475[s.k].em+' '+CI475[s.k].n)+' ('+(p.bag[s.k]|0)+')');
+        return a+body+add+z; }); }catch(e){} return h; };
+  // dica quando pega o primeiro
+  setInterval(()=>{ try{ const p=!lobby&&S&&me(); if(!p||PREF.ci475) return; const k=Object.keys(CI475).find(k=>p.bag[k]>0); if(!k) return; PREF.ci475=1; try{ savePref(); }catch(e){} toast(`${CI475[k].n}: ponha na barra rápida (Mochila › Itens) e use com a tecla do número.`); }catch(e){} },1500);
+  // desenho: chama na arma
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ const r=dp0.apply(this,arguments); try{ const p=me(); if(p&&p.oil475>performance.now()){ const D=DG; const x=D?lerp(D.fx,D.px,D.moveP):lerp(p.fx,p.x,p.moveP), y=D?lerp(D.fy,D.py,D.moveP):lerp(p.fy,p.y,p.moveP); const [fx]=U.face458(p), t=performance.now()/90;
+      const X=(x+.5+(fx<0?-.32:.32))*tp+ox, Y=(y+.38)*tp+oy; c.save(); for(let i=0;i<3;i++){ const k=(t+i*1.7)%3/3; c.globalAlpha=.85*(1-k); c.fillStyle=i===1?'#ffd060':'#ff7a2a'; c.fillRect(X+Math.sin(t+i)*tp*.05-tp*.03,Y-k*tp*.28,tp*.07,tp*.07); } c.restore(); } }catch(e){} return r; };
+  try{ const h0=help177; help177=function(){ const s=h0.apply(this,arguments); return typeof s==='string'?s.replace('<br>Na forja dá para','<br><b>Itens de combate</b> vão na barra rápida: bomba de pó deixa tontos os inimigos em volta, óleo de fogo faz a arma queimar por 60 s e facas de arremesso acertam até 4 casas. Bomba e óleo saem do herbário, facas da ferraria.<br>Na forja dá para'):s; }; }catch(e){}
+  VER214='475';
+  window.__vila.u475={CI475,R475,ST475,knifeDmg475,bomb475,oil475,knife475,use475};
+}catch(e){ console.warn('Parte 475',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
