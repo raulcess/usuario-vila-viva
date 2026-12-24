@@ -18316,6 +18316,73 @@ function dir412(){ const H=S.hs403, p=me(); if(!H||!p||!H.st) return ''; const C
   window.__vila.u412={tick412,near412,dir412,dreamOk412,dreamEnter412,dreamEnd412,sdHost412,caeHost412,dreamGen412,sleep:(b,p)=>sleep66(b,p),target:p=>dgTarget(p),action:p=>dgAction(p),dg:()=>DG,tickDG:(p,dt)=>dg152Tick(p,dt)};
 }catch(e){ try{ console.warn('Parte 412',e); }catch(_){} } })();
 
+// ===== Parte 413: ato IV da história, capítulos 16 e 17 e a escolha IV — Três Noites de Enxofre (a primeira visita do dragão depois que o ato abre é a da história; se ele não vier em 6 dias, a história começa os sinais; cada desfecho tem a cena do dragão olhando o vulcão e a vila ganha uma Escama de dragão), o Marechal do Norte com a comitiva e as botas amarradas pelo Saci, a Mãe-do-Ouro de noite nas serras e a votação IV (vender a mineração: carregamento na hora e ouro todo dia, mas -2 no Humor da Ilha enquanto valer; recusar; mandar comida: doação grande em 4 dias, a Cidadela vira Aliada, o Vale Dourado ajuda com metade se for amigo); elos devolvidos ao mar acalmam a ilha (+1 no Humor) =====
+const P413=1;
+Object.assign(SPK404,{maeouro:()=>({name:'Mãe-do-Ouro',ic:'✨'})});
+Object.assign(SC404,{
+  narr4:{t:'Ato IV: Fogo e Água',get l(){ const k=narr97(), T={serio:'{vila} sabe agora o que dorme embaixo dela. Saber é o começo; decidir é o resto.',bobo:'{vila} descobriu que mora em cima de uma cobra gigante. E, mesmo assim, ninguém se mudou. Gente corajosa!',drama:'Entre o fogo da montanha e a água do fundo, {vila} caminha sobre uma corda bamba de escamas.'}; return [['narr',T[k]||T.serio]]; }},
+  c16a:{t:'Uma anotação de Tainá',get l(){ const n=(S.dragH||[]).length; const L=[['herdeiro','"O bicho alado do outro lado do mar cruza cada vez que ela se vira no sono. Ele sente o chão mudar, como cachorro sente trovão." Letra da Tainá, num canto da página.']]; if(n) L.push(['viz',`Ele já veio ${n} ${n===1?'vez':'vezes'}. Mas agora ela está se virando mais.`]); return L; }},
+  c16e:{t:'O dragão olha o vulcão',l:[['narr','O dragão passa alto, olha para o vulcão e solta um rugido longo para lá, não para a vila.'],['viz','Ele olhou pro vulcão. Por quê?']]},
+  c16d:{t:'O dragão olha o vulcão',l:[['narr','O dragão cai na praia e, na última respiração, vira a cabeça para o vulcão.'],['viz','Ele olhou pro vulcão. Por quê?']]},
+  c16f:{t:'O dragão olha o vulcão',l:[['narr','Antes de ir embora, o dragão circula o vulcão três vezes.'],['viz','Ele olhou pro vulcão. Por quê?']]},
+  c17a:{t:'O Marechal do Norte',l:[['narr','Seis soldados de capa cinza e um homem de bigode branco, magro demais para a farda.'],['marechal','Bom dia, {vila}. Venho em nome da Cidadela do Norte. Lá em cima o inverno já dura três anos. Meu povo come casca de árvore.'],['marechal','Dizem que aqui a pedra nasce de novo depois de cavada. Que o ouro volta. Eu não peço de graça: pago em aço, em ouro e em soldados para as noites ruins. Só quero que os meus mineiros trabalhem nas suas serras.'],['narr','Um redemoinho passa entre os soldados. Quando o Marechal se vira para sair, dois deles caem: alguém amarrou as botas de um nas do outro. Uma risada no vento.'],['marechal','(sem perder a pose) ...Pensem. Eu espero a resposta de vocês.'],['narr','Uma das botas ficou para trás, com um bilhete dentro: "ouro de sonho não enche barriga".']]},
+  c17b:{t:'A Mãe-do-Ouro',l:[['narr','Uma bola de fogo dourada voa baixo sobre as pedras e para. Vira uma mulher de cabelo dourado até o chão.'],['maeouro','O ouro daqui não é tesouro. É sonho. Quem cava sonho demais acorda quem sonha.'],['maeouro','Eu escondo o ouro de quem não sabe parar. Me traz fitas coloridas e um espelho, e eu te mostro onde ele está. Mas só pra você.']]},
+  c17c:{t:'Um celeiro para o Norte',l:[['marechal','Eu vim comprar uma montanha e saio com um celeiro. (pausa) Os meus netos vão saber o nome desta vila.']]}
+});
+Object.assign(CORD404,{c16:'Bicho fugindo do mato,\ncheiro de enxofre no ar,\nrugido do outro lado:\no dragão vem visitar.\nEle sente quando a Cobra\nse mexe no seu lugar.',
+  c17:'Chegou um marechal do norte\ne um povo de pança vazia:\n"me vendam a pedra que nasce,\neu pago em ouro e honraria".\nMas a Mãe-do-Ouro voava\ne escondia o que luzia.'});
+Object.assign(HD404,{c16:'O dragão veio e olhou para o vulcão',c17:'O Marechal do Norte quer as pedras que renascem'});
+Object.assign(PG403,{dragao:'O dragão sente a Cobra. E tem algo no vulcão que ele respeita.',
+  norte:'O Norte tem fome. O ouro daqui é sonho. A Mãe-do-Ouro esconde o ouro de quem não sabe parar.',
+  esc4v:'Escolha IV: a vila vendeu o direito de mineração à Cidadela. Chegou aço e ouro, e chega mais todo dia. Mineiros do Norte cavam as serras, e a ilha não gosta.',
+  esc4r:'Escolha IV: a vila recusou a oferta do Marechal. Ele foi embora triste.',
+  esc4c:'Escolha IV: a vila mandou comida no lugar de ouro. A Cidadela agradece e virou aliada.'});
+function mul413(){ const F=S.hs403&&S.hs403.f; return F&&F.e1==='contar'?1.5:1; }
+function goal413(){ const pop=S.ents.filter(e=>!remoteCtrl.has(e.id)).length; let g=60+pop*4; try{ if((tk50('vale').xp|0)>=LV50[2]) g=Math.ceil(g/2); }catch(e){} return g; }
+VOTE406.e5={q:'O que respondemos ao Marechal?',o:[['vender','Vender o direito de mineração','Um carregamento grande de aço, ouro e moedas na hora, e ouro todo dia. A ilha fica 2 pontos mais agitada enquanto o contrato valer.'],['recusar','Recusar','Nada muda na ilha. O Marechal vai embora triste.'],['comida','Mandar comida no lugar de ouro','A vila junta uma doação grande de comida em 4 dias. Se chegar tudo, a Cidadela vira Aliada.']],def:1,pg:['esc4v','esc4r','norte']};
+CH403.push(
+  {id:'c16',act:4,t:'Três Noites de Enxofre',x:'O dragão começa as três noites de sinais. A vila entende que ele cruza o mar cada vez que a Dormente se vira, e desta vez ele parece procurar outra coisa.',m:100,pg:'dragao',sc0:'c16a',
+   open:H=>{ const i=CH403.findIndex(c=>c.id==='c15'), d=H.k[i]|0; if(S.era>=6) return true; if(S.era>=5&&d&&(S.day|0)>=d+10) return true; return 'Começa quando {vila} virar Grande cidade, ou na Cidade 10 dias depois do fim do ato III.'; },
+   g:[{k:'dragao',n:1,t:'Passe pela visita do dragão',h:'Três noites de sinais. Cada pessoa pode doar 6 pedras e 3 tábuas na defesa (menu Vila › Clima social). 12 pontos afastam o dragão sem luta.',ty:'s',f:H=>H.f.dr16?1:0}],
+   end:H=>{ S.stock.escama_dragao=(S.stock.escama_dragao|0)+1; addLog('Uma escama de dragão ficou na praia. A vila guardou no armazém, com a história do dia em que ele olhou o vulcão.'); }},
+  {id:'c17',act:4,t:'O Marechal do Norte',x:'O Marechal Afonso Cravo chega com uma comitiva. O povo dele passa fome num inverno sem fim e ele quer comprar o direito de minerar as pedras que renascem. A Mãe-do-Ouro aparece de noite e mostra o outro lado da oferta.',m:100,pg:'norte',sc0:'c17a',at0:()=>{ const b=blds().find(b=>b.done&&b.type==='praca')||fire405(); return {x:b.x,y:b.y}; },
+   g:[{k:'resposta',n:1,t:'Vote: o que respondemos ao Marechal?',h:'A votação aparece aqui na Crônica. De noite, quem for às serras pode encontrar a Mãe-do-Ouro.',ty:'s',f:H=>H.f.e5?1:0},
+      {k:'doacao',n:1,t:'Se for comida: junte a doação para o Norte',h:'Só vale se a vila escolher mandar comida. Leve comida na mochila até a praça e toque em Mandar comida para o Norte. O prazo é de 4 dias.',ty:'s',f:H=>!H.f.e5?0:H.f.e5!=='comida'||H.f.cdd?1:0}]}
+);
+// o que acontece fora das metas, no anfitrião
+function tick413(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, on=hsOn403(), C=CH403[H.c]||{};
+  if(C.id==='c16'&&H.st){ if(F.dh0==null){ F.dh0=(S.dragH||[]).length; F.d16=S.day|0; }
+    const L=S.dragH||[]; if(!F.dr16&&L.length>F.dh0){ const r=L[L.length-1]; F.dr16=r.r||'f'; hsScene404('c16'+(['e','d','f'].includes(r.r)?r.r:'f'),null); }
+    if(!F.dr16&&!S.omen&&!(S.drag&&S.drag.ph!=='done')&&(S.day|0)>=(F.d16|0)+6&&(S.day|0)-(S.dragDay|0)>=10&&!(S.raid&&!S.raid.done)){ try{ if(omenStart83()) addLog('Os bichos fogem da mata de novo. A Dormente se virou no sono, e o dragão sentiu.'); }catch(e){} } }
+  if(C.id==='c17'&&H.st){ if(F.sc_c17a&&!F.e5&&!F.vk) vtOpen406(H,'e5');
+    if(!F.sc_c17b&&night405()){ const v=on.find(p=>{ for(const [dx,dy] of [[0,0],...NB8]){ const x=p.x+dx, y=p.y+dy; if(inb(x,y)&&S.ground[idx(x,y)]===G.MOUNT) return true; } return false; }); if(v){ hsCredit403(H,v.id); hsScene404('c17b',{x:v.x,y:v.y}); } }
+    if(F.e5==='comida'&&!F.cdd){ if(F.cdg==null){ F.cdg=goal413(); F.cdl=(S.day|0)+4; F.cdn=0; addLog(`A vila vai mandar comida para o Norte: ${F.cdg} de comida em 4 dias.`); }
+      if((F.cdn|0)>=F.cdg){ F.cdd=1; try{ const K=tk50('cidadela'); K.xp=Math.max(K.xp|0,LV50[3]); }catch(e){} hsPage403(H,'esc4c'); hsScene404('c17c',null); addLog('A doação chegou inteira ao Norte. A Cidadela agora é Aliada da vila.'); }
+      else if((S.day|0)>=F.cdl){ F.cdd=2; F.e5='recusar'; addLog(`A Cidadela agradeceu os ${F.cdn|0} de comida que chegaram. Não deu para juntar tudo, e o Marechal voltou para o Norte.`); } } }
+  // contrato de mineração: carregamento na hora e ouro todo dia
+  if(F.e5==='vender'&&!F.ctr){ const m=mul413(); F.ctr=S.day|0; F.ctrd=S.day|0; S.stock.aco=(S.stock.aco|0)+Math.round(20*m); S.stock.barra_ouro=(S.stock.barra_ouro|0)+Math.round(8*m); on.forEach(p=>H.rw.push({k:'ctr413:'+p.id,e:p.id,m:Math.round(150*m),f:0,t:'Pagamento da Cidadela'})); while(H.rw.length>80) H.rw.shift(); addLog(`Chegou o pagamento da Cidadela: ${Math.round(20*m)} de aço e ${Math.round(8*m)} barras de ouro. Mineiros do Norte subiram as serras.`); }
+  if(F.ctr&&!F.ctrx&&(S.day|0)>(F.ctrd|0)){ F.ctrd=S.day|0; S.stock.barra_ouro=(S.stock.barra_ouro|0)+Math.round(1*mul413()); } }
+function cdHost413(p,n){ const H=hs403(); if(H.f.e5!=='comida'||H.f.cdd) return false; n=Math.max(0,Math.min(500,n|0)); if(!n) return false; H.f.cdn=(H.f.cdn|0)+n; hsCredit403(H,p.id); return true; }
+function act413(k){ const p=me(); if(!p) return; if(k!=='cd') return; let n=0; for(const f of FOOD207.concat(['batata','milho','feijao','abobora','mel'])){ const v=p.bag[f]|0; if(v>0){ n+=v; p.bag[f]=0; } } if(!n){ toast('Você não tem comida na mochila para mandar.'); return; } toast(`Você mandou ${n} de comida para o Norte.`); sfx('coin'); if(role==='guest') reqQ.push(['hs413','cd',n]); else cdHost413(p,n); try{ actBtn405(true); }catch(e){} }
+function near413(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const F=H.f; if(F.e5==='comida'&&!F.cdd){ const b=blds().find(b=>b.done&&b.type==='praca')||fire405(); if(Math.hypot(p.x-b.x,p.y-b.y)<=4) return {k:'cd',t:'Mandar comida para o Norte'}; } return null; }
+function dir413(){ const H=S.hs403, p=me(); if(!H||!p||!H.st) return ''; const C=CH403[H.c]||{}, F=H.f;
+  if(C.id==='c16'&&!F.dr16){ if(S.omen) return `Sinais do dragão: defesas ${Math.min(12,S.omen.prep|0)}/12. Ele chega na noite do dia ${S.omen.arr}.`; return 'O dragão sente a Dormente se virar. Fique de olho nos sinais.'; }
+  if(C.id==='c17'&&F.e5==='comida'&&!F.cdd) return `Comida para o Norte: ${F.cdn|0} de ${F.cdg|0}. Prazo: dia ${F.cdl|0}.`;
+  return ''; }
+(function(){ try{
+  scBuild404();
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs413'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[1]==='cd') cdHost413(p,o[2]); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near413(p); };
+  const a0=act405; act405=function(k,a){ if(k==='cd') return act413(k); return a0.apply(this,arguments); };
+  // Humor da Ilha: elos devolvidos acalmam, o contrato agita
+  const m0=hsMood403; hsMood403=function(){ const r=m0.apply(this,arguments); try{ const F=S.hs403&&S.hs403.f; if(F){ const i20=CH403.findIndex(c=>c.id==='c20'), H=S.hs403; const ato4=i20<0||H.c<=i20; if(F.e4==='devolver'&&ato4){ r.pts+=1; r.why.push(['Os elos voltaram ao mar',1]); } if(F.ctr&&!F.ctrx){ r.pts-=2; r.why.push(['Mineiros do Norte cavam as serras',-2]); } r.st=r.pts>=4?'Calma':r.pts>=1?'Inquieta':'Agitada'; } }catch(e){} return r; };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const d=dir413(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); }catch(e){} return h; };
+  const g0=hsChip403; hsChip403=function(){ const c=g0.apply(this,arguments); try{ const d=dir413(); const H=S.hs403; if(c&&d&&!(H&&H.f.vk)) c.sub=d; }catch(e){} return c; };
+  setInterval(()=>{ try{ tick413(); }catch(e){} },1000);
+  try{ VER214='413'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u413={tick413,act413,near413,dir413,cdHost413,goal413,mul413,mood:()=>hsMood403()};
+}catch(e){ try{ console.warn('Parte 413',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
