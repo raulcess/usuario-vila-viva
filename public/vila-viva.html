@@ -2758,7 +2758,7 @@ $('sheetBody').addEventListener('click',ev=>{
   else if(t.dataset.wish!=null){ setWish(t.dataset.wish||null,p); toast(S.wish?`Pedido feito: ${LABEL[S.wish.k].toLowerCase()}.`:'Pedido cancelado.'); renderSheet(); }
   else if(t.dataset.prio){ S.priority=t.dataset.prio; toast(`A vila vai priorizar: ${BD[S.priority].n}.`); renderSheet(); }
   else if(t.dataset.take&&S.praca){ toast('Na Praça você só joga com o seu viajante.'); return; }
-  else if(t.dataset.take){ if(taken410(+t.dataset.take)){ toast('Outro jogador está vivendo essa pessoa.'); return; } takeControl(+t.dataset.take); closeSheet(); }
+  else if(t.dataset.take){ if(taken410(+t.dataset.take)){ toast(away440(+t.dataset.take)?'Esse personagem é de outro jogador e fica reservado para ele.':'Outro jogador está vivendo essa pessoa.'); return; } takeControl(+t.dataset.take); closeSheet(); }
   else if(t.dataset.act==='tree74'){ tree74(+t.dataset.id); }
   else if(t.dataset.act==='save'){ toast(save()?'Jogo salvo.':'Não deu para salvar neste navegador.'); }
   else if(t.dataset.idle!=null){ PREF.idle=+t.dataset.idle; savePref(); lastInput=performance.now(); renderSheet(); }
@@ -3140,7 +3140,7 @@ function renderEntry(){
   } else if(st==='lista'){
     h+=`<h1>Escolher morador</h1><p class="lead">Você vive a vida de alguém que já mora aqui, com as profissões e os níveis dessa pessoa. Quando você sair, ela continua a rotina sozinha.</p><div class="elist">`;
     S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child).sort((a,b)=>lvlOf(b,b.prof)-lvlOf(a,a.prof)).forEach(e=>{
-      h+=`<div class="row"><img class="portrait" src="${portrait(e)}" alt=""><div class="grow"><b>${esc(fullName74(e))}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n}</small><small>${taken410(e.id)?'<span style="color:#8fc8ff">Outro jogador está vivendo essa pessoa</span>':'Agora: '+entryState(e)}</small></div>${taken410(e.id)?'':`<button class="small-btn ghost" data-as="${e.id}">Assumir</button>`}</div>`; });
+      h+=`<div class="row"><img class="portrait" src="${portrait(e)}" alt=""><div class="grow"><b>${esc(fullName74(e))}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n}</small><small>${taken410(e.id)?tkTxt440(e.id):mine440(e.id)?'<span style="color:#e3c23c">Seu personagem</span> · '+entryState(e):'Agora: '+entryState(e)}</small></div>${taken410(e.id)?'':`<button class="small-btn ghost" data-as="${e.id}">Assumir</button>`}</div>`; });
     h+=`</div>${nav326('como',null)}`;
   } else {
     const b=born||(born=newBorn()), fake=Object.assign({},b);
@@ -19331,6 +19331,24 @@ function fx435(){ const p=me(); if(!p||lobby||!S) return; const n=(p.bag.pena_fe
   window.__vila.u435={fx435,c19Done435,FX435};
 }catch(e){ try{ console.warn('Parte 435',e); }catch(_){} } })();
 
+// ===== Parte 440: o personagem de uma conta fica reservado para ela, mesmo com a pessoa fora da vila =====
+function acc440(){ return ownSrv64()&&window.claude.account&&window.claude.account.reservado?window.claude.account:null; }
+function away440(id){ const A=acc440(); return !!(A&&S&&!S.praca&&A.reservado(id)); }
+function mine440(id){ const A=acc440(); return !!(A&&A.meus.includes(id)); }
+function tkTxt440(id){ return `<span style="color:#8fc8ff">${remoteCtrl.has(id)||holders410(id).length?'Outro jogador está vivendo essa pessoa':'Reservado: é o personagem de outro jogador, que está fora'}</span>`; }
+var RS440=0;
+// entrou antes de o servidor avisar que o personagem tem dono: volta para a entrada
+function chk440(){ if(!NET||!S||lobby||!S.ctrl||!away440(S.ctrl)){ RS440=0; return; } const n=performance.now(); if(!RS440){ RS440=n; return; } if(n-RS440<700) return; RS440=0; const e=entOf(S.ctrl); TK410.id=S.ctrl; yield410(); entryMsg=`${e?e.name:'Essa pessoa'} é o personagem de outro jogador e fica reservado para ele. Escolha outro morador ou chegue como alguém novo.`; renderEntry(); }
+// a lista de moradores aberta se atualiza quando uma reserva muda, sem perder a rolagem
+var SG440='';
+function fresh440(){ const A=acc440(); if(!A||!A.versao) return; const g=String(A.versao); if(g===SG440) return; SG440=g; if(!lobby||step326()!=='lista') return; const q=()=>[$('ecard'),$('entry'),$('ecard').querySelector('.elist')], y=q().map(n=>n?n.scrollTop:0); renderEntry(); q().forEach((n,i)=>{ if(n) n.scrollTop=y[i]; }); }
+(function(){ try{
+  const t0=taken410; taken410=function(id){ return t0.apply(this,arguments)||away440(id); };
+  const e0=enterAs; enterAs=function(id){ if(away440(id)){ toast('Esse personagem é de outro jogador e fica reservado para ele.'); renderEntry(); return; } return e0.apply(this,arguments); };
+  const l0=lastMe; lastMe=function(){ const e=l0.apply(this,arguments); if(e) return e; const A=acc440(); if(!A||S.praca) return e; for(const id of A.meus){ const o=S.ents.find(x=>x.id===id&&PROF[x.prof]&&!PROF[x.prof].child); if(o) return o; } return e; };
+  setInterval(()=>{ try{ chk440(); fresh440(); }catch(e){} },250);
+  window.__vila.u440={away440,mine440,enterAs:id=>enterAs(id),heir:id=>{ const h=heirOf75(entOf(id)); return h?h.ent.id:0; }};
+}catch(e){ try{ console.warn('Parte 440',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

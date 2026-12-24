@@ -40,7 +40,7 @@ async function readDoc(r,p){ if(r.docs.has(p)) return r.docs.get(p); let v=null;
   if(REMOTE){ try{ const t=await rcmd(['GET',rkey(r,p)]); if(t) v=JSON.parse(t); }catch(e){ console.error('leitura remota falhou',p,e.message); } }
   if(v==null){ try{ v=JSON.parse(fs.readFileSync(roomFile(r,p),'utf8')); }catch(e){} }
   if(r.docs.has(p)) return r.docs.get(p); r.docs.set(p,v); return v; }
-function writeDoc(r,p,data){ if(r.deleted) return; if(p==='world/state') noteMeta(r,data); r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
+function writeDoc(r,p,data){ if(r.deleted) return; if(p==='world/state'){ noteMeta(r,data); ownSeed(r,data); } r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
 function flush(r){ r.timer=null; for(const p of r.dirty){ const f=roomFile(r,p), tmp=f+'.tmp'; try{ fs.writeFileSync(tmp,JSON.stringify(r.docs.get(p))); fs.renameSync(tmp,f); r.lastLocal=Date.now(); }catch(e){ r.localFails=(r.localFails||0)+1; console.error('falha ao salvar',p,e.message); } } r.dirty.clear(); }
 async function flushRemote(r){ r.rtimer=null; if(!REMOTE) return; const ps=[...r.rdirty]; r.rdirty.clear();
   for(const p of ps){ try{ await rcmd(['SET',rkey(r,p),JSON.stringify(r.docs.get(p))]); r.lastRemote=Date.now(); r.remoteFails=0; }catch(e){ r.remoteFails=(r.remoteFails||0)+1; console.error('salvar remoto falhou',p,e.message); r.rdirty.add(p); } }
@@ -186,8 +186,25 @@ async function deleteRoom(n){ const r=rooms.get(n); try{ await encReady; const e
   if(r){ if(r.timer){ clearTimeout(r.timer); r.timer=null; } if(r.rtimer){ clearTimeout(r.rtimer); r.rtimer=null; } r.dirty.clear(); r.rdirty.clear(); r.deleted=true; for(const [,pe] of r.peers){ try{ pe.ws.close(4040,'vila excluida'); }catch(e){} } rooms.delete(n); }
   try{ for(const f of fs.readdirSync(DATA)){ if(f.startsWith(n+'__')&&f[n.length+2]!=='_'){ try{ fs.unlinkSync(path.join(DATA,f)); }catch(e){} } } }catch(e){}
   if(REMOTE){ try{ let cur='0', keys=[]; for(let i=0;i<50;i++){ const rs=await rcmd(['SCAN',cur,'MATCH','vila:'+n+':*','COUNT','200']); cur=String(rs[0]); keys=keys.concat(rs[1]||[]); if(cur==='0') break; } for(let i=0;i<keys.length;i+=50) await rcmd(['DEL',...keys.slice(i,i+50)]); }catch(e){ console.error('excluir remoto falhou',e.message); } }
+  try{ fs.unlinkSync(kvFile(ownKey(n))); }catch(e){}
   delete META[n]; metaDirty=true; await saveMeta();
   LINKS.pares=LINKS.pares.filter(p=>p[0]!==n&&p[1]!==n); LINKS.conv=LINKS.conv.filter(c=>c.de!==n&&c.para!==n); saveLinks(); }
+// ---- Parte 440: donos dos personagens (sala -> personagem -> conta). Fica fora dos documentos da vila: jogador nenhum escreve aqui ----
+const OWN_MAX=3, OWN_ROOM=300, OWN_NEW=600000, ownKey=n=>'vila:'+n+':@donos';
+function ownLoad(r){ if(!r.ownP) r.ownP=(async()=>{ let t=null, bad=false; if(REMOTE){ for(let i=0;i<3;i++){ try{ t=await rcmd(['GET',ownKey(r.name)]); bad=false; break; }catch(e){ bad=true; await new Promise(z=>setTimeout(z,400*(i+1))); } } }
+    if(t==null){ try{ t=fs.readFileSync(kvFile(ownKey(r.name)),'utf8'); }catch(e){} } let o=null; try{ o=t?JSON.parse(t):null; }catch(e){}
+    if(bad&&!o){ console.error('donos: leitura falhou',r.name); r.ownP=null; r.own=null; return; } // sem certeza não reserva nem grava por cima; tenta de novo na próxima entrada
+    r.own={seed:o&&o.seed||0,nl:o&&o.nl?1:0,e:o&&o.e&&typeof o.e==='object'?o.e:{}}; const st=r.docs.get('world/state'); if(st) ownSeed(r,st); })(); return r.ownP; }
+function ownSave(r){ if(r.ownT||r.deleted||!r.own) return; r.ownT=setTimeout(()=>{ r.ownT=null; ownFlush(r); },1500); }
+function ownFlush(r){ if(r.ownT){ clearTimeout(r.ownT); r.ownT=null; } if(r.deleted||!r.own) return Promise.resolve(); return kvSet(ownKey(r.name),JSON.stringify(r.own)); }
+// mundo novo na mesma sala: os números dos moradores recomeçam, então as reservas antigas não valem
+function ownSeed(r,st){ const O=r.own, sd=st&&st.seed; if(!O||!sd||O.seed===sd) return; if(O.seed){ O.e={}; O.nl=1; r.peers.forEach(v=>{ v.link=0; }); } O.seed=sd; ownSave(r); ownSendAll(r); }
+function ownPrune(r){ const O=r.own, st=r.docs.get('world/state'); if(!O||!st||!Array.isArray(st.ents)||!st.ents.length) return; const viv=new Set(st.ents.map(e=>e&&e.id)), now=Date.now(); let n=0; for(const k of Object.keys(O.e)) if(!viv.has(+k)&&now-O.e[k].t>OWN_NEW){ delete O.e[k]; n++; } if(n) ownSave(r); }
+function ownOther(r,pe,k){ const c=r.own&&r.own.e[k]; return !!(c&&(!pe.nick||c.a!==accId(pe.nick))); }
+function ownMine(r,pe){ return !r.own||!pe.nick?[]:Object.keys(r.own.e).filter(k=>r.own.e[k].a===accId(pe.nick)).sort((a,b)=>r.own.e[b].t-r.own.e[a].t).map(Number); }
+function ownClaim(r,pe,k){ const O=r.own; if(!O||!pe.nick||r.name===PRACA) return; if(!O.e[k]){ if(Object.keys(O.e).length>=OWN_ROOM) return; const M=ownMine(r,pe); while(M.length>=OWN_MAX) delete O.e[M.pop()]; O.e[k]={a:accId(pe.nick),t:0}; } O.e[k].t=Date.now(); ownSave(r); ownSendAll(r); }
+function ownMsg(r,pe){ return {t:'own',l:pe.link|0,m:ownMine(r,pe),x:r.own&&r.name!==PRACA?Object.keys(r.own.e).filter(k=>ownOther(r,pe,k)).map(Number):[]}; }
+function ownSendAll(r){ r.peers.forEach(v=>sendTo(v.ws,ownMsg(r,v))); }
 function sendTo(ws,o){ if(ws.readyState===1){ try{ ws.send(JSON.stringify(o)); }catch(e){} } }
 const STAT={out:0,inn:0,msgs:0};
 function bcast(r,o,except){ const s=JSON.stringify(o); r.peers.forEach((pe,id)=>{ if(id!==except&&pe.ws.readyState===1){ STAT.out+=s.length; try{ pe.ws.send(s); }catch(e){} } }); }
@@ -354,7 +371,7 @@ async function onConn(ws,req,early,col){
   const tok=q.get('tok'); let nick=null, link=0;
   if(tok){ nick=await ACC.valid(tok); if(!nick){ ws.close(4002,'sessao invalida'); return; } id=accId(nick); link=await ACC.getLink(nick,name); }
   else if(!ALLOW_GUESTS){ ws.close(4003,'login necessario'); return; }
-  const r=getRoom(name); if(!r||!id){ ws.close(1008,'sala indisponivel'); return; }
+  const r=getRoom(name); if(!r||!id){ ws.close(1008,'sala indisponivel'); return; } await ownLoad(r);
   if(name!==PRACA&&!r.owner&&!(META[name]&&META[name].own)){ const kh=khOf(q.get('own')); if(nick||kh){ r.owner={acc:nick?accId(nick):null,kh,nick:nick||null}; if(META[name]){ META[name].own=r.owner; metaDirty=true; saveMeta().catch(()=>{}); } } }
   if(ws.readyState!==1) return;
   if(r.peers.size>=MAX_PEERS&&!r.peers.has(id)){ HEALTH.full++; ws.close(1013,'sala cheia'); return; }
@@ -362,7 +379,8 @@ async function onConn(ws,req,early,col){
   { const bn=r.bans&&r.bans.get(id); if(bn&&bn>Date.now()){ ws.close(4012,'removido'); return; } }
   const admin=!!ADMIN_KEY&&(q.get('admin')===ADMIN_KEY||protoKey(req)===ADMIN_KEY); const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true};
   { const kh0=khOf(q.get('own')); pe.dono=isOwner(name,nick?accId(nick):null,kh0); const o=ownObj(name); if(pe.dono&&o&&nick&&(!o.acc||!o.nick)){ o.acc=o.acc||accId(nick); if(o.acc===accId(nick)) o.nick=nick; metaDirty=true; saveMeta().catch(()=>{}); } } r.peers.set(id,pe); HEALTH.conn++; slogAdd(r,{k:'j',by:id,byNick:nick||id.slice(0,6),adm:admin?1:0});
-  sendTo(ws,{t:'welcome',self:id,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});
+  ownPrune(r); if(r.own&&name!==PRACA&&nick&&link){ if(ownOther(r,pe,link)||(r.own.nl&&!r.own.e[link])) pe.link=link=0; else ownClaim(r,pe,link); }
+  sendTo(ws,{t:'welcome',own:ownMsg(r,pe),self:id,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});
   bcast(r,{t:'join',peer:id,presence:{},nick},id);
   ws.on('pong',()=>{ pe.alive=true; });
   const handle=buf=>{ pe.alive=true; STAT.inn+=buf.length; STAT.msgs++; const now=Date.now(); pe.tok=Math.min(RATE*2,pe.tok+(now-pe.tt)/1000*RATE); pe.tt=now; if(pe.tok<1) return; pe.tok--;
@@ -378,14 +396,14 @@ async function onConn(ws,req,early,col){
     if(m.t==='e'){ if(typeof m.topic!=='string') return; bcast(r,{t:'m',topic:m.topic.slice(0,16),peer:id,data:m.data},id); }
     else if(m.t==='pi'){ if(typeof m.k==='number') sendTo(ws,{t:'po',k:m.k}); }
     else if(m.t==='pres'){ pe.presence=(m.p&&typeof m.p==='object')?m.p:{}; bcast(r,{t:'pres',peer:id,p:pe.presence},id); const c=pe.presence.c|0; if(pe.nick&&c>0&&c!==pe.link&&!pe.lt) pe.lt=setTimeout(()=>{ pe.lt=null; const k=pe.presence.c|0; if(!k||k===pe.link) return; // Parte 410: só liga o personagem à conta quando ninguém mais na sala está com ele
-        for(const [i,o] of r.peers) if(i!==id&&o.presence&&((o.presence.c|0)===k||(o.presence.ci|0)===k)) return; pe.link=k; ACC.setLink(pe.nick,name,k).catch(()=>{}); },1500); }
+        for(const [i,o] of r.peers) if(i!==id&&o.presence&&((o.presence.c|0)===k||(o.presence.ci|0)===k)) return; if(name!==PRACA&&ownOther(r,pe,k)) return; pe.link=k; ACC.setLink(pe.nick,name,k).catch(()=>{}); ownClaim(r,pe,k); },1500); }
     else if(m.t==='ds'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; writeDoc(r,m.path,m.data); }
     else if(m.t==='dg'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; readDoc(r,m.path).then(d=>sendTo(ws,{t:'dr',id:m.id,exists:d!=null,data:d})).catch(()=>sendTo(ws,{t:'dr',id:m.id,exists:false,data:null})); } };
   ws.removeListener('message',col); ws.on('message',handle); early.splice(0).forEach(handle);
   ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); bcast(r,{t:'leave',peer:id}); } });
 }
 setInterval(()=>{ wss.clients.forEach(ws=>{ if(ws.isAlive===false) return; }); rooms.forEach(r=>r.peers.forEach(pe=>{ if(!pe.alive){ try{ pe.ws.terminate(); }catch(e){} return; } pe.alive=false; try{ pe.ws.ping(); }catch(e){} })); },20000);
-for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>lrT?(clearTimeout(lrT),lrT=null,kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{})):null).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
+for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>lrT?(clearTimeout(lrT),lrT=null,kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{})):null).then(()=>Promise.all([...rooms.values()].filter(r=>r.ownT).map(ownFlush))).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
 setInterval(()=>{ flushAll().catch(()=>{}); },60000);
 if(require.main===module) srv.listen(PORT,()=>console.log('Vila Viva em http://localhost:'+PORT+' (dados em '+DATA+(REMOTE?', espelhado no armazenamento remoto':'')+')'));
 module.exports={srv,flushAll,rooms};

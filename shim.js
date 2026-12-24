@@ -4,7 +4,7 @@
 (function(){
   if(window.claude||location.protocol==='file:') return;
   var P=new URLSearchParams(location.search);
-  var SALA=(P.get('sala')||'').replace(/[^\w-]/g,'').slice(0,32), ADMIN='', TOK='', NICK='', LINK=0, guestMode=false;
+  var SALA=(P.get('sala')||'').replace(/[^\w-]/g,'').slice(0,32), ADMIN='', TOK='', NICK='', LINK=0, OWN440={x:[],m:[]}, OWNV440=0, guestMode=false;
   try{ if(P.get('admin')){ ADMIN=P.get('admin'); localStorage.setItem('vila-admin',ADMIN); try{ var U=new URL(location.href); U.searchParams.delete('admin'); history.replaceState(null,'',U.pathname+U.search+U.hash); }catch(e){} } else ADMIN=localStorage.getItem('vila-admin')||''; TOK=localStorage.getItem('vila-tok')||''; NICK=localStorage.getItem('vila-nick')||''; }catch(e){}
   var SELF='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
   var OWNK=''; try{ OWNK=localStorage.getItem('vila-own')||''; if(OWNK.length<24){ var a=new Uint8Array(18); crypto.getRandomValues(a); OWNK=Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); localStorage.setItem('vila-own',OWNK); } }catch(e){ OWNK=''; }
@@ -23,11 +23,12 @@
     try{ ws=(proto?new WebSocket(url,proto):new WebSocket(url)); }catch(e){ return retry(); }
     ws.onopen=function(){ open=true; tries=0; send({t:'pres',p:myPres}); };
     ws.onmessage=function(ev){ var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
-      if(m.t==='welcome'){ netBar(false); isAdmin=!!m.admin; if(m.self) SELF=m.self; if(m.nick) NICK=m.nick; LINK=m.link|0; var back=lostAt&&Date.now()-lostAt>10000; lostAt=0; if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); ready_cbs.splice(0).forEach(function(f){ f(true); }); }
+      if(m.t==='welcome'){ netBar(false); isAdmin=!!m.admin; if(m.self) SELF=m.self; if(m.nick) NICK=m.nick; LINK=m.link|0; if(m.own) OWN440=m.own; var back=lostAt&&Date.now()-lostAt>10000; lostAt=0; if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); ready_cbs.splice(0).forEach(function(f){ f(true); }); }
       else if(m.t==='join'){ var rec=mk(m); peers.set(m.peer,rec); fire({joined:[rec],left:[],updated:[]}); }
       else if(m.t==='leave'){ var r=peers.get(m.peer); if(r){ peers.delete(m.peer); fire({joined:[],left:[r],updated:[]}); } }
       else if(m.t==='pres'){ var q=peers.get(m.peer); if(q){ q.presence=m.p||{}; if(!notify){ notify=setTimeout(function(){ notify=0; fire({joined:[],left:[],updated:[]}); },250); } } }
       else if(m.t==='m'){ var hs=handlers[m.topic]; if(hs) hs.forEach(function(f){ try{ f({topic:m.topic,peer:m.peer,data:m.data,sameTab:false}); }catch(e){} }); }
+      else if(m.t==='own'){ OWN440=m; OWNV440++; LINK=m.l|0; }
       else if(m.t==='po'){ if(typeof m.k==='number'){ NETQ.rtt=Math.max(0,Date.now()-m.k); NETQ.at=Date.now(); } }
       else if(m.t==='dr'){ var w=waits.get(m.id); if(w){ waits.delete(m.id); w(m); } } };
     ws.onclose=function(ev){ open=false; if(ev&&ev.code===4001){ kicked=true; return showKicked(); } if(ev&&ev.code===4040){ kicked=true; return fatal('Esta vila foi excluída por quem a criou. Escolha outra vila no lobby.'); } if(ev&&(ev.code===4011||ev.code===4012)){ kicked=true; return fatal('Você foi removido desta sala por um moderador. Tente de novo mais tarde.'); } if(ev&&ev.code===4030){ kicked=true; try{ fatal('A vila voltou a um ponto salvo por um moderador. Recarregando…'); }catch(e){} setTimeout(function(){ location.reload(); },2500); return; } if(ev&&(ev.code===4002||ev.code===4003)){ try{ localStorage.removeItem('vila-tok'); }catch(e){} location.reload(); return; } if(ev&&ev.code===1013){ return fatal('Esta sala está cheia. Tente outra sala.'); } if(!lostAt) lostAt=Date.now(); retry(); };
@@ -52,7 +53,7 @@
   var db={doc:doc,collection:function(){ throw new Error('nao suportado'); }};
   var user={ can:function(){ return Promise.resolve(true); }, canEdit:function(){ return Promise.resolve(isAdmin); }, isOwner:function(){ return Promise.resolve(isAdmin); }, id:function(){ return Promise.resolve(SELF); } };
   var ready=new Promise(function(res){ ready_cbs.push(res); });
-  var account={ get nick(){ return guestMode?'':NICK; }, get ent(){ return LINK; }, get guest(){ return guestMode; }, sala:function(){ return SALA; },
+  var account={ get nick(){ return guestMode?'':NICK; }, get ent(){ return LINK; }, reservado:function(id){ return (OWN440.x||[]).indexOf(id)>=0; }, get versao(){ return OWNV440; }, get meus(){ return guestMode?[]:(OWN440.m||[]); }, get guest(){ return guestMode; }, sala:function(){ return SALA; },
     switchRoom:function(){ try{ sessionStorage.setItem('vila-lobby','1'); if(guestMode) sessionStorage.setItem('vila-guest','1'); }catch(e){} location.href=location.pathname; },
     logout:function(){ try{ localStorage.removeItem('vila-tok'); localStorage.removeItem('vila-nick'); sessionStorage.setItem('vila-lobby','1'); }catch(e){} location.href=location.pathname; } };
   window.claude={ own:true, account:account, link:function(){ return SALA?location.origin+'/v/'+encodeURIComponent(SALA):location.origin+location.pathname; }, use:function(name){
