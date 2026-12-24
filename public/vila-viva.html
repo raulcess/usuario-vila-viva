@@ -20601,6 +20601,55 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u469={RES469,NOME469,left469,lv469,resHTML469,tag469};
 }catch(e){ try{ console.warn('Parte 469',e); }catch(_){} } })();
 
+// ===== Parte 470: arma na mão de verdade — o boneco segura a arma com o formato da categoria (lança comprida, martelo, adaga, arco de mão; espada e punhos como antes) e o golpe mostra o movimento de cada uma: corte em arco, estocada, martelada de cima, furadas rápidas e soco; o escudo aparece no braço =====
+// Só desenho, no boneco detalhado (Parte 288). Vale para você, outros jogadores e moradores com arma. Antes toda arma era a mesma espadinha e sumia no golpe.
+(function(){ try{
+  const U=window.__vila.u458, D=window.__vila.u462; if(!U) throw new Error('precisa da Parte 458');
+  // pura: progresso do golpe (0 começo, 1 fim)
+  function prog470(swing){ return Math.max(0,Math.min(1,1-(+swing||0)/.25)); }
+  // pura: direção do golpe em cada instante: ângulo de "para cima" (0) até "para frente" (90°), por categoria
+  function ang470(cat,u){ if(cat==='martelo') return -45+u*145; if(cat==='espada') return -20+u*130; if(cat==='lanca'||cat==='arco'||cat==='adaga'||cat==='punhos') return 90; return 90; }
+  // pura: vetor da direção a partir da frente (fx,fy) e do ângulo em graus
+  function vec470(fx,fy,deg){ if(!fx&&!fy) fy=1; const up=fx?[0,-1]:[fx||1,0]; const t=deg*Math.PI/180; const x=Math.cos(t)*up[0]+Math.sin(t)*fx, y=Math.cos(t)*up[1]+Math.sin(t)*fy; const n=Math.hypot(x,y)||1; return [x/n,y/n]; }
+  // pura: de onde até onde a arma vai (em pixels do boneco) e o avanço da estocada
+  function reach470(cat,u){ if(cat==='lanca') return [2+u*6,17+u*6]; if(cat==='arco') return [3,11]; if(cat==='adaga') return [4+Math.sin(u*Math.PI*2)*3,9+Math.sin(u*Math.PI*2)*3]; if(cat==='punhos') return [5+u*6,7+u*6]; if(cat==='martelo') return [4,13]; return [5,15]; }
+  function heldW470(e){ try{ const k=held122(e,e.equip||{}); return k&&ITEMS[k]&&ITEMS[k].slot==='arma'?k:null; }catch(x){ return null; } }
+  const OWN470=new Set(['lanca','martelo','adaga','arco']);
+  function drawIdle470(c,e,k,cat){ const R=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(x,y,w,h); }; const f=e.face||[0,1], side=f[0]!==0, back=!side&&f[1]===-1; if(back) return; const mv=e.moveP<1, Y0=-(mv&&e.moveP>.25&&e.moveP<.75?1:0), mc=mat122(k), mL=shade111(mc,1.45), mD=shade111(mc,.65), wd='#6a4424';
+    if(side){ if(f[0]<0){ c.save(); c.translate(32,0); c.scale(-1,1); } const hx=17, hy=20+Y0;
+      if(cat==='lanca'){ R(hx+1,hy-13,1,17,wd); R(hx,hy-16,3,3,mc); R(hx+1,hy-17,1,1,mL); }
+      else if(cat==='martelo'){ R(hx+1,hy-6,1,9,wd); R(hx-1,hy-9,5,3,mc); R(hx-1,hy-9,5,1,mL); R(hx-1,hy-7,5,1,mD); }
+      else if(cat==='adaga'){ R(hx,hy,2,1,wd); R(hx+2,hy-1,1,3,'#d8b04a'); R(hx+3,hy,4,1,mc); R(hx+3,hy,4,1,mL); }
+      else if(cat==='arco'){ R(hx+2,hy-6,1,12,wd); R(hx+1,hy-7,1,2,wd); R(hx+1,hy+5,1,2,wd); R(hx,hy-6,1,12,'#e8e0d0'); }
+      if(f[0]<0) c.restore(); return; }
+    const tx=5, ty=12+Y0;
+    if(cat==='lanca'){ R(tx,ty-12,1,23,wd); R(tx-1,ty-15,3,3,mc); R(tx,ty-16,1,1,mL); }
+    else if(cat==='martelo'){ R(tx,ty-4,1,12,wd); R(tx-3,ty-8,7,4,mc); R(tx-3,ty-8,7,1,mL); R(tx-3,ty-5,7,1,mD); }
+    else if(cat==='adaga'){ R(tx,ty+2,1,4,wd); R(tx-1,ty+1,3,1,'#d8b04a'); R(tx,ty-3,1,4,mc); }
+    else if(cat==='arco'){ R(tx,ty-8,1,16,wd); R(tx-1,ty-9,1,2,wd); R(tx-1,ty+7,1,2,wd); R(tx+1,ty-7,1,14,'#e8e0d0'); } }
+  function drawSwing470(c,e,k,cat){ const R=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(Math.round(x),Math.round(y),w,h); }; const f=e.face||[0,1], u=prog470(e.swing), mv=e.moveP<1, Y0=-(mv&&e.moveP>.25&&e.moveP<.75?1:0), mc=k?mat122(k):'#c8ccd2', mL=shade111(mc,1.45), wd='#6a4424';
+    const [dx,dy]=vec470(f[0],f[1],ang470(cat,u)), [r0,r1]=reach470(cat,u), ox=16, oy=16+Y0;
+    if(cat==='espada'&&u>.2&&u<.9){ c.save(); c.globalAlpha=.35; for(let a=ang470(cat,0);a<ang470(cat,u);a+=12){ const [tx,ty]=vec470(f[0],f[1],a); R(ox+tx*13,oy+ty*13,2,2,'#fff6dc'); } c.restore(); }
+    for(let r=r0;r<=r1;r+=1){ const tip=r>r1-(cat==='martelo'?3:cat==='lanca'?3:cat==='punhos'?3:r1-r0)*.9; const col=cat==='punhos'?mc:tip?mc:wd; R(ox+dx*r,oy+dy*r,2,2,col); }
+    if(cat==='martelo'){ const hx=ox+dx*r1, hy=oy+dy*r1; R(hx-2,hy-2,5,5,mc); R(hx-2,hy-2,5,1,mL); }
+    else if(cat==='lanca'){ const hx=ox+dx*r1, hy=oy+dy*r1; R(hx-1,hy-1,3,3,mL); }
+    else if(cat==='punhos'){ const hx=ox+dx*r1, hy=oy+dy*r1; R(hx-1,hy-1,4,4,'#c8502a'); R(hx-1,hy-1,2,2,'#ffb040'); }
+    else { const hx=ox+dx*r1, hy=oy+dy*r1; R(hx,hy,2,2,mL); } }
+  function drawShield470(c,e){ const R=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(x,y,w,h); }; const eq=e.equip||{}, sk=eq.escudo&&ITEMS[eq.escudo]; if(!sk||sk.slot!=='escudo') return; const two=D&&D.twoHand462(eq.arma); const f=e.face||[0,1], side=f[0]!==0, back=!side&&f[1]===-1, mv=e.moveP<1, Y0=-(mv&&e.moveP>.25&&e.moveP<.75?1:0), col=sk.col||mat122(eq.escudo), cD=shade111(col,.65), cL=shade111(col,1.35);
+    if(back||two){ R(12,13+Y0,8,8,cD); R(13,14+Y0,6,6,col); R(15,14+Y0,2,6,cL); return; }
+    if(side){ const x=f[0]>0?11:17; R(x,15+Y0,4,8,cD); R(x,16+Y0,4,6,col); R(x+1,16+Y0,1,6,cL); return; }
+    R(21,15+Y0,6,8,cD); R(22,16+Y0,4,6,col); R(23,16+Y0,2,6,cL); R(22,22+Y0,4,1,cD); }
+  // cache dos bonecos: escudo entra na chave
+  const pk0=pkey117; pkey117=function(e){ const k=pk0.apply(this,arguments); return k?k+'|e'+((e.equip&&e.equip.escudo)||''):k; };
+  const h0=hd125; hd125=function(c,e,time){ const k=heldW470(e), cat=k?U.catOf458(k):null; if(!e||(!k&&!(e.equip&&e.equip.escudo))) return h0.apply(this,arguments);
+    const sw=e.swing, hide=cat&&(OWN470.has(cat)||sw>0)&&cat!=='punhos'; const hg=held122; let r;
+    try{ if(hide) held122=function(ee,eq){ const x=hg(ee,eq); return x===k&&ee===e?null:x; }; if(sw>0&&cat) e.swing=0; r=h0.apply(this,arguments); }
+    finally{ held122=hg; e.swing=sw; }
+    try{ drawShield470(c,e); if(cat&&!(e.bowT>0)&&e.state!=='sleep'){ if(sw>0) drawSwing470(c,e,k,cat); else if(OWN470.has(cat)) drawIdle470(c,e,k,cat); } }catch(x){} return r; };
+  try{ VER214='470'; }catch(e){}
+  window.__vila.u470={prog470,ang470,vec470,reach470,heldW470,drawIdle470,drawSwing470,drawShield470};
+}catch(e){ try{ console.warn('Parte 470',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
