@@ -19859,6 +19859,45 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u452={side452,ang452,cracks452,lines452,FALL452,CR452};
 }catch(e){ try{ console.warn('Parte 452',e); }catch(_){} } })();
 
+// ===== Parte 453: pesca com boia viva — a água faz ondinhas em volta da boia, ela afunda com respingo quando o peixe morde e o peixe sai pulando da água até você; o dourado brilha =====
+// Só desenho: a chance de pegar, o minijogo e o que você ganha não mudam.
+(function(){ try{
+  const RING453=[], FJ453=[]; let LAST453=null;
+  const FC453={peixe:['#7a9ab8','#c8d8e8'],carpa:['#d8823a','#f0c070'],truta:['#9a8ab0','#f0a8b8'],salmao:['#e07a6a','#f8c0b0'],atum:['#2a4a7a','#8aa8d0'],bagre:['#6a5a4a','#b8a890'],enguia:['#3a4a3a','#7a9a6a'],peixe_grande:['#4a6a8a','#a8c0d8'],peixe_dourado:['#e8b830','#fff0a0'],camarao:['#f09a8a','#ffd8c8'],caranguejo:['#c8402a','#f08a6a'],lagosta:['#b02a20','#e86a50'],ostra:['#8a8a80','#d8d4c8'],concha:['#f0d8c0','#fff4e8'],alga:['#3a8a4a','#7ad08a'],coral:['#f07a8a','#ffc0c8']};
+  const BLOB453=new Set(['caranguejo','lagosta','ostra','concha','alga','coral']);
+  // pura: ponto do pulo do peixe no instante u (0 a 1): arco alto da água até quem pescou
+  function leap453(u,x0,y0,x1,y1){ const v=Math.max(0,Math.min(1,u)); return [x0+(x1-x0)*v,y0+(y1-y0)*v-Math.sin(v*Math.PI)*1.6]; }
+  // pura: raio da ondinha (em casas) no instante u
+  function ring453(u,r){ return (r||.6)*(.25+.75*Math.max(0,Math.min(1,u))); }
+  function splash453(x,y,big){ try{ burst63(x,y,['#9fd8ff','#e8f6ff','#5aa8e0'],big?14:6,big?3.4:2,{up:big?2.6:1.4,life:.6,sz:big?3:2}); }catch(e){} const now=performance.now(); RING453.push({x,y,t0:now,dur:big?900:650,r:big?1.1:.7}); if(big) RING453.push({x,y,t0:now+140,dur:900,r:.8}); while(RING453.length>14) RING453.shift(); }
+  function drawFish453(c,k,tp,ang,gold,t){ const C=FC453[k]||FC453.peixe; c.rotate(ang);
+    if(gold){ c.globalAlpha=.45+.25*Math.sin(t/70); c.fillStyle='#fff3a0'; c.beginPath(); c.arc(0,0,tp*.55,0,Math.PI*2); c.fill(); c.globalAlpha=1; }
+    if(BLOB453.has(k)){ c.fillStyle=C[0]; c.beginPath(); c.ellipse(0,0,tp*.22,tp*.17,0,0,Math.PI*2); c.fill(); c.fillStyle=C[1]; c.fillRect(-tp*.08,-tp*.08,tp*.08,tp*.06); return; }
+    const L=tp*(k==='enguia'?.4:k==='peixe_grande'||k==='atum'?.34:.28), H=tp*(k==='enguia'?.07:.12);
+    c.fillStyle=C[0]; c.beginPath(); c.moveTo(-L*.9,0); c.lineTo(-L*1.35,-H*1.1); c.lineTo(-L*1.35,H*1.1); c.closePath(); c.fill();
+    c.beginPath(); c.ellipse(0,0,L,H,0,0,Math.PI*2); c.fill(); c.fillStyle=C[1]; c.beginPath(); c.ellipse(L*.1,H*.35,L*.7,H*.4,0,0,Math.PI*2); c.fill();
+    c.fillStyle='#141414'; c.fillRect(L*.55,-H*.45,Math.max(1.5,tp*.04),Math.max(1.5,tp*.04)); }
+  function draw453(c,tp,ox,oy){ const now=performance.now(); c.save();
+    // ondinhas da boia enquanto espera
+    try{ if(work&&work.kind==='fish'&&work.x!=null&&!DG){ for(let k=0;k<2;k++){ const u=((now/1300)+k*.5)%1, X=(work.x+.5)*tp+ox, Y=(work.y+.55)*tp+oy, r=ring453(u,.55)*tp; c.globalAlpha=(1-u)*.55; c.strokeStyle='#e8f6ff'; c.lineWidth=1.2; c.beginPath(); c.ellipse(X,Y,r,r*.45,0,0,Math.PI*2); c.stroke(); } } }catch(e){}
+    for(let i=RING453.length-1;i>=0;i--){ const q=RING453[i], u=(now-q.t0)/q.dur; if(u>=1){ RING453.splice(i,1); continue; } if(u<0||DG) continue; const X=(q.x+.5)*tp+ox, Y=(q.y+.55)*tp+oy, r=ring453(u,q.r)*tp; c.globalAlpha=(1-u)*.8; c.strokeStyle='#ffffff'; c.lineWidth=2; c.beginPath(); c.ellipse(X,Y,r,r*.45,0,0,Math.PI*2); c.stroke(); }
+    const p=me(), d=p&&entPos(p);
+    for(let i=FJ453.length-1;i>=0;i--){ const f=FJ453[i], u=(now-f.t0)/f.dur; if(u>=1||!d){ FJ453.splice(i,1); continue; } if(DG) continue;
+      const P=leap453(u,f.x0,f.y0,d[0],d[1]-.3), Q=leap453(u+.04,f.x0,f.y0,d[0],d[1]-.3), ang=Math.atan2(Q[1]-P[1],Q[0]-P[0]);
+      c.save(); c.globalAlpha=1; c.translate((P[0]+.5)*tp+ox,(P[1]+.5)*tp+oy); if(Q[0]<P[0]){ c.scale(-1,1); } drawFish453(c,f.k,tp,Q[0]<P[0]?Math.PI-ang:ang,f.gold,now); c.restore();
+      if(u<.6&&Math.random()<.35){ try{ burst63(P[0],P[1],f.gold?['#fff3a0','#ffffff']:['#9fd8ff','#e8f6ff'],1,.6,{g:6,life:.4,sz:2}); }catch(e){} } }
+    c.restore(); }
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ dp0.apply(this,arguments); try{ if(fxOn63()&&!DG&&(RING453.length||FJ453.length||(work&&work.kind==='fish'))) draw453(c,tp,ox,oy); }catch(e){} };
+  // a mordida: respingo pequeno se escapou, grande se fisgou
+  const fb0=fishBite; fishBite=function(p,w){ const x=w&&w.x!=null?w.x:p.x, y=w&&w.y!=null?w.y:p.y; const isMe=p&&p.id===S.ctrl; let n0=0; try{ n0=Object.values(p.bag||{}).reduce((a,b)=>a+(b|0),0); }catch(e){}
+    if(isMe) LAST453={x,y,t:performance.now()}; const r=fb0.apply(this,arguments);
+    try{ if(isMe){ const got=Object.values(p.bag||{}).reduce((a,b)=>a+(b|0),0)!==n0; splash453(x,y,!!MG||got); if(MG) floatText('!',x,y-.6,{col:'255,240,160',big:1}); } }catch(e){} return r; };
+  // peixe na mão: ele pula da água até você
+  const fl0=fishLand; fishLand=function(p,k,st,T){ const r=fl0.apply(this,arguments); try{ if(p&&p.id===S.ctrl&&LAST453){ FJ453.push({k,x0:LAST453.x,y0:LAST453.y,t0:performance.now(),dur:650,gold:k==='peixe_dourado'}); splash453(LAST453.x,LAST453.y,true); if(FJ453.length>4) FJ453.shift(); } }catch(e){} return r; };
+  try{ VER214='453'; }catch(e){}
+  window.__vila.u453={leap453,ring453,FJ453,RING453,FC453};
+}catch(e){ try{ console.warn('Parte 453',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
