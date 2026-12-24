@@ -19422,6 +19422,46 @@ function html442(){ const rows=rows442(); let h='<div class="sec">Balanço da vi
   window.__vila.u442={BAL442,diff442,avg442,last442,clean442,tick442,rows442,block442,html442};
 }catch(e){ try{ console.warn('Parte 442',e); }catch(_){} } })();
 
+// ===== Parte 443: ruas da vila — obras novas não tapam mais os caminhos, casas nascem de frente para a rua, a grama vai ficando gasta antes de virar caminho e prédio novo da vila ganha um caminho até a rua mais perto =====
+// O caminho que nasce de tanto passar (Parte inicial, footstep: 45 passos viram terra batida; da era 4 em diante vira calçamento) já existia. Faltava a vila respeitar e ligar as ruas.
+const P443=1;
+var CUR443=null;           // tipo da obra que a vila está procurando lugar agora (marcado pelo planejador)
+var SPOT443=[];            // ganchos de pontuação: f(x,y,w,h,tipo) -> pontos, ou null para proibir o lugar
+var WIDE443=[];            // ganchos: f(tipo) -> true para procurar em todos os anéis, não só perto do centro
+var RD443={max:14,trail:[12,24,36]};
+const isPath443=(x,y)=>inb(x,y)&&S.ground[idx(x,y)]===G.PATH;
+// pura: quantas casas de caminho a obra tamparia
+function cover443(x,y,w,h){ let n=0; for(let yy=y;yy<y+h;yy++) for(let xx=x;xx<x+w;xx++) if(isPath443(xx,yy)) n++; return n; }
+// pura: 2 se a porta (embaixo, no meio) dá para um caminho, 1 se algum lado encosta num caminho, 0 se não
+function front443(x,y,w,h){ if(isPath443(x+(w>>1),y+h)) return 2; for(let k=-1;k<=w;k++){ if(isPath443(x+k,y-1)||isPath443(x+k,y+h)) return 1; } for(let k=0;k<h;k++){ if(isPath443(x-1,y+k)||isPath443(x+w,y+k)) return 1; } return 0; }
+function score443(x,y,w,h,t){ let s=-4*cover443(x,y,w,h)+front443(x,y,w,h)*1.5; for(const f of SPOT443){ let v; try{ v=f(x,y,w,h,t); }catch(e){ v=0; } if(v===null) return null; s+=v||0; } return s; }
+// lugar para uma obra da vila: perto do centro como antes, mas olhando ruas (e os ganchos das partes seguintes)
+function spot443(w,h){ const t=CUR443; CUR443=null; const c=S.center, m=flood282(); let wide=false; for(const f of WIDE443){ try{ if(f(t)) wide=true; }catch(e){} }
+  for(const [r1,ok] of [[28,(x,y)=>fits(x,y,w,h,true)],[46,(x,y)=>loose282(x,y,w,h)]]){ let r0=0, best=[], bs=-1e9;
+    for(let r=3;r<r1;r++){ if(r0&&!wide&&r>r0+4) break;
+      for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=c.x+dx, y=c.y+dy; if(!ok(x,y)||!touch282(m,x,y,w,h)) continue; if(!r0) r0=r; const s=score443(x,y,w,h,t); if(s==null) continue; const v=s-(r-r0)*.6;
+        if(v>bs+1e-9){ bs=v; best=[{x,y}]; } else if(Math.abs(v-bs)<=1e-9) best.push({x,y}); } }
+    if(best.length) return pick(best); }
+  return null; }
+// pura: em que passo a grama ganha mais uma marca de gasta (0 a 3)
+const wear443=n=>n>=RD443.trail[2]?3:n>=RD443.trail[1]?2:n>=RD443.trail[0]?1:0;
+function trailDraw443(x,y){ const i=idx(x,y); if(S.ground[i]!==G.GRASS||(S.obj[i]!==O.NONE&&S.obj[i]!==O.FLOWER)) return; const k=wear443(S.traffic[i]||0); if(!k) return; const sn=SE().snow, X=x*T, Y=y*T;
+  const col=sn?['#d8d4c8','#cbc4b4']:['#9a8a5a','#8c7a4c'], n=k*5; for(let j=0;j<n;j++){ const a=hash2(x*7+j,y*13+j*3,S.seed+44), b=hash2(x*11+j*5,y*3+j,S.seed+45); R(gctx,X+3+((a*97)|0)%10,Y+3+((b*89)|0)%10,k>1?2:1,1,col[j%2]); } }
+// caminho da porta do prédio novo até a rua mais perto (só grama vira caminho)
+function link443(b){ if(!b||!BD[b.type]||b.type==='poste'||b.type==='horta') return 0; const dx=b.x+(b.w>>1), dy=b.y+b.h; if(!inb(dx,dy)||!walk(dx,dy)) return 0; if(isPath443(dx,dy)) return 0;
+  const r=bfs(dx,dy,(x,y)=>isPath443(x,y)?{x,y}:null,1600); if(!r) return 0; const L=[[dx,dy],...r.path]; if(L.length>RD443.max+1) return 0; let n=0;
+  L.forEach(([x,y])=>{ const i=idx(x,y); if(S.ground[i]===G.GRASS&&(S.obj[i]===O.NONE||S.obj[i]===O.FLOWER||S.obj[i]===O.STUMP)){ S.ground[i]=G.PATH; if(S.obj[i]===O.FLOWER||S.obj[i]===O.STUMP){ S.obj[i]=O.NONE; S.amt[i]=0; } n++; try{ redrawArea(x,y,x,y); }catch(e){} } });
+  return n; }
+(function(){ try{
+  const sp0=spot282; spot282=function(w,h){ try{ const r=spot443(w,h); return r; }catch(e){ CUR443=null; return sp0.apply(this,arguments); } };
+  const pg0=propGate83; propGate83=function(w){ const ok=pg0.apply(this,arguments); CUR443=w; return ok; };
+  const f0=footstep; footstep=function(x,y){ let a=-1; try{ if(inb(x,y)) a=S.traffic[idx(x,y)]; }catch(e){} const r=f0.apply(this,arguments); try{ if(a>=0){ const i=idx(x,y); if(S.ground[i]===G.GRASS&&wear443(S.traffic[i])!==wear443(a)) redrawArea(x,y,x,y); } }catch(e){} return r; };
+  const d0=drawGround; drawGround=function(x,y){ const r=d0.apply(this,arguments); try{ trailDraw443(x,y); }catch(e){} return r; };
+  const c0=completeBld; completeBld=function(b){ const was=!!(b&&b.st); const r=c0.apply(this,arguments); try{ if(!was&&role!=='guest'&&b&&b.done&&b.owner==='vila') link443(b); }catch(e){} return r; };
+  try{ VER214='443'; }catch(e){}
+  window.__vila.u443={RD443,SPOT443,WIDE443,cover443,front443,score443,spot443,wear443,link443,setCur:t=>{ CUR443=t; }};
+}catch(e){ try{ console.warn('Parte 443',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
