@@ -9,11 +9,11 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  await H.sleep(1300); T(Hs.f.sino===1,'com os Filhos em paz depois do capítulo 23, o Sino de Lumiar chega à vila'); T(Hs.f.far===3,'os três faróis acesos contam no Humor da Ilha');
  U3.hsTick403(); T(Hs.st&&ids().includes('c24a'),'abre “A Vila Canta” com a cena do santuário');
  // Caminhos do Despertar
- U3.open('vila','cronica'); let h=D.getElementById('sheetBody').innerHTML; T(/Caminhos do Despertar/.test(h)&&/Final A: Cantiga de Ninar/.test(h)&&/Final C: O Despertar Manso/.test(h),'a Crônica mostra Caminhos do Despertar com os três finais');
+ p.prof='bardo'; U3.open('vila','cronica'); let h=D.getElementById('sheetBody').innerHTML; T(/Caminhos do Despertar/.test(h)&&/Final A: Cantiga de Ninar/.test(h)&&/Final C: O Despertar Manso/.test(h),'a Crônica mostra Caminhos do Despertar com os três finais');
  T(U.okFin420('A')&&U.okFin420('B'),'A e B prontos com elos, martelo, faróis, sino e touro'); T(!U.okFin420('C'),'C ainda não (falta a 4ª frase, Guardião Ancestral, Ilha Calma, sino dos elos)');
  T(D.querySelectorAll('[data-pl420]').length===4&&D.querySelectorAll('[data-cm420^="f4:"]').length===4,'quatro melodias para ouvir e escolher');
  T(JSON.stringify(U.mel420(0))!==JSON.stringify(U.mel420(1)),'as melodias são diferentes entre si');
- D.querySelector('[data-cm420="f4:2"]').click(); T(Hs.f.fr4===2,'a vila escolhe a 4ª frase');
+ p.prof='bardo'; U3.open('vila','cronica'); D.querySelector('[data-cm420="f4:2"]').click(); T(Hs.f.fr4===2,'a vila escolhe a 4ª frase');
  // fundir o sino tira o final A
  p.bag.barras=10; U3.open('vila','cronica'); const fb=D.querySelector('[data-cm420="sse"]'); T(!!fb,'aparece Fundir o sino'); fb.click(); T(Hs.f.sse&&p.bag.barras===5,'fundir gasta 5 barras e faz o Sino dos Sete Elos'); T(!U.okFin420('A'),'com os elos fundidos, o final A sai do voto');
  // vigília

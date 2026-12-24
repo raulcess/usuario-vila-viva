@@ -19098,6 +19098,32 @@ function sopro423(){ if(role==='guest'||finOf423()!=='C') return; const d=S.day|
   window.__vila.u423={town423,bless423,sopro423,memHTML423,LUM423,isles:()=>isles176(),gen:(I,v)=>islGen176(I,v),towns:()=>TOWNS50,gdHTML:(b,p)=>gdHTML170(b,p)};
 }catch(e){ try{ console.warn('Parte 423',e); }catch(_){} } })();
 
+// ===== Parte 424: a vigília como o roteiro pede — a 4ª frase da Cantiga é escolhida por quem tem o ofício de bardo; se ninguém na vila for bardo, a vila vota entre as quatro melodias; e na noite da vigília dá para pedir a um morador guarda que acenda o farol velho, se ele estiver apagado =====
+const P424=1;
+function bards424(){ return hsOn403().filter(e=>e.prof==='bardo'); }
+function guard424(){ return S.ents.find(e=>!isHum106(e.id)&&e.prof==='guarda'&&e.state!=='sleep')||S.ents.find(e=>!isHum106(e.id)&&e.prof==='guarda'); }
+VOTE406.fr4v={q:'Qual melodia fecha a Cantiga?',o:[['0','Melodia 1','A primeira das quatro, feita do nome da vila.'],['1','Melodia 2','A segunda.'],['2','Melodia 3','A terceira.'],['3','Melodia 4','A quarta.']],def:0,pg:['frase4','frase4','frase4','frase4']};
+function host424(p,k,n){ const H=hs403(), F=H.f;
+  if(k==='gf'&&onCh420('c24')&&vgOn420()&&!S.farol152&&!F.gf424){ const g=guard424(); if(!g) return false; F.gf424=+S.t; F.gfn=g.id; addLog(`${p.name} pediu a ${g.name}, da guarda, que acendesse o farol velho.`); return true; }
+  if(k==='fv'&&onCh420('c24')&&F.fr4==null&&!F.vk&&!bards424().length){ vtOpen406(H,'fr4v'); return true; }
+  return false; }
+function send424(k,n){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs424',k,n|0]); else host424(p,k,n); }
+function tick424(){ if(role==='guest'||!S||!S.hs403) return; const F=S.hs403.f;
+  if(F.fr4v!=null&&F.fr4==null){ F.fr4=Math.max(0,Math.min(3,+F.fr4v|0)); addLog(`A vila votou: a melodia ${F.fr4+1} fecha a Cantiga.`); }
+  if(F.gf424&&!F.gf424ok&&(+S.t)-F.gf424>=1/24){ F.gf424ok=1; S.farol152=1; const g=entOf(F.gfn); addLog(`${g?g.name:'A guarda'} subiu a escada no escuro e acendeu o farol velho. A vigília ganhou mais uma luz.`); } }
+(function(){ try{
+  // só o bardo escolhe, quando a vila tem bardo
+  const h0=host420; host420=function(p,k,n){ if(k==='f4'){ const B=bards424(); if(B.length&&p.prof!=='bardo'){ if(p.id===S.ctrl) toast('Quem tem o ofício de bardo escolhe a última frase.'); return false; } if(!B.length) return false; } return h0.apply(this,arguments); };
+  const c0=camHTML420; camHTML420=function(){ let h=c0.apply(this,arguments); try{ const H=S.hs403, F=H&&H.f; if(!h||!F||!onCh420('c24')) return h; const B=bards424();
+    if(F.fr4==null){ if(B.length) h=h.replace('Ouça e escolha a que vai fechar a cantiga.',`Ouça as quatro. Quem escolhe é ${esc(B.map(e=>e.name).join(' ou '))}, que tem o ofício de bardo.`); else { h=h.replace(/<button class="small-btn" data-cm420="f4:\d">Escolher \d<\/button>/g,''); h=h.replace('Ouça e escolha a que vai fechar a cantiga.',F.vk==='fr4v'?'A vila está votando: o voto fica logo acima.':'Ninguém na vila é bardo, então a vila vota. <button class="small-btn" data-cm424="fv">Abrir a votação</button>'); } }
+    if(vgOn420()&&!S.farol152){ const g=guard424(); if(g&&!F.gf424) h=h.replace(/<\/div>$/,`<div class="row"><div class="grow"><small>O farol velho está apagado. ${esc(g.name)}, da guarda, pode subir e acender.</small></div><button class="small-btn ghost" data-cm424="gf">Pedir à guarda</button></div></div>`); else if(F.gf424) h=h.replace(/<\/div>$/,'<p class="hint">A guarda está subindo para acender o farol velho.</p></div>'); } }catch(e){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-cm424]'); if(!b) return; ev.stopPropagation(); send424(b.dataset.cm424); try{ renderSheet(); }catch(e){} },true);
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs424'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; host424(p,String(o[1]),o[2]); return; } return r0.apply(this,arguments); };
+  setInterval(()=>{ try{ tick424(); }catch(e){} },1000);
+  try{ VER214='424'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u424={host424,tick424,bards424,guard424,host420:(p,k,n)=>host420(p,k,n),cam:()=>camHTML420()};
+}catch(e){ try{ console.warn('Parte 424',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
