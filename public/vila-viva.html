@@ -2702,7 +2702,7 @@ function renderSheet(){
   } else if(tab==='moradores'){
     h+=growHTML285(); h+=`<p class="hint">Assuma qualquer morador. Quem você deixar volta a trabalhar sozinho.</p>`;
     const stTxt=e=>e.sick?'Doente, descansando':e.id===S.ctrl?'Você':e.state==='sleep'?'Dormindo':e.state==='work'?'Trabalhando':e.job&&e.job.kind==='return'?'Levando ao armazém':e.job&&e.job.kind==='home'?'Indo descansar':e.job&&e.job.kind==='patrol'?'De vigia, patrulhando':e.state==='go'?'A caminho':'Pensando';
-    S.ents.forEach(e=>{ const pt=e.partner&&S.ents.find(o=>o.id===e.partner); h+=`<div class="row"><img class="portrait" src="${portrait(e)}" alt=""><div class="grow"><b>${e.name}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n} (${traitOf(e).d})${pt?` · ${pt.wed?gW(e,'casado','casada')+' com':'namora'} ${esc(pt.name)}`:''}${e.parN?` · ${gW(e,'filho','filha')} de ${esc(e.parN)}`:''}${p&&e!==p&&(relOf(p,e)>=15||relOf(p,e)<=-30||p.partner===e.id||isFamily(p,e))?` <span class="tag">${relLabel(p,e)}</span>`:''}</small><small>${stTxt(e)}</small></div><button class="small-btn ghost" data-mem="${e.id}">${memOpen===e.id?'Fechar':'História'}</button>${e.id===S.ctrl?'<span class="tag">Você</span>':remoteCtrl.has(e.id)?'<span class="tag" style="color:#8fc8ff">Outro jogador</span>':`<button class="small-btn ghost" data-take="${e.id}">Assumir</button>`}</div>`;
+    S.ents.forEach(e=>{ const pt=e.partner&&S.ents.find(o=>o.id===e.partner); h+=`<div class="row"><img class="portrait" src="${portrait(e)}" alt=""><div class="grow"><b>${e.name}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n} (${traitOf(e).d})${pt?` · ${pt.wed?gW(e,'casado','casada')+' com':'namora'} ${esc(pt.name)}`:''}${e.parN?` · ${gW(e,'filho','filha')} de ${esc(e.parN)}`:''}${p&&e!==p&&(relOf(p,e)>=15||relOf(p,e)<=-30||p.partner===e.id||isFamily(p,e))?` <span class="tag">${relLabel(p,e)}</span>`:''}</small><small>${stTxt(e)}</small></div><button class="small-btn ghost" data-mem="${e.id}">${memOpen===e.id?'Fechar':'História'}</button>${e.id===S.ctrl?'<span class="tag">Você</span>':taken410(e.id)?'<span class="tag" style="color:#8fc8ff">Outro jogador</span>':`<button class="small-btn ghost" data-take="${e.id}">Assumir</button>`}</div>`;
       if(memOpen===e.id) h+=famHTML(e)+`<div class="memo">${(e.mem&&e.mem.length)?e.mem.map(m=>`<div><span>D${m.d}</span>${esc(m.txt)}</div>`).join(''):`<p class="hint">Ainda não aconteceu nada marcante na vida de ${esc(e.name)}.</p>`}</div>`; });
   } else if(tab==='producao'){ h+=producaoHTML();
   } else if(tab==='eventos'){ h+=evHTML199(); } else if(tab==='outras'){ h+=newsHTML101();
@@ -2758,7 +2758,7 @@ $('sheetBody').addEventListener('click',ev=>{
   else if(t.dataset.wish!=null){ setWish(t.dataset.wish||null,p); toast(S.wish?`Pedido feito: ${LABEL[S.wish.k].toLowerCase()}.`:'Pedido cancelado.'); renderSheet(); }
   else if(t.dataset.prio){ S.priority=t.dataset.prio; toast(`A vila vai priorizar: ${BD[S.priority].n}.`); renderSheet(); }
   else if(t.dataset.take&&S.praca){ toast('Na Praça você só joga com o seu viajante.'); return; }
-  else if(t.dataset.take){ if(remoteCtrl.has(+t.dataset.take)){ toast('Outro jogador está vivendo essa pessoa.'); return; } takeControl(+t.dataset.take); closeSheet(); }
+  else if(t.dataset.take){ if(taken410(+t.dataset.take)){ toast('Outro jogador está vivendo essa pessoa.'); return; } takeControl(+t.dataset.take); closeSheet(); }
   else if(t.dataset.act==='tree74'){ tree74(+t.dataset.id); }
   else if(t.dataset.act==='save'){ toast(save()?'Jogo salvo.':'Não deu para salvar neste navegador.'); }
   else if(t.dataset.idle!=null){ PREF.idle=+t.dataset.idle; savePref(); lastInput=performance.now(); renderSheet(); }
@@ -3134,13 +3134,13 @@ function renderEntry(){
     if(NET||netStatus) h+=`<p class="lead" style="color:#8fc8ff">${netStatus?esc(netStatus):role==='guest'||role==='host'?`Mundo compartilhado · ${onlineCount()} ${onlineCount()>1?'jogadores':'jogador'} online agora`:'Jogando sozinho neste navegador'}</p>`;
     if(ownSrv64()&&window.claude.account&&window.claude.account.nick) h+=`<p class="lead">Conta: <b>${esc(window.claude.account.nick)}</b>${lm?'':' · você ainda não tem personagem nesta vila: escolha um morador ou chegue como alguém novo'}</p>`;
     if(entryMsg) h+=`<p class="note">${esc(entryMsg)}</p>`;
-    if(lm&&!remoteCtrl.has(lm.id)) h+=`<button class="small-btn wide" data-cont="${lm.id}">Continuar como ${esc(fullName74(lm))} · ${profLabel(lm)}</button>`;
+    if(lm&&!taken410(lm.id)) h+=`<button class="small-btn wide" data-cont="${lm.id}">Continuar como ${esc(fullName74(lm))} · ${profLabel(lm)}</button>`;
     h+=`<div class="seg chs326" role="group" aria-label="Como entrar">${S.praca?'':`<button class="ch326" data-etab="assumir"><b>Escolher um morador</b><small>Viva a vida de alguém que já mora aqui, com as profissões e os níveis dessa pessoa.</small></button>`}<button class="ch326" data-etab="nascer"><b>Chegar como alguém novo</b><small>Monte a aparência, o nome e o ofício de quem chega de fora.</small></button></div>`;
     h+=`<button class="small-btn ghost" data-quick223="1" title="Sorteia tudo e entra direto">Entrar já com alguém pronto</button>`;
   } else if(st==='lista'){
     h+=`<h1>Escolher morador</h1><p class="lead">Você vive a vida de alguém que já mora aqui, com as profissões e os níveis dessa pessoa. Quando você sair, ela continua a rotina sozinha.</p><div class="elist">`;
     S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child).sort((a,b)=>lvlOf(b,b.prof)-lvlOf(a,a.prof)).forEach(e=>{
-      h+=`<div class="row"><img class="portrait" src="${portrait(e)}" alt=""><div class="grow"><b>${esc(fullName74(e))}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n}</small><small>${remoteCtrl.has(e.id)?'<span style="color:#8fc8ff">Outro jogador está vivendo essa pessoa</span>':'Agora: '+entryState(e)}</small></div>${remoteCtrl.has(e.id)?'':`<button class="small-btn ghost" data-as="${e.id}">Assumir</button>`}</div>`; });
+      h+=`<div class="row"><img class="portrait" src="${portrait(e)}" alt=""><div class="grow"><b>${esc(fullName74(e))}</b><small>${profLabel(e)} nv ${lvlOf(e,e.prof)} · ${e.age} anos · ${traitOf(e).n}</small><small>${taken410(e.id)?'<span style="color:#8fc8ff">Outro jogador está vivendo essa pessoa</span>':'Agora: '+entryState(e)}</small></div>${taken410(e.id)?'':`<button class="small-btn ghost" data-as="${e.id}">Assumir</button>`}</div>`; });
     h+=`</div>${nav326('como',null)}`;
   } else {
     const b=born||(born=newBorn()), fake=Object.assign({},b);
@@ -3406,7 +3406,7 @@ function zzBar66(){ const el=$('zzBar'); if(!el) return; const i=(S&&online()&&n
 let presJ='';
 function presTick(){
   if(!NET) return; const p=me(); const c=(!lobby&&!auto&&p)?p.id:0;
-  const pr={s:NET.since,q:q109,ha:role==='host'?hostAt109:0,r:1,hc:NET.canHost?1:0,h:role==='host'?1:0,z:zz66&&c?1:0,c,x:c?p.x:0,y:c?p.y:0,f:c?faceIdx(p.face):2,w:c&&p.swing>0?1:0,sp:c?+(p.speed||.3).toFixed(2):0}; if(c&&S.praca&&p.de150) pr.de=String(p.de150).slice(0,30); if(zz66&&c&&BEDZ158) pr.bd=String(BEDZ158).slice(0,24); if(c&&p.po160){ pr.po=p.po160; if(p.pob160) pr.pb=faceIdx(p.pob160)+1; }
+  const pr={s:NET.since,q:q109,ha:role==='host'?hostAt109:0,r:1,hc:NET.canHost?1:0,h:role==='host'?1:0,z:zz66&&c?1:0,c,x:c?p.x:0,y:c?p.y:0,f:c?faceIdx(p.face):2,w:c&&p.swing>0?1:0,sp:c?+(p.speed||.3).toFixed(2):0}; pres410(pr,p); if(c&&S.praca&&p.de150) pr.de=String(p.de150).slice(0,30); if(zz66&&c&&BEDZ158) pr.bd=String(BEDZ158).slice(0,24); if(c&&p.po160){ pr.po=p.po160; if(p.pob160) pr.pb=faceIdx(p.pob160)+1; }
   if(c&&DG&&DG.ci){ try{ pr.dg=[String(DG.ci.key).slice(0,24),DG.floor|0,DG.px|0,DG.py|0,Math.max(0,Math.min(10,Math.round(hpOf(p)/hpMax(p)*10))),faceIdx(DG.face)]; }catch(e){} }
   const j=J(pr); if(j!==presJ){ presJ=j; NET.room.presence(pr).catch(()=>{}); }
 }
@@ -8364,7 +8364,7 @@ function relWord75(e,o){ const f=!!o.fem, w=(m,fm)=>f?fm:m;
   if(e.par&&o.par&&o.par.some(i=>e.par.includes(i))) return w('irmão','irmã');
   return 'parente'; }
 // quem segue a história: descendente adulto > parceiro > pai/mãe/irmão > outro parente > ninguém (entra como viajante)
-function heirOf75(e){ if(!e) return null; const ok=o=>o&&o.id!==e.id&&!PROF[o.prof].child&&!remoteCtrl.has(o.id); const G=[[],[],[],[]];
+function heirOf75(e){ if(!e) return null; const ok=o=>o&&o.id!==e.id&&!PROF[o.prof].child&&!taken410(o.id); const G=[[],[],[],[]];
   S.ents.forEach(o=>{ if(!ok(o)) return; const w=relWord75(e,o);
     if(w==='filho'||w==='filha'||w==='neto'||w==='neta') G[0].push(o); else if(e.partner===o.id||o.partner===e.id) G[1].push(o); else if(w==='pai'||w==='mãe'||w==='irmão'||w==='irmã') G[2].push(o); else if(isFamily(o,e)) G[3].push(o); });
   for(const g of G){ if(g.length){ g.sort((a,b)=>((/^(filh|net)/.test(relWord75(e,a))?0:1)-(/^(filh|net)/.test(relWord75(e,b))?0:1))||relOf(e,b)-relOf(e,a)||(b.age-a.age)); return {ent:g[0],why:relWord75(e,g[0])}; } }
@@ -17897,6 +17897,24 @@ function draw407(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; con
   window.__vila.u407={tick407,cave407,acHost407,salHost407,murHost407,caeTalk407,act407,near407,bus407,dir407,caeAge407,caeEnt407,caeSpot407,bqSpot407,setDG:d=>{ DG=d; },CAV407};
 }catch(e){ try{ console.warn('Parte 407',e); }catch(_){} } })();
 
+// ===== Parte 410: um personagem, uma pessoa — quem fica parado continua dono, e dois que escolhem o mesmo morador no mesmo instante não ficam presos nele =====
+var TK410={id:0,at:0}, CF410=0, PV410=null;
+const NEW410=10000; // até 10 s depois de assumir a pessoa ainda é "recém-chegada" ao personagem
+function pres410(pr,p){ const id=!lobby&&p?p.id:0, n=performance.now(); if(id!==TK410.id) TK410={id,at:n}; if(!id) return; if(auto) pr.ci=id; if(n-TK410.at<NEW410) pr.cf=1; }
+function holders410(id){ if(!NET||!NET.room||!id) return []; try{ return NET.room.peers().filter(q=>!q.sameTab&&q.kind==='viewer'&&q.presence&&((q.presence.c|0)===id||(q.presence.ci|0)===id)); }catch(e){ return []; } }
+function taken410(id){ return remoteCtrl.has(id)||holders410(id).length>0; }
+// quem já vivia o personagem fica; entre dois recém-chegados fica o anfitrião e, sem ele, o de menor número: os dois lados chegam à mesma resposta
+function loses410(q){ const mf=performance.now()-TK410.at<NEW410, of=+q.presence.cf===1; if(mf!==of) return mf; if(role==='host') return false; if(+q.presence.h===1) return true; return String(NET.me)>String(q.peer); }
+function yield410(){ const e=entOf(TK410.id), nm=e?e.name:'essa pessoa', pv=PV410; CF410=0;
+  openEntry(`Outra pessoa já está vivendo ${nm}. Escolha outro morador ou chegue como alguém novo.`);
+  try{ if(pv&&pv.id===TK410.id){ if(pv.k==null) localStorage.removeItem(ME_KEY); else localStorage.setItem(ME_KEY,pv.k); } }catch(x){} TK410={id:0,at:0}; presTick(); renderEntry(); }
+function dup410(){ if(!NET||!S||lobby||!TK410.id||TK410.id!==S.ctrl){ CF410=0; return; } const h=holders410(TK410.id); if(!h.some(loses410)){ CF410=0; return; } const n=performance.now(); if(!CF410){ CF410=n; return; } if(n-CF410>=700) yield410(); }
+(function(){ try{
+  const e0=enterAs; enterAs=function(id){ if(!remoteCtrl.has(id)&&taken410(id)){ toast('Outro jogador está vivendo essa pessoa.'); renderEntry(); return; } return e0.apply(this,arguments); };
+  const t0=takeControl; takeControl=function(id){ let k=null; try{ k=localStorage.getItem(ME_KEY); }catch(e){} PV410={id,k}; return t0.apply(this,arguments); };
+  setInterval(()=>{ try{ dup410(); }catch(e){} },250);
+  window.__vila.u410={enterAs:id=>enterAs(id),taken410,TK:()=>TK410,setAuto:v=>{ auto=v; },markInput:()=>markInput(),lastMe:()=>lastMe(),msg:()=>entryMsg};
+}catch(e){ try{ console.warn('Parte 410',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
