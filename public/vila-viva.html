@@ -19139,6 +19139,18 @@ function boiFight425(){ const H=S.hs403; return !!(H&&onCh415('c19')&&H.f.el6&&a
   window.__vila.u425={boiFight425,agit425,gen:id=>rgGen279(id),setDG:d=>{ DG=d; },kill:(m,p)=>dgKill(m,p)};
 }catch(e){ try{ console.warn('Parte 425',e); }catch(_){} } })();
 
+// ===== Parte 426: o dragão e os lobos como o roteiro pede — no capítulo 16, a história não chama o dragão se alguma das três noites de sinais cair numa lua cheia (espera a lua passar); e na noite da mula-sem-cabeça (capítulo 14, lua cheia), a matilha do lobo alfa não aparece e os lobos que já estavam perto da vila vão embora =====
+const P426=1;
+function fullIn426(d0,n){ for(let d=d0;d<=d0+n;d++) if(d%8===0) return true; return false; }
+function mulaNight426(){ const H=S.hs403; if(!H||H.off) return false; const C=CH403[H.c]; return !!(C&&C.id==='c14'&&H.st&&!H.f.fr&&lunar411()&&night405()); }
+(function(){ try{
+  const o0=omenStart83; omenStart83=function(){ try{ const H=S.hs403, C=H&&CH403[H.c]; if(C&&C.id==='c16'&&H.st&&!H.f.dr16&&fullIn426(S.day|0,3)) return false; }catch(e){} return o0.apply(this,arguments); };
+  const w0=spawnWolves; spawnWolves=function(raid){ if(mulaNight426()) return; return w0.apply(this,arguments); };
+  setInterval(()=>{ try{ if(role==='guest'||!S||lobby||!mulaNight426()) return; const c=S.center; const L=S.animals.filter(a=>a.kind==='lobo'&&Math.hypot(a.x-c.x,a.y-c.y)<40); if(L.length){ L.forEach(a=>quietRemove207(a)); const F=S.hs403.f; if(F.lb426!==(S.day|0)){ F.lb426=S.day|0; addLog('Os lobos uivaram longe e sumiram na mata. Nem a matilha do alfa quer cruzar com a mula-sem-cabeça.'); } } }catch(e){} },2000);
+  try{ VER214='426'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u426={fullIn426,mulaNight426,omen:()=>omenStart83(),wolves:r=>spawnWolves(r)};
+}catch(e){ try{ console.warn('Parte 426',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

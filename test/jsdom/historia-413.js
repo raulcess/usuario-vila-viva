@@ -10,7 +10,7 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  // a ilha: elos devolvidos acalmam
  { const m=U.mood(); T(m.why.some(x=>/elos voltaram ao mar/.test(x[0])),'elos devolvidos ao mar acalmam a ilha (+1)',m.why); }
  U.tick413(); T(!S.omen,'nos primeiros dias o dragão pode vir sozinho');
- S.day+=6; U.tick413(); T(!!S.omen,'sem visita em 6 dias, a história começa os sinais do dragão');
+ S.day+=6; while([0,1,2,3].some(k=>(S.day+k)%8===0)) S.day++; U.tick413(); T(!!S.omen,'sem visita em 6 dias, a história começa os sinais do dragão');
  T(/Sinais do dragão: defesas/.test(U.dir413()),'a Crônica mostra as defesas',U.dir413());
  // afastado sem luta
  S.omen.prep=12; S.day=S.omen.arr; S.dragH.push({d:S.day,r:'e',b:0,k:'',n:[]}); S.omen=null; U.tick413(); T(Hs.f.dr16==='e'&&ids().includes('c16e'),'afastado sem luta: o dragão ruge para o vulcão');
