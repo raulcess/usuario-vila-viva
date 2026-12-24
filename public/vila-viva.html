@@ -19320,6 +19320,17 @@ function esp434(H){ const F=H.f; if(F.fin!=='B'||!F.cf_dia||F.esp434) return fal
   window.__vila.u434={esp434};
 }catch(e){ try{ console.warn('Parte 434',e); }catch(_){} } })();
 
+// ===== Parte 435: a fênix e o Boitatá — depois do capítulo 19, a primeira pena de fênix que a vila acha vem com uma linha nova: “O Boitatá deixa a fênix ficar porque ela também renasce.” =====
+const P435=1;
+var FX435={n:-1};
+function c19Done435(){ const H=S.hs403; if(!H||H.off) return false; const i=CH403.findIndex(c=>c.id==='c19'); return i>=0&&(H.k[i]|0)>0; }
+function fx435(){ const p=me(); if(!p||lobby||!S) return; const n=(p.bag.pena_fenix|0)+((S.stock&&S.stock.pena_fenix)|0); if(FX435.n<0){ FX435.n=n; return; } if(n>FX435.n&&c19Done435()&&S.hs403&&!S.hs403.f.fx435&&!p.fx435){ p.fx435=1; toast('Uma pena de fênix, ainda morna. O Boitatá deixa a fênix ficar porque ela também renasce.'); if(role!=='guest'){ S.hs403.f.fx435=S.day|0; addLog('A vila achou a primeira pena de fênix depois da conversa com o Boitatá. Dizem que ele deixa a fênix ficar porque ela também renasce.'); } } FX435.n=n; }
+(function(){ try{
+  setInterval(()=>{ try{ fx435(); }catch(e){} },1000);
+  try{ VER214='435'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u435={fx435,c19Done435,FX435};
+}catch(e){ try{ console.warn('Parte 435',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
