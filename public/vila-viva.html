@@ -19745,6 +19745,38 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u449={DEP449,want449,spot449,store449,drawDep449};
 }catch(e){ try{ console.warn('Parte 449',e); }catch(_){} } })();
 
+// ===== Parte 450: golpe com peso — no acerto o jogo para um instante, o bicho pisca branco e recua meia casa =====
+// Vale no mundo e nas cavernas. Respeita "menos movimento" (sem parada nem tremida quando os efeitos estão desligados).
+(function(){ try{
+  const HS450={until:0,slowUntil:0,slow:1};
+  // pura: quantos milissegundos parar
+  function stop450(crit,kill,boss){ return kill?(boss?120:65):crit?80:45; }
+  // pura: para onde o bicho recua (só na reta, longe de quem bateu)
+  function push450(ax,ay,px,py){ let dx=Math.sign(ax-px), dy=Math.sign(ay-py); if(dx&&dy){ if(Math.abs(ax-px)>=Math.abs(ay-py)) dy=0; else dx=0; } return [dx,dy]; }
+  // pura: deslocamento do recuo (em pixels do desenho) no instante u (0 a 1)
+  function kbOff450(u,big){ if(u<0||u>=1) return 0; return Math.sin(u*Math.PI)*7*(big?.4:1); }
+  function mark450(a,px,py,crit){ if(!a) return; const now=performance.now(); a.fl450=now+(crit?140:95); const d=push450(a.x,a.y,px,py); a.kb450={dx:d[0],dy:d[1],t0:now,big:!!(a.boss||a.dragon||a.big279||a.mboss)}; }
+  function hitstop450(ms){ try{ if(!fxOn63()) return; }catch(e){} HS450.until=Math.max(HS450.until,performance.now()+ms); }
+  function slow450(ms,k){ try{ if(!fxOn63()) return; }catch(e){} HS450.slowUntil=Math.max(HS450.slowUntil,performance.now()+ms); HS450.slow=k||.3; }
+  // o relógio do jogo para (ou anda devagar) sem parar o desenho
+  const sf0=stepFrame; stepFrame=function(now,vis){ try{ if(now<HS450.until) last=now; else if(now<HS450.slowUntil) last=now-Math.max(0,now-last)*HS450.slow; }catch(e){} return sf0.apply(this,arguments); };
+  // mundo: hit63 é chamado em todo acerto do jogador
+  const h0=hit63; hit63=function(a,p,crit){ const r=h0.apply(this,arguments); try{ if(a&&p&&p.id===S.ctrl){ mark450(a,p.x,p.y,crit); hitstop450(stop450(crit,a.hp<=0,a.boss||a.dragon)); } }catch(e){} return r; };
+  // cavernas, ilhas e regiões: acerto com a arma
+  const da0=dgAction; dgAction=function(p){ let m=null, hp0=0; try{ const t=DG&&dgTarget(p); if(t&&t.k==='mon'&&t.m){ m=t.m; hp0=m.hp; } }catch(e){}
+    const r=da0.apply(this,arguments);
+    try{ if(m&&DG&&m.hp<hp0){ const dmg=hp0-m.hp, crit=dmg>=playerDmg(p)*1.9; mark450(m,DG.px,DG.py,crit); hitstop450(stop450(crit,m.hp<=0,m.boss)); } }catch(e){} return r; };
+  // desenho: recuo e pisca branco
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ const now=performance.now(); let ox=0, oy=0; const K=a&&a.kb450;
+    if(K){ const u=(now-K.t0)/180; if(u>=1) a.kb450=null; else { const k=kbOff450(u,K.big); ox=K.dx*k; oy=K.dy*k*.7; } }
+    if(ox||oy){ c.save(); c.translate(ox,oy); }
+    dm0.call(this,c,a,X,Y,m,f);
+    try{ if(a&&a.fl450>now&&fxOn63()){ c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=Math.min(1,(a.fl450-now)/70); dm0.call(this,c,a,X,Y,m,f); dm0.call(this,c,a,X,Y,m,f); c.restore(); } }catch(e){}
+    if(ox||oy) c.restore(); };
+  try{ VER214='450'; }catch(e){}
+  window.__vila.u450={stop450,push450,kbOff450,mark450,hitstop450,slow450,HS450};
+}catch(e){ try{ console.warn('Parte 450',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
