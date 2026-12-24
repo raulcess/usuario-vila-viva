@@ -21,5 +21,5 @@ const PORT=3556, DIR='/tmp/vlogin'+Date.now(), B='http://localhost:'+PORT;
   const ent=await q.evaluate(()=>document.getElementById('ecard')?document.getElementById('ecard').innerText:'');
   chk('continuar',/Continuar como\s+Raulzinho/.test(ent)); chk('semErros',errs.length===0);
   // login com senha errada
-  const ctx3=await b.newContext(); const r=await ctx3.newPage(); await r.goto(B); await r.waitForSelector('#vvn'); await r.fill('#vvn','Raul_Teste'); await r.fill('#vvp','errada!!'); await r.click('#vv .pri'); await sleep(1200); chk('erroSenha',/incorretos/.test(await r.textContent('#vv')));
+  const ctx3=await b.newContext(); const r=await ctx3.newPage(); await r.goto(B); await r.waitForSelector('#vvn'); await r.fill('#vvn','Raul_Teste'); await r.fill('#vvp','errada!!'); await r.click('#vv .pri'); await r.waitForFunction(()=>/incorretos/.test((document.querySelector('#vv')||{}).textContent||''),null,{timeout:10000}).catch(()=>0); chk('erroSenha',/incorretos/.test(await r.textContent('#vv')));
   out.errs=errs; console.log(JSON.stringify(out)); console.log(ok?'OK login65':'FALHOU login65'); await b.close(); srv.kill(); process.exit(0); })();

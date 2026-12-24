@@ -1944,7 +1944,7 @@ function drawPers54(c,e,time){
 function olSpr54(spr){ const w=spr.width, h=spr.height, c=spr.getContext('2d'); let im; try{ im=c.getImageData(0,0,w,h); }catch(e){ return; } const d=im.data, m=new Uint8Array(w*h); for(let i=0;i<w*h;i++) m[i]=d[i*4+3]>=110?1:0;
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const q=y*w+x; if(m[q]) continue; if((x>0&&m[q-1])||(x<w-1&&m[q+1])||(y>0&&m[q-w])||(y<h-1&&m[q+w])){ const k=q*4; d[k]=22; d[k+1]=28; d[k+2]=16; d[k+3]=150; } }
   c.putImageData(im,0,0); }
-function drawAll(){ try{ rdQ91.length=0; rdSet91.clear(); }catch(e){} TS47.clear(); gctx.clearRect(0,0,W*T,H*T); octx.clearRect(0,0,W*T,H*T); for(let y=0;y<H;y++)for(let x=0;x<W;x++) drawGround(x,y); for(let y=0;y<H;y++)for(let x=0;x<W;x++) drawObj(x,y); ol54(0,0,W-1,H-1); }
+function drawAll(){ if(nd394) return; nd394n++; try{ rdQ91.length=0; rdSet91.clear(); }catch(e){} TS47.clear(); gctx.clearRect(0,0,W*T,H*T); octx.clearRect(0,0,W*T,H*T); for(let y=0;y<H;y++)for(let x=0;x<W;x++) drawGround(x,y); for(let y=0;y<H;y++)for(let x=0;x<W;x++) drawObj(x,y); ol54(0,0,W-1,H-1); }
 function redrawArea(x0,y0,x1,y1){
   x0=Math.max(0,x0-1); y0=Math.max(0,y0-1); x1=Math.min(W-1,x1+1); y1=Math.min(H-1,y1+1);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) drawGround(x,y);
@@ -1978,7 +1978,7 @@ function fogRegion47(x0,y0,x1,y1){ x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math
       if(v<=.02) continue; const t=(BAY47[((y*FS47+sy)&3)*4+((x*FS47+sx)&3)]+.5)/16; const o=((ty*FS47+sy)*w+tx*FS47+sx)*4;
       let a=v>=.92?255:(v>t*.9+.04?(v>.6?235:170):0); if(a){ d[o]=11;d[o+1]=18;d[o+2]=15;d[o+3]=a; } } }
   fctx.putImageData(img,x0*FS47,y0*FS47); }
-function drawFog(){ fctx.clearRect(0,0,W*FS47,H*FS47); fogRegion47(0,0,W-1,H-1); }
+function drawFog(){ if(nd394) return; fctx.clearRect(0,0,W*FS47,H*FS47); fogRegion47(0,0,W-1,H-1); }
 function reveal(cx,cy,r){ let n=0; for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){ if(!inb(x,y)) continue; if((x-cx)**2+(y-cy)**2>r*r+1) continue; const i=idx(x,y); if(!S.explored[i]){ S.explored[i]=1; n++; } } if(n) fogRegion47(cx-r-1,cy-r-1,cx+r+1,cy+r+1); return n; }
 function footstep(x,y){ const i=idx(x,y); if(S.ground[i]!==G.GRASS) return; if(S.traffic[i]<255) S.traffic[i]++; if(S.traffic[i]>=45){ S.ground[i]=G.PATH; redrawArea(x,y,x,y); } }
 
@@ -7255,7 +7255,8 @@ function bgTick(){ if(!document.hidden||!S||!online()) return; const n=performan
 
 // ================= Início =================
 makeIcons(); resize(); renderEmoBar();
-var boot284=null; { const r0=localStorage.getItem(KEY); if(r0&&checkSave(r0)&&!loadFrom(r0)){ boot284=r0; newWorld((Math.random()*1e9)>>>0); } else if(!S&&!load()){ newWorld((Math.random()*1e9)>>>0); save(); } }
+// Parte 394: a primeira leitura e a vila provisória não são desenhadas; só a vila que fica na tela é
+var nd394=true, nd394n; var boot284=null; { const r0=localStorage.getItem(KEY); if(r0&&checkSave(r0)&&!loadFrom(r0)){ boot284=r0; newWorld((Math.random()*1e9)>>>0); } else if(!S&&!load()){ newWorld((Math.random()*1e9)>>>0); save(); } nd394=false; nd394n=0; if(!boot284){ drawAll(); drawFog(); } }
 makeThumbs(); updateHUD(); openEntry(); netInit();
 // ===== PARTE 35: animais da fazenda =====
 const P35=1;
@@ -17250,6 +17251,20 @@ var nasc393=false;
   const b0=bornNew; bornNew=function(){ nasc393=true; try{ return b0.apply(this,arguments); } finally{ nasc393=false; } };
   window.__vila.u393={bornNew:o=>bornNew(o)};
 }catch(e){ try{ console.warn('Parte 393',e); }catch(_){} } })();
+// ===== Parte 394: virada do dia e da estação sem travar — o que passa de 8 ms de redesenho no mesmo quadro vai para a fila da Parte 91, que desenha aos poucos, do mais perto para o mais longe =====
+var RD394=null, RDT394=false;
+const RDMS394=8;
+function rdPut394(x0,y0,x1,y1){ x0=Math.max(0,x0-1); y0=Math.max(0,y0-1); x1=Math.min(W-1,x1+1); y1=Math.min(H-1,y1+1); if(!(x0<=x1&&y0<=y1)) return; for(let y=(y0>>3)<<3;y<=y1;y+=8) for(let x=(x0>>3)<<3;x<=x1;x+=8) rdTile91(x,y); }
+(function(){ try{
+  const r0=redrawArea; redrawArea=function(x0,y0,x1,y1){ const B=RD394; if(!B||RDT394) return r0.apply(this,arguments);
+    if(B.all||B.ms>=RDMS394||(x1-x0+1)*(y1-y0+1)>400){ rdPut394(x0|0,y0|0,x1|0,y1|0); return; }
+    const a=performance.now(); try{ return r0.apply(this,arguments); } finally{ B.ms+=performance.now()-a; } };
+  const t0=rdTick91; rdTick91=function(){ const k=RDT394; RDT394=true; try{ return t0.apply(this,arguments); } finally{ RDT394=k; } };
+  const cx=(f,all)=>function(){ const k=RD394; RD394=all?{ms:0,all:1}:(k||{ms:0}); try{ return f.apply(this,arguments); } finally{ RD394=k; } };
+  stepFrame=cx(stepFrame); newDay=cx(newDay,1); onDt=cx(onDt); onBd=cx(onBd);
+  window.__vila.u394={rdPut394,fila:()=>rdQ91.length,tick:n=>rdTick91(n),redraw:(...a)=>redrawArea(...a),novoDia:()=>newDay(),cx:(f)=>cx(f)(),drawAll:()=>drawAll(),
+    camadas:()=>[gctx,octx].map(c=>c.getImageData(0,0,W*T,H*T).data),abertura:()=>nd394n};
+}catch(e){ try{ console.warn('Parte 394',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
