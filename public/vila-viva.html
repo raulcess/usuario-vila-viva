@@ -19462,6 +19462,48 @@ function link443(b){ if(!b||!BD[b.type]||b.type==='poste'||b.type==='horta') ret
   window.__vila.u443={RD443,SPOT443,WIDE443,cover443,front443,score443,spot443,wear443,link443,setCur:t=>{ CUR443=t; }};
 }catch(e){ try{ console.warn('Parte 443',e); }catch(_){} } })();
 
+// ===== Parte 444: casa de família — o casal e os filhos pequenos moram na mesma casa, a porta ganha uma plaquinha e a casa passa a ser "a casa dos Silva" =====
+// Antes cada morador dormia na cama livre mais perto de onde estava, e uma família podia acabar espalhada por três casas.
+const P444=1;
+var FAM444={kidAge:20,swaps:12,fc:{t:-1e9,m:null}};
+const playerE444=e=>!!e&&(e.id===S.ctrl||(typeof remoteCtrl!=='undefined'&&remoteCtrl.has(e.id)));
+// pura: quem é da família que mora junto (parceiro, filhos solteiros com menos de 20, e os pais se for um desses filhos)
+function famIds444(e,ents){ const s=new Set(); if(!e) return s; if(e.partner) s.add(e.partner);
+  const young=o=>!o.partner&&(o.age|0)<FAM444.kidAge;
+  if(young(e)) (e.par||[]).forEach(id=>s.add(id));
+  ents.forEach(o=>{ if(o!==e&&young(o)&&(o.par||[]).includes(e.id)) s.add(o.id); });
+  if(young(e)) ents.forEach(o=>{ if(o!==e&&young(o)&&(o.par||[]).some(id=>(e.par||[]).includes(id))) s.add(o.id); }); // irmãos pequenos
+  s.delete(e.id); return s; }
+function occ444(skip){ const occ={}; S.ents.forEach(o=>{ if(o!==skip&&o.homeId!=null) occ[o.homeId]=(occ[o.homeId]||0)+1; }); return occ; }
+// casa onde a família já mora e que ainda tem cama para e (ou null)
+function famHome444(e){ if(!e||playerE444(e)) return null; const F=famIds444(e,S.ents); if(!F.size) return null; const occ=occ444(e), cnt={};
+  S.ents.forEach(o=>{ if(F.has(o.id)&&o.homeId!=null){ const b=S.blds[o.homeId]; if(b&&b.type==='casa'&&bedOk51(b,e)) cnt[b.id]=(cnt[b.id]||0)+1; } });
+  const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]); for(const id of ids){ const b=S.blds[id]; if(e.homeId==b.id) return b; if(bedCap51(b)-(occ[b.id]||0)>0) return b; } return null; }
+// uma vez por dia: quem da família está em outra casa troca de cama com alguém de fora da família
+function regroup444(){ if(role==='guest') return 0; let n=0; const done=new Set(), mv=new Set();
+  for(const e of S.ents){ if(n>=FAM444.swaps) break; if(done.has(e.id)||playerE444(e)) continue; const F=famIds444(e,S.ents); if(!F.size) continue;
+    const cnt={}; [e,...S.ents.filter(o=>F.has(o.id))].forEach(o=>{ const b=o.homeId!=null&&S.blds[o.homeId]; if(b&&b.type==='casa'&&bedOk51(b,o)) cnt[b.id]=(cnt[b.id]||0)+1; });
+    const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; if(!main) continue; const hb=S.blds[main];
+    for(const o of [e,...S.ents.filter(x=>F.has(x.id))]){ done.add(o.id); if(playerE444(o)||o.homeId==hb.id||!bedOk51(hb,o)) continue; const occ=occ444(o);
+      if(bedCap51(hb)-(occ[hb.id]||0)>0){ o.homeId=hb.id; mv.add(o.id); n++; continue; }
+      const out=S.ents.find(x=>x.homeId==hb.id&&!playerE444(x)&&!F.has(x.id)&&x!==e&&!famIds444(o,S.ents).has(x.id)); if(!out) continue;
+      const old=o.homeId!=null?S.blds[o.homeId]:null; out.homeId=old&&bedOk51(old,out)?old.id:null; o.homeId=hb.id; mv.add(o.id); n++; }
+    const pt=e.partner&&S.ents.find(o=>o.id===e.partner); if(pt&&pt.homeId===e.homeId&&e.homeId!=null&&(mv.has(e.id)||mv.has(pt.id))){ addLog(`${e.name} e ${pt.name} agora moram na mesma casa${e.sn?`: a casa dos ${e.sn}`:''}.`); } }
+  FAM444.fc.t=-1e9; return n; }
+// pura: nome da casa pelos moradores: "casa dos Silva" (2 ou mais com o mesmo sobrenome) ou "casa de Ana" (1 morador)
+function famName444(res){ if(!res||!res.length) return null; const c={}; res.forEach(o=>{ if(o.sn) c[o.sn]=(c[o.sn]||0)+1; }); const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
+  if(top&&c[top]>=2) return 'casa dos '+top; if(res.length===1) return 'casa de '+res[0].name; return null; }
+function names444(){ const F=FAM444.fc, now=performance.now(); if(F.m&&now-F.t<2000) return F.m; const by={}; S.ents.forEach(o=>{ if(o.homeId!=null) (by[o.homeId]=by[o.homeId]||[]).push(o); }); const m={}; for(const id in by){ const b=S.blds[id]; if(b&&b.type==='casa'&&!b.own) m[id]={n:famName444(by[id]),r:by[id]}; } F.m=m; F.t=now; return m; }
+(function(){ try{
+  const b0=bedOf51; bedOf51=function(e){ try{ const fh=famHome444(e); if(fh){ e.homeId=fh.id; return fh; } }catch(x){} return b0.apply(this,arguments); };
+  const t0=targetAt; targetAt=function(x,y){ const r=t0.apply(this,arguments); try{ if(r&&r.kind==='bld'&&r.b&&r.b.type==='casa'&&!r.b.own&&r.b.done&&!r.b.st){ const n=(names444()[r.b.id]||{}).n; if(n) r.label=(/^Entrar/.test(r.label)?'Entrar: ':'')+n; } }catch(e){} return r; };
+  const h0=houseHTML; houseHTML=function(b,p){ let h=h0.apply(this,arguments); try{ if(b&&!b.own){ const I=names444()[b.id]; if(I&&I.r.length){ const L=I.r.map(o=>esc(o.name)); h=`<div class="sec">${esc(I.n?I.n.replace(/^c/,'C'):'Casa da vila')}</div><p class="hint">Moram aqui: ${L.length>1?L.slice(0,-1).join(', ')+' e '+L[L.length-1]:L[0]}. Casais e filhos pequenos moram juntos.</p>`+h; } } }catch(e){} return h; };
+  const o0=bldOverlay; bldOverlay=function(c,b){ const r=o0.apply(this,arguments); try{ if(b&&b.type==='casa'&&!b.own){ const I=names444()[b.id]; if(I&&I.n&&/^casa dos /.test(I.n)){ const X=b.x*T, Y=b.y*T, Hp=b.h*T, dx=X+(b.w*T>>1)+6; R(c,dx+2,Y+Hp-7,1,5,'#5a3a1e'); R(c,dx,Y+Hp-10,6,4,'#a8743e'); R(c,dx,Y+Hp-10,6,1,'#c8945a'); R(c,dx+1,Y+Hp-8,4,1,'#5a3a1e'); } } }catch(e){} return r; };
+  const d0=dailyVillage; dailyVillage=function(){ const r=d0.apply(this,arguments); try{ regroup444(); }catch(e){} return r; };
+  try{ VER214='444'; }catch(e){}
+  window.__vila.u444={FAM444,famIds444,famHome444,regroup444,famName444,names444};
+}catch(e){ try{ console.warn('Parte 444',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
