@@ -17789,6 +17789,114 @@ function draw406(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; con
   try{ VER214='406'; VERD214='24/12/2026'; }catch(e){}
   window.__vila.u406={tick406,act406,near406,dir406,farol406,fpEnsure406,ppEnsure406,vtOpen406,vtCast406,vtTick406,vtResult406,vtHTML406,promHost406,payHost406,entHost406,fpHost406,VOTE406,die:(a,k)=>monDie(a,k),mk:(k,x,y)=>{ const a=mkAnimal(k,x,y); S.animals.push(a); return a; }};
 }catch(e){ try{ console.warn('Parte 406',e); }catch(_){} } })();
+// ===== Parte 407: ato II da história, capítulos 6 e 7 e a travessura do Saci — o mapa de Olavo guardado pela Mestra Ilda (com a aprendiz Dalva), o acampamento da expedição e o mural de Lumiar no 2º andar de uma caverna, as Cartas dos Antigos nº 2 e 3, a Bússola de Olavo, Caetano, o Barba-Ruiva, num barquinho na água mais perto da vila (menino de manhã, homem de barba ruiva à tarde, velho de barba branca à noite) e o barquinho de casca escondido na margem; os óculos de Tainá somem e voltam com a pista do capítulo 8 =====
+const P407=1;
+Object.assign(SC404,{
+  narr2:{t:'Ato II: O Povo da Maré',get l(){ const k=narr97(), T={serio:'{vila} tem prefeito, praça e leis. Agora quer saber quem pisou neste chão antes dela.',bobo:'{vila} virou gente grande, com prefeitura e tudo. Hora de descobrir quem deixou essas ruínas bagunçadas por aí.',drama:'Debaixo do musgo, das pedras e do mar, um povo inteiro espera que alguém lembre o seu nome.'}; return [['narr',T[k]||T.serio]]; }},
+  c6a:{t:'A caixa das garrafas',l:[['ilda','Tainá? Olavo? (chama a aprendiz) Dalva, traz a caixa das garrafas.'],['dalva','(volta com uma caixa empoeirada) A dos papéis que ninguém consegue ler?'],['ilda','Essa. A sede da guilda, lá em Porto Claro, guarda tudo o que o mar devolve. Isto chegou numa garrafa quando eu ainda era aprendiz. Um mapa com o selo da Torre. Ninguém sabia ler.'],['tai','(tremendo) É a letra dele.'],['ilda','Então leva. E leva gente junto. Ninguém desce em caverna sozinho por causa de papel velho. Volte viva, é tudo o que eu peço.'],['tai','O mapa marca o segundo andar de uma caverna perto daqui. Qualquer uma: as cavernas desta ilha se ligam lá embaixo.']]},
+  c6b:{t:'O acampamento de Olavo',l:[['narr','Uma fogueira ainda acesa. Sete mochilas cobertas de pó. Uma bússola de latão ao lado de um baú.'],['olavo','"Quarenta dias aqui. A fogueira não apaga, nem quando a lenha acaba. Ouvimos canto vindo de baixo das pedras. O navio já deve ter ido embora. Vamos descer. Se alguém achar isto, diga a Tainá que ela fez bem em ficar no barco."'],['tai','Quarenta anos... e a fogueira deles ainda está acesa. A ilha guardou o fogo deles, como quem guarda um lugar na mesa.']]},
+  c6c:{t:'O mural de Lumiar',l:[['narr','No chão, um mosaico: canoas chegando, três torres com fogo, uma cidade de pedra branca numa baía, gente de mãos dadas em volta de pedras altas. Num canto, alguém riscou o mosaico com força, como se tivesse raiva.'],['tai','"Lumiar." Está escrito embaixo da cidade. Lumiar, a cidade das luzes.'],['tai','E esses riscos... alguém quis apagar o resto da história.']]},
+  c7m:{t:'Caetano de manhã',l:[['caem','Moço! Moça! Vocês viram meu barquinho de casca? Eu fiz com a minha irmã. Ele desceu com a água.'],['caem','Minha irmã chama Naiá. Ela canta melhor que todo mundo.']]},
+  c7m2:{t:'O barquinho de casca',l:[['caem','Achou! Quando eu crescer, vou levar ela pra ver os faróis.']]},
+  c7t:{t:'Caetano à tarde',l:[['caet','Então foram vocês que acenderam o farol velho. (suspira) Bonito. Inútil, mas bonito.'],['caet','Vocês acham que acharam uma ilha. Vocês acharam um telhado. Lá embaixo tem uma cidade inteira.'],['caet','Não me pergunte como eu sei. Pergunte de noite. De noite eu falo demais.']]},
+  c7n:{t:'Caetano à noite',l:[['caen','Eu nasci em Lumiar. Faz trezentos anos, se a conta da minha barba estiver certa.'],['caen','Teve uma noite em que a lua ficou vermelha e olhou pra gente. Minha irmã foi pra beira d\'água cantar pra ela. Eu corri atrás. Toquei a luz vermelha pra afastar ela da Naiá. A água veio. A Naiá foi junto.'],['caen','Desde então eu vivo o dia inteiro de uma vez. Acordo menino, deito velho, acordo menino de novo. Me chamam de Barba-Ruiva, porque de tarde a barba nasce vermelha. De noite ela já está branca.'],['caen','Eu só queria uma vez acordar velho e não voltar.']]},
+  sx2:{t:'Os óculos de Tainá',l:[['tai','Sem óculos eu não leio nem o nome da vila!'],['tai','Foi aquele moleque de gorro, eu sei. Ele esconde as coisas e deixa um bilhete. Alguém me ajuda a achar?']]},
+  sx2b:{t:'Um bilhete do Saci',l:[['narr','Junto com os óculos, um papel com um desenho torto: um homem de pedra com uma boca aberta, cantando, e notas musicais numa ordem.'],['tai','Isso é... uma partitura? Esse moleque desenhou o que tem na capela afundada?']]},
+  sx2c:{t:'O Saci devolve',l:[['saci','Desculpa, era só pra rir. (os óculos aparecem na mesa de Tainá, com um papel dobrado)'],['tai','Isso é... uma partitura? Esse moleque desenhou o que tem na capela afundada?']]}
+});
+// Caetano: um desenho e uma fala para cada hora do dia
+const CAEB407={name:'Caetano',fem:false,skin:'#c68642',equip:{},items:[],bag:{}};
+function caeAge407(h){ return h>=6&&h<12?'m':h>=12&&h<19?'t':'n'; }
+function caeEnt407(k){ const a=k||caeAge407(hour()); return Object.assign({},CAEB407,a==='m'?{prof:'crianca',hair:'#b5462a',age:9}:a==='t'?{prof:'pescador',hair:'#b5462a',age:35,bd327:1}:{prof:'pescador',hair:'#eeeae2',age:80,bd327:1}); }
+Object.assign(SPK404,{ilda:()=>({name:'Mestra Ilda',ic:'🧭'}),dalva:()=>({name:'Dalva, aprendiz de Ilda',ic:'📦'}),olavo:()=>({name:'Bilhete do Mestre Olavo',ic:'📜'}),
+  caem:()=>({e:caeEnt407('m'),title:'menino'}),caet:()=>({e:caeEnt407('t'),title:'homem de barba ruiva'}),caen:()=>({e:caeEnt407('n'),title:'velho de barba branca'})});
+Object.assign(CORD404,{c6:'No fundo da gruta escura\num mural pra decifrar:\ncanoas, faróis acesos\ne uma cidade no mar.\nSeu nome era Lumiar,\nbonito de se falar.',
+  c7:'De manhã era um menino,\nde tarde um homem cansado,\nde noite um velho de barba\nbranca e o passo arrastado.\nCaetano Barba-Ruiva\ncarrega um dia pesado.'});
+Object.assign(HD404,{c6:'Expedição de 40 anos atrás é achada numa caverna da ilha',c7:'Menino, homem e velho: o barqueiro da lagoa conta de Lumiar'});
+Object.assign(PG403,{lumiar:'Lumiar. A cidade das luzes, de pedra branca, numa baía. Alguém riscou o mural com raiva, como quem quer apagar o resto da história.',
+  carta2:'Carta dos Antigos nº 2, achada no acampamento: "Sete mochilas, sete nomes. Se a fogueira apagar, desçam. Se não apagar, a ilha quer que vocês fiquem." (letra de Olavo)',
+  carta3:'Carta dos Antigos nº 3, gravada sob o mural: "Três torres, três luzes. Enquanto uma brilhar, ela sonha manso."',
+  caetano:'Caetano, o Barba-Ruiva: nasceu em Lumiar há trezentos anos. Numa noite de lua vermelha, a irmã dele, Naiá, foi levada pela água. Desde então ele vive o dia inteiro de uma vez.'});
+try{ ITEMS.bussola_olavo=ITEMS.bussola_olavo||{n:'Bússola de Olavo',slot:'amuleto',b:{sight:2,luck:1},rare:true,col:'#c8a24a'}; }catch(e){}
+// água de Caetano (garantia 3): a beira d'água mais perto da vila que se alcança a pé
+function caeSpot407(H){ if(H.f.cax!=null) return; const c=S.center; let best=null, bd=1e9; for(let y=Math.max(0,c.y-40);y<Math.min(S.ground.length/W,c.y+40);y++) for(let x=Math.max(0,c.x-40);x<Math.min(W,c.x+40);x++){ const i=idx(x,y); if(S.ground[i]>G.WATER) continue; const sh=NB8.find(([dx,dy])=>inb(x+dx,y+dy)&&walk(x+dx,y+dy)&&!bldAt(x+dx,y+dy)); if(!sh) continue; const d=Math.hypot(x-c.x,y-c.y); if(d<bd&&d>=4){ bd=d; best={x,y,sx:x+sh[0],sy:y+sh[1]}; } } if(!best) best={x:c.x+6,y:c.y+6,sx:c.x+5,sy:c.y+6}; H.f.cax=best.x; H.f.cay=best.y; H.f.csx=best.sx; H.f.csy=best.sy; }
+// barquinho de casca: na margem alcançável mais perto, longe o bastante para dar uma volta
+function bqSpot407(H){ if(H.f.bqx!=null) return; const s=spot405(H.f.cax,H.f.cay,6,16,(x,y)=>free405(x,y)&&NB8.some(([dx,dy])=>inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]<=G.WATER),1500)||spot405(H.f.csx,H.f.csy,4,10,free405,600)||{x:H.f.csx+4,y:H.f.csy}; H.f.bqx=s.x; H.f.bqy=s.y; }
+const inCave407=()=>!!(DG&&!DG.isl&&!DG.reg);
+var CAV407={f:0,t:0};
+CH403.push(
+  {id:'c6',act:2,t:'Quem Viveu Aqui',x:'A Mestra Ilda guardava, sem saber, o mapa que Olavo jogou ao mar numa garrafa. Ele leva a uma caverna onde a vila acha o acampamento perdido da expedição e um mural da cidade antiga.',m:40,pg:'lumiar',sc0:'c6a',at0:()=>{ const b=blds().find(b=>b.done&&b.type==='guilda')||blds().find(b=>b.done&&b.type==='armazem'); if(b) return {x:b.x,y:b.y}; const t=tai405(); return t?{x:t.x,y:t.y}:null; },
+   open:H=>{ const i5=CH403.findIndex(c=>c.id==='c5'), d5=H.k[i5]|0; if(S.era>=3) return true; if(S.era>=2&&d5&&(S.day|0)>=d5+10) return true; return 'Começa quando {vila} virar Vilarejo, ou na Vila 10 dias depois do fim do ato I.'; },
+   g:[{k:'acamp',n:1,t:'Ache o acampamento de Olavo no 2º andar de uma caverna',h:'Qualquer caverna perto da vila. Explore o 2º andar (ou mais fundo) até achar.',ty:'s',f:H=>H.f.c6a?1:0},
+      {k:'mural',n:1,t:'Faça o decalque do mural (1 carvão)',h:'Depois do acampamento, siga explorando a caverna até achar o salão do mural.',ty:'s',f:H=>H.f.c6m?1:0}],
+   end:H=>{ if(H.f.c6by) H.rw.push({k:'bussola:'+H.f.c6by,e:H.f.c6by,m:0,f:1,t:'Bússola de Olavo'}); [H.f.c6by,H.f.c6mb].forEach((id,j)=>{ if(id) H.rw.push({k:`gema${j}:${id}`,e:id,m:0,f:0,t:j?'Carta dos Antigos nº 3':'Carta dos Antigos nº 2'}); }); while(H.rw.length>80) H.rw.shift(); }},
+  {id:'c7',act:2,t:'O Menino da Lagoa',x:'Perto da água da vila aparece alguém que muda de idade ao longo do dia. Para entender quem é, a vila precisa conversar com ele de manhã, à tarde e à noite, e juntar o que cada um ouviu.',m:40,pg:'caetano',
+   g:[{k:'manha',n:1,t:'De manhã, devolva o barquinho de casca de Caetano',h:'Entre 6h e 12h ele procura o barquinho. Ele brilha numa margem perto dali.',ty:'s',f:H=>H.f.c7m?1:0},
+      {k:'tarde',n:1,t:'Converse com Caetano à tarde',h:'Entre 12h e 19h, no barquinho dele.',ty:'s',f:H=>H.f.c7t?1:0},
+      {k:'noite',n:1,t:'Converse com Caetano à noite',h:'Entre 19h e 6h, no barquinho dele.',ty:'s',f:H=>H.f.c7n?1:0}],
+   end:H=>{ if(H.f.bqby) H.rw.push({k:'ti:amigo407:'+H.f.bqby,e:H.f.bqby,m:0,f:1,t:'Amigo do Menino'}); while(H.rw.length>80) H.rw.shift(); }}
+);
+// o que acontece fora das metas, no anfitrião
+function tick407(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, on=hsOn403(), C=CH403[H.c]||{};
+  if(C.id==='c6'&&H.st&&!F.c6x){ F.c6x=1; if(F.e1==='contar') addLog('Benício, o estudioso da Torre de Vidro, chegou à vila para ajudar a ler o mapa de Olavo e ficou na taverna.'); }
+  if(C.id==='c7'&&H.st){ caeSpot407(H); bqSpot407(H);
+    if(F.bqg==null&&!F.c7m){ const v=on.find(p=>Math.hypot(p.x-F.bqx,p.y-F.bqy)<=1.5); if(v){ F.bqg=v.id; hsCredit403(H,v.id); } } }
+  // travessura do Saci: depois do capítulo 7, numa manhã
+  const i7=CH403.findIndex(c=>c.id==='c7'); if(i7>=0&&H.c>i7&&!F.sx2&&hour()>=6&&hour()<12&&(S.day|0)>(H.k[i7]|0)){ F.sx2=S.day|0; const L=blds().filter(b=>b.done&&['galinheiro','curral','poco','prefeitura'].includes(b.type)); const b=L.length?L[(Math.random()*L.length)|0]:null; const s=b?spot405(b.x,b.y,1,3,free405,200):null; const fr=fire405(); const o=s||spot405(fr.x,fr.y,3,7,free405,300)||{x:fr.x+2,y:fr.y+2}; F.osx=o.x; F.osy=o.y; const t=tai405(); hsScene404('sx2',t?{x:t.x,y:t.y}:null); }
+  if(F.sx2&&!F.osf){ const v=on.find(p=>Math.hypot(p.x-F.osx,p.y-F.osy)<=1.5); if(v){ F.osf=1; F.ord=1; hsCredit403(H,v.id); hsScene404('sx2b',{x:F.osx,y:F.osy}); addLog(`${v.name} achou os óculos de Tainá, junto com um bilhete do Saci desenhado como partitura.`); }
+    else if(F.e1==='segredo'&&(S.day|0)>(F.sx2|0)){ F.osf=1; F.ord=1; hsScene404('sx2c',null); } } }
+// cada aparelho: o 2º andar da caverna (o convidado manda pedido)
+function cave407(){ const H=S.hs403, p=me(); if(!H||H.off||!p) return; const C=CH403[H.c]; if(!C||C.id!=='c6'||!H.st) { CAV407.f=0; return; } if(!inCave407()||(DG.floor|0)<2){ CAV407.f=0; return; }
+  if(CAV407.f!==DG.floor){ CAV407.f=DG.floor; CAV407.t=performance.now(); return; } const sec=(performance.now()-CAV407.t)/1000;
+  if(!H.f.c6a&&sec>=15){ CAV407.t=performance.now(); toast('Uma fogueira acesa no fundo do corredor... é o acampamento de Olavo!'); if(role==='guest') reqQ.push(['hs407','ac']); else acHost407(p); }
+  else if(H.f.c6a&&!H.f.c6s&&sec>=20){ CAV407.t=performance.now(); toast('Um salão de colunas, com um mosaico no chão.'); if(role==='guest') reqQ.push(['hs407','sal']); else salHost407(p); } }
+// Bússola de Olavo: dentro das cavernas, aponta a descida do andar
+function bus407(){ let b=$('bus407'); const p=me(); const on=p&&inCave407()&&p.equip&&p.equip.amuleto==='bussola_olavo'; let t='';
+  if(on&&DG.obj){ let best=null, bd=1e9; DG.obj.forEach((o,i)=>{ if(o.k!=='down') return; const x=i%DG.w, y=(i/DG.w)|0, d=Math.hypot(x-DG.px,y-DG.py); if(d<bd){ bd=d; best={x,y}; } }); if(best) t=bd<1.5?'🧭 A descida está aqui.':`🧭 Descida ${dirName(best.x-DG.px,best.y-DG.py)}, a ${Math.round(bd)} passos`; }
+  if(!t){ if(b) b.hidden=true; return; } if(!b){ b=document.createElement('div'); b.id='bus407'; b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:30;background:rgba(20,16,10,.78);color:#f2e3c2;padding:4px 10px;border-radius:10px;font-size:13px;pointer-events:none'; document.body.appendChild(b); } b.textContent=t; b.hidden=false; }
+function acHost407(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c6'||H.f.c6a) return false; H.f.c6a=1; H.f.c6by=p.id; hsCredit403(H,p.id); hsPage403(H,'carta2'); hsScene404('c6b',{x:p.x,y:p.y}); CAV407.t=performance.now(); return true; }
+function salHost407(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c6'||!H.f.c6a||H.f.c6s) return false; H.f.c6s=1; hsCredit403(H,p.id); hsScene404('c6c',{x:p.x,y:p.y}); return true; }
+function murHost407(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c6'||!H.f.c6s||H.f.c6m) return false; H.f.c6m=1; H.f.c6mb=p.id; hsCredit403(H,p.id); hsPage403(H,'carta3'); return true; }
+// conversa com Caetano pela hora do dia
+function caeTalk407(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c7'||H.f.cax==null||Math.hypot(p.x-H.f.csx,p.y-H.f.csy)>3) return false; const a=caeAge407(hour());
+  if(a==='m'){ if(H.f.c7m) return false; if(H.f.bqg===p.id){ H.f.c7m=1; H.f.bqby=p.id; hsCredit403(H,p.id); hsScene404('c7m2',{x:H.f.csx,y:H.f.csy},true); return true; } hsScene404('c7m',{x:H.f.csx,y:H.f.csy},true); return true; }
+  if(a==='t'&&!H.f.c7t){ H.f.c7t=1; hsCredit403(H,p.id); hsScene404('c7t',{x:H.f.csx,y:H.f.csy}); return true; }
+  if(a==='n'&&!H.f.c7n){ H.f.c7n=1; hsCredit403(H,p.id); hsScene404('c7n',{x:H.f.csx,y:H.f.csy}); return true; }
+  return false; }
+function act407(k){ const p=me(); if(!p) return;
+  if(k==='mur'){ if((p.bag.carvao|0)<1){ toast('O decalque gasta 1 carvão.'); return; } p.bag.carvao--; toast('Decalque do mural feito. Lumiar ficou no papel.'); sfx('pop'); if(role==='guest') reqQ.push(['hs407','mur']); else murHost407(p); }
+  else if(k==='cae'){ if(role==='guest') reqQ.push(['hs407','cae']); else caeTalk407(p); }
+  try{ actBtn405(true); }catch(e){} }
+function near407(p){ const H=S.hs403; if(!H||H.off) return null; const C=CH403[H.c], F=H.f; if(!C||!H.st) return null;
+  if(C.id==='c6'&&inCave407()&&F.c6s&&!F.c6m) return {k:'mur',t:'Fazer o decalque do mural (1 carvão)'};
+  if(S.inside||DG) return null;
+  if(C.id==='c7'&&F.cax!=null&&Math.hypot(p.x-F.csx,p.y-F.csy)<=2.5){ const a=caeAge407(hour()); if((a==='m'&&!F.c7m)||(a==='t'&&!F.c7t)||(a==='n'&&!F.c7n)) return {k:'cae',t:a==='m'&&F.bqg===p.id?'Devolver o barquinho a Caetano':'Conversar com Caetano'}; }
+  return null; }
+function dir407(){ const H=S.hs403, p=me(); if(!H||!p) return ''; const C=CH403[H.c]||{}, F=H.f;
+  if(F.sx2&&!F.osf&&F.osx!=null){ const d=Math.round(Math.hypot(F.osx-p.x,F.osy-p.y)); return `Os óculos de Tainá estão ${dirName(F.osx-p.x,F.osy-p.y)} de você, a ${d} passos.`; }
+  if(!H.st) return '';
+  if(C.id==='c7'&&F.cax!=null){ const a=caeAge407(hour()); if(a==='m'&&!F.c7m&&F.bqg==null&&F.bqx!=null){ const d=Math.round(Math.hypot(F.bqx-p.x,F.bqy-p.y)); return d<=1?'Você achou o barquinho.':`O barquinho brilha ${dirName(F.bqx-p.x,F.bqy-p.y)} de você, a ${d} passos.`; } const d=Math.round(Math.hypot(F.csx-p.x,F.csy-p.y)); return d<=2?'Caetano está aqui.':`Caetano fica ${dirName(F.csx-p.x,F.csy-p.y)} de você, a ${d} passos.`; }
+  return ''; }
+// Caetano, o barquinho e os óculos desenhados no mundo
+function draw407(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; const F=H.f, t=performance.now()/1000; const i7=CH403.findIndex(x=>x.id==='c7');
+  if(F.cax!=null&&i7>=0&&H.c>=i7){ const X=F.cax*T, Y=F.cay*T; c.save(); c.fillStyle='#6b4423'; c.fillRect(X+1,Y+9+Math.sin(t*1.5),14,4); c.restore(); const e=caeEnt407(); const pr=Object.assign(Object.create(e),{moveP:1,face:[0,1],state:'idle',carry:null,swing:0,say:null}); c.save(); c.translate(X+8,Y+11+Math.sin(t*1.5)); c.scale(PSCALE*(e.prof==='crianca'?.8:1),PSCALE*(e.prof==='crianca'?.8:1)); c.translate(-8,-15); try{ drawPersonAt(c,pr,t,0,0); }catch(x){} c.restore(); }
+  if(F.bqx!=null&&F.bqg==null&&!F.c7m){ const X=F.bqx*T+T/2, Y=F.bqy*T+T/2; c.save(); c.globalAlpha=.6+Math.sin(t*3)*.3; c.fillStyle='#e8c07a'; c.beginPath(); c.ellipse(X,Y,5,2.5,0,0,7); c.fill(); c.restore(); }
+  if(F.sx2&&!F.osf&&F.osx!=null){ const X=F.osx*T+T/2, Y=F.osy*T+T/2; c.save(); c.globalAlpha=.5+Math.sin(t*4)*.3; c.strokeStyle='#dfe8f0'; c.beginPath(); c.arc(X-3,Y,2.5,0,7); c.arc(X+3,Y,2.5,0,7); c.stroke(); c.restore(); } }
+(function(){ try{
+  scBuild404();
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs407'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[1]==='ac') acHost407(p); else if(o[1]==='sal') salHost407(p); else if(o[1]==='mur') murHost407(p); else if(o[1]==='cae') caeTalk407(p); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near407(p); };
+  const a0=act405; act405=function(k,a){ if(k==='mur'||k==='cae') return act407(k); return a0.apply(this,arguments); };
+  // prêmios: Bússola de Olavo e gemas das cartas
+  const cm0=hsClaim403; hsClaim403=function(){ const p=me(); const had=p&&Array.isArray(p.hsc403)?p.hsc403.slice():[]; cm0.apply(this,arguments); try{ if(!p||!S.hs403) return; for(const r of S.hs403.rw){ if(r.e!==p.id||had.includes(r.k)||!(p.hsc403||[]).includes(r.k)) continue; if(r.k.startsWith('bussola:')){ try{ giveItem(p,'bussola_olavo'); }catch(x){ (p.items||(p.items=[])).push('bussola_olavo'); } toast('Você ficou com a Bússola de Olavo. Equipe como amuleto.'); } else if(r.k.startsWith('gema')){ p.bag.gema=(p.bag.gema|0)+1; } } }catch(e){} };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const d=dir407(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); }catch(e){} return h; };
+  const g0=hsChip403; hsChip403=function(){ const c=g0.apply(this,arguments); try{ const d=dir407(); if(c&&d) c.sub=d; }catch(e){} return c; };
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ draw407(c); }catch(e){} return r; };
+  setInterval(()=>{ try{ tick407(); }catch(e){} try{ cave407(); }catch(e){} try{ bus407(); }catch(e){} },1000);
+  try{ VER214='407'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u407={tick407,cave407,acHost407,salHost407,murHost407,caeTalk407,act407,near407,bus407,dir407,caeAge407,caeEnt407,caeSpot407,bqSpot407,setDG:d=>{ DG=d; },CAV407};
+}catch(e){ try{ console.warn('Parte 407',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
