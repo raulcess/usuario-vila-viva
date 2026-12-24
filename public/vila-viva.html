@@ -17897,6 +17897,141 @@ function draw407(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; con
   window.__vila.u407={tick407,cave407,acHost407,salHost407,murHost407,caeTalk407,act407,near407,bus407,dir407,caeAge407,caeEnt407,caeSpot407,bqSpot407,setDG:d=>{ DG=d; },CAV407};
 }catch(e){ try{ console.warn('Parte 407',e); }catch(_){} } })();
 
+// ===== Parte 408: ato II da história, capítulos 8 a 10 e a escolha II — a Capela da Maré nas Ruínas Afundadas com os pilares na ordem da Cantiga (4 notas, a partitura do Saci e o mosaico da entrada), falas do Guardião de Pedra, o 1º Elo da Corrente exposto na prefeitura e a 1ª frase da Cantiga de Ninar (escala pentatônica, lenta); o farol apagado e a cobra pintada no muro, o ladrão do Círculo que tenta levar o elo, o acampamento pacífico dos Filhos da Maré com a Irmã Corina; o Círculo de cultistas vira o Círculo da Maré Alta do Irmão Tibúrcio, com pescadores armados que se rendem no lugar dos zumbis; o Conselho das Marés na praça e a votação II (Estender a mão: troca com os Filhos e doação a cada estação; Manter distância: paliçada na praia e farol que não apaga); fim do ato II com o mosaico de Lumiar no chão da prefeitura e a adivinha 2 da Matinta =====
+const P408=1;
+Object.assign(SPK404,{guard:()=>({name:'Guardião de Pedra',ic:'🗿'}),corina:()=>({name:'Irmã Corina',ic:'🌊'}),menina:()=>({name:'Menina dos Filhos',ic:'👧'}),velho:()=>{ const L=S.ents.filter(e=>e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&PROF[e.prof]&&!PROF[e.prof].child); const v=L.slice().sort((a,b)=>(b.age||0)-(a.age||0))[0]; return v?{e:v,title:'o mais velho da vila'}:{name:'O morador mais velho',ic:'👴'}; }});
+Object.assign(SC404,{
+  c8a:{t:'Antes da capela',l:[['caet','Vão na capela? Então escutem: os pilares não são alavanca. São instrumento. Quem toca na ordem errada só faz barulho.'],['caet','E não machuquem o velho de pedra mais do que precisa. Ele só está cumprindo ordem.']]},
+  c8b:{t:'O primeiro elo',l:[['narr','O Guardião de Pedra se desfez. No peito dele havia um aro de ferro escuro, do tamanho de uma roda de carroça: um elo de corrente quebrado.'],['tai','Um elo. Quem precisa de uma corrente com elos desse tamanho?'],['narr','Na saída, quem olhou para o mar viu um barquinho se afastando na neblina. Uuu, uru... a primeira frase de uma cantiga ficou no ar.']]},
+  c9a:{t:'A cobra no muro',l:[['narr','O farol velho está apagado. No muro da prefeitura, pintado com piche: uma cobra mordendo a própria cauda.'],['velho','Isso não é coisa de bicho.'],['caem','(assustado) É o desenho deles. Do pessoal do Tibúrcio. Eles vieram.']]},
+  c9l:{t:'O ladrão fugiu',l:[['narr','Antes do sol, um vulto saiu correndo da prefeitura com o elo nas costas e sumiu no mato.'],['tai','Levaram para o acampamento deles. Dá para buscar, mas é longe.']]},
+  c9b:{t:'O acampamento dos Filhos',l:[['narr','Uma mulher de manto azul-escuro desce até a entrada. Atrás dela, gente consertando redes. Um sino de bronze verde balança no vento.'],['corina','Não fomos nós que apagamos o seu farol. Foi o Tibúrcio e os dele. Eles acham que só a dor acorda a Dormente.'],['corina','Mas não pensem que eu sou diferente no que quero. Lá embaixo estão as nossas casas, os nossos sinos, os nossos antigos. Quando ela acordar, Lumiar sobe do mar com todo o seu povo. Assim diz a promessa.'],['corina','Vocês moram no telhado da nossa casa e chamam de vila.'],['menina','(puxando a manga de quem está mais perto) Moço, lá na vila de vocês tem pão?']]},
+  c10a:{t:'Conselho das Marés',l:[['tai','Juntando tudo: a ilha é a Cobra. Ela dorme. A cada era ela se mexe um pouco e o rabo chega mais perto da boca. A pedra, o mural e a Matinta dizem a mesma coisa: quando a boca achar o rabo, o chão treme.'],['caet','E o mar sobe. Eu vi isso uma vez. Não quero ver de novo.'],['viz','E os Filhos querem que isso aconteça?'],['caet','A Corina quer que Lumiar volte. O Tibúrcio quer que doa. É diferente. A lenda diz que a cidade sobe. A lenda também diz que alguém paga.'],['tai','E quem paga somos nós.'],['caet','Talvez. Ninguém sabe. Por isso vocês vão ter que decidir sem saber, como todo mundo decide.']]},
+  m4:{t:'A Matinta volta',get l(){ const F=(S.hs403&&S.hs403.f)||{}; const L=[['narr','Fiiiiiiit... o assobio passa por cima dos telhados.'],['matinta','Sete irmãos de ferro, cada um num lugar; quem junta os sete escolhe: prender ou cantar.']]; if(F.e1==='segredo') L.push(['matinta','E esta é de graça, que vocês souberam guardar: quem perdeu a casa no fundo não é ladrão nem santo; quem dá pão a quem chora ganha mais do que encanto.']); L.push(['matinta','Tua cobra tem irmãs, sabia? Mas isso é história pra outra noite. Fiiite!']); return L; }}
+});
+Object.assign(CORD404,{c8:'Na capela debaixo d\'água\ntem pilar de pedra fria;\nquem toca na ordem certa\nouve a velha melodia.\nO guardião se desfez\ndizendo: "ela sofria".',
+  c9:'Apagaram o farol velho\nnuma noite sem luar,\npintaram no muro a cobra\ncom a cauda a se devorar:\nsão os Filhos da Maré,\nque sonham em voltar pro lar.',
+  c10:'A vila foi pro conselho\ncom a cabeça a ferver:\ndar a mão ou fechar a porta\npra quem não tem onde viver?\nNão há certo nem errado\nquando os dois têm o que perder.'});
+Object.assign(HD404,{c8:'Pilares cantam na capela afundada e o Guardião de Pedra cai',c9:'Farol apagado e cobra no muro: quem são os Filhos da Maré?',c10:'O POVO DA MARÉ EXISTIU, E AINDA EXISTE'});
+Object.assign(PG403,{carta4:'Carta dos Antigos nº 4, no peito do Guardião: "Sete elos prendem o sono. Cada um guardado por quem não pode dormir." (Herói das Ruínas: quem venceu a capela entrou para esta página.)',
+  cantiga:'A Cantiga de Ninar, 1ª frase de 4: cinco notas, devagar, como um balanço de rede. Uuu, uru, uuu.',
+  filhos:'Os Filhos da Maré e o Círculo da Maré Alta. Os Filhos são o povo de Lumiar que perdeu a cidade e vive em barracas na praia, com a Irmã Corina. O Círculo do Irmão Tibúrcio é a ala que quer acordar a Dormente pela dor.',
+  esc2m:'Escolha II: estendemos a mão aos Filhos da Maré. Eles trocam na praia e a vila manda comida a cada estação. O Tibúrcio ficou furioso.',
+  esc2d:'Escolha II: mantivemos distância. Caetano ficou do nosso lado, a paliçada guarda a praia e o farol não apaga mais. Os Filhos foram embora para as brumas.',
+  adv2:'Adivinha 2 da Matinta: "Sete irmãos de ferro, cada um num lugar; quem junta os sete escolhe: prender ou cantar."',
+  sabemos2:'O que sabemos (ato II): Lumiar existiu e afundou numa noite de lua vermelha. Os Filhos da Maré querem que ela suba. Há uma corrente partida em sete pedaços.'});
+VOTE406.e2={q:'O que fazemos com os Filhos da Maré?',o:[['mao','Estender a mão','Os Filhos trocam peixe por pão na praia e dividem o que sabem. A vila manda comida a cada estação, e o Círculo de Tibúrcio fica furioso.'],['dist','Manter distância','Caetano fica do lado da vila, uma paliçada guarda a praia e o farol velho não apaga mais. Os Filhos vão embora para as brumas.']],def:1,pg:['esc2m','esc2d']};
+// a Cantiga: só as cinco notas da pentatônica, frases curtas que sobem pouco e descem devagar
+const PENT408=[0,2,4,7,9];
+function cantiga408(seed,n){ const r=rng32(((seed|0)*131+n*17+7)|0), L=[]; let k=2+((r()*2)|0); const len=4+((r()*3)|0); for(let i=0;i<len;i++){ L.push(k); const s=r(); k=Math.max(0,Math.min(4,k+(i<len/2?(s<.5?1:s<.8?0:-1):(s<.6?-1:s<.85?0:1)))); } return L.concat(L.slice(0,-1),[Math.max(0,L[L.length-1]-1)]); }
+function canPlay408(n){ try{ sndInit(); if(!SND.ctx) return; const H=S.hs403, fr=Math.max(1,Math.min(4,n||((H&&H.f.cnt)|0)||1)); let t=0; for(let f=1;f<=fr;f++){ cantiga408(S.seed||1,f).forEach(k=>{ const hz=220*Math.pow(2,PENT408[k]/12); tone('sine',hz,hz,.55,.05,t); t+=.5; }); t+=.4; } }catch(e){} }
+// pilares da capela: cada um toca uma nota; a ordem vem da semente do mundo
+const NOTE408=['Dó','Ré','Mi','Sol'], PIL408=['de cima à esquerda','de cima à direita','de baixo à esquerda','de baixo à direita'];
+function ord408(seed){ const r=rng32(((seed|0)*7+5)|0), o=[0,1,2,3]; for(let i=3;i>0;i--){ const j=(r()*(i+1))|0; [o[i],o[j]]=[o[j],o[i]]; } return o; }
+function partTxt408(){ return ord408(S.seed||1).map(k=>`${NOTE408[k]} (pilar ${PIL408[k]})`).join(', '); }
+function pzOn408(){ const H=S.hs403; if(!H||H.off||!DG||DG.exp!=='ruinas') return false; const C=CH403[H.c]; return !!(C&&C.id==='c8'&&H.st&&!H.f.pz); }
+function pilK408(i){ const D=DG; const x=i%D.w, y=(i/D.w)|0; return SPOT277.findIndex(([a,b])=>a===x&&b===y); }
+function prefPos408(){ const b=blds().find(b=>b.done&&b.type==='prefeitura'); return b?{x:b.x,y:b.y,w:b.w||3,h:b.h||3}:Object.assign(fire405(),{w:2,h:2}); }
+function farolOff408(H){ if(!S.farol152) return; S.farol152=0; H.f.c9off=S.day|0; addLog('Alguém apagou o farol velho durante a noite.'); }
+CH403.push(
+  {id:'c8',act:2,t:'A Capela da Maré',x:'A expedição da Caverna das Ruínas Afundadas ganha história: o templo era a Capela da Maré, os pilares eram os Pilares do Sono e o Guardião de Pedra era o zelador. Lá a vila acha o primeiro dos sete elos.',m:40,pg:'carta4',
+   g:[{k:'guard',n:1,t:'Vença o Guardião de Pedra nas Ruínas Afundadas',h:'Na Guilda, em Viagens. No primeiro escudo, toque os pilares na ordem da Cantiga: a partitura do Saci e o mosaico da entrada mostram a ordem. Nível 10 é só sugestão.',ty:'s',f:H=>H.f.g8?1:0}],
+   end:H=>{ H.f.elo=1; H.f.cnt=Math.max(1,H.f.cnt|0); hsPage403(H,'cantiga'); const pr=prefPos408(); hsScene404('c8b',{x:pr.x,y:pr.y}); addLog('O 1º Elo da Corrente ficou exposto na prefeitura de {vila}.'.replace('{vila}',S.name||'a vila')); }},
+  {id:'c9',act:2,t:'Os Filhos da Maré',x:'Uma noite, alguém apaga o farol velho e pinta no muro da prefeitura uma cobra mordendo a cauda. A vila descobre duas coisas diferentes: os Filhos da Maré, gente que perdeu a cidade, e uma ala radical que quer acordar a Dormente à força.',m:40,pg:'filhos',
+   open:H=>{ const i=CH403.findIndex(c=>c.id==='c8'), d=H.k[i]|0; return d&&night405()?true:'Começa numa noite depois da capela.'; },
+   g:[{k:'farol',n:1,t:'Reacenda o farol velho (15 madeiras e 3 barras)',h:'Quebraram a lente. Vá até o farol e toque em Reacender.',ty:'s',f:H=>H.f.c9f?1:0},
+      {k:'elo',n:1,t:'Proteja o 1º Elo do ladrão do Círculo',h:'Na noite seguinte um ladrão tenta levar o elo da prefeitura. Pegue ele antes do sol. Se fugir, busque o elo no acampamento do Círculo.',ty:'s',f:H=>H.f.ladr||H.f.elor?1:0},
+      {k:'filhos',n:1,t:'Visite de dia o acampamento dos Filhos da Maré',h:'Numa praia longe da vila, com um sino de bronze verde. De dia ninguém ataca.',ty:'s',f:H=>H.f.c9v?1:0}],
+   end:H=>{ if(H.f.c9fb) { H.rw.push({k:'fama9:'+H.f.c9fb,e:H.f.c9fb,m:0,f:5,t:'O farol voltou a brilhar'}); while(H.rw.length>80) H.rw.shift(); } }},
+  {id:'c10',act:2,t:'Conselho das Marés',x:'Tainá, Caetano e os mais velhos se reúnem na praça para entender o que está em jogo. A vila faz a segunda escolha grande: o que fazer com os Filhos da Maré.',m:30,pg:'sabemos2',
+   g:[{k:'conselho',n:1,t:'Ouça o conselho na praça, à tarde',h:'Entre 12h e 19h, chegue perto da praça (ou da fogueira).',ty:'s',f:H=>H.f.sc_c10a?1:0},
+      {k:'escolha',n:1,t:'Vote: o que fazemos com os Filhos da Maré?',h:'A votação aparece aqui na Crônica.',ty:'s',f:H=>H.f.e2?1:0}],
+   end:H=>{ H.f.mos=1; H.f.m4d=S.day|0; const ids=new Set(); CH403.forEach((c,i)=>{ if((c.act|0)===2) (H.w[i]||[]).forEach(id=>ids.add(id)); }); ids.forEach(id=>H.rw.push({k:'ato2:'+id,e:id,m:70,f:3,t:'Ato II: O Povo da Maré'})); while(H.rw.length>80) H.rw.shift(); try{ S.esf374=(+S.esf374||0)+5; }catch(e){} addLog('O mosaico de Lumiar, copiado do mural, virou o chão da prefeitura de {vila}.'.replace('{vila}',S.name||'a vila')); }}
+);
+// o Círculo de cultistas vira o Círculo da Maré Alta, com pescadores armados que se rendem
+try{ MON.pescador408={n:'Pescador armado',g:'o',hp:Math.round(8*MON_HPX),dmg:1.0,aggro:5,spd:.5,run:.36,bite:1.5,xp:12,night:true,loot:{peixe:2,moedas:2},sc:.95,max:0}; MONK.push('pescador408'); }catch(e){}
+function circ408(H){ const i9=CH403.findIndex(c=>c.id==='c9'); if(i9<0||H.c<i9) return; if(MON.cultista.n!=='Radical da Maré Alta'){ MON.cultista.n='Radical da Maré Alta'; HUMT62.cultista='Irmão Tibúrcio'; const T=CAMPT62.find(c=>c.id==='cul'); if(T){ T.n='Círculo da Maré Alta'; T.mem=['cultista','cultista','pescador408']; } }
+  if(role==='guest') return; (S.camps61||[]).forEach(cp=>{ if(cp.t!=='cul') return; cp.n='Círculo da Maré Alta'; S.animals.forEach(a=>{ if(a.camp===cp.id&&a.kind==='zumbi'){ a.kind='pescador408'; a.hp=Math.min(a.hp,MON.pescador408.hp); } }); }); }
+// o que acontece fora das metas, no anfitrião
+function tick408(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, on=hsOn403(), C=CH403[H.c]||{};
+  circ408(H);
+  if(C.id==='c8'&&H.st&&!F.sc_c8a&&F.csx!=null&&caeAge407(hour())==='t'){ const v=on.find(p=>Math.hypot(p.x-F.csx,p.y-F.csy)<=4); if(v) hsScene404('c8a',{x:F.csx,y:F.csy}); }
+  if(C.id==='c9'&&H.st){
+    if(!farol406()) fpEnsure406(H);
+    if(!F.c9d){ F.c9d=S.day|0; F.c9h=hour()<12?(S.day|0):(S.day|0)+1; farolOff408(H); }
+    if(!F.sc_c9a&&(S.day|0)>=(F.c9h|0)&&hour()>=6&&hour()<19){ const pr=prefPos408(); hsScene404('c9a',{x:pr.x,y:pr.y}); }
+    if(F.fcx==null){ const c=S.center; const s=spot405(c.x,c.y,28,46,(x,y)=>inb(x,y)&&S.ground[idx(x,y)]===G.SAND&&walk(x,y)&&!bldAt(x,y),3000)||spot405(c.x,c.y,24,40,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y),2000)||{x:c.x+30,y:c.y}; F.fcx=s.x; F.fcy=s.y; }
+    if(!F.c9v&&hour()>=6&&hour()<18){ const v=on.filter(p=>Math.hypot(p.x-F.fcx,p.y-F.fcy)<=3); if(v.length){ F.c9v=1; v.forEach(p=>hsCredit403(H,p.id)); hsScene404('c9b',{x:F.fcx,y:F.fcy}); } }
+    // o ladrão do Círculo: na noite seguinte, atrás do elo
+    if(!F.ladr&&!F.elor&&F.elo===1&&!F.lds&&(S.day|0)>(F.c9d|0)&&night405()){ const pr=prefPos408(); const sp=spot405(pr.x,pr.y,8,14,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!S.animals.some(o=>o.x===x&&o.y===y),400); if(sp){ const a=mkAnimal('ladrao',sp.x,sp.y); a.hx=pr.x; a.hy=pr.y; a.mode='wild'; a.st408=1; S.animals.push(a); F.lds=S.day|0; addLog('Um vulto ronda a prefeitura de noite. Parece atrás do elo.'); } }
+    if(F.lds&&!F.ladr&&F.elo===1&&hour()>=5&&hour()<7){ const a=S.animals.find(o=>o.st408); if(a) quietRemove207(a); F.elo='camp'; hsScene404('c9l',null); addLog('O ladrão do Círculo fugiu com o 1º Elo para o acampamento da Maré Alta.'); }
+    if(F.elo==='camp'&&F.rcx==null){ const c=S.center; const s=spot405(c.x,c.y,26,40,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y),2000)||{x:c.x-28,y:c.y}; F.rcx=s.x; F.rcy=s.y; } }
+  if(C.id==='c10'&&H.st){ const pr=blds().find(b=>b.done&&b.type==='praca')||fire405(); if(!F.sc_c10a&&hour()>=12&&hour()<19){ const v=on.find(p=>Math.hypot(p.x-pr.x,p.y-pr.y)<=6); if(v){ hsCredit403(H,v.id); hsScene404('c10a',{x:pr.x,y:pr.y}); } } if(F.sc_c10a&&!F.e2&&!F.vk) vtOpen406(H,'e2'); }
+  // depois da escolha II
+  if(F.e2==='dist'&&!F.pal){ F.pal=1; addLog('Com a ajuda de Caetano, a vila ergueu uma paliçada na praia. Os Filhos da Maré foram embora para as brumas.'); }
+  if(F.e2==='mao'){ const se=Math.floor((S.day|0)/SEASON_DAYS); if(F.dse==null) F.dse=se; else if(se>F.dse){ F.dse=se; const pop=S.ents.filter(e=>!remoteCtrl.has(e.id)).length; let n=4+Math.floor(pop/5), g=0; for(const k of ['pao','peixe','frutas','carne']){ const t=Math.min(n,S.stock[k]|0); if(t>0){ S.stock[k]-=t; n-=t; g+=t; } if(n<=0) break; } addLog(g?`A vila mandou ${g} de comida aos Filhos da Maré, como combinado a cada estação.`:'Faltou comida para mandar aos Filhos da Maré nesta estação.'); } }
+  // fim do ato II: a Matinta volta naquela noite
+  if(F.mos&&!F.sc_m4&&night405()){ const p=on[0]; hsScene404('m4',p?{x:p.x,y:p.y}:null); hsPage403(H,'adv2'); } }
+function rfHost408(p){ const H=hs403(), C=CH403[H.c]; const f=farol406(); if(!C||C.id!=='c9'||!H.st||H.f.c9f||!f||Math.hypot(p.x-f.x,p.y-f.y)>3) return false; S.farol152=S.day|0; H.f.c9f=1; H.f.c9fb=p.id; hsCredit403(H,p.id); addLog(`${p.name} trocou a lente e reacendeu o farol velho.`); return true; }
+function elHost408(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c9'||H.f.elo!=='camp'||H.f.elor||H.f.rcx==null||Math.hypot(p.x-H.f.rcx,p.y-H.f.rcy)>2.5) return false; H.f.elor=1; H.f.elo=1; hsCredit403(H,p.id); addLog(`${p.name} buscou o 1º Elo no acampamento do Círculo e trouxe de volta para a prefeitura.`); return true; }
+function g8Host408(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c8'||!H.st||H.f.g8) return false; H.f.g8=1; H.f.g8by=p.id; H.f.pz=1; hsCredit403(H,p.id); return true; }
+function pzHost408(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c8'||H.f.pz) return false; H.f.pz=1; hsCredit403(H,p.id); return true; }
+function act408(k){ const p=me(); if(!p) return;
+  if(k==='rf'){ if((p.bag.madeira|0)<15||(p.bag.barras|0)<3){ toast('Para trocar a lente: 15 madeiras e 3 barras.'); return; } p.bag.madeira-=15; p.bag.barras-=3; sfx('done'); if(role==='guest') reqQ.push(['hs408','rf']); else rfHost408(p); }
+  else if(k==='el'){ if(role==='guest') reqQ.push(['hs408','el']); else elHost408(p); }
+  else if(k==='tr'){ if((p.ft408|0)===(S.day|0)){ toast('Os Filhos já trocaram com você hoje.'); return; } if((p.bag.pao|0)<2){ toast('Os Filhos trocam 5 peixes por 2 pães.'); return; } p.bag.pao-=2; p.bag.peixe=(p.bag.peixe|0)+5; p.ft408=S.day|0; toast('Troca feita: 2 pães por 5 peixes. A menina sorriu.'); sfx('coin'); }
+  try{ actBtn405(true); }catch(e){} }
+function near408(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const C=CH403[H.c]||{}, F=H.f;
+  if(C.id==='c9'&&H.st&&!F.c9f&&!S.farol152){ const f=farol406(); if(f&&Math.hypot(p.x-f.x,p.y-f.y)<=2.5) return {k:'rf',t:'Reacender o farol (15 madeiras, 3 barras)'}; }
+  if(C.id==='c9'&&F.elo==='camp'&&F.rcx!=null&&Math.hypot(p.x-F.rcx,p.y-F.rcy)<=2.5) return {k:'el',t:'Pegar o elo de volta'};
+  if(F.e2==='mao'&&F.fcx!=null&&Math.hypot(p.x-F.fcx,p.y-F.fcy)<=3) return {k:'tr',t:'Trocar com os Filhos (2 pães por 5 peixes)'};
+  return null; }
+function dir408(){ const H=S.hs403, p=me(); if(!H||!p) return ''; const C=CH403[H.c]||{}, F=H.f; if(!H.st) return '';
+  if(C.id==='c8') return `Ordem dos pilares: ${partTxt408()}.`;
+  if(C.id==='c9'){ if(!F.c9f){ const f=farol406(); if(f){ const d=Math.round(Math.hypot(f.x-p.x,f.y-p.y)); return `O farol fica ${dirName(f.x-p.x,f.y-p.y)} de você, a ${d} passos.`; } }
+    if(F.elo==='camp'&&F.rcx!=null&&!F.elor){ const d=Math.round(Math.hypot(F.rcx-p.x,F.rcy-p.y)); return `O acampamento do Círculo fica ${dirName(F.rcx-p.x,F.rcy-p.y)} de você, a ${d} passos.`; }
+    if(!F.c9v&&F.fcx!=null){ const d=Math.round(Math.hypot(F.fcx-p.x,F.fcy-p.y)); return `O acampamento dos Filhos fica ${dirName(F.fcx-p.x,F.fcy-p.y)} de você, a ${d} passos.`; } }
+  return ''; }
+// cobra no muro, elo e mosaico na prefeitura, acampamentos e paliçada desenhados no mundo
+function draw408(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; const F=H.f, t=performance.now()/1000, C=CH403[H.c]||{};
+  if(F.elo||F.mos||(C.id==='c9'&&F.c9d)){ const pr=prefPos408(), X=pr.x*T, Y=(pr.y+(pr.h||3))*T;
+    if(F.mos){ const P=['#d0704a','#e8dcc0','#4a7aa8','#e8dcc0']; for(let i=-2;i<=2;i++) for(let j=0;j<2;j++){ c.fillStyle=P[(i+j+8)%4]; c.fillRect(X+(pr.w||3)*T/2-8+i*5,Y+2+j*5,5,5); } }
+    if(C.id==='c9'&&F.c9d&&!H.k[H.c]){ c.save(); c.strokeStyle='#1a1410'; c.lineWidth=1.5; c.beginPath(); c.arc(X+6,Y-6,4,.4,6.0); c.stroke(); c.fillStyle='#1a1410'; c.fillRect(X+9,Y-8,2,2); c.restore(); }
+    if(F.elo===1){ c.save(); c.strokeStyle='#3a3a42'; c.lineWidth=2; c.beginPath(); c.ellipse(X+(pr.w||3)*T-6,Y-5,4,3,0,0,7); c.stroke(); c.restore(); } }
+  if(F.fcx!=null&&F.e2!=='dist'){ const X=F.fcx*T, Y=F.fcy*T; c.save(); [[-10,0,'#5a6a8a'],[6,-4,'#7a6a5a'],[-2,8,'#6a7a6a']].forEach(([dx,dy,col])=>{ c.fillStyle=col; c.beginPath(); c.moveTo(X+dx,Y+dy+8); c.lineTo(X+dx+6,Y+dy-2); c.lineTo(X+dx+12,Y+dy+8); c.fill(); }); c.fillStyle='#4a8a6a'; c.fillRect(X+16,Y-8+Math.sin(t*2),4,5); c.fillStyle='#6b4423'; c.fillRect(X+17,Y-12,2,4); c.restore(); }
+  if(F.elo==='camp'&&F.rcx!=null&&!F.elor){ const X=F.rcx*T, Y=F.rcy*T; c.save(); c.fillStyle='#6b4423'; c.fillRect(X+2,Y+6,12,8); c.strokeStyle='#1a1410'; c.beginPath(); c.arc(X+8,Y+3,3,.4,6); c.stroke(); c.globalAlpha=.5+Math.sin(t*3)*.3; c.strokeStyle='#ffd66e'; c.strokeRect(X+1,Y+5,14,10); c.restore(); }
+  if(F.pal&&F.cax!=null){ const X=F.csx*T, Y=F.csy*T; c.save(); c.fillStyle='#7a5a3a'; for(let i=-3;i<=3;i++) c.fillRect(X+i*5,Y-14,3,10); c.restore(); } }
+(function(){ try{
+  scBuild404();
+  // votação com a página de cada opção
+  vtTick406=function(H){ const k=H.f.vk; if(!k||!VOTE406[k]) return; const V=VOTE406[k], on=hsOn403(), all=on.length&&on.every(p=>('v_'+p.id) in H.f), late=(+S.t||0)-(+H.f.vt0||0)>=1;
+    if(!all&&!late) return; const r=vtResult406(vtVotes406(H),V.o.length,V.def); H.f[k]=V.o[r][0]; delete H.f.vk; delete H.f.vt0; for(const x in H.f) if(x.startsWith('v_')) delete H.f[x];
+    hsPage403(H,V.pg?V.pg[r]:(r===0?'esc1c':'esc1s')); addLog(`Crônica da Ilha: a vila escolheu “${V.o[r][1]}”.`); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs408'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[1]==='rf') rfHost408(p); else if(o[1]==='el') elHost408(p); else if(o[1]==='g8') g8Host408(p); else if(o[1]==='pz') pzHost408(p); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near408(p); };
+  const a0=act405; act405=function(k,a){ if(k==='rf'||k==='el'||k==='tr') return act408(k); return a0.apply(this,arguments); };
+  // pilares na ordem da Cantiga no primeiro escudo
+  const s0=shStart277; shStart277=function(b){ const r=s0.apply(this,arguments); try{ const D=DG; if(pzOn408()&&D&&D.sh277&&!(D.ph277|0)){ const o=ord408(S.seed||1); const L=o.map(k=>dgI(SPOT277[k][0],SPOT277[k][1])); L.forEach(i=>{ if(!D.obj.get(i)) D.obj.set(i,{k:'sel277',p:0}); }); D.sh277.L=L; D.pz408={i:0}; toast('Guardião de Pedra: "Ninguém toca os pilares sem cantar."'); } }catch(e){} return r; };
+  const p0=prog277; prog277=function(i,v,mine){ const D=DG, sh=D&&D.sh277, o=D&&D.obj.get(i), was=o&&o.on; const r=p0.apply(this,arguments); try{ if(!D||!D.pz408||!sh||!o||was||!o.on||!pzOn408()) return r; const k=pilK408(i), ord=ord408(S.seed||1);
+      try{ sndInit(); if(SND.ctx){ const hz=220*Math.pow(2,PENT408[k]/12); tone('sine',hz,hz,.7,.08,0); } }catch(e){}
+      floatText(NOTE408[k]||'♪',i%D.w,((i/D.w)|0)-.6,{col:'200,230,255'});
+      if(k===ord[D.pz408.i]){ D.pz408.i++; if(D.pz408.i>=4){ D.pz408=null; const b=D.mon.find(m=>m.boss); floatText('"Vocês... sabem a cantiga?"',b?b.x:D.px,(b?b.y:D.py)-1,{col:'255,240,200',big:1}); const p=me(); if(p){ if(role==='guest') reqQ.push(['hs408','pz']); else pzHost408(p); } } }
+      else { D.pz408.i=0; sh.end=0; sh.L.forEach(j=>{ const q=D.obj.get(j); if(q){ q.p=0; q.on=0; } }); toast('Ruído! A ordem está errada e os pilares apagaram.'); try{ if(SND.ctx) hiss('bandpass',300,1,.5,.08,0); }catch(e){} } }catch(e){} return r; };
+  // o mosaico da entrada e a queda do Guardião
+  const f0=dgFloor; dgFloor=function(n){ const r=f0.apply(this,arguments); try{ if(pzOn408()){ if(n===1) toast(`Na entrada, um mosaico de notas: ${partTxt408()}.`); } }catch(e){} return r; };
+  const k0=dgKill; dgKill=function(m,p){ const D=DG, c8=D&&D.exp==='ruinas'&&m&&m.boss&&(()=>{ const H=S.hs403; const C=H&&CH403[H.c]; return C&&C.id==='c8'&&H.st&&!H.f.g8; })(); const r=k0.apply(this,arguments); try{ if(c8&&(DG!==D||!D.mon.includes(m)||m.hp<=0)){ floatText('"Cantem pra ela... ela tem dor... a corrente..."',m.x,m.y-1,{col:'255,240,200',big:1}); const q=me(); if(q){ if(role==='guest') reqQ.push(['hs408','g8']); else g8Host408(q); } } }catch(e){} return r; };
+  // ladrão da história e pescadores que se rendem
+  const md0=monDie; monDie=function(a,killer){ const st=a&&a.st408&&role!=='guest', pe=a&&a.kind==='pescador408'; const r=md0.apply(this,arguments); try{ if(st){ const H=hs403(); if(!H.f.ladr&&H.f.elo===1){ H.f.ladr=1; if(killer) hsCredit403(H,killer.id); addLog(`${killer?killer.name:'Alguém'} pegou o ladrão do Círculo. O 1º Elo continua na prefeitura.`); } } if(pe){ floatText('Me rendo!',a.x,a.y-.6,{col:'220,220,255'}); if(role!=='guest') addLog('Um pescador armado do Círculo se rendeu e fugiu para o mar.'); } }catch(e){} return r; };
+  // a Cantiga toca nas cenas da história
+  const d0=dlgOpen404; dlgOpen404=function(id){ const r=d0.apply(this,arguments); try{ if(r&&['c8b','c10a','m4'].includes(id)) canPlay408(); }catch(e){} return r; };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const d=dir408(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); }catch(e){} return h; };
+  const g0=hsChip403; hsChip403=function(){ const c=g0.apply(this,arguments); try{ const d=dir408(); const H=S.hs403; if(c&&d&&!(H&&H.f.vk)) c.sub=d; }catch(e){} return c; };
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ draw408(c); }catch(e){} return r; };
+  setInterval(()=>{ try{ tick408(); }catch(e){} },1000);
+  try{ VER214='408'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u408={tick408,act408,near408,dir408,rfHost408,elHost408,g8Host408,pzHost408,ord408,partTxt408,cantiga408,pzOn408,circ408,setDG:d=>{ DG=d; },kill:(m,p)=>dgKill(m,p),prog:(i,v,m)=>prog277(i,v,m),shStart:b=>shStart277(b),cul:()=>[MON.cultista.n,(CAMPT62.find(c=>c.id==='cul')||{}).n,(CAMPT62.find(c=>c.id==='cul')||{mem:[]}).mem.includes('zumbi')]};
+}catch(e){ try{ console.warn('Parte 408',e); }catch(_){} } })();
+
 // ===== Parte 410: um personagem, uma pessoa — quem fica parado continua dono, e dois que escolhem o mesmo morador no mesmo instante não ficam presos nele =====
 var TK410={id:0,at:0}, CF410=0, PV410=null;
 const NEW410=10000; // até 10 s depois de assumir a pessoa ainda é "recém-chegada" ao personagem
