@@ -18672,6 +18672,132 @@ function airTick417(p,dt){ const D=DG; if(!D||!D.lm417) return; let near=false; 
   window.__vila.u417={host417,lmGen417,lmEnter417,airTick417,lmBoss417,dg:()=>DG,setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),floor:n=>dgFloor(n),tickDG:(p,dt)=>dg152Tick(p,dt),near:p=>near405(p)};
 }catch(e){ try{ console.warn('Parte 417',e); }catch(_){} } })();
 
+// ===== Parte 418: Contos da Ilha, contos 1 a 6 — histórias paralelas que começam por um boato, acontecem uma vez por vila e ficam na Crônica: Fitas e Espelho (a Mãe-do-Ouro mostra um veio a quem leva presente; quem sabe parar ganha a Pepita da Mãe), o Touro da Estrela (rei encantado na lua cheia; abre o final B), Um Dia Inteiro (quatro momentos com Caetano no mesmo dia, até o balde de água do mar; abre a quebra da maldição), Pão na Maré (comida aos Filhos com a arma guardada, o barco defendido e a conversa com Corina; reabre o final B), a Moça da Praia (Alamoa, que foge da luz e aponta o escaler de Olavo) e a Pisadeira (o Chá de Boa Noite) =====
+const P418=1;
+try{ Object.assign(ITEMS,{pepita_mae:{n:'Pepita da Mãe',slot:'amuleto',b:{luck:4},rare:true,col:'#e8c050'}}); LABEL.cha_boanoite='Chá de Boa Noite'; }catch(e){}
+Object.assign(SPK404,{reivelho:()=>({name:'Rei Velho de Lumiar',ic:'👑'})});
+Object.assign(SC404,{
+  ct1a:{t:'O veio escondido',l:[['maeouro','Fitas e espelho. Você lembrou. (aponta uma fenda na pedra) O ouro está ali. Mas ouro de sonho se tira devagar.']]},
+  ct2a:{t:'O Touro da Estrela',l:[['narr','O touro para. A estrela brilha e, por um instante, ele é um velho de coroa, molhado da cabeça aos pés.'],['reivelho','Se ela acordar, meu povo volta. Mas o mar sempre cobra. Escolham sabendo.']]},
+  ct3a:{t:'Um dia inteiro',l:[['caem','Vamos de barco até o farol? Eu remo!']]},
+  ct3b:{t:'Um dia inteiro',l:[['caet','Ela falava de mim? Ninguém fala de mim.']]},
+  ct3c:{t:'Um dia inteiro',l:[['caen','Se não foi culpa minha... então eu posso parar de esperar.']]},
+  ct3d:{t:'Água fria',l:[['narr','Alguém enche um balde com água do mar, ao pé do farol, e joga na cabeça dele.'],['caen','(ri pela primeira vez) Água fria! Faz trezentos anos que ninguém tem coragem.']]},
+  ct4a:{t:'Pão na Maré',l:[['corina','Vocês são teimosos. (pausa) A gente também. Está bem: barraca na praia. Mas eu não mudei de ideia sobre a Dormente.']]},
+  ct5a:{t:'A carta de Olavo',get l(){ const t=tai405(); return t?[['tai','(lê a carta em voz alta, e chora) "Tainá, se você ler isto, fique no barco. A ilha respira. Eu volto." Ele escreveu no primeiro dia...']]:[['narr','A carta que Olavo escreveu para Tainá no primeiro dia na ilha foi deixada no túmulo dela. Quem tem o diário ganhou uma página nova.']]; }}
+});
+Object.assign(PG403,{carta14:'Carta dos Antigos nº 14: "Quem tira todo o ouro de uma vez acorda quem sonha. Quem deixa o resto volta amanhã."',
+  carta15:'Carta dos Antigos nº 15, o último decreto do Rei de Lumiar: "Se ela acordar, meu povo volta. Mas o mar sempre cobra. Escolham sabendo."',
+  carta16:'Carta dos Antigos nº 16, a carta de Olavo para Tainá, escrita no primeiro dia na ilha e nunca mandada: "Fique no barco. A ilha respira. Eu volto."',
+  conto3:'Um Dia Inteiro: a vila passou um dia com Caetano, de menino a velho, e à meia-noite jogou água do mar na cabeça dele. Ele riu pela primeira vez em trezentos anos.',
+  conto4:'Pão na Maré: a vila levou pão aos Filhos com a arma guardada e defendeu o barco deles. Corina aceitou a barraca na praia.',
+  conto6:'A Pisadeira: quem dorme muitas noites seguidas de barriga cheia acorda com alguém pisando nela. O Chá de Boa Noite resolve.'});
+// motor dos contos: boato, passos, fim
+function chIdx418(id){ return CH403.findIndex(c=>c.id===id); }
+function past418(H,id){ const i=chIdx418(id); return i>=0&&(H.c>i||(H.k[i]|0)>0); }
+function atAct418(H,a){ const C=CH403[H.c]; const cur=C?(C.act|0):6; return cur>=a; }
+var CT418=[];
+function ctOpen418(H,c){ return !!H.f['ct_'+c.id]; }
+function ctDone418(H,c){ return !!H.f['cf_'+c.id]; }
+function ctHTML418(){ const H=S.hs403; if(!H) return ''; const L=CT418.filter(c=>ctOpen418(H,c)||ctDone418(H,c)); if(!L.length) return ''; return `<div class="cap390 hs403"><small>Contos da Ilha</small>${L.map(c=>{ const done=ctDone418(H,c); const st=c.st(H); return `<div class="row"><div class="grow"><b>${esc(c.n)}${done?' · feito':''}</b><small>${esc(done?c.fim:st.map(([ok,t])=>(ok?'✓ ':'○ ')+t).join(' · '))}</small></div></div>`; }).join('')}</div>`; }
+function ctTick418(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; for(const c of CT418){ if(ctDone418(H,c)) continue; if(!ctOpen418(H,c)){ let ok=false; try{ ok=c.open(H); }catch(e){} if(ok){ H.f['ct_'+c.id]=S.day|0; addLog(`Boato na taverna: ${c.boato}`); } continue; } try{ if(c.tick) c.tick(H); }catch(e){} let all=false; try{ all=c.st(H).every(x=>x[0]); }catch(e){} if(all){ H.f['cf_'+c.id]=S.day|0; try{ c.end(H); }catch(e){} addLog(`Conto da Ilha: “${c.n}” chegou ao fim.`); } } }
+function ctOn418(id){ const H=S.hs403; return !!(H&&!H.off&&H.f['ct_'+id]&&!H.f['cf_'+id]); }
+// lugares dos contos
+function spotSand418(H,key,r0,r1,pref){ if(H.f[key+'x']!=null) return; const c=S.center; const s=spot405(c.x,c.y,r0,r1,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&(!pref||pref(x,y)),3000)||spot405(c.x,c.y,r0,r1,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y),2000)||{x:c.x+r0,y:c.y}; H.f[key+'x']=s.x; H.f[key+'y']=s.y; }
+const nearWater418=(x,y)=>NB8.some(([dx,dy])=>inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]<=G.WATER);
+const rocky418=(x,y)=>S.ground[idx(x,y)]===G.SAND&&nearWater418(x,y)&&NB8.some(([dx,dy])=>inb(x+dx,y+dy)&&(S.ground[idx(x+dx,y+dy)]===G.MOUNT||S.obj[idx(x+dx,y+dy)]===O.ROCK));
+function d418(p,x,y){ return Math.hypot(p.x-x,p.y-y); }
+CT418.push(
+  {id:'fitas',n:'Fitas e Espelho',boato:'um mineiro da Pedra Funda contou que a bola de fogo das serras mostra ouro a quem leva presente.',fim:'A vila aprendeu a parar. Carta nº 14.',
+   open:H=>!!(H.f.sc_c17b||H.f.sc_mar1),
+   st:H=>[[!!H.f.f1,'Leve 3 tecidos (fitas) e 2 vidros (espelho) às serras, de noite'],[!!H.f.f2,'Tire do veio só o que precisa'],[!!H.f.f3,'Volte no dia seguinte']],
+   tick:H=>{ if(H.f.f2&&!H.f.f3&&(S.day|0)>(H.f.f2|0)){ H.f.f3=1; if(H.f.f2by) H.rw.push({k:'item:pepita_mae:'+H.f.f2by,e:H.f.f2by,m:0,f:0,t:'Pepita da Mãe',it:'pepita_mae'}); addLog('A Mãe-do-Ouro voltou e deixou a Pepita da Mãe para quem soube parar.'); } },
+   end:H=>{ hsPage403(H,'carta14'); }},
+  {id:'touro',n:'O Touro da Estrela',boato:'um pescador jura que, em lua cheia, um touro preto corre na praia com uma estrela na testa.',fim:'O Rei Velho de Lumiar deixou o último decreto. Carta nº 15.',
+   open:H=>past418(H,'c14'),
+   st:H=>[[!!H.f.trc,'Numa noite de lua cheia, ache o touro na praia e toque a estrela quando ele parar']],
+   end:H=>{ hsPage403(H,'carta15'); if(H.f.trby) giveTitle406(H,H.f.trby,'estrela418','Tocou a Estrela'); }},
+  {id:'dia',n:'Um Dia Inteiro',boato:'Caetano anda calado, olhando o farol. Dizem que alguém precisa passar um dia inteiro com ele.',fim:'Caetano riu pela primeira vez em trezentos anos.',
+   open:H=>!!H.f.cae15,
+   st:H=>{ const today=(H.f.d3|0)===(S.day|0); return [[today&&!!H.f.d3a,'De manhã, navegue com o menino até o farol'],[today&&!!H.f.d3b,'À tarde, visite com o homem o túmulo de Tainá'],[today&&!!H.f.d3c,'À noite, sente com o velho na porta do farol'],[today&&!!H.f.d3d,'À meia-noite, jogue água do mar na cabeça dele']]; },
+   end:H=>{ H.f.d3ok=1; hsPage403(H,'conto3'); (H.f.d3w||[]).forEach(id=>giveTitle406(H,id,'menvelho418','Amigo do Menino-Velho')); }},
+  {id:'pao',n:'Pão na Maré',boato:'dizem que os Filhos da Maré estão passando fome nas ilhas.',fim:'Corina aceitou a barraca na praia. O caminho da troca está aberto.',
+   open:H=>H.f.e2==='dist'&&atAct418(H,3),
+   st:H=>[[(H.f.pb|0)>=3,`Leve comida a 3 barcos dos Filhos, com a arma guardada (${Math.min(3,H.f.pb|0)} de 3)`],[!!H.f.pdef,'Defenda o barco de pesca dos Filhos'],[!!H.f.pcor,'Converse com Corina, de tarde, no acampamento']],
+   tick:H=>{ for(let i=0;i<3;i++) spotSand418(H,'pc'+i,20+i*6,40,(x,y)=>S.ground[idx(x,y)]===G.SAND&&nearWater418(x,y)); spotSand418(H,'pd',18,34,(x,y)=>S.ground[idx(x,y)]===G.SAND&&nearWater418(x,y)); if(H.f.fcx==null) spotSand418(H,'fc',28,46,(x,y)=>S.ground[idx(x,y)]===G.SAND);
+     if((H.f.pb|0)>=3&&!H.f.pdef){ const on=hsOn403(); const near=on.find(p=>d418(p,H.f.pdx,H.f.pdy)<=4); const left=S.animals.filter(a=>a.st418==='pd'); if(near&&!H.f.pds){ H.f.pds=1; for(const [dx,dy] of [[3,0],[-3,1]]){ const x=H.f.pdx+dx, y=H.f.pdy+dy; if(inb(x,y)&&walk(x,y)&&MON.pescador408){ const a=mkAnimal('pescador408',x,y); a.hx=x; a.hy=y; a.mode='wild'; a.angry=8; a.st418='pd'; S.animals.push(a); } } addLog('Radicais do Círculo atacam o barco de pesca dos Filhos!'); } if(H.f.pds&&!left.length){ H.f.pdef=1; addLog('O barco dos Filhos está salvo.'); } } },
+   end:H=>{ H.f.e2='mao'; H.f.pao=1; hsPage403(H,'conto4'); }},
+  {id:'alamoa',n:'A Moça da Praia',boato:'em noite sem lua, uma moça de branco acena das pedras da ponta. Dizem que ela só tem medo de luz forte.',fim:'O escaler de Olavo guardava a carta para Tainá. Carta nº 16.',
+   open:H=>atAct418(H,2),
+   tick:H=>{ spotSand418(H,'al',14,40,rocky418); },
+   st:H=>[[!!H.f.alc,'Em noite sem lua, vá às pedras da ponta com uma lanterna']],
+   end:H=>{ hsPage403(H,'carta16'); hsScene404('ct5a',null); }},
+  {id:'pisa',n:'A Pisadeira',boato:'tem gente acordando com a barriga doendo, jurando que alguém pisou nela a noite toda.',fim:'A vila sabe fazer o Chá de Boa Noite.',
+   open:H=>!!H.f.pis0,
+   st:H=>[[!!H.f.pis1,'Faça o Chá de Boa Noite (1 erva e 1 mel) perto da fogueira e tome antes de deitar']],
+   end:H=>{ hsPage403(H,'conto6'); if(H.f.pisby) giveTitle406(H,H.f.pisby,'dorme418','Dorme Leve'); }}
+);
+// pedidos dos aparelhos
+function host418(p,k,n){ const H=hs403(), F=H.f;
+  if(k==='f1'&&ctOn418('fitas')&&!F.f1){ F.f1=S.day|0; hsCredit403(H,p.id); hsScene404('ct1a',{x:p.x,y:p.y}); return true; }
+  if(k==='f2'&&ctOn418('fitas')&&F.f1&&!F.f2){ if(n===1){ F.f2=S.day|0; F.f2by=p.id; addLog(`${p.name} tirou só um pouco do veio e deixou o resto.`); } else { F.f1=0; F.fsome=S.day|0; addLog(`${p.name} esvaziou o veio de uma vez. A galeria desabou, e a Mãe-do-Ouro sumiu por uma estação.`); } return true; }
+  if(k==='tr'&&ctOn418('touro')&&!F.trc){ F.trc=1; F.trby=p.id; hsScene404('ct2a',{x:p.x,y:p.y}); return true; }
+  if(k.startsWith('d3')&&ctOn418('dia')){ const st=k.slice(2); if((F.d3|0)!==(S.day|0)){ F.d3=S.day|0; delete F.d3a; delete F.d3b; delete F.d3c; delete F.d3d; F.d3w=[]; } F['d3'+st]=1; F.d3w=F.d3w||[]; if(!F.d3w.includes(p.id)) F.d3w.push(p.id); hsScene404('ct3'+st,null,true); return true; }
+  if(k==='pb'&&ctOn418('pao')){ const i=n|0; if(F['pbd'+i]) return false; F['pbd'+i]=1; F.pb=(F.pb|0)+1; addLog(`${p.name} levou comida a um barco dos Filhos, com a arma guardada.`); return true; }
+  if(k==='pcor'&&ctOn418('pao')&&F.pdef&&!F.pcor){ F.pcor=1; hsScene404('ct4a',null); return true; }
+  if(k==='al'&&ctOn418('alamoa')&&!F.alc){ F.alc=1; hsCredit403(H,p.id); return true; }
+  if(k==='pis1'&&ctOn418('pisa')&&!F.pis1){ F.pis1=1; F.pisby=p.id; return true; }
+  if(k==='pis0'&&!F.pis0){ F.pis0=S.day|0; return true; }
+  return false; }
+function send418(k,n){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs418',k,n|0]); else host418(p,k,n); }
+const newMoon418=()=>(S.day|0)%8===4, full418=()=>(S.day|0)%8===0;
+function onMount418(p){ return [[0,0],...NB8].some(([dx,dy])=>inb(p.x+dx,p.y+dy)&&S.ground[idx(p.x+dx,p.y+dy)]===G.MOUNT); }
+function touroPaused418(){ const t=(+S.t||0)*DAY; return (t%20)<4; }
+var PULL418=0;
+function near418(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const F=H.f, h=hour();
+  if(ctOn418('fitas')){ if(!F.f1&&night405()&&onMount418(p)&&!(F.fsome&&(S.day|0)<(F.fsome|0)+4)) return {k:'f1',t:'Dar fitas e espelho à Mãe-do-Ouro'}; if(F.f1&&!F.f2&&onMount418(p)) return {k:'f2',t:'Tirar ouro do veio'}; }
+  if(ctOn418('touro')&&!F.trc&&full418()&&night405()&&F.tox!=null&&d418(p,F.tox,F.toy)<=2&&touroPaused418()&&!PULL418) return {k:'tr',t:'Tocar a estrela'};
+  if(ctOn418('dia')&&F.csx!=null){ const f=farol406(); const today=(F.d3|0)===(S.day|0); const a=caeAge407(h);
+    if(a==='m'&&!(today&&F.d3a)&&d418(p,F.csx,F.csy)<=2.5) return {k:'d3a',t:'Navegar com Caetano até o farol'};
+    if(a==='t'&&today&&F.d3a&&!F.d3b){ const g=(S.graves||[]).find(g=>g.n==='Tainá'); if(!g||d418(p,g.x,g.y)<=2.5) return {k:'d3b',t:'Visitar o túmulo de Tainá com Caetano'}; }
+    if(f&&h>=19&&today&&F.d3b&&!F.d3c&&d418(p,f.x,f.y)<=3) return {k:'d3c',t:'Sentar com Caetano na porta do farol'};
+    if(f&&(h>=23.5||h<4)&&today&&F.d3c&&!F.d3d&&d418(p,f.x,f.y)<=3) return {k:'d3d',t:'Jogar água do mar na cabeça de Caetano'}; }
+  if(ctOn418('pao')){ for(let i=0;i<3;i++){ const x=F['pc'+i+'x'], y=F['pc'+i+'y']; if(x!=null&&!F['pbd'+i]&&d418(p,x,y)<=2.5) return {k:'pb'+i,t:'Levar comida aos Filhos'}; } if(F.pdef&&!F.pcor&&h>=12&&h<19&&F.fcx!=null&&d418(p,F.fcx,F.fcy)<=3) return {k:'pcor',t:'Conversar com Corina'}; }
+  if(ctOn418('alamoa')&&!F.alc&&newMoon418()&&night405()&&F.alx!=null&&d418(p,F.alx,F.aly)<=2.5) return {k:'al',t:'Chegar perto da moça de branco'};
+  if(ctOn418('pisa')&&!F.pis1){ const fr=fire405(); if(d418(p,fr.x,fr.y)<=3) return {k:'pis1',t:'Fazer o Chá de Boa Noite'}; }
+  return null; }
+function act418(k){ const p=me(); if(!p) return; const F=S.hs403.f;
+  if(k==='f1'){ if((p.bag.tecido|0)<3||(p.bag.vidro|0)<2){ toast('A Mãe-do-Ouro quer fitas e espelho: 3 tecidos e 2 vidros.'); return; } p.bag.tecido-=3; p.bag.vidro-=2; send418('f1'); }
+  else if(k==='f2'){ vein418(); return; }
+  else if(k==='tr'){ PULL418=1; toast('Você estende a mão para a estrela...'); setTimeout(()=>{ PULL418=0; const q=me(); if(q&&touroPaused418()&&d418(q,F.tox,F.toy)<=2.2) send418('tr'); else toast('O touro voltou a correr. Espere ele parar de novo.'); },2000); }
+  else if(k.startsWith('d3')) send418(k);
+  else if(k.startsWith('pb')){ if(p.equip&&p.equip.arma){ toast('Os Filhos não chegam perto de quem está armado. Guarde a arma.'); return; } let n=0; for(const f of FOOD207){ while((p.bag[f]|0)>0&&n<3){ p.bag[f]--; n++; } } if(n<3){ toast('Leve pelo menos 3 de comida.'); return; } send418('pb',+k.slice(2)); }
+  else if(k==='pcor') send418('pcor');
+  else if(k==='al'){ if(bonus(p,'light')>0){ toast('A moça recua da luz e aponta para o fundo: o casco de um escaler. Dentro dele, um baú.'); send418('al'); } else { applyHit(1); toast('A moça vira caveira e empurra você para a areia! Volte com uma lanterna.'); } }
+  else if(k==='pis1'){ if((p.bag.ervas|0)<1||(p.bag.mel|0)<1){ toast('O chá leva 1 erva e 1 mel.'); return; } p.bag.ervas--; p.bag.mel--; toast('Você tomou o Chá de Boa Noite. Hoje ninguém pisa na sua barriga.'); send418('pis1'); }
+  try{ actBtn405(true); }catch(e){} }
+function vein418(){ let o=$('vein418'); if(o) o.remove(); o=document.createElement('div'); o.id='vein418'; o.setAttribute('role','dialog'); o.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:62;background:rgba(40,30,8,.95);color:#fff3c8;padding:12px;border-radius:12px;max-width:min(92vw,400px);font-size:14px';
+  o.innerHTML='<b>O veio brilha na fenda.</b><button class="small-btn" style="display:block;width:100%;margin-top:8px" data-vn418="1">Tirar só um pouco e deixar o resto</button><button class="small-btn" style="display:block;width:100%;margin-top:8px" data-vn418="2">Tirar tudo de uma vez</button>'; document.body.appendChild(o);
+  o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-vn418]'); if(!b) return; ev.stopPropagation(); o.remove(); const n=+b.dataset.vn418, p=me(); if(!p) return; if(n===1){ p.bag.barra_ouro=(p.bag.barra_ouro|0)+2; toast('Você tirou 2 barras de ouro e deixou o resto na pedra.'); } else { p.bag.barra_ouro=(p.bag.barra_ouro|0)+1; applyHit(1.5); toast('A galeria desaba! Você sai com 1 barra e um galo na cabeça.'); } send418('f2',n); }); }
+// o touro na praia e a moça nas pedras
+function draw418(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; const F=H.f, t=performance.now()/1000;
+  if(ctOn418('touro')&&!F.trc&&full418()&&night405()&&F.tox!=null){ const X=F.tox*T, Y=F.toy*T, run=!touroPaused418(); const dx=run?Math.sin(t*3)*6:0; c.save(); c.fillStyle='#14100c'; c.fillRect(X+2+dx,Y+6,12,6); c.fillRect(X+12+dx,Y+4,4,4); c.fillRect(X+3+dx,Y+12,2,3); c.fillRect(X+11+dx,Y+12,2,3); c.fillStyle='#fff6c8'; c.globalAlpha=.6+Math.sin(t*5)*.3; c.fillRect(X+14+dx,Y+4,2,2); c.restore(); }
+  if(ctOn418('alamoa')&&!F.alc&&newMoon418()&&night405()&&F.alx!=null){ const X=F.alx*T, Y=F.aly*T; c.save(); c.globalAlpha=.55+Math.sin(t*2)*.2; c.fillStyle='#f4f4f8'; c.fillRect(X+5,Y+2,6,11); c.fillRect(X+6,Y,4,3); c.restore(); }
+  if(ctOn418('pao')){ for(let i=0;i<3;i++){ const x=F['pc'+i+'x'], y=F['pc'+i+'y']; if(x==null||F['pbd'+i]) continue; c.save(); c.fillStyle='#6b4423'; c.fillRect(x*T+1,y*T+9,14,4); c.fillStyle='#d8d0c0'; c.fillRect(x*T+7,y*T,1,9); c.fillRect(x*T+8,y*T+1,5,6); c.restore(); } } }
+function tickPlaces418(){ if(role==='guest'||!S||lobby) return; const H=S.hs403; if(!H||H.off) return; if(ctOn418('touro')) spotSand418(H,'to',14,36,(x,y)=>S.ground[idx(x,y)]===G.SAND); }
+(function(){ try{
+  // dormir muitas noites seguidas: a Pisadeira
+  const s0=sleep66; sleep66=function(b,p){ try{ if(p&&p.id===S.ctrl){ p.slp418=(p.slpd418|0)===(S.day|0)-1?(p.slp418|0)+1:1; p.slpd418=S.day|0; if(p.slp418>=3&&!(S.hs403&&S.hs403.f.pis0)){ toast('Alguém pisou na sua barriga a noite toda! Uma criança da vila diz que é a Pisadeira.'); send418('pis0'); } } }catch(e){} return s0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs418'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; host418(p,String(o[1]),o[2]); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near418(p); };
+  const ac0=act405; act405=function(k,a){ if(['f1','f2','tr','pcor','al','pis1'].includes(k)||/^d3[abcd]$/.test(k)||/^pb\d$/.test(k)) return act418(k); return ac0.apply(this,arguments); };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const x=ctHTML418(); if(x) h=h.replace('<p class="pr390">',x+'<p class="pr390">'); }catch(e){} return h; };
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ draw418(c); }catch(e){} return r; };
+  setInterval(()=>{ try{ ctTick418(); }catch(e){} try{ tickPlaces418(); }catch(e){} },1000);
+  try{ VER214='418'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u418={CT418,ctTick418,host418,act418,near418,ctHTML418,ctOn418,touroPaused418,tickPlaces418,sleep:(b,p)=>sleep66(b,p)};
+}catch(e){ try{ console.warn('Parte 418',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
