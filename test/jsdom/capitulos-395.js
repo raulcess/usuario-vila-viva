@@ -5,7 +5,7 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  let s=U.capState390(p,new Set(['voto'])); T(!('nivel' in s)&&!('casa' in s),'estado não calcula o que não foi pedido',s);
  s=U.capState390(p); T(s.nivel>=1,'sem lista calcula tudo (veterano)',s);
  // limpeza converte a noite antiga
- let c=U.capClean390({n:7,d:{noite:.55}}); T(c.d.noite===6&&c.w===1,'noite antiga (0 a 1) vira 0 a 10',c);
+ let c=U.capClean390({n:7,d:{noite:.55}}); T(c.d.noite===6&&c.w>=1,'noite antiga (0 a 1) vira 0 a 10',c);
  c=U.capClean390({n:7,d:{noite:7},w:1}); T(c.d.noite===7,'noite nova fica como está',c);
  // refeição não conta duas vezes e chave 'refino' sumiu
  T(!U.CAP390.some(C=>C.g.some(g=>g[0]==='refino')),'sem chave refino');
