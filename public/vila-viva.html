@@ -19290,6 +19290,25 @@ function near432(p){ const F=S.hs403&&S.hs403.f; if(!F||F.fin!=='C'||S.inside||D
   window.__vila.u432={nm432,caeOld432,caeBury432,near432,renameTree432};
 }catch(e){ try{ console.warn('Parte 432',e); }catch(_){} } })();
 
+// ===== Parte 433: o contrato de mineração aparece no mapa — enquanto o contrato com a Cidadela valer, mineiros do Norte cavam nas serras (dá para conversar com eles) e a Mãe-do-Ouro esconde metade dos veios de ouro das montanhas; se a vila romper o contrato, os veios voltam; e quem mandou comida no lugar de ouro ganha da Mãe-do-Ouro um veio de ouro perto da vila =====
+const P433=1;
+const MIN433=['O Marechal paga bem. E essa pedra cresce de novo, sabia?','Lá no Norte a neve não derrete faz três anos. A gente cava para comer.','De noite tem uma luz dourada que some quando a gente chega perto.'];
+function ctrOn433(){ const F=S.hs403&&S.hs403.f; return !!(F&&F.e5==='vender'&&F.ctr&&!F.ctrx); }
+function mnSpots433(){ const F=S.hs403.f; if(F.mn433) return; const L=[], c=S.center; for(let k=0;k<3;k++){ const s=spot405(c.x,c.y,14,50,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&NB8.some(([dx,dy])=>inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]===G.MOUNT)&&!L.some(q=>Math.hypot(q[0]-x,q[1]-y)<5),3000); if(s) L.push([s.x,s.y]); } F.mn433=L; }
+function hideGold433(){ const F=S.hs403.f; if(F.gh433) return; const L=[]; for(let i=0;i<S.obj.length;i++) if(S.obj[i]===O.GOLD&&S.ground[i]===G.MOUNT) L.push(i); const H=L.filter((_,k)=>k%2===0); H.forEach(i=>{ S.obj[i]=O.NONE; S.amt[i]=0; try{ redrawArea(i%W,(i/W)|0,i%W,(i/W)|0); }catch(e){} }); F.gh433=H; if(H.length) addLog(`A Mãe-do-Ouro escondeu ${H.length} veios de ouro das serras. Os mineiros do Norte não acham mais nada lá.`); }
+function backGold433(){ const F=S.hs403.f; if(!F.gh433||F.gb433) return; F.gb433=1; let n=0; F.gh433.forEach(i=>{ if(S.obj[i]===O.NONE){ S.obj[i]=O.GOLD; S.amt[i]=NODE_AMT[O.GOLD]||13; n++; try{ redrawArea(i%W,(i/W)|0,i%W,(i/W)|0); }catch(e){} } }); if(n) addLog(`Com os mineiros longe, a Mãe-do-Ouro devolveu ${n} veios de ouro às serras.`); }
+function giftGold433(){ const F=S.hs403.f; if(F.gv433) return; const c=S.center; const s=spot405(c.x,c.y,6,16,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&S.obj[idx(x,y)]===O.NONE,1500); if(!s) return; const i=idx(s.x,s.y); S.obj[i]=O.GOLD; S.amt[i]=NODE_AMT[O.GOLD]||13; try{ redrawArea(s.x,s.y,s.x,s.y); }catch(e){} F.gv433=[s.x,s.y]; addLog(`A Mãe-do-Ouro deixou um veio de ouro ${dirName(s.x-c.x,s.y-c.y)} da vila, de presente pela comida que foi para o Norte.`); }
+function near433(p){ const F=S.hs403&&S.hs403.f; if(!F||!ctrOn433()||S.inside||DG||!F.mn433) return null; for(const [x,y] of F.mn433) if(Math.hypot(p.x-x,p.y-y)<=2) return {k:'mn433',t:'Conversar com um mineiro do Norte'}; return null; }
+function draw433(c){ const F=S&&S.hs403&&S.hs403.f; if(!F||!ctrOn433()||!F.mn433||S.inside||DG) return; const t=performance.now()/1000; F.mn433.forEach(([x,y],j)=>{ const X=x*T, Y=y*T, sw=Math.sin(t*4+j)>0; c.save(); c.fillStyle='#4a3a2a'; c.fillRect(X+6,Y+6,4,7); c.fillStyle='#d8a878'; c.fillRect(X+6,Y+3,4,3); c.fillStyle='#8a2a3a'; c.fillRect(X+5,Y+2,6,2); c.fillStyle='#7a7a82'; if(sw) c.fillRect(X+10,Y+3,5,1); else c.fillRect(X+10,Y+7,5,1); c.fillStyle='#5a3a1a'; c.fillRect(X+10,Y+(sw?3:5),1,4); c.restore(); }); }
+(function(){ try{
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near433(p); };
+  const ac0=act405; act405=function(k,a){ if(k==='mn433'){ toast('Mineiro do Norte: “'+MIN433[(S.day|0)%MIN433.length]+'”'); return; } return ac0.apply(this,arguments); };
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ draw433(c); }catch(e){} return r; };
+  setInterval(()=>{ try{ if(role==='guest'||!S||!S.hs403) return; const F=S.hs403.f; if(ctrOn433()){ mnSpots433(); hideGold433(); } else if(F.ctrx&&F.gh433) backGold433(); if(F.e5==='comida'&&F.cdd===1) giftGold433(); }catch(e){} },2000);
+  try{ VER214='433'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u433={ctrOn433,mnSpots433,hideGold433,backGold433,giftGold433,near433,O:()=>O};
+}catch(e){ try{ console.warn('Parte 433',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
