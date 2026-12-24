@@ -20242,6 +20242,35 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u460={CB460,need460,next460,early460,push460,FINAL460,WIN460,EARLY460};
 }catch(e){ try{ console.warn('Parte 460',e); }catch(_){} } })();
 
+// ===== Parte 461: golpe carregado — perto de um inimigo, segurar Espaço (ou o botão de ação) não fica mais repetindo o golpe: um anel enche em volta de você e, ao soltar com o anel cheio, sai um golpe pesado (2,5× o dano) que deixa o bicho tonto; gasta 20 de fôlego =====
+// Toque rápido continua sendo o golpe normal. Longe de inimigos, segurar a ação continua repetindo (cortar, minerar, colher). Chefes levam o dano mas não ficam tontos.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const CH461={on:false,t0:0,ready:false,heavy:false,was:false,warned:false,n:0};
+  const FULL461=700, COST461=20, MUL461=2.5, STUN461=2000;
+  // pura: quanto do anel encheu (0 a 1)
+  function frac461(now,t0){ return Math.max(0,Math.min(1,(now-t0)/FULL461)); }
+  // pura: soltar agora dá golpe carregado?
+  function canFire461(now,t0,sta,tired){ return now-t0>=FULL461&&!tired&&sta>=COST461; }
+  function foeAhead461(p){ try{ if(DG){ const t=dgTarget(p); return !!(t&&t.k==='mon'); } const t=playerTarget(p); if(!t||t.kind!=='hunt') return false; const a=animalGrid.get(idx(t.x,t.y)); return U.hostile458(a); }catch(e){ return false; } }
+  function fire461(p){ CH461.heavy=true; try{ MEL252.t=0; U.DGCD458.t=0; lastActAt=0; doAction(); }finally{ CH461.heavy=false; } }
+  // segurar perto de inimigo não repete o golpe
+  const da0=doAction; doAction=function(){ try{ if(CH461.on&&!CH461.heavy&&input.act&&performance.now()-CH461.t0>120){ const p=me(); if(p&&foeAhead461(p)) return; } }catch(e){} return da0.apply(this,arguments); };
+  // a cada quadro: começa, enche e solta
+  const sf0=stepFrame; stepFrame=function(now,vis){ const r=sf0.apply(this,arguments); try{ const p=me(), act=!!input.act, t=performance.now();
+      if(act&&!CH461.was){ if(p&&!lobby&&!sheetOpen&&!S.inside&&(p.equip&&p.equip.arma)&&foeAhead461(p)){ CH461.on=true; CH461.t0=t; CH461.ready=false; } }
+      if(CH461.on&&act&&!CH461.ready&&t-CH461.t0>=FULL461){ CH461.ready=true; try{ if(SND.ctx&&sndVol()) tone('triangle',880,1320,.12,.12*fxVol108()); }catch(e){} }
+      if(!act&&CH461.was&&CH461.on){ const ok=p&&canFire461(t,CH461.t0,STA160.v,STA160.tired); if(CH461.ready&&p){ if(ok){ STA160.v=Math.max(0,STA160.v-COST461); STA160.last=t; fire461(p); } else if(!CH461.warned){ CH461.warned=true; toast('Sem fôlego para o golpe carregado. Espere a barra encher.'); } } CH461.on=false; CH461.ready=false; }
+      if(CH461.on&&(!p||lobby||sheetOpen)) CH461.on=false; CH461.was=act; }catch(e){} return r; };
+  U.PRE458.push(c=>{ if(CH461.heavy&&!c.wolf){ c.k*=MUL461; c.heavy461=true; } });
+  U.POST458.push(c=>{ if(!c.heavy461) return; CH461.n++; try{ floatText('Golpe carregado!',c.a.x,c.a.y-1.2,{col:'255,190,90',big:1}); shake63(5,.2); const H=window.__vila.u450; if(H) H.hitstop450(110); }catch(e){} if(!c.killed&&U.stun458(c.a,STUN461,c.dg)) floatText('Tonto!',c.a.x,c.a.y-.7,{col:'255,230,120'}); try{ const Q=window.__vila.u460; if(Q) Q.CB460.n=0; }catch(e){} });
+  // anel em volta de você enquanto carrega
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ const r=dp0.apply(this,arguments); try{ if(CH461.on&&input.act){ const p=me(); if(!p) return r; const D=DG; const x=D?lerp(D.fx,D.px,D.moveP):lerp(p.fx,p.x,p.moveP), y=D?lerp(D.fy,D.py,D.moveP):lerp(p.fy,p.y,p.moveP); const f=frac461(performance.now(),CH461.t0), X=(x+.5)*tp+ox, Y=(y+.55)*tp+oy, R=tp*.62;
+        c.save(); c.lineWidth=Math.max(3,tp*.1); c.strokeStyle='rgba(0,0,0,.35)'; c.beginPath(); c.arc(X,Y,R,0,Math.PI*2); c.stroke(); c.strokeStyle=f>=1?`rgba(255,215,90,${.75+.25*Math.sin(performance.now()/60)})`:'rgba(255,240,200,.9)'; c.beginPath(); c.arc(X,Y,R,-Math.PI/2,-Math.PI/2+Math.PI*2*f); c.stroke(); c.restore(); } }catch(e){} return r; };
+  try{ VER214='461'; }catch(e){}
+  window.__vila.u461={CH461,frac461,canFire461,FULL461,COST461,MUL461,foeAhead461,fire461};
+}catch(e){ try{ console.warn('Parte 461',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
