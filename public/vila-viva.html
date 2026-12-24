@@ -19174,6 +19174,38 @@ function boatIsl427(){ return isles176().filter(I=>I.d===1).slice(0,3).map(I=>I.
   window.__vila.u427={extra427,boatIsl427,chart:()=>chart176(),gen:(I,v)=>islGen176(I,v),setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),isles:()=>isles176()};
 }catch(e){ try{ console.warn('Parte 427',e); }catch(_){} } })();
 
+// ===== Parte 428: detalhes que faltavam encaixar — no capítulo 6, o acampamento de Olavo e o salão do mural ficam desenhados no 2º andar da caverna (não aparecem mais por tempo); no capítulo 12, as luzes soltas que cada pessoa leva aparecem para todos; a lenda dos chefes da Lua de Sangue que voltam ganha no Jornal a linha “como um pesadelo que ela repete” depois do capítulo 11; e a luta em Lumiar fica como o roteiro: Corina luta com Tibúrcio e os radicais ao lado e empurra com ondas, e na luta contra Tibúrcio, Corina canta a Cantiga certa e enfraquece as crias =====
+const P428=1;
+// capítulo 6: as salas no mapa
+function c6On428(){ const H=S.hs403; if(!H||H.off||!H.st) return false; const C=CH403[H.c]; return !!(C&&C.id==='c6'); }
+function c6Place428(D){ if(!D||D.isl||D.reg||D.exp||D.lm417||D.dream412||(D.floor|0)<2||!c6On428()) return; const F=S.hs403.f; if(F.c6s) return; const want=!F.c6a?'ac':'sal'; if(D.c6k428===want) return;
+  for(const [i,o] of [...D.obj.entries()]) if(o&&o.c6428) D.obj.delete(i);
+  const sx=D.px|0, sy=D.py|0; let best=null; for(let y=1;y<D.h-1;y++) for(let x=1;x<D.w-1;x++){ const i=y*D.w+x; if(!D.t[i]||D.obj.has(i)) continue; const d=Math.abs(x-sx)+Math.abs(y-sy); if(d>(best?best.d:8)) best={i,d}; }
+  if(best){ D.obj.set(best.i,{k:'altar',c6428:want}); D.c6k428=want; } }
+// capítulo 12: as luzes de todo mundo
+function drawLz428(c){ if(!S||S.inside||DG||lobby) return; const t=performance.now()/1000; for(const p of S.ents){ const n=Math.min(6,p.lz409|0); if(!n) continue; for(let i=0;i<n;i++){ const a=t*1.6+i*6.2832/n, X=p.x*T+8+Math.cos(a)*9, Y=p.y*T+4+Math.sin(a)*5; c.save(); c.globalAlpha=.75; c.fillStyle='#fff6c8'; c.beginPath(); c.arc(X,Y,2.2,0,7); c.fill(); c.globalAlpha=.25; c.beginPath(); c.arc(X,Y,4.5,0,7); c.fill(); c.restore(); } } }
+// a lenda no Jornal
+function legend428(t){ const H=S.hs403; if(!H||H.off) return t; const i=CH403.findIndex(c=>c.id==='c11'); if(i<0||!((H.k[i]|0)>0)) return t; if(/voltar|voltou/.test(t)&&!/pesadelo/.test(t)) return t.replace(/\.$/,'')+'... como um pesadelo que ela repete.'; return t; }
+// Lumiar: a luta de cada caminho
+var LM428={push:0};
+function lmFight428(p,dt){ const D=DG; if(!D||!D.lm417) return; const b=D.mon.find(m=>m.boss); if(!b) return; const now=performance.now();
+  if(!D.f428){ D.f428=1; if(b.kind==='lm_corina'&&MON.pescador408){ for(const [dx,dy] of [[-2,1],[2,1]]){ const x=b.x+dx, y=b.y+dy; if(D.t[y*D.w+x]){ const M=MON.pescador408, hp=Math.round(M.hp*2); D.mon.push({id:950+dx,kind:'pescador408',x,y,fx:x,fy:y,moveP:1,speed:M.run,face:-1,hp,max:hp,dmg:M.dmg,cd:1,bite:0,angry:1,rd428:1}); } } toast('Tibúrcio e os radicais lutam ao lado de Corina!'); } else if(b.kind==='lm_tiburcio') toast('Corina fica ao lado da vila: "Tibúrcio, desce daí!"'); }
+  if(b.kind==='lm_corina'&&!b.ph417&&now-LM428.push>6000&&Math.hypot(b.x-D.px,b.y-D.py)<=3){ LM428.push=now; const dx=Math.sign(D.px-b.x)||1, dy=Math.sign(D.py-b.y); for(const k of [2,1]){ const x=D.px+dx*k, y=D.py+dy*k; if(x>0&&y>0&&x<D.w&&y<D.h&&D.t[y*D.w+x]){ D.px=x; D.py=y; break; } } toast('Corina chama a água: uma onda empurra você para trás.'); }
+  if(b.kind==='lm_tiburcio'&&b.ph417&&!D.cr428){ D.cr428=1; D.mon.forEach(m=>{ if(m.kind==='ls_cria'){ m.hp=Math.max(1,Math.round(m.hp/2)); m.dmg*=.5; } }); toast('Corina canta a Cantiga certa por cima da dele. As crias enfraquecem.'); } }
+(function(){ try{
+  const f0=dgFloor; dgFloor=function(n){ const r=f0.apply(this,arguments); try{ c6Place428(DG); }catch(e){} return r; };
+  const t0=dgTarget; dgTarget=function(p){ const D=DG; if(D&&c6On428()){ for(const [x,y] of [[D.px+D.face[0],D.py+D.face[1]],...DIRS.map(([a,b])=>[D.px+a,D.py+b])]){ if(x<0||y<0||x>=D.w||y>=D.h) continue; const o=D.obj.get(y*D.w+x); if(o&&o.c6428) return {k:'c6428',o,x,y,label:o.c6428==='ac'?'Examinar a fogueira acesa no fundo do corredor':'Entrar no salão de colunas'}; } } return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&c6On428()){ const t=dgTarget(p); if(t&&t.k==='c6428'){ D.obj.delete(t.y*D.w+t.x); D.c6k428=null; if(t.o.c6428==='ac'){ toast('Uma fogueira acesa no fundo do corredor... é o acampamento de Olavo!'); if(role==='guest') reqQ.push(['hs407','ac']); else acHost407(p); } else { toast('Um salão de colunas, com um mosaico no chão.'); if(role==='guest') reqQ.push(['hs407','sal']); else salHost407(p); } setTimeout(()=>{ try{ c6Place428(DG); }catch(e){} },400); return; } } return a0.apply(this,arguments); };
+  // o tempo deixa de achar as salas quando elas estão no mapa
+  const cv0=cave407; cave407=function(){ try{ if(DG&&DG.c6k428){ CAV407.t=performance.now(); CAV407.f=DG.floor; return; } }catch(e){} return cv0.apply(this,arguments); };
+  setInterval(()=>{ try{ if(DG) c6Place428(DG); }catch(e){} },1500);
+  draw409=function(c){ try{ drawLz428(c); }catch(e){} };
+  const l0=lsLoreLine198; lsLoreLine198=function(t){ try{ t=legend428(t); }catch(e){} return l0.call(this,t); };
+  const d0=dg152Tick; dg152Tick=function(p,dt){ const r=d0.apply(this,arguments); try{ lmFight428(p,dt); }catch(e){} return r; };
+  try{ VER214='428'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u428={c6Place428,legend428,lmFight428,drawLz428,setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),cave:()=>cave407(),LM428};
+}catch(e){ try{ console.warn('Parte 428',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
