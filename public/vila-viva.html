@@ -20515,6 +20515,51 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u467={HAND467,aspd467};
 }catch(e){ try{ console.warn('Parte 467',e); }catch(_){} } })();
 
+// ===== Parte 468: armadura leve, média e pesada, e conjuntos — a roupa de defesa 4 ou mais é pesada (mais lenta, esquiva gasta 50% mais fôlego), a de 2 ou 3 é média (esquiva gasta 20% mais) e a leve deixa a esquiva 20% mais barata; vestir as 3 peças de um conjunto dá um bônus =====
+// Conjuntos: couro, bronze, mithril, dragão, lenhador e viajante. Peças novas para fechar os conjuntos: capuz de couro, elmo e grevas de bronze, elmo e botas de mithril.
+(function(){ try{
+  const NEW468={capuz_couro:{n:'Capuz de couro',slot:'chapeu',b:{def:1},cost:{couro_curtido:2,linha:1},at:'alfaiataria',col:'#5a3e26'},
+    elmo_bronze:{n:'Elmo de bronze',slot:'chapeu',b:{def:1},cost:{bronze:2,couro:1},at:'ferraria',lvl:2,col:'#b07a3a'},
+    grevas_bronze:{n:'Grevas de bronze',slot:'botas',b:{def:1,speed:.03},cost:{bronze:2,couro_curtido:1},at:'ferraria',lvl:2,col:'#b07a3a'},
+    elmo_mithril:{n:'Elmo de mithril',slot:'chapeu',b:{def:2,sight:1},cost:{barra_mithril:2,couro_curtido:1},at:'ferraria',lvl:3,col:'#8ab0c8'},
+    botas_mithril:{n:'Botas de mithril',slot:'botas',b:{def:1,speed:.1},cost:{barra_mithril:2,couro_curtido:1},at:'ferraria',lvl:3,col:'#8ab0c8'}};
+  Object.keys(NEW468).forEach(k=>{ if(!ITEMS[k]) ITEMS[k]=NEW468[k]; });
+  const SET468={couro:{n:'Conjunto de couro',p:['armadura_couro','botas','capuz_couro'],b:{speed:.08,def:1},d:'+8% velocidade e +1 defesa'},
+    bronze:{n:'Conjunto de bronze',p:['armadura_bronze','elmo_bronze','grevas_bronze'],b:{def:2},d:'+2 defesa'},
+    mithril:{n:'Conjunto de mithril',p:['armadura_mithril','elmo_mithril','botas_mithril'],b:{def:2,dmg:1},d:'+2 defesa e +1 dano'},
+    dragao:{n:'Conjunto do dragão',p:['couraca_dragao','elmo_dragao','botas_dragao'],b:{def:2,res_fogo:1},d:'+2 defesa e resistência ao fogo'},
+    lenhador:{n:'Conjunto de lenhador',p:['camisa_xadrez','chapeu_lenhador','botas_lenhador'],b:{wood:1},d:'+1 madeira por coleta'},
+    viajante:{n:'Conjunto de viajante',p:['chapeu_viajante','capa_viajante','botas_trilha'],b:{speed:.1},d:'+10% velocidade'}};
+  const PESO468={pesada:{n:'pesada',dodge:1.5,speed:-.08,d:'armadura pesada: um pouco mais lenta e a esquiva gasta 50% mais fôlego'},media:{n:'média',dodge:1.2,speed:0,d:'armadura média: a esquiva gasta 20% mais fôlego'},leve:{n:'leve',dodge:.8,speed:.03,d:'armadura leve: a esquiva gasta 20% menos fôlego'}};
+  // pura: peso pela defesa da roupa
+  function peso468(def){ def=+def||0; return def>=4?'pesada':def>=2?'media':'leve'; }
+  function pesoOf468(p){ const k=p&&p.equip&&p.equip.roupa, it=k&&ITEMS[k]; return peso468(it&&it.b&&it.b.def); }
+  // pura: conjuntos completos com o que está em uso
+  function sets468(equipped){ const S=new Set(equipped||[]); return Object.keys(SET468).filter(k=>SET468[k].p.every(x=>S.has(x))); }
+  const MEMO468=new WeakMap();
+  function done468(e){ const eq=Object.values((e&&e.equip)||{}), sig=eq.join('|'); const m=MEMO468.get(e); if(m&&m.sig===sig) return m.s; const s=sets468(eq); MEMO468.set(e,{sig,s}); return s; }
+  // texto dos itens
+  BONUS_TXT.peso468=w=>(PESO468[w]&&PESO468[w].d)||'';
+  BONUS_TXT.set468=k=>SET468[k]?`${SET468[k].n} (3 peças: ${SET468[k].d})`:'';
+  BONUS_TXT.res_fogo=n=>n>=2?'imune a queimadura':'resiste ao fogo (metade do dano)';
+  function tag468(){ Object.keys(ITEMS).forEach(k=>{ const it=ITEMS[k]; if(!it||!it.b) return; if(it.slot==='roupa'&&(+it.b.def||0)>0&&!it.b.peso468) it.b.peso468=peso468(it.b.def); });
+    Object.keys(SET468).forEach(s=>SET468[s].p.forEach(k=>{ const it=ITEMS[k]; if(it&&it.b&&!it.b.set468) it.b.set468=s; })); }
+  tag468(); setTimeout(tag468,1700);
+  // bônus dos conjuntos e do peso
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(!e||!e.equip) return v; for(const s of done468(e)){ const b=SET468[s].b; if(b[k]) v+=b[k]; } if(k==='speed'&&S&&e.id===S.ctrl&&e.equip.roupa) v+=PESO468[pesoOf468(e)].speed; }catch(x){} return v; };
+  // esquiva gasta conforme o peso
+  const dg0=dodge240; dodge240=function(dir){ const p=me(); let mul=1; try{ mul=p&&p.equip&&p.equip.roupa?PESO468[pesoOf468(p)].dodge:.8; }catch(e){} const extra=Math.round(DGCOST240*(mul-1));
+    if(extra>0&&p&&!STA160.tired&&STA160.v>=DGCOST240&&STA160.v<DGCOST240+extra&&performance.now()>=DG240.cd){ toast('Sem fôlego para esquivar com armadura pesada. Espere a barra encher um pouco.'); return false; }
+    const ok=dg0.apply(this,arguments); if(ok) STA160.v=Math.max(0,Math.min(100,STA160.v-extra)); return ok; };
+  // Mochila › Equipamento: conjuntos
+  function setHTML468(p){ const own=new Set([...(p.items||[]),...Object.values(p.equip||{})]), eq=new Set(Object.values(p.equip||{})); const L=Object.keys(SET468).filter(s=>SET468[s].p.some(k=>own.has(k))); const w=p.equip&&p.equip.roupa?pesoOf468(p):null;
+    let h=''; if(w) h+=`<p class="hint">Sua roupa é <b>${PESO468[w].n}</b>: ${PESO468[w].d.replace(/^armadura [^:]+: /,'')}.</p>`; if(!L.length) return h?'<div class="sec" style="margin-top:0">Armadura</div>'+h:'';
+    h='<div class="sec" style="margin-top:0">Armadura e conjuntos</div>'+h; L.forEach(s=>{ const S2=SET468[s], n=S2.p.filter(k=>eq.has(k)).length; h+=`<div class="row"><div class="grow"><b>${S2.n} · ${n}/3 vestidas</b>${n>=3?' <span class="tag on">ativo</span>':''}<small>${S2.d} · peças: ${S2.p.map(k=>ITEMS[k]?`${eq.has(k)?'✓ ':own.has(k)?'· ':'○ '}${ITEMS[k].n}`:k).join(', ')}</small></div></div>`; }); return h; }
+  const rs0=renderSheet; renderSheet=function(){ const r=rs0.apply(this,arguments); try{ if(sheetOpen==='mochila'&&tab==='equip'){ const p=me(), el=$('sheetBody'); if(p&&el&&!el.querySelector('[data-set468]')){ const h=setHTML468(p); if(h){ const m=el.querySelector('[data-ms466]'); if(m) m.insertAdjacentHTML('afterend',`<div data-set468="1">${h}</div>`); else el.insertAdjacentHTML('afterbegin',`<div data-set468="1">${h}</div>`); } } } }catch(e){} return r; };
+  try{ VER214='468'; }catch(e){}
+  window.__vila.u468={SET468,PESO468,NEW468,peso468,pesoOf468,sets468,done468,setHTML468,tag468};
+}catch(e){ try{ console.warn('Parte 468',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
