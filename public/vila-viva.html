@@ -19941,6 +19941,51 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u454={isBig454,name454,trail454,find454,bar454,fall454,BB454,SEEN454,TT454};
 }catch(e){ try{ console.warn('Parte 454',e); }catch(_){} } })();
 
+// ===== Parte 455: chefes das cavernas com segundo golpe e fúria — cada chefe ganha um golpe novo que alterna com o dele; abaixo da metade da vida fica furioso, ataca mais rápido e fica tonto depois de cada golpe (ponto fraco: +50% de dano) =====
+// Vale para os chefes do fundo das cavernas e das expedições (todos usam os golpes da Parte 152).
+(function(){ try{
+  const PAT2_455={slime:'salto',cobra:'investida',aranha:'veneno',jacare:'investida',esqueleto:'chuva',onca:'investida',vampiro:'investida',golem:'area',colosso:'area',troll:'chuva',javali:'investida',dragao:'cone'};
+  const SAY455={investida:'vai avançar em linha! Saia da faixa vermelha.',cone:'vai cuspir fogo! Saia do cone.'};
+  const DEL455={area:1150,chuva:1300,salto:950,investida:1000,cone:1200};
+  // pura: qual golpe usar agora (alterna o golpe dele com o novo)
+  function pick455(n,k1,k2){ return k2&&(n|0)%2===1?k2:k1; }
+  // pura: direção reta até o alvo
+  function dir455(mx,my,tx,ty){ const dx=tx-mx, dy=ty-my; if(!dx&&!dy) return [1,0]; return Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]; }
+  // pura: casas da investida (até 5, para na parede)
+  function line455(mx,my,d,len,ok){ const c=[]; for(let i=1;i<=len;i++){ const x=mx+d[0]*i, y=my+d[1]*i; if(!ok(x,y)) break; c.push([x,y]); } return c; }
+  // pura: casas do cone de fogo (abre conforme se afasta)
+  function cone455(mx,my,d,ok){ const c=[], W=[0,0,1,1,2]; for(let i=1;i<=4;i++) for(let s=-W[i];s<=W[i];s++){ const x=mx+d[0]*i+d[1]*s, y=my+d[1]*i+d[0]*s; if(ok(x,y)) c.push([x,y]); } return c; }
+  // pura: fúria quando a vida chega na metade
+  function fury455(hp,max){ return max>0&&hp<=max*.5; }
+  // pura: está no ponto fraco agora?
+  function weak455(m,now){ return !!(m&&m.boss&&m.wkFrom455&&now>=m.wkFrom455&&now<(m.st273||0)); }
+  function nm455(m){ return (BOSS[m.kind]&&BOSS[m.kind].n)||'O chefe'; }
+  function say455(D,m,k){ floatText('!',m.x,m.y-.6); const s=(D.seen152||(D.seen152={})); if(SAY455[k]&&!s[k]){ s[k]=1; toast(`${nm455(m)} ${SAY455[k]}`); } }
+  function tel455(D,m,cells,t,dmg,k){ D.tel152=(D.tel152||[]).concat(cells.map(([x,y])=>({x,y,t,t0:t,dmg,k,cx:m.x,cy:m.y}))); }
+  function doDash455(m,D){ const d=dir455(m.x,m.y,D.px,D.py), c=line455(m.x,m.y,d,5,(x,y)=>dgWalk(x,y)); if(c.length<2) return false; tel455(D,m,c,1,m.dmg*1.3,'investida'); D.dash455={m,c,t:1}; if(d[0]) m.face=d[0]; say455(D,m,'investida'); return true; }
+  function doCone455(m,D){ const d=dir455(m.x,m.y,D.px,D.py), c=cone455(m.x,m.y,d,(x,y)=>dgWalk(x,y)); if(!c.length) return false; tel455(D,m,c,1.2,m.dmg*1.4,'cone'); if(d[0]) m.face=d[0]; say455(D,m,'cone'); floatText('Ele puxa o ar...',m.x,m.y-1.1,{col:'255,170,80'}); return true; }
+  const b0=boss152; boss152=function(m,p,dt){ const D=DG; if(!D||!m) return b0.apply(this,arguments); const now=performance.now();
+    if(!m.fu455&&fury455(m.hp,m.max)){ m.fu455=1; floatText('Fúria!',m.x,m.y-1.2,{col:'255,120,90',big:1}); toast(`${nm455(m)} ficou furioso: ataca mais rápido, mas fica tonto depois de cada golpe. Bata nessa hora!`); try{ shake63(4,.35); sfx('hurt'); }catch(e){} m.sp152=Math.min(m.sp152==null?4:m.sp152,1.5); }
+    const k1=PAT152[m.kind]||'area', k2=PAT2_455[m.kind], use=pick455(m.n455,k1,k2), sp0=m.sp152==null?4:m.sp152, n0=(D.tel152||[]).length;
+    if(use==='investida'||use==='cone'){ m.sp152=sp0-dt; const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py); if(m.sp152<=0&&d<=7){ m.sp152=6+Math.random()*2.5; if(!(use==='investida'?doDash455(m,D):doCone455(m,D))) m.sp152=1; } }
+    else if(use!==k1){ PAT152[m.kind]=use; try{ b0.call(this,m,p,dt); } finally{ PAT152[m.kind]=k1; } }
+    else b0.call(this,m,p,dt);
+    if(!DG) return; (D.tel152||[]).slice(n0).forEach(q=>{ if(!q.k){ q.k=use; q.cx=m.x; q.cy=m.y; } });
+    if((m.sp152||0)>sp0+.01){ m.n455=(m.n455|0)+1; if(m.fu455){ m.sp152*=.6; const dl=DEL455[use]||500; m.wkFrom455=now+dl; m.st273=now+dl+2000; } } };
+  // investida: no fim do aviso o chefe corre pela faixa
+  const t0=dg152Tick; dg152Tick=function(p,dt){ const r=t0.apply(this,arguments); try{ const D=DG, J=D&&D.dash455; if(J){ J.t-=dt; if(J.t<=0){ D.dash455=null; const m=J.m; if(D.mon.includes(m)){ let to=null; for(const [x,y] of J.c){ if(x===D.px&&y===D.py) break; if(D.mon.some(o=>o!==m&&o.x===x&&o.y===y)) break; to=[x,y]; } if(to){ m.fx=m.x; m.fy=m.y; m.x=to[0]; m.y=to[1]; m.moveP=0; try{ burst63(m.x,m.y,['#d8c8a8','#b8a888'],8,2,{up:.5,g:-1,life:.5,sz:3}); shake63(2.5,.18); }catch(e){} } } } } }catch(e){} return r; };
+  // ponto fraco: +50% de dano enquanto está tonto
+  const da0=dgAction; dgAction=function(p){ let m=null, hp0=0; try{ const t=DG&&dgTarget(p); if(t&&t.k==='mon'&&weak455(t.m,performance.now())){ m=t.m; hp0=m.hp; } }catch(e){}
+    const r=da0.apply(this,arguments);
+    try{ if(m&&DG&&DG.mon.includes(m)&&m.hp<hp0){ const ex=Math.max(.5,r155(playerDmg(p)*.5)); m.hp-=ex; floatText(`Ponto fraco! -${ex}`,m.x,m.y-.9,{col:'255,224,90',big:1}); if(m.hp<=0) dgKill(m,p); } }catch(e){} return r; };
+  // desenho: brasa da fúria e estrelas do tonto
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ try{ if(a&&a.fu455&&DG){ const t=performance.now()/1000; c.fillStyle=`rgba(255,70,30,${(.2+.12*Math.sin(t*7)).toFixed(2)})`; c.beginPath(); c.ellipse(X+8,Y+13,11,5,0,0,Math.PI*2); c.fill(); } }catch(e){}
+    dm0.call(this,c,a,X,Y,m,f);
+    try{ if(a&&DG&&weak455(a,performance.now())){ const t=performance.now()/1000; for(let i=0;i<3;i++){ const ang=t*3+i*2.09, sx=X+8+Math.cos(ang)*7, sy=Y-5+Math.sin(ang)*2.5; c.fillStyle='#ffe060'; c.fillRect(Math.round(sx)-1,Math.round(sy),3,1); c.fillRect(Math.round(sx),Math.round(sy)-1,1,3); } } }catch(e){} };
+  try{ VER214='455'; }catch(e){}
+  window.__vila.u455={PAT2_455,pick455,dir455,line455,cone455,fury455,weak455};
+}catch(e){ try{ console.warn('Parte 455',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
