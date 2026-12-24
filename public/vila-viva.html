@@ -19557,6 +19557,51 @@ function html445(b){ const R=RUMO445[b&&b.type]; if(!R) return ''; const L=b.lvl
   window.__vila.u445={RUMO445,pow445,best445,choose445,auto445,daily445,archers445,html445};
 }catch(e){ try{ console.warn('Parte 445',e); }catch(_){} } })();
 
+// ===== Parte 446: prédios de cidade grande — Coreto, Estalagem e Casa de banhos =====
+// Antes o último prédio novo que a vila erguia era a praça (19 moradores); depois disso só casas, monumentos e grandes obras.
+const P446=1;
+BD.coreto={n:'Coreto',w:2,h:2,cost:{tabuas:18,pedra:16,barras:2},need:14,vila:true,d:'Música no fim da tarde. Alivia o cansaço e alegra a vila.'};
+BD.estalagem={n:'Estalagem',w:3,h:2,cost:{tabuas:30,tijolo:20,pedra:20,vidro:4},need:20,vila:true,d:'Quartos para quem vem de longe. Mais visitantes passam pela vila e alguns resolvem ficar.'};
+BD.banhos={n:'Casa de banhos',w:2,h:2,cost:{pedra_lapidada:16,tijolo:16,tabuas:10},need:18,vila:true,d:'Água quente e vapor. Doentes saram mais rápido e o frio do inverno pesa menos.'};
+var CITY446={coreto:{pop:22,era:3},estalagem:{pop:26,era:4},banhos:{pop:30,era:4}};
+['coreto','estalagem','banhos'].forEach(t=>{ NO_UPG.add(t); VILA_PLAN.push([t,p=>p>=CITY446[t].pop&&S.era>=CITY446[t].era]); });
+try{ Object.assign(BLD_LABEL,{coreto:'Coreto',estalagem:'Estalagem',banhos:'Casa de banhos'}); }catch(e){}
+try{ Object.assign(MIC289,{coreto:'🎵',estalagem:'🛏️',banhos:'♨️'}); Object.assign(BIC144,{coreto:'🎵',estalagem:'🛏️',banhos:'♨️'}); ['coreto','estalagem','banhos'].forEach(t=>MKEY289.add(t)); }catch(e){}
+try{ Object.assign(BCAT341,{coreto:'publico',estalagem:'publico',banhos:'publico'}); }catch(e){}
+try{ Object.assign(SOC44,{coreto:2,estalagem:1.5,banhos:1}); }catch(e){}
+const has446=t=>blds().some(b=>b.type===t&&b.done&&!b.st);
+// efeitos por dia (anfitrião/solo)
+function daily446(){ if(role==='guest') return;
+  if(has446('estalagem')){ if(!S.visitor&&S.day>=3&&Math.random()<.25) try{ visitorSpawn(); }catch(e){}
+    if(!S.praca&&pop()<cap()&&S.fed&&S.joy>=50&&Math.random()<.3){ const b=blds().find(b=>b.type==='estalagem'&&b.done); const e=spawnVillager(pickProf(),b.x+1,b.y+b.h); addLog(`${e.name} passou uma noite na estalagem e resolveu ficar: vai trabalhar como ${profLabel(e).toLowerCase()}.`); } }
+  if(has446('banhos')) S.ents.forEach(e=>{ if(e.sick&&Math.random()<.35){ e.sick=0; addLog(`${e.name} sarou depois de uns dias na casa de banhos.`); } }); }
+// pura: fatores de felicidade dos prédios novos
+function joy446(has,cold,winter){ const F=[]; if(has.coreto) F.push([4,'Música no coreto']); if(has.estalagem) F.push([2,'Estalagem cheia de gente de fora']); if(has.banhos&&cold) F.push([8,'Casa de banhos quente no frio']); else if(has.banhos&&winter) F.push([3,'Casa de banhos no inverno']); return F; }
+function drawCoreto446(c,b,X,Y,sn){ R(c,X+2,Y+22,28,8,'#b8b0a2'); R(c,X+2,Y+22,28,2,'#d4ccbe'); R(c,X+3,Y+28,26,2,'#8e877a');
+  for(const px of [4,13,18,27]) R(c,X+px,Y+6,2,16,'#f0ece2'); R(c,X+4,Y+17,25,1,'#d8d2c4'); for(let k=6;k<28;k+=3) R(c,X+k,Y+17,1,5,'#d8d2c4');
+  for(let r=0;r<8;r++){ const w=8+r*3; R(c,X+16-w/2,Y-6+r*2,w,2,r%2?'#3f7a5a':'#356a4c'); } R(c,X+1,Y+8,30,2,'#2c5a40'); R(c,X+15,Y-9,2,4,'#d9b04a'); if(sn) R(c,X+6,Y-4,20,2,'#f2f6f8');
+  const t=(performance.now()/600)|0; if(hour()>=16&&hour()<20){ const k=t%3; R(c,X+8+k*6,Y-10-k,2,3,'#f2d27a'); R(c,X+10+k*6,Y-12-k,1,3,'#f2d27a'); } }
+function drawEstalagem446(c,b,X,Y,sn){ R(c,X+2,Y+12,44,18,'#c8c2b6'); for(let r=12;r<30;r+=4) for(let k=2+((r/4|0)%2)*3;k<46;k+=6) R(c,X+k,Y+r,5,3,'#d8d2c6');
+  R(c,X+3,Y-2,42,14,'#a8553e'); for(let r=0;r<14;r+=3) R(c,X+3,Y-2+r,42,1,'#8e4532');
+  for(let r=0;r<9;r++){ const w=30+r*2.2|0; R(c,X+24-w/2,Y-16+r*2,w,2,r%2?'#6b3a2a':'#7a4632'); } R(c,X,Y+1,48,2,'#4e2a1e'); if(sn) R(c,X+8,Y-14,32,2,'#f2f6f8');
+  const win=(a,bb)=>{ R(c,X+a-1,Y+bb-1,6,6,'#5a3a24'); R(c,X+a,Y+bb,4,4,'#f2d27a'); R(c,X+a+2,Y+bb,1,4,'#5a3a24'); };
+  [6,15,29,38].forEach(a=>win(a,2)); win(6,17); win(38,17); R(c,X+20,Y+17,8,13,'#4a2e18'); R(c,X+19,Y+16,10,1,'#a9a39a');
+  R(c,X+31,Y+13,1,6,'#5a3a1e'); R(c,X+29,Y+14,8,5,'#d9b04a'); R(c,X+30,Y+16,6,1,'#5a3a1e'); R(c,X+33,Y+15,1,3,'#5a3a1e'); }
+function drawBanhos446(c,b,X,Y,sn){ R(c,X+2,Y+8,28,22,'#e2dccf'); for(let r=8;r<30;r+=4) for(let k=2+((r/4|0)%2)*3;k<30;k+=6) R(c,X+k,Y+r,5,3,'#eee8dc');
+  for(let r=0;r<7;r++){ const w=12+r*3; R(c,X+16-w/2,Y-6+r*2,w,2,r%2?'#3f5f7a':'#334d64'); } R(c,X,Y+7,32,2,'#2a4054'); if(sn) R(c,X+7,Y-4,18,2,'#f2f6f8');
+  R(c,X+12,Y+16,8,14,'#4a6a80'); R(c,X+12,Y+15,8,2,'#8fb8d0'); R(c,X+4,Y+14,5,5,'#8fc8e8'); R(c,X+23,Y+14,5,5,'#8fc8e8');
+  const t=performance.now()/700; for(let k=0;k<3;k++){ const ph=(t+k*.33)%1; c.fillStyle=`rgba(240,244,248,${(.55*(1-ph)).toFixed(2)})`; c.fillRect(X+10+k*5+Math.sin((t+k)*3)*1.5,Y-8-ph*10,3,3); } }
+(function(){ try{
+  const MAP={coreto:drawCoreto446,estalagem:drawEstalagem446,banhos:drawBanhos446};
+  const d0=drawBld0; drawBld0=function(c,b){ const f=b&&b.done&&MAP[b.type]; if(!f) return d0.apply(this,arguments); const X=b.x*T, Y=b.y*T; R(c,X+1,Y+b.h*T-3,b.w*T-2,3,'rgba(0,0,0,.2)'); f(c,b,X,Y,SE().snow); };
+  const l0=leisure; leisure=function(){ const L=l0.apply(this,arguments); try{ if(has446('coreto')) L.push([6,'Coreto']); if(has446('estalagem')) L.push([2,'Estalagem']); }catch(e){} return L; };
+  const cj=computeJoy; computeJoy=function(){ const r=cj.apply(this,arguments); try{ const F=joy446({coreto:has446('coreto'),estalagem:has446('estalagem'),banhos:has446('banhos')},!!S.cold,S.season===3); if(F.length&&Array.isArray(S.joyF)){ S.joyF.push(...F); S.joyF.sort((a,b)=>b[0]-a[0]); S.joyT=Math.max(0,Math.min(100,45+S.joyF.reduce((a,x)=>a+x[0],0))); } }catch(e){} return r; };
+  const d1=dailyVillage; dailyVillage=function(){ const r=d1.apply(this,arguments); try{ daily446(); }catch(e){} return r; };
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&!b.st&&CITY446[b.type]){ const fx={coreto:'Alivia 6 de cansaço por dia e dá +4 de felicidade. A música toca das 16h às 20h.',estalagem:'Todo dia: mais chance de visitante e 30% de chance de alguém de fora ficar para morar (se houver casa e comida). +2 de felicidade.',banhos:'Todo dia, cada doente tem 35% de chance de sarar. No inverno, +3 de felicidade; com frio sem lenha, +8.'}[b.type]; h+=`<div class="sec">O que faz</div><p class="hint">${fx}</p>`; } }catch(e){} return h; };
+  try{ VER214='446'; }catch(e){}
+  window.__vila.u446={CITY446,daily446,joy446,draw:{coreto:drawCoreto446,estalagem:drawEstalagem446,banhos:drawBanhos446}};
+}catch(e){ try{ console.warn('Parte 446',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
