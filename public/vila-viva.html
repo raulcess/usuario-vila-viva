@@ -20213,6 +20213,35 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u459={dir459,extra459,fxOf459,FX459,PT459,draw459,snd459,foeAt459};
 }catch(e){ try{ console.warn('Parte 459',e); }catch(_){} } })();
 
+// ===== Parte 460: sequência de golpes no ritmo — bater de novo logo que a arma fica pronta faz 1, 2, 3; o terceiro (o quarto com punhos) é o golpe final: mais forte (+60%) e empurra o bicho; clicar sem parar antes da hora quebra a sequência =====
+// Vale no mundo e nas cavernas. A janela para o próximo golpe é a recarga da arma mais 0,7 s. Chefes e bichos grandes não são empurrados.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const CB460={n:0,last:0,broke:false,early:0};
+  const NEED460={punhos:4}, FINAL460=1.6, EARLY460=150, WIN460=700;
+  function need460(cat){ return NEED460[cat]||3; }
+  // pura: em que golpe da sequência este cai
+  function next460(n,last,now,cd,broke){ if(broke||!last||now-last>cd+WIN460) return 1; return n+1; }
+  // pura: a tentativa veio cedo demais (quebra a sequência)?
+  function early460(now,ready){ return ready-now>EARLY460; }
+  function cdNow460(p){ return U.cd458(U.wcat458(p),(()=>{ try{ return bonus(p,'aspd')||0; }catch(e){ return 0; } })()); }
+  function breakIt460(x,y){ if(CB460.n>0){ try{ floatText('fora do ritmo',x,y-.9,{col:'200,200,200',sm:1}); }catch(e){} } CB460.n=0; CB460.broke=true; CB460.early++; }
+  // mundo: clique antes da hora
+  const hh0=huntHit59; huntHit59=function(p,t){ try{ if(!RANGED59&&p&&S&&p.id===S.ctrl&&t){ const a=animalGrid.get(idx(t.x,t.y)); if(a&&U.hostile458(a)&&early460(performance.now(),MEL252.t)) breakIt460(p.x,p.y); } }catch(e){} return hh0.apply(this,arguments); };
+  // cavernas: clique antes da hora
+  const da0=dgAction; dgAction=function(p){ try{ if(DG&&p&&S&&p.id===S.ctrl){ const t=dgTarget(p); if(t&&t.k==='mon'&&early460(performance.now(),U.DGCD458.t)) breakIt460(DG.px,DG.py); } }catch(e){} return da0.apply(this,arguments); };
+  U.PRE458.push(c=>{ if(c.wolf) return; const now=performance.now(), n=next460(CB460.n,CB460.last,now,cdNow460(c.p),CB460.broke); c.n460=n; c.need460=need460(c.cat); if(n>=c.need460){ c.k*=FINAL460; c.final460=true; } });
+  // empurrão do golpe final
+  function push460(c,k){ const a=c.a; if(!a||a.boss||a.dragon||a.big279||a.mboss) return false;
+    if(c.dg&&DG){ const D=DG; let dx=Math.sign(a.x-D.px), dy=Math.sign(a.y-D.py); if(dx&&dy) dy=0; let to=null; for(let s=1;s<=k;s++){ const x=a.x+dx*s, y=a.y+dy*s; if(!dgWalk(x,y)||dgMonAt(x,y)||(x===D.px&&y===D.py)) break; to=[x,y]; } if(!to) return false; a.fx=a.x; a.fy=a.y; a.x=to[0]; a.y=to[1]; a.moveP=1; return true; }
+    const sp=pushSpot245(a,c.p,k); if(!sp) return false; const i0=idx(a.x,a.y); movMon245(a,sp.x,sp.y); try{ if(animalGrid.get(i0)===a) animalGrid.delete(i0); animalGrid.set(idx(a.x,a.y),a); }catch(e){} return true; }
+  U.POST458.push(c=>{ if(c.wolf||c.n460==null) return; const now=performance.now(); CB460.last=now; CB460.broke=false;
+    if(c.final460){ CB460.n=0; try{ floatText('Golpe final!',c.a.x,c.a.y-1.1,{col:'255,215,90',big:1}); }catch(e){} if(!c.killed){ let k=1; try{ k+=Math.min(1,bonus(c.p,'push')||0); }catch(e){} push460(c,k); } try{ const H=window.__vila.u450; if(H) H.hitstop450(70); }catch(e){} return; }
+    CB460.n=c.n460; if(c.n460>=2) try{ floatText('●'.repeat(c.n460)+'○'.repeat(Math.max(0,c.need460-c.n460)),c.a.x,c.a.y-1,{col:'255,240,200',sm:1}); }catch(e){} });
+  try{ VER214='460'; }catch(e){}
+  window.__vila.u460={CB460,need460,next460,early460,push460,FINAL460,WIN460,EARLY460};
+}catch(e){ try{ console.warn('Parte 460',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
