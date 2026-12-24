@@ -20455,6 +20455,45 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u465={GEM465,clean465,gemOf465,gemHTML465,put465};
 }catch(e){ try{ console.warn('Parte 465',e); }catch(_){} } })();
 
+// ===== Parte 466: maestria de arma — cada categoria sobe de nível com o uso (1 por golpe, 3 por bicho vencido), até o nível 5; cada nível dá +4% de dano, o 3 dá +5% de crítico e no 5 o golpe final vira o golpe da maestria: giro da espada, investida da lança, terremoto do martelo, dança da adaga, rajada dos punhos e tiro perfurante do arco =====
+// A maestria fica no personagem (vai no save e passa entre aparelhos como o resto). Aparece na Mochila › Equipamento.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const LV466=[0,20,60,130,240];
+  const SP466={espada:['Giro da espada','acerta todos em volta'],lanca:['Investida','atravessa até 3 casas em linha'],martelo:['Terremoto','acerta e atordoa tudo a até 2 casas'],adaga:['Dança das lâminas','mais 2 cortes rápidos no alvo'],punhos:['Rajada','mais 3 socos no alvo'],arco:['Tiro perfurante','acerta tudo em linha até 5 casas']};
+  try{ if(!PFIELDS.includes('ms466')) PFIELDS.push('ms466'); if(!OWN.includes('ms466')) OWN.push('ms466'); if(typeof SV372!=='undefined'&&!SV372.includes('ms466')) SV372.push('ms466'); }catch(e){}
+  // pura: nível pela experiência (1 a 5)
+  function lv466(xp){ let l=0; for(const t of LV466) if((xp||0)>=t) l++; return Math.min(5,l); }
+  // pura: quanto falta para o próximo nível
+  function next466(xp){ const l=lv466(xp); return l>=5?null:LV466[l]; }
+  // pura: multiplicador de dano do nível
+  function mul466(l){ return 1+.04*Math.max(0,(l|0)-1); }
+  function clean466(o){ const r={}; if(!o||typeof o!=='object') return r; for(const k in U.CAT458) if(o[k]>0) r[k]=Math.min(99999,Math.floor(+o[k])||0); return r; }
+  function xpOf466(p,cat){ return (p&&p.ms466&&p.ms466[cat])||0; }
+  function add466(p,cat,n){ if(!p||!cat) return; p.ms466=p.ms466||{}; const l0=lv466(p.ms466[cat]); p.ms466[cat]=(p.ms466[cat]||0)+n; const l1=lv466(p.ms466[cat]);
+    if(l1>l0){ const C=U.CAT458[cat]; const extra=l1===3?' e +5% de crítico':l1===5?`. Golpe final virou ${SP466[cat][0]}: ${SP466[cat][1]}`:''; try{ toast(`Maestria de ${C.n} nível ${l1}: +${Math.round((mul466(l1)-1)*100)}% de dano${extra}.`); lvl63(p); sfx('level'); }catch(e){} } }
+  U.MUL458.push(c=>c.cat?mul466(lv466(xpOf466(c.p,c.cat))):1);
+  U.PRE458.push(c=>{ if(c.cat&&lv466(xpOf466(c.p,c.cat))>=3) c.critAdd=(c.critAdd||0)+.05; });
+  function foes466(c,cells){ const out=[]; cells.forEach(([x,y])=>{ let b=null; if(c.dg){ b=DG&&dgMonAt(x,y); } else if(inb(x,y)){ b=animalGrid.get(idx(x,y)); if(b&&!(MON[b.kind]&&U.hostile458(b))) b=null; } if(b&&b!==c.a&&b.hp>0) out.push(b); }); return out; }
+  // golpe da maestria (no golpe final, nível 5)
+  function special466(c){ const cat=c.cat, a=c.a, px=c.dg&&DG?DG.px:c.p.x, py=c.dg&&DG?DG.py:c.p.y; let dx=Math.sign(a.x-px), dy=Math.sign(a.y-py); if(dx&&dy) dy=0; const cells=[];
+    if(cat==='espada'){ for(let y=-1;y<=1;y++) for(let x=-1;x<=1;x++) if(x||y) cells.push([px+x,py+y]); foes466(c,cells).forEach(b=>U.extraHit458(c.p,b,1)); }
+    else if(cat==='lanca'||cat==='arco'){ const R=cat==='arco'?5:3; for(let d=1;d<=R;d++) cells.push([a.x+dx*d,a.y+dy*d]); foes466(c,cells).forEach(b=>U.extraHit458(c.p,b,.8)); }
+    else if(cat==='martelo'){ for(let y=-2;y<=2;y++) for(let x=-2;x<=2;x++) if(x||y) cells.push([a.x+x,a.y+y]); foes466(c,cells).forEach(b=>{ U.extraHit458(c.p,b,.7); U.stun458(b,1500,c.dg); }); try{ shake63(7,.3); }catch(e){} }
+    else if(cat==='adaga'&&!c.killed){ U.extraHit458(c.p,a,.6); if(a.hp>0) U.extraHit458(c.p,a,.6); }
+    else if(cat==='punhos'&&!c.killed){ for(let i=0;i<3&&a.hp>0;i++) U.extraHit458(c.p,a,.4); }
+    try{ floatText(SP466[cat][0]+'!',a.x,a.y-1.6,{col:'255,200,255',big:1}); burst63(a.x,a.y,['#ffd0ff','#fff','#c8a0ff'],16,4,{up:1.2}); }catch(e){} }
+  U.POST458.push(c=>{ if(c.sec||c.wolf||!c.cat) return; add466(c.p,c.cat,c.killed?3:1); if(c.final460&&lv466(xpOf466(c.p,c.cat))>=5) special466(c); });
+  // Mochila › Equipamento
+  function msHTML466(p){ const used=Object.keys(U.CAT458).filter(k=>xpOf466(p,k)>0); const cur=U.wcat458(p); if(cur&&!used.includes(cur)) used.unshift(cur); if(!used.length) return '';
+    return '<div class="sec" style="margin-top:0">Maestria de armas</div>'+used.map(k=>{ const C=U.CAT458[k], xp=xpOf466(p,k), l=lv466(xp), nx=next466(xp), lo=LV466[l-1]||0, pc=nx?Math.round((xp-lo)/(nx-lo)*100):100;
+      return `<div class="row"><div class="grow"><b>${C.n} · nível ${l}</b>${k===cur?' <span class="tag on">em uso</span>':''}<small>+${Math.round((mul466(l)-1)*100)}% de dano${l>=3?' · +5% de crítico':''}${l>=5?` · golpe final: ${SP466[k][0]}`:` · no nível 5: ${SP466[k][0]}`}</small><div class="xpbar"><i style="width:${pc}%"></i></div><small>${nx?`${xp}/${nx} para o nível ${l+1}`:'nível máximo'}</small></div></div>`; }).join(''); }
+  const rs0=renderSheet; renderSheet=function(){ const r=rs0.apply(this,arguments); try{ if(sheetOpen==='mochila'&&tab==='equip'){ const p=me(), el=$('sheetBody'); if(p&&el&&!el.querySelector('[data-ms466]')){ const h=msHTML466(p); if(h) el.insertAdjacentHTML('afterbegin',`<div data-ms466="1">${h}</div>`); } } }catch(e){} return r; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S) S.ents.forEach(e=>{ if(e.ms466) e.ms466=clean466(e.ms466); }); }catch(e){} return ok; };
+  try{ VER214='466'; }catch(e){}
+  window.__vila.u466={LV466,SP466,lv466,next466,mul466,clean466,xpOf466,add466,special466,msHTML466};
+}catch(e){ try{ console.warn('Parte 466',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
