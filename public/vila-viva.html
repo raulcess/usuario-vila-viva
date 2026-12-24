@@ -20877,6 +20877,38 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u475={CI475,R475,ST475,knifeDmg475,bomb475,oil475,knife475,use475};
 }catch(e){ console.warn('Parte 475',e) } })();
 
+// ===== Parte 476: finalizar — bicho comum que está tonto (ou caído) e com 30% de vida ou menos mostra "Finalizar" em cima; o próximo golpe acaba com ele na hora e dá saque a mais =====
+// Não vale para chefes, elites nem bichos grandes. Funciona no mundo e nas cavernas. Tonto vem do martelo, do golpe carregado, de aparar, da bomba de pó e da queda de postura.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const LOW476=.3;
+  function max476(a){ try{ return a.max||(typeof monMax==='function'?monMax(a):0)||(MON[a.kind]&&MON[a.kind].hp)||0; }catch(e){ return (MON[a.kind]&&MON[a.kind].hp)||0; } }
+  // pura: está tonto ou caído agora?
+  function dazed476(a,now){ return !!a&&((a.st458||0)>now||(a.st273||0)>now||(a.down472||0)>now); }
+  // pura: dá para finalizar?
+  function can476(a,now,maxhp){ if(!a||a.boss||a.dragon||a.mboss||a.elite||a.big279||a.mini||!(a.hp>0)) return false; const mx=+maxhp||0; if(mx<=0||a.hp>mx*LOW476) return false; return dazed476(a,now); }
+  function ok476(a){ return can476(a,performance.now(),max476(a)); }
+  // antes do golpe: se dá para finalizar, o golpe acaba com ele
+  U.PRE458.push(c=>{ if(c.sec||!c.a||!c.p||c.p.id!==S.ctrl) return; if(!ok476(c.a)) return; c.fin476=1; c.a.hp=Math.min(c.a.hp,.25); });
+  // depois: saque a mais
+  function bonus476(c){ const p=c.p, a=c.a; let got=null;
+    if(c.dg){ p.bag.moedas=(p.bag.moedas||0)+3; got=['moedas',3]; }
+    else { const M=MON[a.kind], L=M&&M.loot?Object.keys(M.loot).filter(k=>M.loot[k]>0):[]; if(L.length){ const k=L[Math.floor(Math.random()*L.length)]; const n=Math.max(1,Math.ceil(M.loot[k]/2)); p.bag[k]=(p.bag[k]||0)+n; got=[k,n]; } else { p.bag.moedas=(p.bag.moedas||0)+2; got=['moedas',2]; } }
+    return got; }
+  U.POST458.push(c=>{ if(!c.fin476||!c.killed) return; const a=c.a; const got=bonus476(c);
+    try{ floatText('FINALIZADO!',a.x,a.y-1.3,{col:'255,90,70'}); shake63(3.2,.18); burst63(a.x,a.y,['#ff5a46','#ffd060','#fff','#7a1010'],22,5,{up:1}); sfx('crit',a.x,a.y); }catch(e){}
+    try{ if(got) floatText(`+${got[1]} ${typeof LABEL!=='undefined'&&LABEL[got[0]]||got[0]}`,a.x,a.y-.4,{col:'255,230,140',sm:1}); }catch(e){}
+    try{ c.p.fin476n=(c.p.fin476n|0)+1; }catch(e){} try{ updateHUD(); }catch(e){} });
+  // aviso em cima do bicho
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ dm0.apply(this,arguments); try{ if(!ok476(a)) return; const t=performance.now()/160, s=1+.12*Math.sin(t);
+      c.save(); c.translate(X+8,Y-3.5); c.scale(s,s); c.font='bold 4px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.lineWidth=1.2; c.strokeStyle='rgba(30,0,0,.85)'; c.strokeText('Finalizar',0,0); c.fillStyle='#ff6a50'; c.fillText('Finalizar',0,0);
+      c.fillStyle='#ff6a50'; c.beginPath(); c.moveTo(-1.4,2.2); c.lineTo(1.4,2.2); c.lineTo(0,3.8); c.closePath(); c.fill(); c.restore();
+      if(!PREF.fin476){ PREF.fin476=1; try{ savePref(); }catch(e){} toast('Bicho tonto e fraco: bata agora para finalizar e ganhar saque a mais.'); } }catch(e){} };
+  try{ const h0=help177; help177=function(){ const s=h0.apply(this,arguments); return typeof s==='string'?s.replace('<br>Na forja dá para','<br>Bicho comum tonto e com pouca vida mostra <b>Finalizar</b>: o próximo golpe acaba com ele na hora e dá saque a mais.<br>Na forja dá para'):s; }; }catch(e){}
+  VER214='476';
+  window.__vila.u476={LOW476,dazed476,can476,ok476,max476,bonus476};
+}catch(e){ console.warn('Parte 476',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
