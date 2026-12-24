@@ -18897,6 +18897,152 @@ var ADVA419=[];
   window.__vila.u419={host419,act419,near419,isl419,advHTML419,madTick419,fltTick419,ADV419,setDG:d=>{ DG=d; },FLT419,gen:(I,v)=>islGen176(I,v),target:p=>dgTarget(p),action:p=>dgAction(p)};
 }catch(e){ try{ console.warn('Parte 419',e); }catch(_){} } })();
 
+// ===== Parte 420: o fim do primeiro ciclo — capítulo 24 (A Vila Canta: a 4ª frase da Cantiga escolhida entre quatro melodias, a página Caminhos do Despertar com o que cada final pede, o Sino dos Sete Elos, a vigília marcada pelo dono da sala com o Coro na fogueira, os moradores que vêm para a roda, pesadelos a cada tremor, as visitas dos encantados e o voto do final só com os finais prontos), capítulo 25 (O Despertar: a cabeça da Boiúna no horizonte), os finais A, B, C e D com o que cada um muda no jogo, o epílogo (Marco do Despertar, manchete da Gazeta, fala do narrador, Ilda passa o balcão para Dalva, Patrono da Guilda, a carta das Irmãs) e o recomeço do ato V depois do final D; também passa a contar os três faróis no Humor da Ilha e entrega o Sino de Lumiar a quem fez as pazes com os Filhos depois do capítulo 23 =====
+const P420=1;
+['caetano',['Caetano','⛵'],'ilda',['Mestra Ilda','🧭'],'dalva',['Dalva','📦'],'boiuna',['A Boiúna','🐍'],'morador',['O morador mais velho','👴']].forEach((v,i,a)=>{ if(i%2) return; const [n,ic]=a[i+1]; if(!SPK404[v]) SPK404[v]=()=>({name:n,ic}); });
+Object.assign(PG403,{
+  frase4:'A 4ª frase da Cantiga, feita pela vila. Três frases são dos antigos; a última é nossa.',
+  finA:'Escolha do final: Cantiga de Ninar. A corrente refeita, frouxa, e os três faróis acesos.',
+  finB:'Escolha do final: A Troca. O Sino de Lumiar toca e a cidade de baixo volta à luz.',
+  finC:'Escolha do final: O Despertar Manso. Ela acorda e ouve a cantiga inteira.',
+  fimA:'Final A, Cantiga de Ninar: ela dormiu por mais uma era. Um dia vão ser os netos da vila na praça.',
+  fimB:'Final B, A Troca: Lumiar voltou à luz, e a água subiu na beira da ilha.',
+  fimC:'Final C, O Despertar Manso: "Eu sonhei com vocês por tanto tempo. Agora eu vejo." O Guardião voltou para ela.',
+  fimD:'Final D, O Guardião Canta Sozinho: ela dormiu de cansaço. Na próxima, cantem com ele.',
+  irmas:'A última carta, sem número, achada depois do Despertar: "Ela não é a única. As irmãs dela dormem em outros mares."'});
+Object.assign(CORD404,{c24:'Na praça, noite de vigília,\ncada casa uma canção;\na última frase da cantiga\nnasceu da nossa união;\nquem tem mão segura a lanterna,\nquem tem voz, o coração.',
+  c25:'E quando o sol apontou\nela ergueu a cabeça do mar;\nolhou a vila pequena\nque aprendeu a lhe cantar.\nO que ela fez depois disso\ncada vila vai contar.'});
+const HDF420={A:'ELA DORME',B:'LUMIAR VOLTOU',C:'ELA NOS VIU',D:'O PEQUENO CANTOU'};
+Object.assign(HD404,{c24:'A vila passa a noite na praça e canta a última frase da cantiga'});
+Object.defineProperty(HD404,'c25',{configurable:true,enumerable:true,get(){ const F=S&&S.hs403&&S.hs403.f; return F&&HDF420[F.fin]||'Ela abriu os olhos'; }});
+Object.assign(SC404,{
+  c24a:{t:'No santuário',l:[['guardiao','Quando vocês estiverem prontos, ela abre os olhos. Ela espera vocês.'],['guardiao','A cantiga tem quatro pedaços. Três são dos antigos. O último tem que ser de vocês. Ela precisa ouvir uma voz nova.']]},
+  c24b:{t:'Na praça, à meia-noite',get l(){ const F=(S.hs403||{}).f||{}; const L=[['narr','Lanternas acesas. Os moradores em roda. Alguém puxa a cantiga.'],['morador','Minha mãe nasceu aqui. Meus netos nasceram aqui. Se for pra acontecer alguma coisa, que aconteça com a gente junto.']]; if(F.e2==='mao') L.push(['corina','Eu não sei essa última parte. (pausa) Me ensina?']); return L; }},
+  c24v:{t:'As visitas da vigília',get l(){ return visits420(); }},
+  c25a:{t:'O Despertar',l:[['narr','5h59. O mar recua. Na linha do horizonte sobe uma cabeça enorme, escura, com escamas que refletem o sol nascendo. Dois olhos se abrem, primeiro vermelhos, depois...']]},
+  c25f:{t:'O que ela fez depois disso',get l(){ return finLines420(); }},
+  c25e:{t:'Mestra Ilda se aposenta',get l(){ const F=(S.hs403||{}).f||{}; const p=F.patr!=null?S.ents.find(e=>e.id===F.patr):null; return [['ilda','Trinta anos atrás desse balcão. Dalva, a chave é sua.'],['dalva','(segura a chave com as duas mãos) Eu cuido, Mestra.'],['ilda',p?`E ${p.name}, quem mais andou pela história, fica de Patrono da Guilda. Agora me deixa contar caso na taverna.`:'Agora me deixa contar caso na taverna.']]; }}
+});
+// as melodias da 4ª frase vêm do nome da vila
+function nameSeed420(){ let h=S.seed|0; for(const ch of String(S.name||'Vila')) h=(h*31+ch.charCodeAt(0))|0; return h; }
+function mel420(i){ return cantiga408(nameSeed420(),10+i); }
+function play420(L){ try{ if(!SND.ctx) return; let t=0; L.forEach(k=>{ const hz=220*Math.pow(2,PENT408[k]/12); tone('sine',hz,hz,.55,.05,t); t+=.5; }); }catch(e){} }
+// o que cada final pede
+function gd420(){ const b=gdB170(), g=b&&b.gd170; return g?gdLv170(+g.xp||0):0; }
+function lit420(){ const F=S.hs403.f; return [!!S.farol152,!!F.fap,!!F.flu]; }
+function elos420(){ const F=S.hs403.f; return !!F.mart&&F.e4!=='devolver'; }
+function need420(){ const F=S.hs403.f; const n=Math.max(5,Math.round(S.ents.filter(e=>!isHum106(e.id)).length*.5)); return Math.max(3,n-(F.mae?3:0)); }
+function req420(){ const H=S.hs403, F=H.f, L=lit420();
+  const sino7=F.e4==='devolver'?[(F.coro|0)>=need420(),`O Coro da Vila com ${need420()} vozes na vigília (agora ${F.coro|0})`]:[!!F.sse,'O Sino dos Sete Elos, fundido com o Martelo de Brás'];
+  return {A:[[elos420()&&!F.sse,'Os sete elos guardados (sem fundir)'],[!!F.mart,'O Martelo de Brás'],[L[0],'O farol velho aceso'],[L[1],'O Farol Apagado aceso'],[L[2],'O Farol de Lumiar aceso']],
+    B:[[F.e2==='mao','Os Filhos da Maré aliados'],[!!F.sino,'O Sino de Lumiar'],[!!F.cf_touro,'O conto “O Touro da Estrela” feito']],
+    C:[[hsMood403().st==='Calma','A Ilha Calma'],[gd420()>=5,'O Guardião Ancestral'],[!!F.ofo,'O Olho de Fogo'],[(F.cnt|0)>=3&&F.fr4!=null,'As quatro frases da Cantiga'],[F.e5!=='vender','Nenhum contrato de mineração valendo'],sino7]}; }
+function okFin420(k){ const R=req420()[k]; return !!R&&R.every(x=>x[0]); }
+const FNM420={A:'Cantiga de Ninar',B:'A Troca',C:'O Despertar Manso',D:'O Guardião Canta Sozinho'};
+const FDS420={A:'Ela dorme por mais uma era. Os faróis ficam acesos e os Filhos ganham um cais na ilha.',B:'Lumiar volta à luz e os Filhos se mudam para lá. A água sobe na beira da ilha.',C:'Ela acorda mansa. O Guardião volta para ela e a lua deixa de ficar vermelha sozinha.'};
+function avail420(){ return ['A','C','B'].filter(okFin420); }
+// a vigília
+function vgOn420(){ const F=S.hs403&&S.hs403.f; if(!F||F.vgd==null||F.vgok) return false; const d=S.day|0, h=hour(); return (d===F.vgd&&h>=20)||(d===F.vgd+1&&h<5.9); }
+function voices420(){ const fr=fire405(), H=S.hs403; let n=0; S.ents.forEach(e=>{ if(Math.hypot(e.x-fr.x,e.y-fr.y)>6||e.state==='sleep') return; if(isHum106(e.id)) n+=e.po160==='dancar'?3:1; else n+=1; }); return n; }
+function visits420(){ const F=(S.hs403||{}).f||{}; const L=[['curu','(na beira da mata, encostado numa árvore que a vila plantou) A mata cresceu. Eu ouço daqui.']];
+  if(F.gor) L.push(['saci','(rodopia em cima do telhado) Pode ficar com o gorro. Eu tenho outro. Fiiiu!']);
+  if(F.cf_adiv) L.push(['matinta','(assobia do muro) Fiiite! Hoje eu não cobro nada, meu bem.']);
+  if(F.btok) L.push(['boto','(do mar, só a cabeça para fora) A baía inteira está escutando vocês.']);
+  if(F.cf_fitas&&F.f2) L.push(['maeouro','(uma luz dourada no morro) Vocês tiraram pouco e deixaram o resto. Eu lembro.']);
+  if(F.ofo) L.push(['narr','No alto do vulcão, um brilho vermelho pisca três vezes, como quem responde.']);
+  return L; }
+function calls420(){ const b=blds().find(b=>b.type==='fogueira'&&b.done); if(!b) return; let n=0; for(const e of S.ents){ if(n>=3) break; if(isHum106(e.id)||isKid(e)||(e.path&&e.path.length)||Math.hypot(e.x-b.x,e.y-b.y)<=5) continue; if(e.state==='sleep') e.state='idle'; const res=bfs(e.x,e.y,(x,y)=>{ if(!walk(x,y)) return null; const d=Math.max(Math.abs(b.x-x),Math.abs(b.y-y)); if(d>3||d<1) return null; if(S.ents.some(o=>o!==e&&o.x===x&&o.y===y)) return null; return true; },3500); if(res){ release(e); setPath(e,res,{kind:'social',id:b.id,t:30}); n++; } } }
+function crias420(){ const fr=fire405(); const alive=S.animals.filter(a=>a.cr420).length; for(let k=0;k<3&&alive+k<9;k++){ const s=spot405(fr.x,fr.y,7,13,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y),400); if(!s) break; const a=mkAnimal('ls_cria',s.x,s.y); a.hx=s.x; a.hy=s.y; a.mode='wild'; a.cr420=1; S.animals.push(a); } try{ S.qk172={t:S.t}; }catch(e){} toast('A terra treme. Pesadelos saem do chão perto da praça!'); }
+function vgTick420(){ if(role==='guest'||!S||!S.hs403) return; const H=S.hs403, F=H.f; if(H.off||!onCh420('c24')) return;
+  if(vgOn420()){ if(!F.vg1){ F.vg1=1; F.vgt=+S.t; addLog('Começou a vigília. A vila passa a noite na praça, cantando.'); }
+    if(Math.random()<.2) calls420(); F.coro=Math.max(F.coro|0,voices420());
+    if((+S.t)-(+F.vgt)>=1.5/24){ F.vgt=+S.t; crias420(); }
+    if(!F.vgv&&(hour()>=22||hour()<5)){ F.vgv=1; hsScene404('c24v',null,true); }
+    if(!F.vgm&&(S.day|0)===F.vgd+1){ F.vgm=1; const fr=fire405(); hsScene404('c24b',{x:fr.x,y:fr.y},true); const A=avail420(); if(A.length>1){ VOTE406.ef.o=A.map(k=>[k,FNM420[k],FDS420[k]]); VOTE406.ef.pg=A.map(k=>'fin'+k); VOTE406.ef.def=0; vtOpen406(H,'ef'); } else if(A.length===1){ F.ef=A[0]; hsPage403(H,'fin'+A[0]); } } }
+  else if(F.vgd!=null&&!F.vgok&&((S.day|0)>F.vgd+1||((S.day|0)===F.vgd+1&&hour()>=5.9))){ if(F.vk==='ef'){ F.vt0=(+S.t)-2; vtTick406(H); } F.vgok=S.day|0; F.fin=fin420(F); S.animals=S.animals.filter(a=>!a.cr420); addLog('O sol vai nascer. A vigília acabou.'); } }
+// o final que vale: o votado, se ainda pronto; senão A, C, B; senão D
+function fin420(F){ const A=avail420(); if(F.ef&&A.includes(F.ef)) return F.ef; return A[0]||'D'; }
+// as falas de cada final
+function finLines420(){ const F=(S.hs403||{}).f||{}, f=F.fin; const naia=!!F.cae15, dia=!!F.cf_dia;
+  if(f==='A') return [['narr','...os olhos ficam brancos, sonolentos. A vila canta. A corrente refeita, frouxa, brilha em volta da cauda como um anel de prata. Os três faróis piscam juntos. Ela suspira, e a cabeça afunda de novo nas águas.'],['guardiao','Ela dormiu. Por mais uma era.'],['guardiao','A cantora Iraci dizia: corrente que não aperta é só um abraço.'],['guardiao','Um dia ela vai acordar de novo. Aí vão ser os netos de vocês na praça.'],naia?['caetano','Eu fico. Alguém tem que acender.']:['narr','Caetano volta para o barquinho e some nas brumas.']];
+  if(f==='B') return [['narr','...os olhos ficam dourados. O Sino de Lumiar toca sozinho. A baía inteira sobe junto: torres brancas, escadarias, o farol do fundo. Lumiar sai do mar pingando. Ao mesmo tempo, a água avança sobre a praia da vila.'],['naia','Caetano!'],['caetano','(menino, depois homem, depois velho, em segundos) Naiá...'],...(naia&&dia?[['narr','Ele envelhece até o fim, sorrindo, e senta ao lado dela. Ao pôr do sol, os dois viram espuma de mar.']]:[['naia','(segura o rosto dele com as duas mãos) Não foi culpa sua. Volta pro teu barquinho. Quando estiver pronto, eu espero.']]),...(F.e2==='mao'?[['corina','Obrigada por dividirem o telhado.']]:[])];
+  if(f==='C') return [['narr','...os olhos ficam verdes, claros, curiosos. A cantiga chega até ela inteira, com a frase nova da vila no fim. Ela solta o corpo devagar e encosta o queixo na água ao lado da ilha, como um cachorro grande que se deita perto da porta.'],['guardiao','Eu volto pra ela agora. Eu sou o sonho dela, lembram? Ela não precisa mais sonhar vocês: agora ela vê vocês.'],['guardiao','Obrigado pelo mel. E pelo pão. E pelas risadas.'],['narr','A luz do santuário sobe e entra no olho dela.'],['boiuna','Eu sonhei com vocês por tanto tempo. Agora eu vejo.'],...(F.e2==='mao'?[['corina','Alguém tem que ensinar a cantiga certa. Eu fico.']]:[])];
+  return [['narr','...os olhos ficam vermelhos. O chão treme forte. A água sobe pela praia. Do santuário, uma luz pequena sobe até o céu e começa a cantar, sozinha, com uma voz fina. A Cobra escuta. Devagar, os olhos fecham.'],['guardiao','(fraquinho) Eu cantei... Zzz...']]; }
+// o que cada final muda
+function apply420(H){ const F=H.f, f=F.fin||(F.fin=fin420(F)); F.find=S.day|0; hsPage403(H,'fim'+f); hsScene404('c25f',null,true);
+  if(f==='A'){ S.farol152=1; addMarco('Selo do Sono: a vila cantou a Cobra de volta ao sono, por mais uma era.'); addLog('Os Filhos da Maré ganharam um cais na ilha e o direito de pescar na baía.'); if(F.cae15) addLog('Caetano ficou na vila como guardião dos faróis.'); }
+  else if(f==='B'){ try{ flood172(); }catch(e){} SOM416.n='Lumiar'; addLog('Lumiar voltou à luz ao lado da baía. Os Filhos da Maré se mudaram para lá, e a Lanterna de Tainá foi para o Farol de Lumiar.'); if(F.cae15&&F.cf_dia) addLog('Caetano ficou livre da maldição e partiu com Naiá.'); F.cae15=1; }
+  else if(f==='C'){ S.farol152=1; addMarco('Memorial do Guardião: "Obrigado pelo mel. E pelo pão. E pelas risadas."'); addLog('O Guardião voltou para ela. O santuário virou o Memorial do Guardião, e o Sopro da Mãe passa a ajudar a colheita da vila.'); if(F.cae15&&F.cf_dia) addLog('Caetano acordou velho e vai passar os últimos dias na taverna, contando histórias.'); }
+  else { try{ flood172(); }catch(e){} try{ const b=gdB170(), g=b&&b.gd170; if(g&&(+g.xp||0)>GDL170[2]) g.xp=GDL170[2]; }catch(e){} F.dre=(S.day|0)+16; addLog('O Guardião voltou a ser Lume. Daqui a 16 dias a vila pode tentar de novo.'); }
+  epi420(H); }
+function epi420(H){ const F=H.f; const nm=new Set(); (H.nm||[]).forEach(L=>(L||[]).forEach(n=>nm.add(n))); addMarco(('Marco do Despertar: '+[...nm].join(', ')).slice(0,240));
+  const cnt={}; Object.values(H.w||{}).forEach(L=>(L||[]).forEach(id=>{ cnt[id]=(cnt[id]|0)+1; })); let best=null; for(const id in cnt) if(best==null||cnt[id]>cnt[best]) best=id; if(best!=null){ F.patr=+best; giveTitle406(H,+best,'patrono420','Patrono da Guilda'); }
+  if(F.fin!=='D'){ hsScene404('c25e',null,true); hsPage403(H,'irmas'); }
+  const v=S.name||'a vila', t=narr97(); const L={serio:`Termina o primeiro ciclo de ${v}. Os nomes estão gravados na pedra da praça.`,bobo:`E foi assim que ${v} salvou o dia cantando. Agora, alguém aí lembra onde deixou a vassoura?`,drama:`Assim termina o primeiro ciclo de ${v}. Os nomes estão na pedra. A ilha, agora, também sabe os nomes.`}; addLog(L[t]||L.serio); }
+// o recomeço depois do final D
+function retry420(){ if(role==='guest'||!S||!S.hs403) return; const H=S.hs403, F=H.f; if(F.fin!=='D'||!F.dre||(S.day|0)<F.dre) return; const i=CH403.findIndex(c=>c.id==='c21'); if(i<0) return; H.c=i; H.st=0; H.d={}; H.n={}; ['vgd','vgok','vg1','vgv','vgm','vgt','coro','ef','fin','find','dre'].forEach(k=>delete F[k]); for(const k in F) if(/^sc_c2[45]/.test(k)) delete F[k]; addLog('A ilha voltou a tremer. A vila pode tentar o Despertar de novo, com tudo o que já conquistou.'); }
+VOTE406.ef={q:'Como a ilha vai acordar?',o:[['A',FNM420.A,FDS420.A]],def:0,pg:['finA']};
+function onCh420(id){ const H=S.hs403; if(!H||H.off) return false; const C=CH403[H.c]; return !!(C&&C.id===id&&H.st); }
+CH403.push(
+  {id:'c24',act:5,t:'A Vila Canta',x:'A cauda vai tocar a boca no amanhecer depois da vigília. A vila passa a noite na praça, defendendo a vigília, acendendo faróis e cantando. A última frase da Cantiga é a vila quem faz, e o voto escolhe como a ilha vai acordar.',m:0,pg:'frase4',sc0:'c24a',at0:()=>{ const b=gdB170(); return b?{x:b.x,y:b.y}:null; },
+   open:()=>true,
+   g:[{k:'frase',n:1,t:'Escolha a 4ª frase da Cantiga',h:'Na Crônica, em Caminhos do Despertar: ouça as quatro melodias e escolha uma.',ty:'s',f:H=>H.f.fr4!=null?1:0},
+      {k:'vig',n:1,t:'Passe a noite da vigília na praça',h:'O dono da sala marca a noite na Crônica. Dancem perto da fogueira para encher o Coro, defendam a praça dos pesadelos e votem o final à meia-noite.',ty:'s',f:H=>H.f.vgok?1:0}]},
+  {id:'c25',act:5,t:'O Despertar',x:'O amanhecer depois da vigília. O mar recua e uma cabeça enorme sobe no horizonte.',m:200,pg:'despertar',sc0:'c25a',
+   open:H=>H.f.vgok?true:'Começa no amanhecer depois da vigília.',
+   g:[{k:'fin',n:1,t:'Veja o que ela faz ao abrir os olhos',h:'Acontece sozinho ao amanhecer.',ty:'s',f:H=>H.f.fin?1:0}],
+   end:H=>apply420(H)}
+);
+PG403.despertar='O Despertar: ela abriu os olhos ao amanhecer, depois da noite em que a vila cantou na praça.';
+function host420(p,k,n){ const H=hs403(), F=H.f;
+  if(k==='f4'&&onCh420('c24')&&F.fr4==null){ n=n|0; if(n<0||n>3) return false; F.fr4=n; hsCredit403(H,p.id); addLog(`${p.name} escolheu a última frase da Cantiga.`); return true; }
+  if(k==='sse'&&elos420()&&!F.sse&&atAct418(H,5)){ F.sse=S.day|0; hsCredit403(H,p.id); addLog('Os sete elos foram fundidos com o Martelo de Brás: o Sino dos Sete Elos.'); return true; }
+  if(k==='vg'&&onCh420('c24')&&F.vgd==null&&p.id===S.ctrl){ F.vgd=hour()<6?(S.day|0)-1:(S.day|0); addLog('A vigília foi marcada para esta noite, das 20h ao amanhecer.'); return true; }
+  return false; }
+function send420(k,n){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs420',k,n|0]); else host420(p,k,n); }
+// a página Caminhos do Despertar
+function camHTML420(){ const H=S.hs403; if(!H||H.off||!atAct418(H,4)||H.f.fin) return ''; const F=H.f, R=req420(), host=role!=='guest';
+  let h=`<div class="cap390 hs403"><small>Caminhos do Despertar</small><p class="hint">O que cada final pede. Na vigília, só os finais prontos entram no voto. Se nenhum estiver pronto, o Guardião canta sozinho.</p>`;
+  for(const k of ['A','B','C']){ const ok=R[k].every(x=>x[0]); h+=`<div class="cg390${ok?' ok':''}"><i aria-hidden="true">${ok?'✓':''}</i><div><b>Final ${k}: ${esc(FNM420[k])}</b><small>${R[k].map(x=>(x[0]?'✓ ':'○ ')+esc(x[1])).join(' · ')}</small></div></div>`; }
+  if(elos420()&&!F.sse&&atAct418(H,5)) h+=`<div class="row"><div class="grow"><small>Fundir os sete elos com o Martelo de Brás dá o Sino dos Sete Elos (final C), mas o final A precisa dos elos inteiros.</small></div><button class="small-btn ghost" data-cm420="sse">Fundir o sino</button></div>`;
+  if(onCh420('c24')){
+    if(F.fr4==null) h+=`<div class="row" style="flex-direction:column;align-items:stretch"><b>A 4ª frase da Cantiga</b><small>Quatro melodias feitas do nome da vila. Ouça e escolha a que vai fechar a cantiga.</small><div>${[0,1,2,3].map(i=>`<button class="small-btn ghost" data-pl420="${i}">Ouvir ${i+1}</button> <button class="small-btn" data-cm420="f4:${i}">Escolher ${i+1}</button>`).join(' ')}</div></div>`;
+    else h+=`<p class="hint">A 4ª frase da Cantiga é a melodia ${F.fr4+1}. <button class="small-btn ghost" data-pl420="${F.fr4}">Ouvir</button></p>`;
+    if(F.vgd==null) h+=host?`<div class="row"><div class="grow"><small>Quando a vila estiver pronta, marque a vigília. Ela vai das 20h ao amanhecer.</small></div><button class="small-btn" data-cm420="vg">Marcar para esta noite</button></div>`:'<p class="hint">O dono da sala marca a noite da vigília.</p>';
+    else if(vgOn420()) h+=`<p class="hint">A vigília está acontecendo. Coro: ${F.coro|0} vozes${F.e4==='devolver'?` de ${need420()}`:''}. Dançar perto da fogueira vale 3 vozes; cada morador na roda vale 1.</p>`;
+    else h+='<p class="hint">A vigília está marcada para esta noite, das 20h ao amanhecer.</p>'; }
+  return h+'</div>'; }
+// a cabeça dela no horizonte
+function head420(){ const F=S.hs403.f; if(F.bhx!=null) return; const c=S.center; let best=null; for(const [dx,dy] of NB8){ let n=0, x=c.x, y=c.y, lx=null, ly=null; for(let k=0;k<70;k++){ x+=dx; y+=dy; if(!inb(x,y)) break; if(S.ground[idx(x,y)]<=G.WATER){ n++; lx=x; ly=y; } } if(lx!=null&&(!best||n>best.n)) best={n,x:lx,y:ly}; } if(best){ F.bhx=best.x; F.bhy=best.y; } else { F.bhx=c.x; F.bhy=Math.max(2,c.y-30); } }
+function headOn420(){ const F=S.hs403&&S.hs403.f; if(!F||!F.fin) return false; const h=hour(); if((S.day|0)===F.find&&h>=5&&h<9) return true; return F.fin==='C'&&((h>=5&&h<7.5)||(h>=17&&h<19.5)); }
+function drawHead420(c){ if(!S||!S.hs403||S.inside||DG||!headOn420()) return; const F=S.hs403.f; head420(); const X=F.bhx*T, Y=F.bhy*T, t=performance.now()/1000;
+  c.save(); c.fillStyle='#16242a'; c.beginPath(); c.ellipse(X,Y,T*3.2,T*2.2,0,Math.PI,0); c.fill(); c.fillRect(X-T*1.4,Y,T*2.8,T*.8);
+  c.fillStyle='rgba(120,170,160,.35)'; for(let i=0;i<7;i++) c.fillRect(X-T*2.4+i*T*.75,Y-T*1.2-Math.abs(i-3)*T*.2,T*.4,T*.25);
+  const col={A:'#f2f2ee',B:'#f0c040',C:'#5fe08a',D:'#d23a2a'}[F.fin]||'#d23a2a'; const blink=F.fin==='C'&&(t%6)<.15; c.fillStyle=col; if(!blink){ c.fillRect(X-T*1.5,Y-T*1.1,T*.6,T*(F.fin==='A'?.15:.35)); c.fillRect(X+T*.9,Y-T*1.1,T*.6,T*(F.fin==='A'?.15:.35)); } c.restore(); }
+(function(){ try{
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs420'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; host420(p,String(o[1]),o[2]); return; } return r0.apply(this,arguments); };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const x=camHTML420(); if(x) h=h.replace('<p class="pr390">',x+'<p class="pr390">');
+    const F=S.hs403&&S.hs403.f; if(F&&F.fin){ const lg={A:'Por mais uma era',B:'Lumiar voltou',C:'Ela acordou mansa e olha a vila',D:'Ela dormiu de cansaço. Na próxima, cantem com ele.'}[F.fin]; h=h.replace(/Cauda e boca: [^<]*/,'Cauda e boca: '+lg).replace('<b>A ilha ainda guarda segredos</b><p>Os capítulos que já chegaram ao jogo foram vividos. A história continua nas próximas atualizações.</p>',`<b>O primeiro ciclo terminou</b><p>Final ${F.fin}: ${esc(FNM420[F.fin])}. A Crônica fica aberta para rever as cenas, as cartas, os cordéis e quem ajudou em cada capítulo.</p>`); } }catch(e){} return h; };
+  // a caixa da Crônica: quando não tem capítulo aberto, a página mostra Caminhos mesmo assim
+  const h1=hsHTML403; hsHTML403=function(){ let h=h1.apply(this,arguments); try{ if(!/Caminhos do Despertar/.test(h)){ const x=camHTML420(); if(x) h=h.replace('<div class="hsrow403">',x+'<div class="hsrow403">'); } }catch(e){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-pl420],[data-cm420]'); if(!b) return; ev.stopPropagation(); if(b.dataset.pl420!=null){ play420(mel420(+b.dataset.pl420)); return; } const [k,n]=b.dataset.cm420.split(':'); if(k==='sse'){ const p=me(); if(!p) return; if((p.bag.barras|0)<5){ toast('Fundir o sino gasta 5 barras.'); return; } p.bag.barras-=5; } send420(k,n|0); try{ renderSheet(); }catch(e){} },true);
+  // a 4ª frase passa a tocar junto com as outras
+  const cp0=canPlay408; canPlay408=function(n){ const F=S.hs403&&S.hs403.f; if(F&&F.fr4!=null&&(n|0)>=4){ try{ if(!SND.ctx) return; let t=0; for(let f=1;f<=3;f++){ cantiga408(S.seed||1,f).forEach(k=>{ const hz=220*Math.pow(2,PENT408[k]/12); tone('sine',hz,hz,.55,.05,t); t+=.5; }); t+=.4; } mel420(F.fr4).forEach(k=>{ const hz=220*Math.pow(2,PENT408[k]/12); tone('sine',hz,hz,.55,.05,t); t+=.5; }); }catch(e){} return; } return cp0.apply(this,arguments); };
+  // final B: a Ilha que Some vira Lumiar e fica sempre na carta
+  const b0=both416; both416=function(){ const F=S.hs403&&S.hs403.f; if(F&&F.fin==='B') return true; return b0.apply(this,arguments); };
+  // final C: o Sopro da Mãe e a lua que não fica mais vermelha sozinha
+  const bo0=bonus; bonus=function(e,k){ const v=bo0.apply(this,arguments); try{ const F=S.hs403&&S.hs403.f; if(F&&F.fin==='C'&&(k==='wood'||k==='stone')) return v+1; }catch(e){} return v; };
+  const bm0=bloodMoon; bloodMoon=function(){ const F=S.hs403&&S.hs403.f; if(F&&F.fin==='C'){ if(S.lsOm186!==S.day){ S.lsOm186=S.day; } return; } return bm0.apply(this,arguments); };
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ drawHead420(c); }catch(e){} return r; };
+  setInterval(()=>{ try{ if(role==='guest'||!S||!S.hs403) return; const H=S.hs403, F=H.f;
+    F.far=lit420().filter(Boolean).length;
+    if(F.e2==='mao'&&!F.sino&&(H.k[CH403.findIndex(c=>c.id==='c23')]|0)>0){ F.sino=1; addLog('Os Filhos da Maré entregaram à vila o sino verde da Capela da Maré.'); }
+    if(F.fin==='A'||F.fin==='C') S.farol152=1;
+    vgTick420(); retry420(); }catch(e){} },1000);
+  try{ VER214='420'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u420={V:()=>VOTE406,som:()=>[SOM416.n,both416()],hd:()=>HD404.c25,gd:()=>gdB170(),host420,req420,avail420,fin420,okFin420,vgTick420,vgOn420,voices420,need420,apply420,retry420,camHTML420,mel420,headOn420,head420,visits420,finLines420,lit420};
+}catch(e){ try{ console.warn('Parte 420',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
