@@ -7237,7 +7237,7 @@ function stepFrame(now,vis){
     plannerT-=dt; if(plannerT<=0){ plannerT=4; if(sim){ fixOrph69(true); villagePlanner(); checkEra(); checkWish(); checkValve(); crisisTick(4); relTick(); try{ microTick79(4); }catch(e){} } hpTick(4); }
     for(let i=floats.length-1;i>=0;i--){ floats[i].t+=dt; if(floats[i].t>1.2) floats.splice(i,1); } tick63(dt);
     if(toastT>0){ toastT-=dt; if(toastT<=0){ if(TQ103.length) toastShow103(TQ103.shift()); else $('toast').setAttribute('data-off',''); } }
-    const [pxx,pyy]=lobby?[S.center.x+Math.sin(time*.07)*4,S.center.y+Math.cos(time*.05)*3]:entPos(p), k=lobby?1-Math.pow(.2,dt):(Math.hypot(pxx+.5-cam.x,pyy+.5-cam.y)>2.5?1-Math.pow(.0005,dt):1); cam.x+=(pxx+.5-cam.x)*k; cam.y+=(pyy+.5-cam.y)*k;
+    const [pxx,pyy]=lobby?[S.center.x+Math.sin(time*.07)*4,S.center.y+Math.cos(time*.05)*3]:(camOv404()||entPos(p)), k=lobby?1-Math.pow(.2,dt):(Math.hypot(pxx+.5-cam.x,pyy+.5-cam.y)>2.5?1-Math.pow(.0005,dt):1); cam.x+=(pxx+.5-cam.x)*k; cam.y+=(pyy+.5-cam.y)*k;
     for(const e of S.ents){ if(e.say){ e.say.t-=dt; if(e.say.t<=0) e.say=null; } if(e.emo){ e.emo.t-=dt; if(e.emo.t<=0) e.emo=null; } }
     sndTick(dt);
     chatTick(dt); netTick(dt); tutTick(dt); goalTick(dt);
@@ -17469,6 +17469,78 @@ function hsWatch403(){ const H=S&&S.hs403; if(!H||lobby) { return; } const key=`
   setInterval(()=>{ try{ hsTick403(); }catch(e){} try{ hsClaim403(); }catch(e){} try{ hsWatch403(); }catch(e){} },2000);
   window.__vila.u403={CH403,PG403,hsClean403,hs403,hsTick403,hsClose403,hsAdd403,hsCnt403,hsClaim403,hsMood403,hsRing403,hsHTML403,hsChip403,hsN403,hsOpen403,HSEV403,cnt:(k,n)=>cnt(k,n),req:(o,g)=>reqApply(o,g),goal:()=>goal144(me()),snap:()=>snapshot(),load:r=>loadFrom(r),setRole:r=>{ role=r; },reqQ:()=>reqQ,open:(k,t)=>openSheet(k,t),save:()=>save()};
 }catch(e){ try{ console.warn('Parte 403',e); }catch(_){} } })();
+// ===== Parte 404: cenas da história — caixa de fala com retrato (cada pessoa avança no próprio ritmo, o jogo não para); a cena aparece para quem está a até 12 casas e quem está longe recebe um aviso; com inimigo a até 8 casas vira só uma faixa; dá para pular e rever tudo na Crônica; o narrador abre cada ato no tom da vila; o Bardo canta um cordel ao fechar cada capítulo; o capítulo fechado vira manchete da Gazeta =====
+const P404=1;
+// quem fala: um token vira uma pessoa da vila (com retrato) ou um nome sem retrato
+var SPK404={
+  narr:()=>({name:'Narrador',ic:'📜'}),
+  viz:()=>{ const p=me(); const e=p?awakeNear(p.x,p.y,12,p.id)[0]:null; return e?{e}:{name:'Um vizinho',ic:'🙂'}; },
+  bardo:()=>{ const p=me(); const L=S.ents.filter(e=>e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&PROF[e.prof]&&!PROF[e.prof].child); const b=L.find(e=>/bardo|music/i.test(e.prof||''))||L.slice().sort((a,b)=>(b.age||0)-(a.age||0))[0]; return b?{e:b,title:'o Bardo'}:{name:'O Bardo',ic:'🎻'}; }
+};
+// cenas: l = falas [quem, texto]; at = onde acontece ({x,y}, ou nada para a vila toda)
+var SC404={};
+// pura: as falas da cena com {vila} trocado (n = nome do jogador)
+function scLines404(id,n){ const C=SC404[id]; if(!C) return []; return C.l.map(([w,t])=>[w,String(t).replace(/\{vila\}/g,S.name||'a vila').replace(/\{nome\}/g,n||'você')]); }
+// narrador na abertura de cada ato, nos três tons do narrador da vila (Parte 97)
+var NARR404={0:{serio:'Fundada a vila de {vila}. Seis pioneiros acendem a primeira fogueira. Ninguém sabe ainda em cima do que está pisando.',bobo:'Seis pessoas, uma fogueira e nenhuma ideia do que estão fazendo. Bem-vindos a {vila}!',drama:'No meio do mar, sobre uma terra que respira, seis almas acendem uma brasa. E, lá embaixo, alguém se vira no sono.'},
+  1:{serio:'{vila} já tem casas, nomes e rotina. A ilha, porém, ainda guarda segredos que ninguém perguntou.',bobo:'{vila} cresceu! Agora tem gente o bastante para começar a ouvir barulho estranho de noite.',drama:'As primeiras paredes de {vila} se erguem. E a terra sob elas, paciente, começa a prestar atenção.'}};
+// cordel do Bardo de cada capítulo (sextilha: rima nos versos 2, 4 e 6)
+var CORD404={pro:'Seis pessoas e uma brasa\nchegaram na beira-mar,\nacenderam a fogueira\nsem saber onde era o lar,\ne embaixo da areia quente\nalguém começou a sonhar.'};
+// manchete da Gazeta quando o capítulo fecha
+var HD404={pro:'Fogueira acesa: {vila} começa a anotar a própria história'};
+function scDanger404(p){ try{ return (S.animals||[]).some(a=>hostile245(a)&&MON[a.kind]&&(MON[a.kind].aggro|0)>0&&Math.hypot(a.x-p.x,a.y-p.y)<8); }catch(e){ return false; } }
+// pura: quem vê a cena? 'ver' (perto e seguro), 'faixa' (perto, com perigo) ou 'aviso' (longe)
+function scWho404(at,dist,danger){ if(at&&dist>12) return 'aviso'; return danger?'faixa':'ver'; }
+// a caixa de fala
+var DLG404=null;
+function dlgOpen404(id){ const p=me(); const L=scLines404(id,p&&p.name); if(!L.length) return false; DLG404={id,L,i:0}; dlgDraw404(); return true; }
+function dlgClose404(){ DLG404=null; const o=$('dlg404'); if(o) o.hidden=true; }
+function dlgSpk404(w){ try{ const f=SPK404[w]; if(f){ const r=f(); if(r) return r; } }catch(e){} const e=typeof w==='number'?entOf(w):null; return e?{e}:{name:String(w||''),ic:'💬'}; }
+function dlgDraw404(){ let o=$('dlg404'); if(!o){ o=document.createElement('div'); o.id='dlg404'; o.setAttribute('role','dialog'); o.setAttribute('aria-live','polite'); document.body.appendChild(o);
+    o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-dlg404]'); if(!b) return; ev.stopPropagation(); if(b.dataset.dlg404==='pular'){ dlgClose404(); return; } if(!DLG404) return; DLG404.i++; if(DLG404.i>=DLG404.L.length) dlgClose404(); else dlgDraw404(); }); }
+  if(!DLG404){ o.hidden=true; return; } const [w,t]=DLG404.L[DLG404.i], s=dlgSpk404(w); let img='';
+  if(s.e){ try{ img=`<img class="portrait" src="${portrait(s.e)}" alt="">`; }catch(e){} }
+  const nm=s.e?`${s.e.name}${s.title?`, ${s.title}`:''}`:s.name; const last=DLG404.i>=DLG404.L.length-1;
+  o.innerHTML=`<div class="dl404p">${img||`<span class="dl404i" aria-hidden="true">${s.ic||'💬'}</span>`}</div><div class="dl404t"><b>${esc(nm)}</b><p>${esc(t).replace(/\n/g,'<br>')}</p><div class="dl404b"><small>${DLG404.i+1} de ${DLG404.L.length}</small>${last?'':'<button type="button" data-dlg404="pular">Pular</button>'}<button type="button" class="small-btn" data-dlg404="ok">${last?'Fechar':'Continuar'}</button></div></div>`; o.hidden=false; }
+// câmera que desliza até um ponto e volta (o jogo não para)
+var CAM404=null;
+function camOv404(){ if(!CAM404) return null; const t=performance.now(); if(t>CAM404.u){ CAM404=null; return null; } return [CAM404.x,CAM404.y]; }
+function camGo404(x,y,ms){ CAM404={x,y,u:performance.now()+(ms||3500)}; }
+// o anfitrião dispara a cena; ela vai para todos pela sala e nunca se repete na vila
+function hsScene404(id,at,force){ if(role==='guest'||!SC404[id]) return false; const H=hs403(); const sv=H.f; const k='sc_'+id.replace(/[^a-z0-9_]/g,'_').slice(0,20); if(sv[k]&&!force) return false; sv[k]=S.day|0;
+  const q=S.hs404q||(S.hs404q=[]); const n=((q.length?q[q.length-1].n:0)|0)+1; q.push({id,n,x:at?at.x|0:-1,y:at?at.y|0:-1,d:S.day|0}); while(q.length>12) q.shift(); return true; }
+// o que cada aparelho faz quando chega uma cena nova
+var SCN404=null;
+function scWatch404(){ const q=S&&S.hs404q; const p=me(); if(!Array.isArray(q)||!p||lobby) return; const top=q.length?q[q.length-1].n|0:0; if(SCN404===null){ SCN404=top; return; } if(top<=SCN404) return;
+  q.filter(x=>(x.n|0)>SCN404).forEach(x=>{ if(!SC404[x.id]) return; const at=x.x>=0?{x:x.x,y:x.y}:null; const v=scWho404(at,at?Math.hypot(at.x-p.x,at.y-p.y):0,scDanger404(p));
+    if(v==='ver'){ if(DLG404) setTimeout(()=>{ if(!DLG404) dlgOpen404(x.id); },9000); else dlgOpen404(x.id); if(at&&SC404[x.id].cam) camGo404(at.x+.5,at.y+.5,3500); }
+    else if(v==='faixa'){ try{ hsBanner403(SC404[x.id].t||'Algo aconteceu','Perigo por perto. A cena fica para rever na Crônica da Ilha.'); }catch(e){} }
+    else toast(`${SC404[x.id].t||'Algo aconteceu'} ${dirName(at.x-p.x,at.y-p.y)} de você. Reveja na Crônica da Ilha.`); });
+  SCN404=top; }
+// cenas já vistas pela vila, para rever
+function scSeen404(){ const H=S&&S.hs403; if(!H||!H.f) return []; return Object.keys(SC404).filter(id=>H.f['sc_'+id.replace(/[^a-z0-9_]/g,'_').slice(0,20)]); }
+// narrador e cordel ligados ao motor da Parte 403
+function scOnHs404(t,i){ const C=CH403[i]; if(!C) return;
+  if(t==='open'){ const prev=CH403[i-1]; if(!prev||(prev.act|0)!==(C.act|0)){ const id='narr'+(C.act|0); if(SC404[id]) hsScene404(id,null); } if(C.sc0) hsScene404(C.sc0,C.at0?C.at0():null); }
+  if(t==='close'){ const id='cord_'+C.id; if(SC404[id]) setTimeout(()=>{ try{ hsScene404(id,null); }catch(e){} },1500); } }
+// monta as cenas do narrador e do cordel a partir dos textos
+function scBuild404(){ for(const a in NARR404){ const id='narr'+a; if(SC404[id]) continue; SC404[id]={t:ATO403[a]||'Abertura',narr:a,get l(){ const k=narr97(); return [['narr',NARR404[a][k]||NARR404[a].serio]]; }}; }
+  for(const c in CORD404){ const id='cord_'+c; if(SC404[id]) continue; const C=CH403.find(x=>x.id===c); SC404[id]={t:`Cordel do Bardo: ${C?C.t:c}`,l:[['bardo',CORD404[c]]]}; } }
+function scHTML404(){ const L=scSeen404(); if(!L.length) return ''; return `<div class="sec">Cenas para rever · ${L.length}</div><ul class="sc404l">${L.map(id=>`<li><span>${esc(SC404[id].t||id)}</span><button type="button" class="small-btn ghost" data-sc404="${esc(id)}">Rever</button></li>`).join('')}</ul>`; }
+(function(){ try{
+  if(!META.includes('hs404q')) META.push('hs404q');
+  scBuild404();
+  const st=document.createElement('style'); st.textContent=`#dlg404{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:61;width:min(94vw,560px);display:flex;gap:12px;align-items:flex-start;background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:2px solid #8a6a3a;border-radius:6px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}#dlg404[hidden]{display:none}.dl404p{flex:0 0 64px;height:64px;border:2px solid #7a4a12;border-radius:4px;background:#e9d6a8;display:flex;align-items:center;justify-content:center;overflow:hidden}.dl404p img{width:64px;height:64px;image-rendering:pixelated}.dl404i{font-size:34px}.dl404t{flex:1;min-width:0}.dl404t b{display:block;color:#7a4a12;font-size:14px}.dl404t p{margin:4px 0 8px;font-size:16px;line-height:1.35}.dl404b{display:flex;gap:10px;align-items:center;justify-content:flex-end}.dl404b small{margin-right:auto;opacity:.7}.dl404b button[data-dlg404="pular"]{background:none;border:0;color:#7a4a12;text-decoration:underline;font:inherit;cursor:pointer;padding:8px 4px}.sc404l{list-style:none;margin:0 0 8px;padding:0}.sc404l li{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:4px 0;border-top:1px solid rgba(138,106,58,.3)}.hscd404{white-space:pre-line;font-style:italic;margin:4px 0 0}`; document.head.appendChild(st);
+  // cordel dos capítulos vividos e cenas para rever, dentro da Crônica
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const H=hs403(); const done=Math.min(H.c,CH403.length); const cd=CH403.slice(0,done).filter(c=>CORD404[c.id]); if(cd.length) h+=`<div class="sec">Cordéis do Bardo</div>${cd.map(c=>`<details class="lv401"><summary>${esc(c.t)}</summary><p class="hscd404">${esc(CORD404[c.id])}</p></details>`).join('')}`; h+=scHTML404(); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-sc404]'); if(!b) return; ev.stopPropagation(); dlgOpen404(b.dataset.sc404); },true);
+  HSEV403.push(scOnHs404);
+  // manchete da Gazeta: capítulo fechado na semana vira a manchete
+  const j0=jnMake171; jnMake171=function(d0,d1,n){ const J=j0.apply(this,arguments); try{ const H=S.hs403; if(H&&Array.isArray(H.k)){ for(let i=H.k.length-1;i>=0;i--){ const d=H.k[i]|0, C=CH403[i]; if(C&&d>=d0&&d<=d1&&HD404[C.id]){ J.head=String(HD404[C.id]).replace(/\{vila\}/g,S.name||'a vila').slice(0,140); J.sub=`Capítulo da Crônica da Ilha: ${C.t}.`; break; } } } }catch(e){} return J; };
+  setInterval(()=>{ try{ scWatch404(); }catch(e){} },1000);
+  try{ VER214='404'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u404={SC404,SPK404,NARR404,CORD404,HD404,scLines404,scWho404,scDanger404,dlgOpen404,dlgClose404,hsScene404,scWatch404,scSeen404,scHTML404,camGo404,camOv404,jn:(a,b,n)=>jnMake171(a,b,n),DLG:()=>DLG404,resetSeen:()=>{ SCN404=null; }};
+}catch(e){ try{ console.warn('Parte 404',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
