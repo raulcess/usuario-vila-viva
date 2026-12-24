@@ -18156,6 +18156,102 @@ function dup410(){ if(!NET||!S||lobby||!TK410.id||TK410.id!==S.ctrl){ CF410=0; r
   setInterval(()=>{ try{ dup410(); }catch(e){} },250);
   window.__vila.u410={enterAs:id=>enterAs(id),taken410,TK:()=>TK410,setAuto:v=>{ auto=v; },markInput:()=>markInput(),lastMe:()=>lastMe(),msg:()=>entryMsg};
 }catch(e){ try{ console.warn('Parte 410',e); }catch(_){} } })();
+// ===== Parte 411: ato III da história, travessura dos chapéus e capítulos 13 e 14 — os chapéus trocados pelo Saci com o bilhete da mula; a última luz de Tainá (ela escolhe quem herda o Diário de Olavo numa votação pequena, a vila a leva ao farol ao entardecer, ela se despede e adormece olhando o mar; túmulo com inscrição própria, Lanterna de Tainá sempre acesa no farol, Carta nº 20; em vilas sem Tainá vira "A Página de Tainá"); o Freio de Ferro (a mula-sem-cabeça na primeira lua cheia, que com menos da metade da vida para e bufa por 4 segundos a cada 20; quem toca em Arrancar o freio de frente e segura 2 segundos solta a moça encantada de Lumiar, sem morte; a mula libertada não volta mais) e a primeira visita do Marechal (só com "Contar tudo") =====
+const P411=1;
+try{ LABEL.diario_olavo='Diário de Olavo'; }catch(e){}
+Object.assign(SPK404,{moca:()=>({name:'Moça encantada',ic:'🌊'}),marechal:()=>({name:'Marechal Afonso Cravo',ic:'🎖️'}),herdeiro:()=>{ const H=S.hs403, id=H&&+H.f.e3; const e=id?S.ents.find(o=>o.id===id):null; return e?{e,title:'herdeiro do diário'}:{name:'Um morador',ic:'📖'}; }});
+Object.assign(SC404,{
+  sx3:{t:'Os chapéus trocados',l:[['narr','Numa tarde, os chapéus de todos aparecem trocados: o prefeito com chapéu de palha, a ferreira com coroa de flores, o guarda com uma panela.'],['viz','Isso é coisa do Saci! Só o Saci tira o chapéu da cabeça de alguém sem ninguém ver!'],['narr','Dentro da panela do guarda, um bilhete torto: o desenho de uma mula pegando fogo e, no freio dela, um círculo igual ao elo da prefeitura.']]},
+  c13a:{t:'Na casa de Tainá',l:[['tai','Não faz essa cara. Eu estou velha desde antes de vocês nascerem.'],['tai','O diário do Mestre Olavo ainda tem páginas em branco. Eu não vou conseguir terminar. Alguém aqui vai.'],['tai','Eu queria ver o farol de novo. De perto. Me leva?']]},
+  c13p:{t:'A Página de Tainá',l:[['narr','Na porta do farol velho, embrulhado num pano encerado, está o diário de Tainá, a Cartógrafa que chegou num caixote há muito tempo.'],['narr','Na última página, a letra dela: "Para quem herdar este diário."']]},
+  c13b:{t:'No farol, ao pôr do sol',l:[['narr','Tainá senta na pedra da porta do farol. O farol acende sozinho.'],['tai','Olha só. Quarenta anos procurando, e o lugar mais bonito era a porta de uma torre velha.'],['tai','Escuta. (entrega o diário) O Mestre escrevia como quem tem medo. Escreve sem medo. Ela não é monstro. Ela é grande. São coisas diferentes.'],['tai','Eu vou ficar aqui mais um pouquinho. Pode ir. Diz pro pequenino do santuário que eu mandei um beijo.']]},
+  c13d:{t:'Diário da vila',l:[['narr','Tainá, Cartógrafa da Ilha, adormeceu à noite na porta do farol velho, olhando o mar. De manhã a encontraram com um sorriso. Ela terminou de procurar.']]},
+  c13c:{t:'No santuário',l:[['guardiao','Ela passou aqui de madrugada. Agora ela sonha com a gente.']]},
+  c14a:{t:'Uma página que faltava',l:[['herdeiro','Tem uma página da Tainá que eu não tinha visto. "A mula da lua cheia: o freio dela brilha igual aos elos." E aquele bilhete do Saci dizia a mesma coisa.']]},
+  c14b:{t:'A moça encantada',l:[['narr','O fogo some. No lugar da mula, uma moça de vestido molhado e cabelo cheio de areia, assustada.'],['moca','Eu cuidava da mula do templo. Naquela noite, a água veio e eu subi nela e corri. A lua estava vermelha em cima da gente... e depois eu não lembro de mais nada. Só de correr.'],['moca','Lumiar... Lumiar ainda está lá embaixo?'],['moca','Obrigada. (ela vira espuma e volta para o mar, sorrindo)']]},
+  mar1:{t:'Uma visita do norte',l:[['narr','Um homem de capa cinza e dois soldados descem da estrada do norte.'],['marechal','A Torre fala muito, sabiam? Dizem que aqui a pedra nasce de novo. Lá em cima o inverno já dura três anos.'],['marechal','Eu volto quando vocês estiverem maiores, com uma proposta séria. Pensem nisso.'],['narr','Naquela noite, uma mulher feita de luz dourada passou sobre as serras sem dizer nada e sumiu. Onde ela passou ficou uma fita colorida caída.']]}
+});
+Object.assign(CORD404,{c13:'Tainá pediu o farol\npra ver o mar outra vez;\nsentou na pedra da porta,\ndeixou o diário a vocês,\ne dormiu olhando a luz\naté que a noite se desfez.',
+  c14:'Na lua cheia galopa\na mula sem a cabeça;\nno freio de ferro em brasa\ntem um elo que ninguém esqueça;\nquem arranca o freio dela\nfaz que a moça reapareça.'});
+Object.assign(HD404,{c13:'Tainá, a Cartógrafa da Ilha, adormece olhando o mar',c14:'O freio da mula era um elo da corrente'});
+Object.assign(PG403,{bilhete3:'Bilhete do Saci, achado na panela do guarda: uma mula pegando fogo, e no freio dela um círculo igual ao elo da prefeitura.',
+  herdeiro:'O Diário de Olavo tem um novo dono, escolhido pela vila. As páginas em branco esperam por quem escreve sem medo.',
+  carta20:'Carta dos Antigos nº 20, escrita por Tainá dentro do diário: "Para quem herdar: o Mestre escrevia com medo. Escreva sem. Ela não é monstro, ela é grande. Cuide do pequenino do santuário. E não esqueça de olhar o mar de vez em quando."',
+  encantados:'Mais gente de Lumiar ficou presa na ilha, encantada. A moça da mula cuidava dos animais do templo e correu desde a noite da água.'});
+// candidatos ao diário: quem mais participou da história, jogador ou morador
+function cand411(H){ const n={}; Object.values(H.w||{}).forEach(L=>(Array.isArray(L)?L:[]).forEach(id=>{ n[id]=(n[id]|0)+1; })); const t=H.f.tai; return Object.keys(n).map(Number).filter(id=>id!==t&&S.ents.some(e=>e.id===id&&!(PROF[e.prof]||{}).child)).sort((a,b)=>n[b]-n[a]).slice(0,3); }
+function vote411(H){ const L=H.f.hc; if(!Array.isArray(L)||!L.length) return; VOTE406.e3={q:'Quem herda o Diário de Olavo?',o:L.map(([id,nm],i)=>[String(id),nm,i===0?'Tainá sugere: foi quem mais andou com a história.':'Também andou muito com a história.']),def:0,pg:L.map(()=>'herdeiro')}; }
+function taiDie411(H){ const t=tai405(); if(!t||H.f.tdd) return; H.f.tdd=S.day|0; try{ addGrave(t,'adormeceu na porta do farol velho, olhando o mar'); const g=S.graves[S.graves.length-1]; if(g){ g.ph='Tainá, Cartógrafa da Ilha. Não terminou o diário do mestre: deixou as páginas em branco para você.'; g.ti='Cartógrafa da Ilha'; } }catch(e){} try{ removeVillager(t); }catch(e){ const k=S.ents.indexOf(t); if(k>=0) S.ents.splice(k,1); } }
+CH403.push(
+  {id:'c13',act:3,t:'A Última Luz de Tainá',x:'Tainá adoece. Ela escolhe quem vai herdar o diário e pede para ver o farol velho uma última vez. Ela se despede no farol e, de manhã, a vila a encontra dormindo para sempre, olhando o mar.',m:0,pg:'carta20',
+   g:[{k:'herda',n:1,t:'Vote: quem herda o Diário de Olavo?',h:'A votação aparece aqui na Crônica. Tainá sugere quem mais participou da história.',ty:'s',f:H=>H.f.e3?1:0},
+      {k:'farol',n:1,t:'Leve Tainá até o farol ao entardecer',h:'Entre 16h e 20h, chegue perto dela e toque em Levar Tainá ao farol. Ela vai junto com você.',ty:'s',f:H=>H.f.tfa||H.f.tai0===0?1:0},
+      {k:'adeus',n:1,t:'Espere a manhã seguinte',h:'Ela fica na porta do farol mais um pouquinho.',ty:'s',f:H=>H.f.tdd||(H.f.tai0===0&&H.f.e3)?1:0}],
+   end:H=>{ H.f.lan=1; hsPage403(H,'herdeiro'); if(H.f.tesc) giveTitle406(H,H.f.tesc,'ultima411','Companhia da Última Luz'); const id=+H.f.e3, e=S.ents.find(o=>o.id===id); if(e){ const t=e.fem?'Cartógrafa da Ilha':'Cartógrafo da Ilha'; if(remoteCtrl.has(id)||id===S.ctrl) giveTitle406(H,id,'carto411',t); else try{ titleAdd81(e,'carto411',t,true); }catch(x){} H.rw.push({k:'diario:'+id,e:id,m:0,f:0,t:'Diário de Olavo'}); } while(H.rw.length>80) H.rw.shift(); addLog('A Lanterna de Tainá ficou pendurada na porta do farol, sempre acesa.'); }},
+  {id:'c14',act:3,t:'O Freio de Ferro',x:'O freio de ferro em brasa da mula-sem-cabeça é feito de um elo da corrente. A vila descobre que a mula é uma moça de Lumiar, presa num encanto desde a noite da água, e pode libertá-la sem matar.',m:90,pg:'encantados',sc0:'c14a',
+   g:[{k:'freio',n:1,t:'Tire o freio da mula-sem-cabeça na lua cheia',h:'Ela aparece na primeira noite de lua cheia. Com menos da metade da vida, ela para e bufa: chegue de frente e toque em Arrancar o freio. Vencer do jeito antigo também solta o freio, mas a moça não aparece.',ty:'s',f:H=>H.f.fr?1:0}],
+   end:H=>{ H.f.elo3=1; if(H.f.fr===1&&H.f.frby) giveTitle406(H,H.f.frby,'quebra411','Quebra-Encanto'); addLog('O freio da mula era um elo. O 3º Elo da Corrente foi para a prefeitura.'); if(H.f.e1==='contar') H.f.mar1d=(S.day|0)+1; }}
+);
+// o que acontece fora das metas, no anfitrião
+var MULA411=null;
+function lunar411(){ return (S.day|0)%8===0; }
+function tick411(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, on=hsOn403(), C=CH403[H.c]||{};
+  // travessura dos chapéus: numa tarde depois do capítulo 12
+  { const i12=CH403.findIndex(c=>c.id==='c12'); if(i12>=0&&H.c>i12&&!F.sx3&&hour()>=13&&hour()<18&&(S.day|0)>(H.k[i12]|0)){ F.sx3=S.day|0; hsScene404('sx3',null); hsPage403(H,'bilhete3'); addLog('Os chapéus da vila amanheceram trocados. Coisa do Saci, dizem.'); } if(F.sx3&&!F.sx3b&&(S.day|0)>(F.sx3|0)){ F.sx3b=1; addLog('Os chapéus voltaram para as cabeças certas.'); } }
+  if(C.id==='c13'&&H.st){
+    if(F.tai0==null){ const t=tai405(); F.tai0=t?1:0; if(t){ t.sick411=1; hsScene404('c13a',{x:t.x,y:t.y}); addLog('Tainá adoeceu e pediu para ver o farol velho uma última vez.'); } else { fpEnsure406(H); hsScene404('c13p',farol406()||null); } }
+    if(!F.hc&&!F.e3){ const L=cand411(H); if(!L.length){ const p=on[0]; if(p) L.push(p.id); } F.hc=L.map(id=>{ const e=S.ents.find(o=>o.id===id); return [id,e?e.name:'Alguém']; }); }
+    vote411(H); if(!F.e3&&!F.vk&&F.hc&&F.hc.length) vtOpen406(H,'e3');
+    if(F.tai0){ if(!farol406()) fpEnsure406(H); const t=tai405(), f=farol406();
+      if(t&&F.tesc&&!F.tfa){ const e=S.ents.find(o=>o.id===F.tesc); if(e){ const d=Math.hypot(e.x-t.x,e.y-t.y); if(f&&Math.hypot(e.x-f.x,e.y-f.y)<=3){ t.x=t.fx=f.x; t.y=t.fy=f.y+1; F.tfa=S.day|0; hsScene404('c13b',{x:f.x,y:f.y}); addLog(`${e.name} levou Tainá até o farol ao pôr do sol.`); } else if(d>2){ const sp=NB8.map(([dx,dy])=>[e.x+dx,e.y+dy]).find(([x,y])=>inb(x,y)&&walk(x,y))||[e.x,e.y]; t.x=t.fx=sp[0]; t.y=t.fy=sp[1]; t.path=[]; t.state='idle'; t.timer=2; } } }
+      if(t&&F.tfa){ if(f){ t.x=t.fx=f.x; t.y=t.fy=f.y+1; } t.path=[]; t.state='idle'; t.timer=5; }
+      if(F.tfa&&!F.tdd&&(S.day|0)>(F.tfa|0)&&hour()>=6){ taiDie411(H); hsScene404('c13d',null); addLog('Tainá, Cartógrafa da Ilha, adormeceu à noite na porta do farol velho, olhando o mar.'); } } }
+  if(F.tdd&&!F.sc_c13c&&(S.day|0)>(F.tdd|0)){ const b=gdB170(); hsScene404('c13c',b?{x:b.x,y:b.y}:null); }
+  if(C.id==='c14'&&H.st){
+    if(!F.fr&&night405()&&lunar411()&&!S.animals.some(a=>a.kind==='mula_sc')&&(F.mld|0)!==(S.day|0)){ F.mld=S.day|0; const c=S.center; const sp=spot405(c.x,c.y,16,26,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!S.animals.some(o=>o.x===x&&o.y===y),800); if(sp&&MON.mula_sc){ const a=mkAnimal('mula_sc',sp.x,sp.y); a.hx=sp.x; a.hy=sp.y; a.mode='wild'; a.st411=1; S.animals.push(a); MULA411=a; addLog(`Um relincho sem cabeça e fogo no escuro ${dirName(sp.x-c.x,sp.y-c.y)} da vila: a mula-sem-cabeça da lua cheia!`); } }
+    // a janela: com menos da metade da vida, ela para e bufa 4 segundos a cada 20
+    const a=S.animals.find(o=>o.kind==='mula_sc'); if(a){ a.mx411=Math.max(a.mx411||0,a.hp); const t=+S.t||0, s4=4/DAY, s20=20/DAY; if(a.hp<a.mx411/2){ if(!(F.mpz>t)&&t-(+F.mpz0||0)>=s20){ F.mpz0=t; F.mpz=t+s4; F.mpx=a.id; try{ floatText('A mula parou e bufa!',a.x,a.y-1,{col:'255,200,120',big:1}); }catch(e){} } } } }
+  if(F.mar1d&&!F.sc_mar1&&(S.day|0)>=(F.mar1d|0)&&hour()>=9&&hour()<17){ const pr=(blds().find(b=>b.done&&b.type==='prefeitura')||fire405()); hsScene404('mar1',{x:pr.x,y:pr.y}); addLog('O Marechal Afonso Cravo, da Cidadela do Norte, visitou a vila e prometeu voltar com uma proposta.'); } }
+function mulaPaused411(){ const H=S.hs403; return !!(H&&H.f.mpz&&(+S.t||0)<H.f.mpz); }
+function frHost411(p,aid){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c14'||!H.st||H.f.fr) return false; const a=S.animals.find(o=>o.kind==='mula_sc'&&(!aid||o.id===aid)); if(!a||Math.hypot(p.x-a.x,p.y-a.y)>2.2) return false; if(!(H.f.mpz>(+S.t||0)-.5/DAY)) return false; quietRemove207(a); H.f.fr=1; H.f.frby=p.id; hsCredit403(H,p.id); hsScene404('c14b',{x:a.x,y:a.y}); addLog(`${p.name} arrancou o freio de ferro da mula. No lugar dela apareceu uma moça de Lumiar, que virou espuma e voltou ao mar.`); return true; }
+function escHost411(p){ const H=hs403(), C=CH403[H.c]; const t=tai405(); if(!C||C.id!=='c13'||!H.st||!t||H.f.tfa||!H.f.e3||Math.hypot(p.x-t.x,p.y-t.y)>2.5) return false; const h=hour(); if(h<16||h>=20) return false; H.f.tesc=p.id; hsCredit403(H,p.id); addLog(`${p.name} vai levar Tainá até o farol.`); return true; }
+var PULL411=null;
+function act411(k){ const p=me(); if(!p) return;
+  if(k==='esc'){ if(role==='guest') reqQ.push(['hs411','esc',0]); else escHost411(p); toast('Tainá vai com você. Caminhe até o farol devagar.'); }
+  else if(k==='fr'){ const a=S.animals.find(o=>o.kind==='mula_sc'); if(!a||PULL411) return; PULL411={id:a.id,t:performance.now()}; toast('Você agarra o freio e puxa...'); setTimeout(()=>{ const P=PULL411; PULL411=null; const q=me(); if(!q) return; const b=S.animals.find(o=>o.id===P.id); if(!b||!mulaPaused411()||Math.hypot(q.x-b.x,q.y-b.y)>2.2){ toast('A mula voltou a correr antes. Espere a próxima vez que ela parar.'); return; } if(role==='guest') reqQ.push(['hs411','fr',b.id]); else frHost411(q,b.id); },2000); }
+  try{ actBtn405(true); }catch(e){} }
+function near411(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const C=CH403[H.c]||{}, F=H.f; if(!H.st) return null;
+  if(C.id==='c13'&&F.e3&&!F.tfa&&!F.tesc){ const t=tai405(), h=hour(); if(t&&h>=16&&h<20&&Math.hypot(p.x-t.x,p.y-t.y)<=2.5) return {k:'esc',t:'Levar Tainá ao farol'}; }
+  if(C.id==='c14'&&!F.fr&&mulaPaused411()&&!PULL411){ const a=S.animals.find(o=>o.kind==='mula_sc'); if(a&&Math.hypot(p.x-a.x,p.y-a.y)<=1.8) return {k:'fr',t:'Arrancar o freio'}; }
+  return null; }
+function dir411(){ const H=S.hs403, p=me(); if(!H||!p||!H.st) return ''; const C=CH403[H.c]||{}, F=H.f;
+  if(C.id==='c13'&&F.tai0){ const t=tai405(), f=farol406(); if(F.e3&&!F.tesc&&t){ const h=hour(); return h>=16&&h<20?`Tainá espera ${dirName(t.x-p.x,t.y-p.y)} de você, a ${Math.round(Math.hypot(t.x-p.x,t.y-p.y))} passos.`:'Ao entardecer (16h a 20h), leve Tainá até o farol.'; } if(F.tesc&&!F.tfa&&f) return `O farol fica ${dirName(f.x-p.x,f.y-p.y)} de você, a ${Math.round(Math.hypot(f.x-p.x,f.y-p.y))} passos.`; }
+  if(C.id==='c14'&&!F.fr){ const a=S.animals.find(o=>o.kind==='mula_sc'); if(a) return `A mula-sem-cabeça está ${dirName(a.x-p.x,a.y-p.y)} de você, a ${Math.round(Math.hypot(a.x-p.x,a.y-p.y))} passos.`; return lunar411()?'Hoje é lua cheia: a mula aparece de noite.':`A mula aparece na próxima lua cheia, em ${8-((S.day|0)%8)} ${8-((S.day|0)%8)===1?'dia':'dias'}.`; }
+  return ''; }
+// a Lanterna de Tainá na porta do farol
+function draw411(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG||!H.f.lan) return; const f=farol406(); if(!f) return; const X=f.x*T+12, Y=f.y*T+4, t=performance.now()/1000; c.save(); c.fillStyle='#3a2a1a'; c.fillRect(X,Y,4,6); c.globalAlpha=.8+Math.sin(t*3)*.15; c.fillStyle='#ffd66e'; c.fillRect(X+1,Y+1,2,4); c.globalAlpha=.18; c.beginPath(); c.arc(X+2,Y+3,8,0,7); c.fill(); c.restore(); }
+(function(){ try{
+  scBuild404();
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs411'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[1]==='esc') escHost411(p); else if(o[1]==='fr') frHost411(p,o[2]|0); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near411(p); };
+  const a0=act405; act405=function(k,a){ if(k==='esc'||k==='fr') return act411(k); return a0.apply(this,arguments); };
+  // a mula para e bufa na janela
+  const ms0=monStep; monStep=function(a,dt){ if(a&&a.kind==='mula_sc'&&mulaPaused411()){ a.path=[]; a.bite=Math.max(a.bite||0,.5); return; } return ms0.apply(this,arguments); };
+  // vencida do jeito antigo: o freio cai, a moça não aparece
+  const md0=monDie; monDie=function(a,killer){ const st=a&&a.kind==='mula_sc'&&role!=='guest'; let c14=false; try{ const H=S.hs403, C=H&&CH403[H.c]; c14=!!(C&&C.id==='c14'&&H.st&&!H.f.fr); }catch(e){} const r=md0.apply(this,arguments); try{ if(st&&c14){ const H=hs403(); H.f.fr=2; if(killer) hsCredit403(H,killer.id); addLog('A mula caiu e o freio de ferro rolou no chão. É um elo da corrente. Ninguém viu moça nenhuma.'); } }catch(e){} return r; };
+  // libertada, a mula não volta mais nas luas cheias
+  const t0=tick346; tick346=function(night){ const H=S&&S.hs403; let sv=null; if(H&&H.f.fr===1&&SP346.mula_sc){ sv=SP346.mula_sc; delete SP346.mula_sc; } try{ return t0.apply(this,arguments); } finally{ if(sv) SP346.mula_sc=sv; } };
+  // o diário chega para o herdeiro
+  const cm0=hsClaim403; hsClaim403=function(){ try{ const p=me(), H=S.hs403; if(p&&H&&Array.isArray(H.rw)){ const P=Array.isArray(p.hsc403)?p.hsc403:(p.hsc403=[]); for(const r of H.rw){ if(r.e!==p.id||!String(r.k).startsWith('diario:')||P.includes(r.k)) continue; P.push(r.k); p.bag.diario_olavo=1; toast('O Diário de Olavo agora é seu. As páginas em branco esperam.'); } } }catch(e){} return cm0.apply(this,arguments); };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const d=dir411(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); }catch(e){} return h; };
+  const g0=hsChip403; hsChip403=function(){ const c=g0.apply(this,arguments); try{ const d=dir411(); const H=S.hs403; if(c&&d&&!(H&&H.f.vk)) c.sub=d; }catch(e){} return c; };
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ draw411(c); }catch(e){} return r; };
+  setInterval(()=>{ try{ const H=S&&S.hs403; if(H) vote411(H); }catch(e){} try{ tick411(); }catch(e){} },1000);
+  try{ const H=S&&S.hs403; if(H) vote411(H); }catch(e){}
+  try{ VER214='411'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u411={tick411,act411,near411,dir411,frHost411,escHost411,cand411,vote411,mulaPaused411,lunar411};
+}catch(e){ try{ console.warn('Parte 411',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

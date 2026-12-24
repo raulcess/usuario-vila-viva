@@ -44,7 +44,7 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  T(/óculos de Tainá/.test(U.dir407()),'a Crônica diz onde estão os óculos',U.dir407());
  p.x=Hs.f.osx; p.y=Hs.f.osy; U.tick407(); T(Hs.f.osf===1&&Hs.f.ord===1&&ids().includes('sx2b'),'achar os óculos dá a partitura do Saci');
  // com "Guardar segredo", o Saci devolve sozinho
- Hs.f.e1='segredo'; Hs.f.sx2=0; Hs.f.osf=0; delete Hs.f.ord; S.day+=1; U.tick407(); p.x=0; p.y=0; S.day+=1; U.tick407(); T(Hs.f.osf===1&&ids().includes('sx2c'),'com o segredo guardado, o Saci devolve no dia seguinte');
+ Hs.f.e1='segredo'; Hs.f.sx2=0; Hs.f.osf=0; delete Hs.f.ord; p.x=0; p.y=0; S.day+=1; U.tick407(); S.day+=1; U.tick407(); T(Hs.f.osf===1&&ids().includes('sx2c'),'com o segredo guardado, o Saci devolve no dia seguinte');
  // convidado manda o pedido
  U3.setRole('guest'); const n0=U3.reqQ().length; U.setDG({ci:{t:'pedra'},floor:2,w:10,h:10,px:1,py:1,obj:new Map()}); p.bag.carvao=1; S.hs403.c=i6; S.hs403.f.c6s=1; S.hs403.f.c6m=0; U.act407('mur'); U.setDG(null); T(U3.reqQ().slice(n0).some(o=>o[0]==='hs407'&&o[1]==='mur'),'o convidado manda o decalque para o anfitrião'); U3.setRole('solo');
  // salvar e abrir
