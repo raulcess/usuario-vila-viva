@@ -19715,6 +19715,36 @@ function html448(p){ const Z=clean448(S.zn448), can=canPlan448(p); let h='<div c
   window.__vila.u448={ZN448,cat448,zscore448,clean448,addZone448,delZone448,mvCost448,movable448,move448,html448};
 }catch(e){ try{ console.warn('Parte 448',e); }catch(_){} } })();
 
+// ===== Parte 449: armazém de bairro — vilas grandes ganham depósitos longe do centro, e os moradores entregam no mais perto =====
+// Antes só o armazém e a fogueira recebiam o que os moradores colhiam: numa cidade grande, quem trabalhava na borda andava a vila inteira para entregar.
+const P449=1;
+BD.deposito={n:'Depósito do bairro',w:2,h:2,cost:{madeira:24,tabuas:10,pedra:12},need:10,vila:true,d:'Um armazém pequeno longe do centro. Os moradores entregam aqui o que colhem e andam menos. O que entra vai para o estoque da vila.'};
+NO_UPG.add('deposito');
+var DEP449={pop:20,era:2,per:12,max:3,gap:12,near:8};
+try{ BLD_LABEL.deposito='Depósito'; MIC289.deposito='📦'; BIC144.deposito='📦'; MKEY289.add('deposito'); BCAT341.deposito='estoque'; }catch(e){}
+const store449=b=>!!b&&b.done&&!b.st&&(b.type==='armazem'||b.type==='fogueira'||b.type==='deposito');
+// pura: quantos depósitos a vila quer com essa população
+const want449=(p,era)=>p<DEP449.pop||era<DEP449.era?0:Math.min(DEP449.max,Math.floor((p-8)/DEP449.per));
+// pontos para o lugar do depósito: longe de qualquer armazém e perto de prédios que estão longe
+function spot449(x,y,w,h,t){ if(t!=='deposito') return 0; const cx=x+w/2-.5, cy=y+h/2-.5, L=blds(), st=L.filter(b=>b.type==='armazem'||b.type==='deposito'||b.type==='fogueira');
+  if(st.some(b=>Math.hypot(b.x+b.w/2-.5-cx,b.y+b.h/2-.5-cy)<DEP449.gap)) return null;
+  let n=0; L.forEach(b=>{ if(!b.done||b.type==='poste') return; const bx=b.x+b.w/2-.5, by=b.y+b.h/2-.5; if(Math.hypot(bx-cx,by-cy)>DEP449.near) return; const far=Math.min(...st.map(s=>Math.hypot(s.x+s.w/2-.5-bx,s.y+s.h/2-.5-by))); if(far>=DEP449.gap) n++; });
+  return n?n*.6:null; }
+function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k<Y+30;k+=4) R(c,X+3,k,26,1,'#744a28');
+  for(let r=0;r<6;r++){ const w=10+r*3.4|0; R(c,X+16-w/2,Y-2+r*2,w,2,r%2?'#5a3a24':'#664330'); } R(c,X+1,Y+10,30,2,'#4a2e1e'); if(sn) R(c,X+6,Y,20,2,'#f2f6f8');
+  R(c,X+12,Y+17,8,13,'#4a2e18'); R(c,X+12,Y+17,8,1,'#c9a46a'); R(c,X+4,Y+23,6,7,'#b48a52'); R(c,X+4,Y+23,6,1,'#d4aa72'); R(c,X+22,Y+24,6,6,'#a67c48'); R(c,X+23,Y+22,4,2,'#b48a52'); }
+(function(){ try{
+  const w0=wants282; wants282=function(){ const L=w0.apply(this,arguments); try{ if(countType('deposito')<want449(pop(),S.era)&&!L.includes('deposito')) L.splice(Math.min(1,L.length),0,'deposito'); }catch(e){} return L; };
+  SPOT443.push(spot449); WIDE443.push(t=>t==='deposito');
+  goReturn=function(e){ release(e); const r=bfs(e.x,e.y,nbGoal((x,y)=>store449(bldAt(x,y))),9000); if(r) setPath(e,r,{kind:'return'}); else { deposit(e); e.state='idle'; } };
+  const n0=nearStore; nearStore=function(e){ if(n0.apply(this,arguments)) return true; try{ return blds().some(b=>b.type==='deposito'&&store449(b)&&e.x>=b.x-2&&e.x<=b.x+b.w+1&&e.y>=b.y-2&&e.y<=b.y+b.h+1); }catch(x){ return false; } };
+  const d0=drawBld0; drawBld0=function(c,b){ if(!(b&&b.done&&b.type==='deposito')) return d0.apply(this,arguments); const X=b.x*T, Y=b.y*T; R(c,X+1,Y+b.h*T-3,b.w*T-2,3,'rgba(0,0,0,.2)'); drawDep449(c,b,X,Y,SE().snow); };
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='deposito'&&!b.st&&b.done){ h+=prow('Doar tudo','Leva todos os recursos da mochila para a vila. O que entra aqui vai para o estoque da vila e não sai mais.',null,'give','Doar',false,p);
+    const it=RES.filter(k=>S.stock[k]>0); h+='<div class="sec">Estoque da vila</div>'+(it.length?`<div class="cost">${it.map(k=>resHTML(k,S.stock[k])).join('')}</div>`:'<p class="hint">Vazio.</p>')+'<p class="hint">Para vender, comprar e ver o balanço, vá ao armazém do centro.</p>'; } }catch(e){} return h; };
+  try{ VER214='449'; }catch(e){}
+  window.__vila.u449={DEP449,want449,spot449,store449,drawDep449};
+}catch(e){ try{ console.warn('Parte 449',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
