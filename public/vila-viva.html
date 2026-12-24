@@ -19057,6 +19057,18 @@ function ctrHTML421(){ if(!ctrOn421()) return ''; const c=ctrCost421(), host=rol
   window.__vila.u421={host421,ctrOn421,ctrHTML421};
 }catch(e){ try{ console.warn('Parte 421',e); }catch(_){} } })();
 
+// ===== Parte 422: a Cantiga na música da vila — depois que a vila aprende a primeira frase (capítulo 8), a música de fundo às vezes faz uma pausa e toca a Cantiga baixinho, com as frases que a vila já sabe; depois do capítulo 24, a 4ª frase feita pela vila fecha a melodia; nas cavernas e nas festas ela não toca =====
+const P422=1;
+var CANT422={last:-1e9,on:false,n:0};
+// pura: quais frases tocar (as dos antigos que a vila já sabe e, se escolhida, a da vila)
+function cantPlan422(F,seed){ if(!F) return []; const n=Math.max(0,Math.min(3,F.cnt|0)); if(!n) return []; const L=[]; for(let f=1;f<=n;f++) L.push(cantiga408(seed||1,f)); if(F.fr4!=null&&n>=3){ try{ L.push(mel420(F.fr4)); }catch(e){} } return L; }
+function cantSched422(M,D){ const F=S.hs403&&S.hs403.f; const L=cantPlan422(F,S.seed||1); if(!L.length) return 0; let t=M.t+.3; const bt=.5; L.forEach(ph=>{ ph.forEach(k=>{ mnote130('sine',mf130(D.r+PENT408[k]),t,bt*.95,.045,.03); mnote130('sine',mf130(D.r-12+PENT408[k]),t,bt*.9,.012,.03); t+=bt; }); t+=bt; }); CANT422.n++; return t-M.t; }
+(function(){ try{
+  const m0=mus130; mus130=function(dt){ const M=MUS130, was=M.rest; m0.apply(this,arguments); try{ const c=SND.ctx; if(!c||DG||lobby||partyOn()) return; if(was<=0&&M.rest>0){ const now=performance.now(); const H=S.hs403; if(H&&!H.off&&(H.f.cnt|0)>=1&&now-CANT422.last>240000&&Math.random()<.5){ CANT422.last=now; const D=moods130()[M.mood||'spring']; const dur=cantSched422(M,D); if(dur>0){ const bars=Math.ceil(dur/((60/D.bpm)*4))+1; M.rest=Math.max(M.rest,bars); } } } }catch(e){} };
+  try{ VER214='422'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u422={cantPlan422,CANT422,setCtx:(c,o)=>{ SND.ctx=c; SND.out=o; },M:()=>MUS130,mus:dt=>mus130(dt)};
+}catch(e){ try{ console.warn('Parte 422',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
