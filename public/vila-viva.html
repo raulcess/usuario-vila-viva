@@ -19206,6 +19206,24 @@ function lmFight428(p,dt){ const D=DG; if(!D||!D.lm417) return; const b=D.mon.fi
   window.__vila.u428={c6Place428,legend428,lmFight428,drawLz428,setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),cave:()=>cave407(),LM428};
 }catch(e){ try{ console.warn('Parte 428',e); }catch(_){} } })();
 
+// ===== Parte 429: a Crônica para rever — a aba Crônica da Ilha ganha “Rever a história”: as cenas que a vila já viu (tocar em Rever abre a cena de novo, só no seu aparelho), os cordéis do Bardo de cada capítulo fechado e um botão para ouvir a Cantiga com todas as frases que a vila já sabe =====
+const P429=1;
+function seenKey429(id){ return 'sc_'+id.replace(/[^a-z0-9_]/g,'_').slice(0,20); }
+function seen429(){ const H=S.hs403; if(!H) return []; const L=[]; for(const id in SC404){ const d=H.f[seenKey429(id)]; if(d&&SC404[id]&&SC404[id].t) L.push([id,SC404[id].t,d|0]); } return L.sort((a,b)=>a[2]-b[2]); }
+function rvHTML429(){ const H=S.hs403; if(!H||H.off) return ''; const sc=seen429(), done=Math.min(H.c,CH403.length), cd=CH403.slice(0,done).filter(c=>CORD404[c.id]); const cnt=H.f.cnt|0;
+  if(!sc.length&&!cd.length) return '';
+  let h=`<details class="rv429"><summary class="sec" style="cursor:pointer">Rever a história · ${sc.length} ${sc.length===1?'cena':'cenas'}</summary>`;
+  if(cnt) h+=`<div class="row"><div class="grow"><b>A Cantiga</b><small>${cnt+(H.f.fr4!=null?1:0)} de 4 frases que a vila já sabe.</small></div><button class="small-btn" data-rv429="cant">Ouvir</button></div>`;
+  if(sc.length) h+=sc.map(([id,t,d])=>`<div class="row"><div class="grow"><b>${esc(t)}</b><small>Dia ${d}</small></div><button class="small-btn ghost" data-rv429="sc:${esc(id)}">Rever</button></div>`).join('');
+  if(cd.length) h+=`<div class="sec">Cordéis do Bardo</div>`+cd.map(c=>`<div class="row" style="flex-direction:column;align-items:stretch"><b>${esc(c.t)}</b><small style="white-space:pre-line">${esc(hsTxt403(CORD404[c.id]))}</small></div>`).join('');
+  return h+'</details>'; }
+(function(){ try{
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const x=rvHTML429(); if(x){ const k=h.indexOf('<div class="sec">Páginas da Crônica'); h=k>=0?h.slice(0,k)+x+h.slice(k):h+x; } }catch(e){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-rv429]'); if(!b) return; ev.stopPropagation(); const v=b.dataset.rv429; if(v==='cant'){ try{ sndInit(); }catch(e){} try{ canPlay408(4); }catch(e){} toast('A Cantiga toca baixinho.'); return; } if(v.startsWith('sc:')){ const id=v.slice(3); if(SC404[id]) dlgOpen404(id); } },true);
+  try{ VER214='429'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u429={seen429,rvHTML429,seenKey429};
+}catch(e){ try{ console.warn('Parte 429',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
