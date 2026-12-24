@@ -20993,6 +20993,48 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u478={weakType478,weakName478,mulNow478,tag478};
 }catch(e){ console.warn('Parte 478',e) } })();
 
+// ===== Parte 479: ficha de combate — no Personagem › Ficha, uma tabela com o que você leva agora: dano por golpe, golpes por segundo, dano por segundo, crítico, defesa, bloqueio, vida, armadura, arco e resistências =====
+// Muda na hora quando você troca de arma ou de roupa. Os números são do golpe comum; o golpe final e o carregado aparecem como extra.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const fmt479=v=>String(Math.round(v*10)/10).replace('.',',');
+  function bn479(p,k){ try{ return bonus(p,k)||0; }catch(e){ return 0; } }
+  // pura o bastante: os números da ficha
+  function stats479(p){ const w=p.equip&&p.equip.arma, cat=U.wcat458(p), C=cat&&U.CAT458[cat];
+    let base=1; try{ const r=RANGED59; RANGED59=null; try{ base=playerDmg0(p); } finally { RANGED59=r; } }catch(e){}
+    let ms=1, lv=0; try{ const M=window.__vila.u466; if(M&&cat){ lv=M.lv466(M.xpOf466(p,cat)); ms=M.mul466(lv); } }catch(e){}
+    const hit=Math.max(.5,Math.round(base*(C?C.mul:1)*ms*2)/2);
+    const cd=Math.max(420,U.cd458(cat,bn479(p,'aspd'))), aps=1000/cd;
+    let crit=.1+bn479(p,'luck')*.04+(C&&C.crit||0)+(lv>=3?.05:0); crit=Math.min(.9,crit);
+    let blk=0, two=false; try{ const D=window.__vila.u462; if(D){ blk=D.myBlk462(p); two=D.twoHand462(w); } }catch(e){}
+    let peso='leve'; try{ const W=window.__vila.u468; if(W) peso=W.pesoOf468(p); }catch(e){}
+    let sets=[]; try{ const W=window.__vila.u468; if(W) sets=W.done468(p).map(k=>(W.SET468[k]&&W.SET468[k].n)||k); }catch(e){}
+    const res={}; try{ const R=window.__vila.u469; if(R) for(const r in R.RES469) res[r]=bn479(p,r); }catch(e){}
+    let bow=null; try{ if(p.equip&&p.equip.arco) bow={dmg:bowDmg59(p,'flecha'),range:bowRange59(p)}; }catch(e){}
+    let fx=null, gem=null; try{ const F=window.__vila.u464; const f=F&&F.fxOf464(w); if(f) fx=f.d; }catch(e){} try{ const G=window.__vila.u465; const g=G&&G.gemOf465(p); if(g) gem=(G.GEM465[g]&&G.GEM465[g].n)||g; }catch(e){}
+    return {w,cat,catN:C?C.n:'Mãos vazias',tipo:C?C.tipo:'impacto',hit,aps,dps:hit*aps*(1+crit),crit,fin:Math.max(.5,Math.round(hit*1.6*2)/2),heavy:Math.max(.5,Math.round(hit*2.5*2)/2),def:bn479(p,'def'),blk,two,hp:(typeof hpMax==='function'?hpMax(p):8),peso,sets,res,bow,fx,gem,lv}; }
+  function html479(p){ const s=stats479(p); const R=(a,b,c)=>`<tr><td>${a}</td><td style="text-align:right"><b>${b}</b></td>${c!=null?`<td class="hint" style="padding-left:8px">${c}</td>`:'<td></td>'}</tr>`;
+    const NR={res_veneno:'veneno',res_fogo:'fogo',res_frio:'frio',res_lento:'lentidão'}; const rs=Object.keys(s.res).filter(r=>s.res[r]>0).map(r=>`${NR[r]||r}${s.res[r]>=2?' (imune)':' (metade)'}`);
+    const T=U.TIPO458||{corte:'corte',perfura:'perfuração',impacto:'impacto'};
+    let h=`<div class="sec">Ficha de combate</div><p class="hint">Com o que você leva agora: ${esc(s.w&&ITEMS[s.w]?ITEMS[s.w].n:'mãos vazias')} (${esc(s.catN.toLowerCase())}, ${T[s.tipo]||s.tipo})${s.lv?` · maestria nível ${s.lv}`:''}.</p><table data-fc479="1" style="width:100%;border-collapse:collapse;font-size:13px">`;
+    h+=R('Dano por golpe',fmt479(s.hit),`golpe final ${fmt479(s.fin)} · carregado ${fmt479(s.heavy)}`);
+    h+=R('Golpes por segundo',fmt479(s.aps),null);
+    h+=R('Dano por segundo',fmt479(s.dps),'contando o crítico');
+    h+=R('Crítico',Math.round(s.crit*100)+'%','dano em dobro');
+    if(s.fx) h+=R('Efeito da arma','✦',esc(s.fx)); if(s.gem) h+=R('Gema',esc(s.gem),null);
+    h+=R('Defesa',fmt479(s.def),`cada mordida tira ${fmt479(s.def*.4)} a menos`);
+    h+=R('Bloqueio',Math.round(s.blk*100)+'%',s.two?'arma de duas mãos: o escudo fica nas costas':'do golpe que vem da frente, segurando Tab');
+    h+=R('Vida',fmt479(s.hp),null);
+    h+=R('Armadura',s.peso==='media'?'média':s.peso,s.sets.length?esc(s.sets.join(', ')):null);
+    if(s.bow) h+=R('Arco',fmt479(s.bow.dmg),`alcance ${s.bow.range} casas · tiro cheio ${fmt479(Math.max(.5,Math.round(s.bow.dmg*1.5*2)/2))}`);
+    h+=R('Resistências',rs.length?rs.length:'—',rs.length?esc(rs.join(', ')):'nenhuma peça que proteja');
+    return h+'</table>'; }
+  const f0=ficha111; ficha111=function(p){ const h=f0.apply(this,arguments); try{ return h+html479(p); }catch(e){ return h; } };
+  try{ const h0=help177; help177=function(){ const s=h0.apply(this,arguments); return typeof s==='string'?s.replace('<br>Na forja dá para','<br>Personagem › Ficha mostra a <b>ficha de combate</b>: dano por golpe, golpes por segundo, defesa, bloqueio e resistências com o que você veste.<br>Na forja dá para'):s; }; }catch(e){}
+  VER214='479';
+  window.__vila.u479={stats479,html479,fmt479};
+}catch(e){ console.warn('Parte 479',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
