@@ -20041,6 +20041,40 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u456={SK456,dir456,lane456,area456,inCells456,prune456,start456,land456};
 }catch(e){ try{ console.warn('Parte 456',e); }catch(_){} } })();
 
+// ===== Parte 457: avisos com formato e cor nas cavernas — no lugar dos quadrados vermelhos iguais, cada golpe mostra a sua forma: círculo que enche, sombra de pedra caindo, alvo do salto, faixa da investida e cone de fogo; teia fica branca e veneno verde em volta de você =====
+// Só desenho: as casas que machucam são as mesmas de antes.
+(function(){ try{
+  const COL457={area:'230,50,40',chuva:'200,96,40',salto:'235,70,120',investida:'240,60,40',cone:'255,140,40'};
+  // pura: junta as casas de cada golpe
+  function groups457(L){ const G=new Map(); (L||[]).forEach(q=>{ const key=(q.k||'x')+'|'+q.cx+'|'+q.cy+'|'+q.t0; if(!G.has(key)) G.set(key,{k:q.k||null,cx:q.cx,cy:q.cy,t:q.t,t0:q.t0,c:[]}); const g=G.get(key); g.c.push(q); g.t=Math.min(g.t,q.t); }); return [...G.values()]; }
+  // pura: centro das casas
+  function mid457(c){ if(!c.length) return [0,0]; let x=0,y=0; c.forEach(q=>{ x+=q.x; y+=q.y; }); return [x/c.length,y/c.length]; }
+  // pura: quanto do aviso já passou (0 a 1)
+  function frac457(t,t0){ return t0>0?Math.max(0,Math.min(1,1-t/t0)):1; }
+  function draw457(time){ const D=DG, p=me(); if(!D||!p) return; const has=D.tel152&&D.tel152.length, web=D.slow152>0, poi=!!D.poi152; if(!has&&!web&&!poi) return;
+    const tp=Math.round(tilePx()*1.1), px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp), c=ctx;
+    c.save(); c.setTransform(DPR,0,0,DPR,0,0);
+    if(has) groups457(D.tel152).forEach(g=>{ const f=frac457(g.t,g.t0), col=COL457[g.k]||'230,50,40', pulse=.1*Math.sin(time*18);
+      if(g.k==='area'||g.k==='salto'){ const m=mid457(g.c), X=(m[0]+.5)*tp+ox, Y=(m[1]+.5)*tp+oy, R=tp*(g.k==='area'?2.45:1.55);
+        c.fillStyle=`rgba(${col},${.12+pulse*.5})`; c.beginPath(); c.arc(X,Y,R,0,Math.PI*2); c.fill(); c.fillStyle=`rgba(${col},${.35+.25*f})`; c.beginPath(); c.arc(X,Y,R*f,0,Math.PI*2); c.fill();
+        c.strokeStyle=`rgba(${col},.95)`; c.lineWidth=2.5; c.beginPath(); c.arc(X,Y,R,0,Math.PI*2); c.stroke();
+        if(g.k==='salto'){ c.strokeStyle='rgba(255,240,240,.9)'; c.lineWidth=2; const r=R*(1-.6*f); c.beginPath(); c.moveTo(X-r,Y); c.lineTo(X+r,Y); c.moveTo(X,Y-r); c.lineTo(X,Y+r); c.stroke(); } }
+      else if(g.k==='chuva'){ g.c.forEach(q=>{ const X=(q.x+.5)*tp+ox, Y=(q.y+.6)*tp+oy; c.fillStyle=`rgba(20,10,4,${.25+.4*f})`; c.beginPath(); c.ellipse(X,Y,tp*(.15+.3*f),tp*(.08+.16*f),0,0,Math.PI*2); c.fill(); c.strokeStyle=`rgba(${col},.85)`; c.lineWidth=1.5; c.beginPath(); c.ellipse(X,Y,tp*.45,tp*.24,0,0,Math.PI*2); c.stroke();
+          if(f>.55){ const yy=Y-(1-f)*tp*3.2-tp*.2, s=tp*.3; c.fillStyle='#7a7068'; c.fillRect(X-s/2,yy-s/2,s,s); c.fillStyle='#a8a098'; c.fillRect(X-s/2,yy-s/2,s*.5,s*.4); } }); }
+      else if(g.k==='investida'||g.k==='cone'){ const ang=Math.atan2(mid457(g.c)[1]-g.cy,mid457(g.c)[0]-g.cx);
+        g.c.forEach(q=>{ const X=q.x*tp+ox, Y=q.y*tp+oy; const fl=g.k==='cone'?.08*Math.sin(time*25+q.x*3+q.y):0; c.fillStyle=`rgba(${col},${.2+.35*f+fl})`; c.fillRect(X+1,Y+1,tp-2,tp-2); });
+        if(g.k==='investida') g.c.forEach((q,i)=>{ const ph=((time*3.5)-i*.25)%1; if(ph<0) return; c.save(); c.translate((q.x+.5)*tp+ox,(q.y+.5)*tp+oy); c.rotate(ang); c.globalAlpha=.35+.6*ph; c.strokeStyle='#fff0e0'; c.lineWidth=3; c.beginPath(); c.moveTo(-tp*.18,-tp*.22); c.lineTo(tp*.12,0); c.lineTo(-tp*.18,tp*.22); c.stroke(); c.restore(); });
+        else { c.globalAlpha=.8; g.c.forEach(q=>{ if(Math.random()<.25){ const X=(q.x+Math.random())*tp+ox, Y=(q.y+Math.random())*tp+oy; c.fillStyle=Math.random()<.5?'#ffd24a':'#ff8a2a'; c.fillRect(X,Y,3,3); } }); c.globalAlpha=1; } }
+      else g.c.forEach(q=>{ const ff=frac457(q.t,q.t0), X=q.x*tp+ox, Y=q.y*tp+oy; c.fillStyle=`rgba(230,50,40,${.18+.35*ff+.12*Math.sin(time*18)})`; c.fillRect(X+2,Y+2,tp-4,tp-4); c.strokeStyle='rgba(255,120,100,.9)'; c.lineWidth=2; c.strokeRect(X+2+(tp/2-2)*(1-ff),Y+2+(tp/2-2)*(1-ff),(tp-4)*ff,(tp-4)*ff); }); });
+    const CX=(px+.5)*tp+ox, CY=(py+.4)*tp+oy;
+    if(web){ const a=Math.min(1,D.slow152/1.2); c.strokeStyle=`rgba(245,245,250,${.75*a})`; c.lineWidth=1.2; for(let i=0;i<8;i++){ const an=i*Math.PI/4+.2; c.beginPath(); c.moveTo(CX,CY); c.lineTo(CX+Math.cos(an)*tp*.8,CY+Math.sin(an)*tp*.8); c.stroke(); } [.35,.6].forEach(r=>{ c.beginPath(); for(let i=0;i<=8;i++){ const an=i*Math.PI/4+.2, x=CX+Math.cos(an)*tp*r, y=CY+Math.sin(an)*tp*r; i?c.lineTo(x,y):c.moveTo(x,y); } c.stroke(); }); }
+    if(poi){ for(let i=0;i<5;i++){ const ph=((time*.9)+i*.21)%1, x=CX+Math.sin(i*2.3+time*2)*tp*.35, y=CY+tp*.3-ph*tp*.9; c.globalAlpha=(1-ph)*.85; c.fillStyle='#6ad04a'; c.beginPath(); c.arc(x,y,tp*(.05+.04*(1-ph)),0,Math.PI*2); c.fill(); c.strokeStyle='#d0ffb0'; c.lineWidth=1; c.stroke(); } c.globalAlpha=1; }
+    c.restore(); }
+  dgFx152=function(time){ try{ draw457(time); }catch(e){} };
+  try{ VER214='457'; }catch(e){}
+  window.__vila.u457={groups457,mid457,frac457,COL457,draw457};
+}catch(e){ try{ console.warn('Parte 457',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
