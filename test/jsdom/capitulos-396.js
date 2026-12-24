@@ -11,7 +11,7 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  const q=S.ents.find(e=>e.id!==p.id&&e.age>=18&&!e.partner&&e.prof!=='crianca'); p.partner=q.id; q.partner=p.id; p.wed=q.wed=S.day; T(F.lar(p)===1&&F.par(p)===1,'casada conta',F.lar(p));
  p.partner=0; q.partner=0; p.wed=q.wed=0; const y=S.ents.find(e=>e.id!==p.id&&e.age>=8&&e.age<=19)||S.ents.find(e=>e.id!==p.id); y.mt={m:p.id,k:'lenhador',d:1}; T(F.lar(p)===1&&F.filho(p)===1,'aprendiz conta como caminho sem par'); delete y.mt;
  // capítulo 6 fecha com estado, pelo laço
- const cc=U.cap390(p); cc.n=5; cc.d={}; p.partner=q.id; q.partner=p.id; p.wed=q.wed=S.day; let h=V.S.blds?Object.values(V.S.blds).find(b=>b.type==='casa'):null; if(!h){ h={type:'casa',done:true,decor:[],lvl:1,x:p.x,y:p.y}; const id=Object.keys(S.blds).length+900; h.id=id; S.blds[id]=h; } h.own=p.id; h.done=true; h.decor=[{k:'retrato',x:1,y:1}]; await H.sleep(4500); T(U.cap390(p).n===6,'Uma família fecha com casamento e retrato',U.cap390(p));
+ const cc=U.cap390(p); cc.n=5; cc.d={filho:1}; p.partner=q.id; q.partner=p.id; p.wed=q.wed=S.day; let h=V.S.blds?Object.values(V.S.blds).find(b=>b.type==='casa'):null; if(!h){ h={type:'casa',done:true,decor:[],lvl:1,x:p.x,y:p.y}; const id=Object.keys(S.blds).length+900; h.id=id; S.blds[id]=h; } h.own=p.id; h.done=true; h.decor=[{k:'retrato',x:1,y:1}]; await H.sleep(4500); T(U.cap390(p).n===6,'Uma família fecha com casamento e retrato',U.cap390(p));
  // abas
  const L=U.LK391(); T(L.vila.governo===6&&L.mapa.ilhas===7&&L.vila.memorial===8,'abas andam uma casa',L.vila);
  T(/Uma família/.test(U.capHTML390(p))||/Voz na vila/.test(U.capHTML390(p)),'cartão mostra o capítulo');

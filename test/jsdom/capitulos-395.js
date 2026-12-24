@@ -10,8 +10,8 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  // refeição não conta duas vezes e chave 'refino' sumiu
  T(!U.CAP390.some(C=>C.g.some(g=>g[0]==='refino')),'sem chave refino');
  // noite: chefe vale 10 e só no último capítulo
- const cc=U.cap390(p); cc.n=U.CAP390.length-1; cc.d={}; U.cnt('chefes',1); T(U.cap390(p).n===U.CAP390.length,'chefe fecha a noite mais longa',U.cap390(p));
- const c2=U.cap390(p); c2.n=U.CAP390.length-1; c2.d={}; V.S.ls186={ph:'onda'}; for(let i=0;i<9;i++) U.cnt('monstros',1); const mid=U.cap390(p).d.noite; U.cnt('monstros',1); T(mid===9&&U.cap390(p).n===U.CAP390.length,'10 inimigos da onda fecham, sem frações',{mid,c:U.cap390(p)}); V.S.ls186=null;
+ const cc=U.cap390(p); cc.n=U.CAP390.length-1; cc.d={herd:1,ajuda:3}; U.cnt('chefes',1); T(U.cap390(p).n===U.CAP390.length,'chefe fecha a noite mais longa',U.cap390(p));
+ const c2=U.cap390(p); c2.n=U.CAP390.length-1; c2.d={herd:1,ajuda:3}; V.S.ls186={ph:'onda'}; for(let i=0;i<9;i++) U.cnt('monstros',1); const mid=U.cap390(p).d.noite; U.cnt('monstros',1); T(mid===9&&U.cap390(p).n===U.CAP390.length,'10 inimigos da onda fecham, sem frações',{mid,c:U.cap390(p)}); V.S.ls186=null;
  // HTML mostra 'de 10' e o {n} da dica trocado
  const c3=U.cap390(p); c3.n=U.CAP390.length-1; c3.d={noite:3}; const h=U.capHTML390(p); T(/3 de 10/.test(h)&&!/\{n\}/.test(h),'cartão mostra 3 de 10 e a dica sem {n}');
  await H.sleep(2500); T(!errs.length,'sem erros',errs.slice(0,3)); const r=T.res(); console.log(`t395: ${r.ok}/${r.n}`); close(); process.exit(r.ok===r.n?0:1); })();
