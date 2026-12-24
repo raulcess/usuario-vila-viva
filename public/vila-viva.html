@@ -20560,6 +20560,47 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u468={SET468,PESO468,NEW468,peso468,pesoOf468,sets468,done468,setHTML468,tag468};
 }catch(e){ try{ console.warn('Parte 468',e); }catch(_){} } })();
 
+// ===== Parte 469: resistências — peças que protegem de veneno, fogo, frio e lentidão; uma peça corta pela metade, duas ou mais deixam imune =====
+// Veneno e lentidão das mordidas e das cavernas duram menos; fogo do dragão, do cone de fogo nas cavernas e do rastro da mula-sem-cabeça queima menos; resistência ao frio conta como roupa quente na nevasca.
+(function(){ try{
+  const RES469={res_veneno:['colar_serpente','manto_aranha','veu_rainha','couraca_jacare','presa_hidra'],
+    res_fogo:['couraca_dragao','elmo_dragao','botas_dragao','amuleto_dragao','avental_cinzas','amuleto_brasa','botas_brasa'],
+    res_frio:['casaco_polar','manto_yeti','casaco_lhama','manto_urso'],
+    res_lento:['couraca_marinha','botas_brejo','botas_gosma','botas_aladas']};
+  const NOME469={res_veneno:'veneno',res_fogo:'fogo',res_frio:'frio',res_lento:'lentidão'};
+  function tag469(){ for(const r in RES469) RES469[r].forEach(k=>{ const it=ITEMS[k]; if(it&&it.b&&!it.b[r]) it.b[r]=1; }); }
+  tag469(); setTimeout(tag469,1800);
+  BONUS_TXT.res_veneno=n=>n>=2?'imune a veneno':'resiste a veneno (dura metade)';
+  BONUS_TXT.res_fogo=n=>n>=2?'imune a queimadura':'resiste ao fogo (metade do dano)';
+  BONUS_TXT.res_frio=n=>n>=2?'imune ao frio':'resiste ao frio';
+  BONUS_TXT.res_lento=n=>n>=2?'imune a lentidão':'resiste a lentidão (dura metade)';
+  // pura: quanto sobra (1 = tudo, 0,5 = metade, 0 = nada)
+  function left469(lv){ lv=+lv||0; return lv>=2?0:lv>=1?.5:1; }
+  function lv469(p,r){ try{ return bonus(p,r)||0; }catch(e){ return 0; } }
+  // mordida que envenena ou deixa lento: dura menos
+  const vb0=varBite; varBite=function(m,t){ const now=performance.now(), p0=t&&t.poisT, s0=t&&t.slowT; const r=vb0.apply(this,arguments); try{ if(t&&S&&t.id===S.ctrl){
+        if(t.poisT>now&&t.poisT!==p0){ const k=left469(lv469(t,'res_veneno')); if(k<1){ t.poisT=k?now+(t.poisT-now)*k:0; if(!k) floatText('imune a veneno',t.x,t.y-.9,{col:'150,230,150',sm:1}); } }
+        if(t.slowT>now&&t.slowT!==s0){ const k=left469(lv469(t,'res_lento')); if(k<1) t.slowT=k?now+(t.slowT-now)*k:0; } } }catch(e){} return r; };
+  // cavernas: teia e veneno dos chefes
+  setInterval(()=>{ try{ const D=DG, p=me(); if(!D||!p) return; if(D.poi152&&!D.poi152.r469){ D.poi152.r469=1; const k=left469(lv469(p,'res_veneno')); if(k===0) D.poi152=null; else if(k<1) D.poi152.n=Math.max(1,Math.ceil(D.poi152.n*k)); }
+      if(D.slow152>0&&!D.sl469){ D.sl469=1; const k=left469(lv469(p,'res_lento')); if(k<1) D.slow152*=k; } if(!(D.slow152>0)) D.sl469=0; }catch(e){} },100);
+  // fogo do dragão
+  const dh0=dragHurt; dragHurt=function(t,dmg){ try{ if(t&&S&&t.id===S.ctrl){ const k=left469(lv469(t,'res_fogo')); if(k<1){ if(!k){ floatText('imune ao fogo',t.x,t.y-.9,{col:'255,200,120',sm:1}); return; } dmg*=k; } } }catch(e){} return dh0.call(this,t,dmg); };
+  // cone de fogo nas cavernas
+  const dt0=dg152Tick; dg152Tick=function(p,dt){ try{ const D=DG; if(D&&D.tel152&&p){ const k=left469(lv469(p,'res_fogo')); if(k<1) D.tel152.forEach(q=>{ if(q.k==='cone'&&!q.f469&&q.x===D.px&&q.y===D.py&&q.t-dt<=0){ q.f469=1; q.dmg=q.dmg*k; } }); } }catch(e){} return dt0.apply(this,arguments); };
+  // rastro de fogo da mula
+  const ah0=applyHit; applyHit=function(dmg,src){ try{ const p=me(); if(p&&!src&&!DG&&S&&S.fg456&&S.fg456.some(q=>q.x===p.x&&q.y===p.y)){ const k=left469(lv469(p,'res_fogo')); if(k<1){ if(!k) return; return ah0.call(this,dmg*k,src); } } if(p&&+dmg<=0) return; }catch(e){} return ah0.apply(this,arguments); };
+  // frio: resistência conta como roupa quente
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(k==='warm'&&e&&e.equip){ const r=bn0.call(this,e,'res_frio'); if(r>0) v+=2*Math.min(2,r); } }catch(x){} return v; };
+  // Mochila › Equipamento: resumo
+  function resHTML469(p){ const L=Object.keys(NOME469).map(r=>[r,lv469(p,r)]).filter(x=>x[1]>0); if(!L.length) return ''; return `<p class="hint">Resistências: ${L.map(([r,l])=>`${NOME469[r]} ${l>=2?'(imune)':'(metade)'}`).join(' · ')}.</p>`; }
+  const rs0=renderSheet; renderSheet=function(){ const r=rs0.apply(this,arguments); try{ if(sheetOpen==='mochila'&&tab==='equip'){ const p=me(), el=$('sheetBody'); if(p&&el&&!el.querySelector('[data-res469]')){ const h=resHTML469(p); if(h){ const m=el.querySelector('[data-set468]')||el.querySelector('[data-ms466]'); if(m) m.insertAdjacentHTML('afterend',`<div data-res469="1">${h}</div>`); else el.insertAdjacentHTML('afterbegin',`<div data-res469="1">${h}</div>`); } } } }catch(e){} return r; };
+  // Guia: como lutar agora (Partes 458 a 469)
+  try{ const h0=help177; help177=function(){ return h0()+`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">Como lutar</summary><div class="hint" style="padding:0 0 10px">Cada arma tem um jeito: <b>espada</b> corta em arco, <b>lança</b> alcança 2 casas, <b>martelo</b> é lento e deixa tonto, <b>adaga</b> é rápida e forte pelas costas, <b>punhos</b> socam rápido e o <b>arco de mão</b> acerta até 3 casas. Bicho de casca sofre mais com martelo, bicho que voa com lança, bicho de pelo com corte.<br>Bata de novo logo que a arma fica pronta: o 3º golpe é o <b>golpe final</b>. Clicar sem parar quebra a sequência.<br>Segure <b>Espaço</b> perto de um inimigo para o <b>golpe carregado</b> e solte com o anel cheio.<br>Segure <b>Tab</b> (ou o botão 🛡, ou o botão direito perto do inimigo) para <b>defender</b>. Levantar a guarda bem na hora do golpe <b>apara</b> e deixa o bicho tonto.<br>Na forja dá para encaixar uma gema na arma. A maestria de cada arma, os conjuntos de armadura e as resistências aparecem na Mochila › Equipamento.</div></details>`; }; }catch(e){}
+  try{ VER214='469'; }catch(e){}
+  window.__vila.u469={RES469,NOME469,left469,lv469,resHTML469,tag469};
+}catch(e){ try{ console.warn('Parte 469',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
