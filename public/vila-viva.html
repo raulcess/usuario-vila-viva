@@ -3190,7 +3190,7 @@ function contaHTML200(p){ let h='';
   h+=`<div class="sec">Seu personagem</div><div class="row"><div class="grow"><b>Sair de ${esc(p.name)}</b><small>Volta para a tela de entrada. ${esc(p.name)} continua vivendo como morador.</small></div><button class="small-btn ghost" data-act="leave">Sair</button></div>`;
   h+=`<div class="row"><div class="grow"><b>Dicas de chegada</b><small>Um vizinho explica o básico de novo.</small></div><button class="small-btn ghost" data-act="tut">Ver dicas</button></div>`;
   h+=`<div class="sec">Foto</div><div class="row"><div class="grow"><b>Tirar foto da vila</b><small>Salva uma imagem do que está na tela, com o nome da vila e o dia.${fine()?' Atalho: <kbd>P</kbd>.':''}</small></div><button class="small-btn ghost" data-act="photo">Foto</button></div>`;
-  if(fine()) h+=`<div class="sec">Teclado (PC)</div><div class="keys"><span><kbd>WASD</kbd> <kbd>setas</kbd></span><span>Andar</span><span><kbd>Espaço</kbd></span><span>Ação</span><span><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd></span><span>Skills da família</span><span><kbd>O</kbd></span><span>Comer ou beber</span><span><kbd>U</kbd></span><span>Montar</span><span><kbd>Enter</kbd></span><span>Chat</span><span><kbd>1</kbd>–<kbd>6</kbd></span><span>Reações</span><span><kbd>P</kbd></span><span>Foto</span><span><kbd>C</kbd></span><span>Caderno</span><span><kbd>B</kbd></span><span>Construir</span><span><kbd>G</kbd></span><span>Doar</span><span><kbd>V</kbd> <kbd>Tab</kbd></span><span>Vila</span><span><kbd>I</kbd></span><span>Mochila</span><span><kbd>M</kbd></span><span>Mapa</span><span><kbd>Z</kbd> <kbd>+</kbd> <kbd>−</kbd> roda</span><span>Zoom</span><span><kbd>H</kbd> <kbd>?</kbd></span><span>Guia</span><span><kbd>1</kbd>–<kbd>9</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span>Trocar de aba</span><span><kbd>Esc</kbd></span><span>Fechar</span></div>`;
+  if(fine()) h+=`<div class="sec">Teclado (PC)</div><div class="keys"><span><kbd>WASD</kbd> <kbd>setas</kbd></span><span>Andar</span><span><kbd>Espaço</kbd></span><span>Ação</span><span><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd></span><span>Skills da família</span><span><kbd>F</kbd></span><span>Esquivar</span><span><kbd>Tab</kbd></span><span>Defender (segurar)</span><span><kbd>O</kbd></span><span>Comer ou beber</span><span><kbd>U</kbd></span><span>Montar</span><span><kbd>Enter</kbd></span><span>Chat</span><span><kbd>1</kbd>–<kbd>6</kbd></span><span>Reações</span><span><kbd>P</kbd></span><span>Foto</span><span><kbd>C</kbd></span><span>Caderno</span><span><kbd>B</kbd></span><span>Construir</span><span><kbd>G</kbd></span><span>Doar</span><span><kbd>V</kbd></span><span>Vila</span><span><kbd>I</kbd></span><span>Mochila</span><span><kbd>M</kbd></span><span>Mapa</span><span><kbd>Z</kbd> <kbd>+</kbd> <kbd>−</kbd> roda</span><span>Zoom</span><span><kbd>H</kbd> <kbd>?</kbd></span><span>Guia</span><span><kbd>1</kbd>–<kbd>9</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span>Trocar de aba</span><span><kbd>Esc</kbd></span><span>Fechar</span></div>`;
   h+=`<div class="sec">Save</div><p class="hint">O jogo salva sozinho a cada minuto, ao amanhecer e ao sair, neste navegador. Um backup do dia anterior fica guardado.</p>`;
   if(pendingImport) h+=`<div class="row"><div class="grow"><b>Carregar ${esc(pendingImport.name)} (dia ${pendingImport.day})?</b><small>Vem do ${esc(pendingImport.src)}. Isso substitui a vila atual.</small></div><button class="small-btn ghost" data-act="impNo">Cancelar</button><button class="small-btn warn" data-act="impYes">Carregar</button></div>`;
   h+=`<div class="row"><div class="grow"><b>Salvar agora</b></div><button class="small-btn ghost" data-act="save">Salvar</button></div>`;
@@ -20270,6 +20270,73 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   try{ VER214='461'; }catch(e){}
   window.__vila.u461={CH461,frac461,canFire461,FULL461,COST461,MUL461,foeAhead461,fire461};
 }catch(e){ try{ console.warn('Parte 461',e); }catch(_){} } })();
+
+// ===== Parte 462: escudo e defender — espaço novo de Escudo na Mochila (madeira, bronze, ferro, carapaça e mithril, feitos na fogueira e na forja); segurar Tab, o botão direito do mouse perto de um inimigo ou o botão 🛡 levanta a guarda e bloqueia parte do golpe que vem da frente, gastando fôlego =====
+// Sem escudo, a arma ainda segura 30% (15% de mãos vazias). Martelo, punhos, arco de mão e as lanças grandes usam as duas mãos: o escudo fica nas costas e não bloqueia.
+// Golpe pelas costas não é bloqueado. Fôlego acabou: a guarda quebra e o golpe entra inteiro. Defendendo, você anda mais devagar e não ataca.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const DF462={on:false,t0:0,src:'',brk:0,n:0,tip:false,last:null}; const PRE462=[];
+  const SH462={escudo_madeira:{n:'Escudo de madeira',slot:'escudo',b:{def:1,blk462:.5},cost:{tabuas:4,couro:1},at:'fogueira',col:'#a8743c'},
+    escudo_bronze:{n:'Escudo de bronze',slot:'escudo',b:{def:1,blk462:.6},cost:{bronze:3,tabuas:2},at:'ferraria',col:'#b07a3a'},
+    escudo_ferro:{n:'Escudo de ferro',slot:'escudo',b:{def:2,blk462:.7},cost:{barras:3,couro_curtido:1},at:'ferraria',lvl:2,col:'#9aa4ae'},
+    escudo_carapaca:{n:'Escudo de carapaça',slot:'escudo',b:{def:2,blk462:.75},cost:{carapaca:3,couro_curtido:1},at:'ferraria',lvl:2,col:'#c8482a'},
+    escudo_mithril:{n:'Escudo de mithril',slot:'escudo',b:{def:3,blk462:.85},cost:{barra_mithril:3,couro_curtido:2},at:'ferraria',lvl:3,col:'#8ab0c8'}};
+  Object.keys(SH462).forEach(k=>{ if(!ITEMS[k]) ITEMS[k]=SH462[k]; });
+  try{ if(!SLOTS.some(s=>s[0]==='escudo')){ const i=SLOTS.findIndex(s=>s[0]==='arma'); SLOTS.splice(i<0?SLOTS.length:i+1,0,['escudo','Escudo']); } }catch(e){}
+  try{ SLOTPIX111.escudo=['..........','.hmmmmmm..','.hmmsmmmd.','.hmmsmmmd.','.hsssssmd.','.hmmsmmmd.','..hmsmmd..','..hmsmmd..','...hmmd...','....dd....']; }catch(e){}
+  try{ MAT111.unshift([/^escudo_madeira/,'#a8743c'],[/^escudo_carapaca/,'#c8482a']); }catch(e){}
+  BONUS_TXT.blk462=n=>`bloqueia ${Math.round(n*100)}% do golpe da frente quando você defende`;
+  try{ KBA159.splice(KBA159.findIndex(k=>k[0]==='ShiftLeft'),0,['Tab','Defender (segurar)']); }catch(e){}
+  const TWO462=['lanca_presa','arpao_serpente'];
+  // pura: arma de duas mãos?
+  function twoHand462(k){ if(!k) return false; const c=U.catOf458(k); return c==='martelo'||c==='punhos'||c==='arco'||TWO462.includes(k); }
+  // pura: quanto bloqueia (escudo em uso, só a arma ou mãos vazias)
+  function blk462(shieldBlk,weapon,two){ if(shieldBlk>0&&!two) return shieldBlk; return weapon?.3:.15; }
+  // pura: o golpe vem da frente (ou do lado)? Só pelas costas não bloqueia
+  function front462(px,py,fx,fy,ax,ay){ if(!fx&&!fy) return true; return (ax-px)*fx+(ay-py)*fy>=0; }
+  // pura: fôlego gasto para segurar o golpe
+  function cost462(dmg){ return Math.round(8+dmg*4); }
+  function shieldOf462(p){ const k=p&&p.equip&&p.equip.escudo; return k&&ITEMS[k]&&ITEMS[k].slot==='escudo'?k:null; }
+  function myBlk462(p){ const sk=shieldOf462(p), w=p.equip&&p.equip.arma; return blk462(sk?(ITEMS[sk].b.blk462||0):0,!!w,twoHand462(w)); }
+  function faceNow462(p){ if(DG) return [DG.face[0]|0,DG.face[1]|0]; return U.face458(p); }
+  function start462(src){ const p=me(); if(!p||lobby||!S||sheetOpen||S.inside||MG) return false; const now=performance.now(); if(now<DF462.brk) return false; if(!DF462.on){ DF462.on=true; DF462.t0=now; DF462.src=src; } return true; }
+  function stop462(src){ if(!DF462.on) return; if(src&&DF462.src&&src!==DF462.src) return; DF462.on=false; }
+  // quem mordeu agora (para saber de onde veio o golpe)
+  const vb0=varBite; varBite=function(m,t){ try{ if(t&&S&&t.id===S.ctrl) DF462.last={a:m,t:performance.now()}; }catch(e){} return vb0.apply(this,arguments); };
+  function attacker462(src){ if(src&&typeof src==='object'&&src.x!=null) return src; const L=DF462.last; if(L&&performance.now()-L.t<60) return L.a; return null; }
+  // o golpe chega: aparar (Parte 463), bloquear ou quebrar a guarda
+  const ah0=applyHit; applyHit=function(dmg,src){ try{ const p=me(); const a=attacker462(src); if(p&&a&&+dmg>0){
+        if(!DF462.tip&&!DF462.on&&!DF462.n){ DF462.tip=true; setTimeout(()=>{ try{ toast('Segure Tab (ou o botão 🛡) para se defender: a guarda segura parte do golpe que vem da frente.'); }catch(e){} },500); }
+        if(DF462.on){ const px=DG?DG.px:p.x, py=DG?DG.py:p.y, [fx,fy]=faceNow462(p);
+          if(front462(px,py,fx,fy,a.x,a.y)){ for(const f of PRE462){ try{ if(f(dmg,a,p)) return; }catch(e){} }
+            const c=cost462(+dmg); if(STA160.tired||STA160.v<c){ STA160.v=0; DF462.on=false; DF462.brk=performance.now()+1200; floatText('Guarda quebrada!',px,py-.9,{col:'255,140,110',big:1}); return ah0.apply(this,arguments); }
+            STA160.v=Math.max(0,STA160.v-c); STA160.last=performance.now(); DF462.n++; const k=myBlk462(p), left=Math.round(+dmg*(1-k)*10)/10;
+            try{ if(SND.ctx&&sndVol()){ const v=fxVol108(); tone('square',shieldOf462(p)?620:420,300,.08,.12*v); hiss('bandpass',2400,3,.06,.25*v); } burst63(px,py,['#e8e8f0','#bfc6d0','#fff'],5,2.6); }catch(e){}
+            if(left<.25){ floatText('bloqueou!',px,py-.8,{col:'200,220,255'}); return; }
+            floatText('bloqueou '+Math.round(k*100)+'%',px,py-.9,{col:'200,220,255',sm:1}); return ah0.call(this,left,src); } } } }catch(e){} return ah0.apply(this,arguments); };
+  // defendendo: mais devagar e sem atacar
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(k==='speed'&&DF462.on&&S&&e&&e.id===S.ctrl) v-=.35; }catch(x){} return v; };
+  const da0=doAction; doAction=function(){ try{ if(DF462.on){ const p=me(); if(p&&(DG?(()=>{ const t=dgTarget(p); return t&&t.k==='mon'; })():(()=>{ const t=playerTarget(p); return t&&t.kind==='hunt'; })())) return; } }catch(e){} return da0.apply(this,arguments); };
+  // teclado: Tab (dá para trocar em Configurações)
+  addEventListener('keydown',ev=>{ if(ev.code!=='Tab'||sheetOpen||typing(ev)||ev.ctrlKey||ev.metaKey||ev.altKey||!S||lobby||!me()) return; ev.preventDefault(); ev.stopImmediatePropagation(); if(!ev.repeat) start462('tab'); },true);
+  addEventListener('keyup',ev=>{ if(ev.code==='Tab') stop462('tab'); },true);
+  addEventListener('blur',()=>stop462());
+  // mouse: botão direito segurado perto de um inimigo
+  function foeNear462(){ const p=me(); if(!p) return false; if(DG) return DG.mon.some(m=>Math.abs(m.x-DG.px)+Math.abs(m.y-DG.py)<=3); return !!threat240(p)&&Math.hypot(threat240(p).x-p.x,threat240(p).y-p.y)<=3; }
+  try{ const cv0=$('world')||document.querySelector('canvas#world'); if(cv0){ cv0.addEventListener('pointerdown',ev=>{ if(ev.button!==2||!S||lobby||sheetOpen||!foeNear462()) return; if(start462('mouse')){ ev.preventDefault(); ev.stopImmediatePropagation(); DF462.mouse=1; } },true);
+      addEventListener('pointerup',ev=>{ if(ev.button===2&&DF462.src==='mouse') stop462('mouse'); },true);
+      cv0.addEventListener('contextmenu',ev=>{ if(DF462.mouse||DF462.src==='mouse'){ ev.preventDefault(); ev.stopImmediatePropagation(); DF462.mouse=0; } },true); } }catch(e){}
+  // celular: botão 🛡 ao lado da esquiva
+  (function(){ try{ const b=document.createElement('button'); b.id='df462'; b.type='button'; b.className='btn'; b.textContent='🛡'; b.setAttribute('aria-label','Defender'); b.title='Defender (segurar Tab): segura parte do golpe que vem da frente, gasta fôlego'; b.hidden=true; b.style.cssText='position:fixed;z-index:31;width:52px;min-width:0;padding:0;height:44px;border-radius:12px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none'; document.body.appendChild(b);
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} start462('btn'); }); ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>stop462('btn'))); b.addEventListener('contextmenu',e=>e.preventDefault());
+    setInterval(()=>{ try{ const r=document.getElementById('run160'); const show=r&&!r.hidden&&r.getBoundingClientRect().width>0&&foeNear462(); b.hidden=!show; if(!show) return; const q=r.getBoundingClientRect(); b.style.left=Math.round(q.left+q.width-52-58)+'px'; b.style.top=Math.round(q.top-50)+'px'; b.style.opacity=DF462.on?'1':performance.now()<DF462.brk?'.4':'.8'; b.style.outline=DF462.on?'2px solid #cfe0ff':''; }catch(e){} },300); }catch(e){} })();
+  // desenho: escudo na frente de você
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ const r=dp0.apply(this,arguments); try{ if(DF462.on){ const p=me(); if(!p) return r; const D=DG; const x=D?lerp(D.fx,D.px,D.moveP):lerp(p.fx,p.x,p.moveP), y=D?lerp(D.fy,D.py,D.moveP):lerp(p.fy,p.y,p.moveP); const [fx,fy]=faceNow462(p), sk=shieldOf462(p), col=sk?(ITEMS[sk].col||'#9aa4ae'):'#d8d8d8', two=twoHand462(p.equip&&p.equip.arma);
+        const X=(x+.5+fx*.42)*tp+ox, Y=(y+.5+fy*.36)*tp+oy, w=tp*(sk&&!two?.34:.22), h=tp*(sk&&!two?.46:.3); c.save(); c.globalAlpha=.92; c.fillStyle=sk&&!two?col:'rgba(230,230,240,.5)'; c.strokeStyle='#2a1e12'; c.lineWidth=Math.max(1.5,tp*.05); c.beginPath(); c.moveTo(X-w/2,Y-h/2); c.lineTo(X+w/2,Y-h/2); c.lineTo(X+w/2,Y); c.quadraticCurveTo(X+w/2,Y+h/2,X,Y+h/2); c.quadraticCurveTo(X-w/2,Y+h/2,X-w/2,Y); c.closePath(); c.fill(); c.stroke(); c.restore(); } }catch(e){} return r; };
+  try{ VER214='462'; }catch(e){}
+  window.__vila.u462={DF462,PRE462,SH462,twoHand462,blk462,front462,cost462,myBlk462,shieldOf462,start462,stop462,attacker462};
+}catch(e){ try{ console.warn('Parte 462',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
