@@ -20650,6 +20650,52 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u470={prog470,ang470,vec470,reach470,heldW470,drawIdle470,drawSwing470,drawShield470};
 }catch(e){ try{ console.warn('Parte 470',e); }catch(_){} } })();
 
+// ===== Parte 471: monstros com jeito de lutar — o javali avisa e investe em linha (quem sai da faixa faz ele tropeçar), o esqueleto se defende de frente (metade do dano, menos de martelo, punhos, golpe carregado e golpe final), a aranha recua e cospe teia onde você está, e os lobos da neve cercam: um vai para trás de você e morde mais forte pelas costas; bater num lobo chama o bando =====
+// Vale no mundo (a defesa do esqueleto vale também nas cavernas). Chefes, bandos de saqueadores e a Lua de Sangue continuam como antes.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const TEL471=[]; const CD_J=6000, WIN_J=700, CD_A=8000, WIN_A=750;
+  function base471(k){ return String(k||'').replace(/^ls_/,''); }
+  function common471(a){ return !!a&&!!MON[a.kind]&&!a.boss&&!a.band&&!a.raid61&&!a.dragon&&!a.mboss&&!MON[a.kind].ls; }
+  // pura: casas da investida em linha reta até o alvo (2 a 5 casas, caminho livre)
+  function chargeLine471(ax,ay,tx,ty,free){ if(ax!==tx&&ay!==ty) return null; const d=Math.abs(tx-ax)+Math.abs(ty-ay); if(d<2||d>5) return null; const dx=Math.sign(tx-ax), dy=Math.sign(ty-ay), c=[]; for(let i=1;i<=d;i++){ const x=ax+dx*i, y=ay+dy*i; if(i<d&&!free(x,y)) return null; c.push([x,y]); } return {dx,dy,c}; }
+  // pura: o golpe vem da frente do esqueleto? (ele olha para a esquerda ou direita)
+  function front471(ax,ay,face,px,py){ if(!face||py!==ay) return false; return Math.sign(px-ax)===Math.sign(face); }
+  // pura: casa atrás do alvo, do lado oposto ao do companheiro
+  function flank471(tx,ty,mx,my){ return [tx+(tx-mx),ty+(ty-my)]; }
+  // pura: o lobo está nas costas de quem ele morde?
+  function behind471(px,py,fx,fy,ax,ay){ if(!fx&&!fy) return false; return (ax-px)*fx+(ay-py)*fy<0; }
+  function freeW471(x,y){ return inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y)); }
+  function hurtMe471(a,t,mul){ if(!t||t.id!==S.ctrl||lobby) return; const dmg=Math.max(.5,monDmg(a)*mul-bonus(t,'def')*.4); applyHit(Math.round(dmg*10)/10,a); }
+  function pack471(t){ return S.animals.filter(b=>b.kind==='lobo_neve'&&b.hp>0&&Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=4); }
+  const ms0=monStep; monStep=function(a,dt){ try{ if(common471(a)&&S&&!lobby&&role!=='guest'){ const k=base471(a.kind), now=performance.now(), p0=me(), p=p0&&Math.hypot(p0.x-S.center.x,p0.y-S.center.y)>=8&&!S.inside?p0:null;
+        // javali: investida
+        if(k==='javali'||k==='javali_cicatriz'){ const C=a.ch471; if(C){ if(now<C.at) return; a.ch471=null; a.cd471=now+CD_J; let hit=false, last=null; for(const [x,y] of C.c){ if(p&&p.x===x&&p.y===y){ hit=true; break; } if(!freeW471(x,y)) break; last=[x,y]; }
+              if(last){ const i0=idx(a.x,a.y); moveAnimal(a,last[0],last[1],.08); try{ if(animalGrid.get(i0)===a) animalGrid.delete(i0); animalGrid.set(idx(a.x,a.y),a); }catch(e){} }
+              if(hit){ hurtMe471(a,p,1.5); floatText('Investida!',a.x,a.y-1,{col:'255,150,110',big:1}); try{ shake63(4,.2); }catch(e){} } else { if(U.stun458(a,1500)) floatText('tropeçou!',a.x,a.y-.9,{col:'255,230,120'}); } return; }
+            if(p&&(a.cd471||0)<now&&(a.angry>0||MON[a.kind].aggro)&&Math.hypot(p.x-a.x,p.y-a.y)<=6){ const L=chargeLine471(a.x,a.y,p.x,p.y,freeW471); if(L){ a.ch471={at:now+WIN_J,c:L.c,dx:L.dx,dy:L.dy}; if(L.dx) a.face=L.dx; TEL471.push({k:'faixa',c:L.c,t0:now,at:now+WIN_J}); floatText('!',a.x,a.y-1,{col:'255,90,70',big:1}); return; } } }
+        // aranha: recua e cospe teia
+        else if(k==='aranha'){ const W=a.web471; if(W){ if(now<W.at) return; a.web471=null; if(p&&p.x===W.x&&p.y===W.y&&!(performance.now()<(window.DG240?DG240.inv:0))){ let ms=2500; try{ const R=window.__vila.u469; if(R) ms*=R.left469(R.lv469(p,'res_lento')); }catch(e){} if(ms>0){ p.slowT=now+ms; floatText('presa na teia!',p.x,p.y-.9,{col:'240,240,250'}); } } return; }
+          if(p&&(a.cd471||0)<now&&Math.abs(p.x-a.x)+Math.abs(p.y-a.y)===1&&Math.random()<.02){ const sp=pushSpot245(a,p,2); if(sp){ const i0=idx(a.x,a.y); moveAnimal(a,sp.x,sp.y,.12); try{ if(animalGrid.get(i0)===a) animalGrid.delete(i0); animalGrid.set(idx(a.x,a.y),a); }catch(e){} }
+            a.cd471=now+CD_A; a.web471={x:p.x,y:p.y,at:now+WIN_A}; TEL471.push({k:'teia',x:p.x,y:p.y,t0:now,at:now+WIN_A}); floatText('cospe teia!',a.x,a.y-.9,{col:'240,240,250',sm:1}); return; } }
+        // lobo da neve: cerco
+        else if(k==='lobo_neve'&&p&&Math.abs(p.x-a.x)+Math.abs(p.y-a.y)>1){ const mates=pack471(p).filter(b=>b!==a&&Math.abs(b.x-p.x)+Math.abs(b.y-p.y)===1); if(mates.length){ const [fx,fy]=flank471(p.x,p.y,mates[0].x,mates[0].y); if(freeW471(fx,fy)&&(a.repath<=0||!a.fl471||a.fl471[0]!==fx||a.fl471[1]!==fy)){ const rr=bfs(a.x,a.y,(x,y)=>x===fx&&y===fy?{x,y}:null,500,(x,y)=>freeW471(x,y)); if(rr&&rr.path){ a.path=rr.path; a.tgt=p.id; a.repath=.7; a.fl471=[fx,fy]; } } } } } }catch(e){} return ms0.apply(this,arguments); };
+  // lobo pelas costas morde mais forte
+  const be0=biteEnt; biteEnt=function(a,t){ try{ if(a&&base471(a.kind)==='lobo_neve'&&t&&S&&t.id===S.ctrl&&pack471(t).length>=2){ const f=U.face458(t); if(behind471(t.x,t.y,f[0],f[1],a.x,a.y)){ const M=MON[a.kind], d0=M.dmg; M.dmg=d0*1.5; try{ return be0.apply(this,arguments); }finally{ M.dmg=d0; } } } }catch(e){} return be0.apply(this,arguments); };
+  // bater num lobo chama o bando
+  U.POST458.push(c=>{ if(c.dg||!c.a||base471(c.a.kind)!=='lobo_neve') return; S.animals.forEach(b=>{ if(b!==c.a&&b.kind==='lobo_neve'&&Math.hypot(b.x-c.a.x,b.y-c.a.y)<=8) b.angry=Math.max(b.angry||0,6); }); });
+  // esqueleto se defende de frente
+  U.MUL458.push(c=>{ const a=c.a; if(!a||base471(a.kind)!=='esqueleto'||a.boss) return 1; const C=U.CAT458[c.cat]; if(C&&C.tipo==='impacto') return 1; if(!c.cat) return 1; if(c.heavy461||c.final460) return 1; const px=c.dg&&DG?DG.px:c.p.x, py=c.dg&&DG?DG.py:c.p.y; if(!front471(a.x,a.y,a.face,px,py)) return 1; c.guard471=1; return .5; });
+  U.POST458.push(c=>{ if(c.guard471&&!c.sec) try{ floatText('defendeu!',c.a.x,c.a.y-1,{col:'210,210,220',sm:1}); if(SND.ctx&&sndVol()) tone('square',700,500,.05,.08*fxVol108()); }catch(e){} });
+  // avisos no chão
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ const r=dp0.apply(this,arguments); try{ if(DG||!TEL471.length) return r; const now=performance.now(); for(let i=TEL471.length-1;i>=0;i--){ const q=TEL471[i]; if(now>q.at+80){ TEL471.splice(i,1); continue; } const f=Math.max(0,Math.min(1,(now-q.t0)/(q.at-q.t0))); c.save();
+        if(q.k==='faixa'){ q.c.forEach(([x,y])=>{ c.fillStyle=`rgba(240,60,40,${.18+.35*f})`; c.fillRect(x*tp+ox+1,y*tp+oy+1,tp-2,tp-2); }); }
+        else { const X=(q.x+.5)*tp+ox, Y=(q.y+.5)*tp+oy; c.strokeStyle=`rgba(245,245,250,${.5+.4*f})`; c.lineWidth=2; c.beginPath(); c.arc(X,Y,tp*.48,0,Math.PI*2); c.stroke(); c.fillStyle=`rgba(245,245,250,${.15+.3*f})`; c.beginPath(); c.arc(X,Y,tp*.48*f,0,Math.PI*2); c.fill(); }
+        c.restore(); } }catch(e){} return r; };
+  try{ VER214='471'; }catch(e){}
+  window.__vila.u471={TEL471,chargeLine471,front471,flank471,behind471,common471,base471};
+}catch(e){ try{ console.warn('Parte 471',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
