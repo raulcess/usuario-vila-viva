@@ -20721,6 +20721,65 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u472={MAX472,has472,gain472,decay472,down472,fall472,maxOf472};
 }catch(e){ try{ console.warn('Parte 472',e); }catch(_){} } })();
 
+// ===== Parte 473: arco que tensiona — segure X para puxar a corda e solte para atirar; solto cedo sai fraco e curto, puxado até o fim (0,9 s) dá 50% a mais, voa 3 casas mais longe e atravessa o primeiro bicho; flechas de fogo (queimam) e de veneno (envenenam) saem no tiro cheio =====
+// Toque rápido em X continua atirando como antes. O botão Atirar do celular e o controle seguem com o tiro normal. Flechas novas: de fogo na serraria (flechas + óleo) e de veneno na cabana do caçador (flechas + veneno).
+(function(){ try{
+  const FULL473=900, WEAK473=.35;
+  const SP473={flecha_fogo:{fx:'brasa',dps:1,s:3,col:'#ff8a2a',txt:'queimando!'},flecha_veneno:{fx:'veneno',dps:.5,s:6,col:'#7ad04a',txt:'envenenado!'}};
+  try{ mat346('flecha_fogo','Flechas de fogo','flecha','#ff8a2a','#7a3a10',4,.15); mat346('flecha_veneno','Flechas de veneno','flecha','#7ad04a','#2a5a1a',4,.15); }catch(e){}
+  try{ rc346('flecha_fogo','serra','serraria','carpinteiro','Fazer flechas de fogo',{flecha:5,oleo:1},{flecha_fogo:5},30);
+       rc346('flecha_veneno','bancada_cac','cabana','cacador','Fazer flechas de veneno',{flecha:5,veneno:1},{flecha_veneno:5},30); }catch(e){}
+  // pura: força do tiro pela tensão (0 a 1)
+  function tier473(f){ return f>=1?2:f<WEAK473?0:1; }
+  function mulOf473(t){ return t===2?1.5:t===0?.6:1; }
+  function rangeOf473(R,t){ return t===2?R+3:t===0?Math.max(2,R-2):R; }
+  function special473(p){ const b=(p&&p.bag)||{}; return (b.flecha_fogo||0)>0?'flecha_fogo':(b.flecha_veneno||0)>0?'flecha_veneno':null; }
+  const BW473={on:0,t0:0,ready:0};
+  let TEN473=null;
+  const at0=arrowType59; arrowType59=function(p){ const n=at0.apply(this,arguments); if(TEN473&&(TEN473.t===2||!n)){ const s=special473(p); if(s) return s; } return n; };
+  const bd0=bowDmg59; bowDmg59=function(p,type){ let v=bd0.apply(this,arguments); if(SP473[type]) v+=1; if(TEN473) v=Math.max(.5,r155(v*mulOf473(TEN473.t))); return v; };
+  const br0=bowRange59; bowRange59=function(p){ const R=br0.apply(this,arguments); return TEN473?rangeOf473(R,TEN473.t):R; };
+  function canDraw473(p){ if(!p||p.moveP<1||work||sheetOpen||placing||MG||DG||S.inside) return false; const bid=(p.equip||{}).arco; if(!bid) return false; try{ if(worn(p,bid)) return false; }catch(e){} return !!(at0(p)||special473(p)); }
+  function tension473(now){ if(!BW473.on) return 0; return Math.max(0,Math.min(1,(now-Math.max(BW473.t0,BW473.ready))/FULL473)); }
+  function start473(){ const p=me(); if(!canDraw473(p)) return false; const now=performance.now(); BW473.on=1; BW473.t0=now; BW473.ready=(p.bowAt||0)+650; return true; }
+  function fire473(f){ const p=me(); if(!p) return false; const t=tier473(f); TEN473={t}; let okS=false; const n0=ARR59.length;
+    try{ okS=shootBow59(); } finally { TEN473=null; }
+    if(okS&&ARR59.length>n0){ const r=ARR59[ARR59.length-1]; r.tier473=t; r.fx473=p.face[0]; r.fy473=p.face[1]; if(t===2){ r.pierce473=1; r.dur*=.8; } if(SP473[r.ty]) r.sp473=r.ty;
+      try{ if(t===2){ floatText(r.sp473?(r.sp473==='flecha_fogo'?'tiro de fogo!':'tiro de veneno!'):'tiro cheio!',p.x,p.y-1,{col:'255,220,120',sm:1}); shake63(1.4,.1); } else if(t===0) floatText('fraco',p.x,p.y-1,{col:'200,200,200',sm:1}); }catch(e){} }
+    return okS; }
+  function release473(){ if(!BW473.on) return false; const now=performance.now(), f=tension473(now); BW473.on=0;
+    if(now<BW473.ready){ setTimeout(()=>{ try{ fire473(f); }catch(e){} },Math.ceil(BW473.ready-now)); return true; }
+    return fire473(f); }
+  function cancel473(){ BW473.on=0; }
+  addEventListener('keydown',ev=>{ try{ if(ev.code!=='KeyX'||!ev.isTrusted) return; if(typeof typing==='function'&&typing(ev)) return; if(typeof chatOpen!=='undefined'&&chatOpen) return;
+    if(ev.repeat){ if(BW473.on){ ev.preventDefault(); ev.stopImmediatePropagation(); } return; }
+    if(start473()){ ev.preventDefault(); ev.stopImmediatePropagation(); } }catch(e){} },true);
+  addEventListener('keyup',ev=>{ try{ if(ev.code==='KeyX'&&BW473.on){ ev.preventDefault(); release473(); } }catch(e){} },true);
+  addEventListener('blur',()=>{ cancel473(); });
+  // solta sozinho se abrir menu, entrar em caverna ou casa
+  setInterval(()=>{ try{ if(BW473.on){ const p=me(); if(!p||sheetOpen||DG||S.inside||MG||!(p.equip||{}).arco) cancel473(); } }catch(e){} },200);
+  // flecha que chega: atravessa e queima/envenena
+  const al0=arrowLand59; arrowLand59=function(r){ const a=r.a, p=r.p, ax=a&&a.x, ay=a&&a.y; const keep=r.sp473&&p&&p.bag?(p.bag[r.ty]||0):null;
+    const ok=al0.apply(this,arguments);
+    try{ if(keep!=null) p.bag[r.ty]=keep; // flecha especial não volta
+      if(ok&&r.sp473&&a&&S.animals.includes(a)){ const F=SP473[r.sp473]; const u=window.__vila.u464; if(u&&u.dot464){ u.dot464(a,p,false,F.fx,F.dps,F.s); floatText(F.txt,a.x,a.y-1,{col:F.fx==='brasa'?'255,150,60':'130,220,90',sm:1}); } }
+      if(ok&&r.pierce473&&a){ const fx=r.fx473||0, fy=r.fy473||0; for(let d=1;d<=3;d++){ const x=ax+fx*d, y=ay+fy*d; if(arrowBlock59(x,y)) break; const b=animalGrid.get(idx(x,y)); if(b&&b!==a&&b.kind!=='ovelha'){ RANGED59={dmg:Math.max(.5,r155(r.dmg*.7))}; try{ huntHit59(p,{kind:'hunt',x:b.x,y:b.y}); } finally { RANGED59=null; } try{ floatText('atravessou!',b.x,b.y-1,{col:'255,230,160',sm:1}); burst63(b.x,b.y,['#e8e0d0','#a8743c'],4,3); }catch(e){} break; } } } }catch(e){}
+    return ok; };
+  // desenho: anel de tensão em volta de você e flechas especiais com brilho
+  const da0=drawArrows59; drawArrows59=function(c){ da0.apply(this,arguments); try{
+    for(const r of ARR59){ if(!r.sp473&&r.tier473!==2) continue; const k=Math.min(1,r.t/r.dur), X=lerp(r.x0,r.x1,k)*T, Y=lerp(r.y0,r.y1,k)*T-Math.sin(k*Math.PI)*3; c.fillStyle=r.sp473?SP473[r.sp473].col:'rgba(255,240,200,.8)'; c.globalAlpha=.7; c.fillRect(X-1.5,Y-1.5,3,3); c.globalAlpha=1; }
+    if(BW473.on){ const p=me(); if(!p) return; const [ex,ey]=(typeof entPos==='function'?entPos(p):[p.x,p.y]); const f=tension473(performance.now()), X=ex*T+T/2, Y=ey*T+T/2-2, R=T*.75;
+      c.save(); c.lineWidth=1.5; c.strokeStyle='rgba(0,0,0,.35)'; c.beginPath(); c.arc(X,Y,R,0,Math.PI*2); c.stroke();
+      c.strokeStyle=f>=1?(special473(p)?SP473[special473(p)].col:'#ffe070'):f<WEAK473?'#b8b8b8':'#f0f0f0'; c.beginPath(); c.arc(X,Y,R,-Math.PI/2,-Math.PI/2+Math.PI*2*f); c.stroke();
+      if(f>=1){ c.globalAlpha=.25+.2*Math.sin(performance.now()/80); c.fillStyle='#fff6c0'; c.beginPath(); c.arc(X,Y,R*.9,0,Math.PI*2); c.fill(); }
+      c.restore(); } }catch(e){} };
+  try{ BONUS_TXT.fx473=v=>'tiro cheio queima ou envenena'; }catch(e){}
+  try{ if(PROD.flecha_fogo) PROD.flecha_fogo.d='Tiro cheio (segure X): queima 1 por segundo por 3 s. Não volta.'; if(PROD.flecha_veneno) PROD.flecha_veneno.d='Tiro cheio (segure X): envenena 0,5 por segundo por 6 s. Não volta.'; }catch(e){}
+  try{ const h0=help177; help177=function(){ const s=h0.apply(this,arguments); return typeof s==='string'?s.replace('<br>Na forja dá para','<br>Com o <b>arco</b>, segure <b>X</b> para puxar a corda e solte. Solto cedo sai fraco; com o anel cheio bate 50% mais, vai mais longe e atravessa o primeiro bicho. Flechas de fogo e de veneno saem no tiro cheio.<br>Na forja dá para'):s; }; }catch(e){}
+  VER214='473';
+  window.__vila.u473={BW473,SP473,tier473,mulOf473,rangeOf473,special473,canDraw473,tension473,start473,release473,fire473,cancel473};
+}catch(e){ console.warn('Parte 473',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
