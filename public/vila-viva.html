@@ -19602,6 +19602,53 @@ function drawBanhos446(c,b,X,Y,sn){ R(c,X+2,Y+8,28,22,'#e2dccf'); for(let r=8;r<
   window.__vila.u446={CITY446,daily446,joy446,draw:{coreto:drawCoreto446,estalagem:drawEstalagem446,banhos:drawBanhos446}};
 }catch(e){ try{ console.warn('Parte 446',e); }catch(_){} } })();
 
+// ===== Parte 447: vocação da vila — pelo que mais entra no armazém, a vila vira pesqueira, mineira, de lavoura, madeireira, de artesãos ou de comércio, e ganha um bônus nisso =====
+// As cidades de fora (Porto Claro e as outras) já tinham especialidade; a vila do jogador não tinha. O cálculo usa o balanço da Parte 442 (valor do que entra, dia a dia, com peso maior para os dias recentes).
+const P447=1;
+var VOC447={min:.28,minTot:60,minDay:8,lead:1.15,gap:4,bonus:.15,sell:.1,trade:0,prev:null,frac:{},s:null,
+  cats:{pesca:{sh:'Pesca',n:'Vila pesqueira',c:'#2a6a8a',ks:['peixe','peixe_grande','peixe_dourado'],fx:'+15% de peixe que entra no armazém'},
+    mina:{sh:'Mineração',n:'Vila mineira',c:'#7a6a5a',ks:['pedra','minerio','ouro','cobre','estanho','carvao','marmore','cristal','gema','mithril','argila'],fx:'+15% de pedra e minério que entram no armazém'},
+    lavoura:{sh:'Lavoura',n:'Vila de lavoura',c:'#5a8a3a',ks:null,fx:'+15% de colheita, mel e lã que entram no armazém'},
+    madeira:{sh:'Madeira',n:'Vila madeireira',c:'#8a5a30',ks:['madeira','tabuas','resina','madeira_negra'],fx:'+15% de madeira e tábuas que entram no armazém'},
+    oficio:{sh:'Ofícios',n:'Vila de artesãos',c:'#b08a3a',ks:['tijolo','pedra_lapidada','barras','aco','barra_ouro','couro_curtido','farinha','pao','barra_cobre','bronze','vidro','tecido','barra_mithril','remedio'],fx:'+15% dos produtos das oficinas que entram no armazém'},
+    comercio:{sh:'Comércio',n:'Vila de comércio',c:'#b0508a',ks:[],fx:'vender no mercado paga 10% a mais'}}};
+try{ VOC447.cats.lavoura.ks=['trigo','frutas','mel','la',...CROP_NEW]; }catch(e){ VOC447.cats.lavoura.ks=['trigo','frutas','mel','la']; }
+const val447=k=>(typeof VALUE!=='undefined'&&VALUE[k])||1;
+// pura: valor do que entrou num dia, por tipo
+function day447(rec,trade){ const o={}; for(const c in VOC447.cats){ o[c]=0; VOC447.cats[c].ks.forEach(k=>{ o[c]+=((rec&&rec.i&&+rec.i[k])||0)*val447(k); }); } o.comercio=(trade||0); for(const c in o) o[c]=Math.round(o[c]*10)/10; return o; }
+// pura: soma nova com peso maior para os dias recentes
+function roll447(sc,today){ const o={}; for(const c in VOC447.cats) o[c]=Math.round(((+(sc&&sc[c])||0)*.8+(today[c]||0))*10)/10; return o; }
+// pura: qual vocação a vila deve ter (ou manter): devolve a chave ou null
+function pick447(sc,cur,since,day){ const T=Object.values(sc).reduce((a,v)=>a+v,0); if(day<VOC447.minDay||T<VOC447.minTot) return cur||null; const L=Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0];
+  if(!L||sc[L]/T<VOC447.min) return cur||null; if(!cur) return L; if(L===cur) return cur; if(sc[L]>sc[cur]*VOC447.lead&&day-(since||0)>=VOC447.gap) return L; return cur; }
+function share447(sc){ const T=Object.values(sc||{}).reduce((a,v)=>a+v,0)||1; return Object.keys(VOC447.cats).map(c=>[c,Math.round(((sc&&sc[c])||0)/T*100)]).sort((a,b)=>b[1]-a[1]); }
+function clean447(v){ if(!v||typeof v!=='object') return null; const sc={}; for(const c in VOC447.cats){ const x=+(v.sc&&v.sc[c]); sc[c]=isFinite(x)&&x>0?Math.min(1e6,x):0; } return {k:VOC447.cats[v.k]?v.k:null,d:Math.max(0,v.d|0),sc}; }
+// fim do dia (chamado pelo balanço)
+function close447(rec){ if(role==='guest') return; const V=clean447(S.voc447)||{k:null,d:0,sc:{}}; V.sc=roll447(V.sc,day447(rec,VOC447.trade)); VOC447.trade=0;
+  const k=pick447(V.sc,V.k,V.d,S.day); if(k!==V.k){ const was=V.k; V.k=k; V.d=S.day; const C=VOC447.cats[k]; addLog(was?`${S.name} deixou de ser ${VOC447.cats[was].n.toLowerCase()} e agora é ${C.n.toLowerCase()}: ${C.fx}.`:`${S.name} ganhou uma vocação: agora é ${C.n.toLowerCase()}. Bônus: ${C.fx}.`); toast(`Vocação nova: ${C.n}!`); try{ redrawArea(0,0,W-1,H-1); }catch(e){} }
+  S.voc447=V; }
+// bônus no que entra (chamado pelo balanço, a cada medida)
+function bonus447(now){ if(role==='guest'||!S.voc447||!S.voc447.k||S.voc447.k==='comercio') return 0; if(VOC447.s!==S||!VOC447.prev){ VOC447.s=S; VOC447.prev=Object.assign({},now); return 0; } let add=0;
+  for(const k of VOC447.cats[S.voc447.k].ks){ const d=(now[k]||0)-(VOC447.prev[k]||0); if(d>0){ const f=(VOC447.frac[k]||0)+d*VOC447.bonus, n=Math.floor(f); VOC447.frac[k]=f-n; if(n>0&&k in S.stock){ const cap=stockCap62(k), q=Math.max(0,Math.min(n,cap-(S.stock[k]||0))); if(q>0){ S.stock[k]+=q; now[k]=(now[k]||0)+q; add+=q; } } } }
+  VOC447.prev=Object.assign({},now); return add; }
+function html447(){ const V=clean447(S&&S.voc447); let h='<div class="sec">Vocação da vila</div>';
+  if(V&&V.k){ const C=VOC447.cats[V.k]; h+=`<div class="row" style="border-left:3px solid ${C.c}"><div class="grow"><b>${C.n}</b> <span class="tag">desde o dia ${V.d}</span><small>Bônus: ${C.fx}.</small></div></div>`; }
+  else h+=`<p class="hint">A vila ainda não tem vocação. Ela aparece a partir do dia ${VOC447.minDay}, quando um tipo de recurso passa de ${Math.round(VOC447.min*100)}% do valor do que entra no armazém.</p>`;
+  if(V&&Object.values(V.sc).some(x=>x>0)) h+=`<p class="hint">O que mais entra: ${share447(V.sc).slice(0,3).map(([c,p])=>`${VOC447.cats[c].sh} ${p}%`).join(' · ')}.</p>`;
+  return h; }
+(function(){ try{
+  day442=close447; after442=bonus447;
+  const n0=note385; note385=function(k,n){ try{ if(n) VOC447.trade+=Math.abs(n)*val447(k); }catch(e){} return n0.apply(this,arguments); };
+  const t0=trade126; trade126=function(m){ const t=t0.apply(this,arguments); try{ if(S.voc447&&S.voc447.k==='comercio'&&!m.cost.moedas&&t.give&&t.give.moedas) return {cost:t.cost,give:Object.assign({},t.give,{moedas:Math.round(t.give.moedas*(1+VOC447.sell))})}; }catch(e){} return t; };
+  const h0=html442; html442=function(){ let h=''; try{ h=html447(); }catch(e){} return h+h0.apply(this,arguments); };
+  const o0=bldOverlay; bldOverlay=function(c,b){ const r=o0.apply(this,arguments); try{ if(b&&b.type==='armazem'&&S.voc447&&VOC447.cats[S.voc447.k]){ const X=b.x*T, Y=b.y*T; R(c,X+28,Y-12,1,20,'#5a3a1e'); R(c,X+29,Y-12,8,5,VOC447.cats[S.voc447.k].c); R(c,X+29,Y-8,7,1,'rgba(0,0,0,.25)'); } }catch(e){} return r; };
+  try{ if(!META.includes('voc447')) META.push('voc447'); }catch(e){}
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const v=clean447(S.voc447); if(v) d.voc447=v; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.voc447=clean447(d&&d.voc447); } }catch(e){} return ok; };
+  try{ VER214='447'; }catch(e){}
+  window.__vila.u447={VOC447,day447,roll447,pick447,share447,clean447,close447,bonus447,html447};
+}catch(e){ try{ console.warn('Parte 447',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
