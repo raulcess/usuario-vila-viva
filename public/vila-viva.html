@@ -18509,6 +18509,95 @@ function opUnlock415(){ const F=S&&S.hs403&&S.hs403.f; if(F&&F.mart&&!OPS392.for
   window.__vila.u415={tick415,host415,boiAnswer415,opUnlock415,onCh415,gen:id=>rgGen279(id),setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),kill:(m,p)=>dgKill(m,p),OPS:()=>OPS392};
 }catch(e){ try{ console.warn('Parte 415',e); }catch(_){} } })();
 
+// ===== Parte 416: ato V da história, capítulos 21 e 22 — a Cauda Encontra a Boca (tremor leve ao amanhecer de 2 em 2 dias que nunca estraga nada; o Farol Apagado numa ilha do arquipélago, aceso com 20 madeiras, 5 barras e 3 vidros, metade com a lente da Torre, de graça com o Olho de Fogo; a Ilha que Some aparece quando os dois faróis brilham juntos de noite, com o cais dos Filhos, a parede de nomes e a Concha-Trompa) e o Barqueiro (soprar a Concha-Trompa na beira d'água à noite chama o Boto, que pede três peixes dourados se a vila não cuidou das águas; a viagem pelas brumas em três trechos, com Caetano mudando de idade no caminho, até a Baía de Lumiar) =====
+const P416=1;
+Object.assign(SPK404,{boto:()=>({name:'Boto',ic:'🐬'})});
+Object.assign(SC404,{
+  narr5:{t:'Ato V: O Despertar',get l(){ const k=narr97(), T={serio:'A cauda chegou à boca. O que {vila} fizer agora, as próximas gerações vão herdar.',bobo:'Notícia urgente: a cobra gigante debaixo de {vila} está quase acordando. Pois é. Alguém aí sabe cantar?',drama:'Trezentos anos de sono se esgotam. Sobre as escamas de uma ilha inteira, {vila} prende a respiração.'}; return [['narr',T[k]||T.serio]]; }},
+  c21a:{t:'O primeiro tremor',l:[['narr','Um tremor curto. Galinhas, cachorros e ovelhas viram a cabeça para o mesmo lado do mar e ficam parados.'],['guardiao','Ela vai acordar. Não dá mais pra ninar pra sempre.'],['guardiao','Mas dá pra escolher como.']]},
+  c21b:{t:'A Ilha que Some',l:[['narr','Um cais de pedra branca, igual às escadarias do sonho. Barcos velhos amarrados. Numa parede, centenas de nomes gravados à faca.'],['viz','São nomes de Lumiar. Os Filhos voltam aqui pra lembrar.']]},
+  b1:{t:'O Boto',get l(){ const ok=boto416(); return [['narr','Um som grave de concha. A água se abre e um boto cor-de-rosa põe a cabeça para fora.'],['boto','Faz tempo que ninguém me chama assim. Vocês trataram bem as águas?'],ok?['boto','Trataram. Então me sigam.']:['boto','Hum. Me tragam três peixes dourados e a gente conversa.']]; }},
+  c22b:{t:'A Baía de Lumiar',get l(){ const F=(S.hs403&&S.hs403.f)||{}; const L=[['narr','Torres brancas debaixo d\'água e luzes acesas lá no fundo.'],F.cae15?['caen','Vocês disseram que ela falou que não foi culpa minha. Eu demorei pra acreditar. Acho que hoje eu acredito.']:['caen','Ela está lá embaixo. Eu sei que está. A Corina prometeu.']]; if(F.e2==='mao'){ L.push(['corina','(do convés) Hoje a gente volta pra casa. Vocês vêm como convidados.']); L.push(['narr','Na baía já estão os barcos de velas pretas do Círculo de Tibúrcio. Uma flecha acesa cai perto do veleiro, como aviso.']); } else L.push(['narr','Na baía, os barcos de Corina e de Tibúrcio, juntos, de velas pretas.']); return L; }}
+});
+Object.assign(CORD404,{c21:'A terra tremeu de leve,\no mar subiu sem ventar,\nos bichos todos olharam\npro mesmo ponto do mar.\nDa bruma saiu uma ilha\nque some e torna a voltar.',
+  c22:'Quem sopra a concha de noite\nfaz o boto despertar;\nele nada à frente do barco\npela bruma a nos guiar;\nlá no fundo, luzes acesas\nde uma cidade a esperar.'});
+Object.assign(HD404,{c21:'Uma ilha que não estava na carta aparece entre dois faróis',c22:'O Boto guiou o veleiro até a Baía de Lumiar'});
+Object.assign(PG403,{carta11:'Carta dos Antigos nº 11, no cais da Ilha que Some: "Quem quiser voltar, sopre a concha. O barqueiro conhece o caminho das brumas."',
+  carta12:'Carta dos Antigos nº 12, achada no veleiro ao chegar à baía: "Lumiar dorme sob a baía. O terceiro farol está no fundo."'});
+// garantias: a ilha do Farol Apagado e a Ilha que Some
+function fai416(){ const L=isles176(); return L.find(I=>/Farol Apagado/.test(I.n))||L[3]||L[0]; }
+const SOM416={id:90,d:2,a:0,bio:'recife',n:'Ilha que Some',som:1};
+function both416(){ const F=S.hs403&&S.hs403.f; return !!(S.farol152&&F&&(F.fap||F.ofo)); }
+function boto416(){ try{ const p=me(); if(p&&(p.boto365|0)>0) return true; const H=S.hs403; if(H&&H.f.btok) return true; let n=0; for(let y=0;y<112;y++) for(let x=0;x<112;x++){ const i=idx(x,y); if(S.obj[i]===O.STUMP&&NB8.some(([dx,dy])=>inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]<=G.WATER)) n++; } return n<4; }catch(e){ return false; } }
+function onCh416(id){ const H=S.hs403; if(!H||H.off) return false; const C=CH403[H.c]; return !!(C&&C.id===id&&H.st); }
+function fapCost416(){ const F=S.hs403.f; if(F.ofo) return {}; const c={madeira:20,barras:5,vidro:3}; if(F.e1==='contar') for(const k in c) c[k]=Math.ceil(c[k]/2); return c; }
+CH403.push(
+  {id:'c21',act:5,t:'A Cauda Encontra a Boca',x:'A ilha começa a tremer. Os bichos olham todos para o mar. Quando o Farol Velho e o Farol Apagado brilham juntos, aparece uma ilha que não estava na carta: o caminho para Lumiar.',m:130,pg:'carta11',sc0:'c21a',at0:()=>{ const b=gdB170(); return b?{x:b.x,y:b.y}:null; },
+   open:H=>{ const i=CH403.findIndex(c=>c.id==='c20'), d=H.k[i]|0; if(S.era>=7) return true; if(S.era>=6&&d&&(S.day|0)>=d+10) return true; return 'Começa quando {vila} virar Metrópole, ou na Grande cidade 10 dias depois do fim do ato IV.'; },
+   g:[{k:'veleiro',n:1,t:'Tenha o veleiro da vila',h:'No Cais, abra a Carta náutica e construa o veleiro.',ty:'s',f:()=>{ const A=arq176(); return A&&A.ship?1:0; }},
+      {k:'fap',n:1,t:'Acenda o Farol Apagado, no arquipélago',h:'Fica numa ilha da carta náutica. Custa 20 madeiras, 5 barras e 3 vidros (metade com a lente da Torre; de graça com o Olho de Fogo).',ty:'s',f:H=>H.f.fap?1:0},
+      {k:'som',n:1,t:'Pise na Ilha que Some',h:'Ela aparece de noite quando o farol velho e o Farol Apagado estão acesos juntos. Saia do Cais.',ty:'s',f:H=>H.f.som?1:0},
+      {k:'trompa',n:1,t:'Ache a Concha-Trompa no cais dos Filhos',h:'Na Ilha que Some, perto da parede de nomes.',ty:'s',f:H=>H.f.trompa?1:0}]},
+  {id:'c22',act:5,t:'O Barqueiro',x:'De noite, alguém sopra a Concha-Trompa na beira d\'água e o Boto aparece. Ele guia o veleiro pelas brumas até a baía onde Lumiar dorme. Caetano vai junto, e dentro das brumas ele muda de idade no meio da viagem.',m:130,pg:'carta12',
+   g:[{k:'boto',n:1,t:'Chame o Boto com a Concha-Trompa, de noite',h:'Na beira d\'água, depois das 19h. Se a vila não cuidou das águas, ele pede três peixes dourados.',ty:'s',f:H=>H.f.btok?1:0},
+      {k:'baia',n:1,t:'Siga o Boto pelas brumas até a Baía de Lumiar',h:'Três trechos: em cada um o Boto pula num caminho por um instante. Errar só volta um trecho.',ty:'s',f:H=>H.f.baia?1:0}]}
+);
+function host416(p,k){ const H=hs403(), F=H.f;
+  if(k==='fap'&&onCh416('c21')&&!F.fap){ F.fap=S.day|0; hsCredit403(H,p.id); addLog(`${p.name} acendeu o Farol Apagado. Do outro lado do mar, uma luz respondeu.`); return true; }
+  if(k==='som'&&!F.som){ F.som=1; hsCredit403(H,p.id); hsScene404('c21b',null); addLog(`${p.name} pisou na Ilha que Some. Agora ela fica na carta.`); return true; }
+  if(k==='trompa'&&!F.trompa){ F.trompa=1; hsCredit403(H,p.id); addLog(`${p.name} achou a Concha-Trompa no cais dos Filhos.`); return true; }
+  if(k==='bt'&&onCh416('c22')&&!F.btok){ F.btok=1; hsCredit403(H,p.id); return true; }
+  if(k==='baia'&&onCh416('c22')&&!F.baia){ F.baia=1; hsCredit403(H,p.id); hsScene404('c22b',null); addLog(`O Boto guiou o veleiro de ${p.name} até a Baía de Lumiar. Lá no fundo, luzes acesas.`); return true; }
+  return false; }
+function send416(k){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs416',k]); else host416(p,k); }
+function tick416(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f; const i21=CH403.findIndex(c=>c.id==='c21');
+  // tremor leve ao amanhecer, de 2 em 2 dias, até o fim do ato V
+  if(i21>=0&&H.c>=i21&&H.st!==0&&!F.fim&&hour()>=6&&hour()<8&&(F.trd==null||(S.day|0)>=(F.trd|0)+2)){ F.trd=S.day|0; F.trn=(F.trn|0)+1; try{ shake63(Math.min(6,2+F.trn*.5),.5); }catch(e){} addLog(`Um tremor leve ao amanhecer${F.trn>1?', um pouco mais forte que o anterior':''}. Os bichos viram a cabeça para o mar. Nada quebrou.`); } }
+// o Boto e a viagem pelas brumas
+var JR416=null;
+function journey416(){ const p=me(); if(!p) return; let o=$('jr416'); if(o) o.remove(); JR416={s:0}; o=document.createElement('div'); o.id='jr416'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Viagem pelas brumas'); o.style.cssText='position:fixed;inset:0;z-index:70;background:linear-gradient(180deg,#9aa8b8 0%,#c8d0d8 40%,#4a6a86 41%,#2a4a66 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6)'; document.body.appendChild(o); jrDraw416(); }
+const JRT416=[['caem','Eu nunca vim de barco grande! Olha o boto, moça!'],['caet','(a voz engrossa, a barba nasce ruiva, a roupa fica curta) Lá está ela. Minha cidade. Eu sempre cresço quando chego perto.'],['caen','(a barba fica branca) Trezentos anos olhando essa água de cima.']];
+function jrPick416(s){ return (((S.seed||1)*7+s*13+(S.day|0))%3+3)%3; }
+function jrDraw416(){ const o=$('jr416'); if(!o||!JR416) return; const s=JR416.s, ok=jrPick416(s), [w,t]=JRT416[s]; const who=w==='caem'?'Caetano (menino)':w==='caet'?'Caetano (homem)':'Caetano (velho)';
+  o.innerHTML=`<p style="font-size:13px;opacity:.85">Trecho ${s+1} de 3 nas brumas</p><p style="max-width:420px"><b>${who}:</b> ${esc(t)}</p><p>Três caminhos na bruma. Olhe onde o Boto pula.</p><div style="display:flex;gap:10px">${[0,1,2].map(i=>`<button class="small-btn" data-jr416="${i}" style="min-width:84px;min-height:64px;font-size:26px">🌫️</button>`).join('')}</div><button class="small-btn ghost" data-jrx416="1" style="margin-top:16px">Voltar para a vila</button>`;
+  const bs=o.querySelectorAll('[data-jr416]'); setTimeout(()=>{ if(bs[ok]) bs[ok].textContent='🐬'; setTimeout(()=>{ if(bs[ok]) bs[ok].textContent='🌫️'; },900); },500);
+  o.onclick=ev=>{ const x=ev.target.closest('[data-jrx416]'); if(x){ o.remove(); JR416=null; return; } const b=ev.target.closest('[data-jr416]'); if(!b) return; ev.stopPropagation(); const i=+b.dataset.jr416; if(i===ok){ JR416.s++; if(JR416.s>=3){ o.remove(); JR416=null; toast('As brumas se abrem. A Baía de Lumiar!'); send416('baia'); return; } toast('O Boto segue em frente. Próximo trecho!'); } else { JR416.s=Math.max(0,JR416.s-1); toast('A bruma fechou e o veleiro voltou um trecho. O Boto espera.'); } jrDraw416(); }; }
+function act416(k){ const p=me(); if(!p) return;
+  if(k==='trompa'){ dlgOpen404('b1'); if(boto416()){ send416('bt'); } else if((p.bag.peixe_dourado|0)>=3){ p.bag.peixe_dourado-=3; toast('Você deu três peixes dourados ao Boto.'); send416('bt'); } return; }
+  if(k==='seguir'){ journey416(); return; }
+  if(k==='som'){ voyage176(p,SOM416); return; } }
+function nearW416(p){ return NB8.concat([[0,0]]).some(([dx,dy])=>inb(p.x+dx,p.y+dy)&&S.ground[idx(p.x+dx,p.y+dy)]<=G.WATER); }
+function near416(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const F=H.f, C=CH403[H.c]||{};
+  const cais=blds().find(b=>b.done&&b.type==='cais'), A=arq176();
+  if(cais&&A&&A.ship&&Math.hypot(p.x-cais.x,p.y-cais.y)<=4&&((night405()&&both416())||F.som)&&(onCh416('c21')||F.som)&&!(C.id==='c21'&&F.som&&F.trompa)) return {k:'som',t:'Navegar até a Ilha que Some'};
+  if(onCh416('c22')&&F.trompa&&night405()&&nearW416(p)){ if(!F.btok) return {k:'trompa',t:'Soprar a Concha-Trompa'}; if(!F.baia&&A&&A.ship) return {k:'seguir',t:'Seguir o Boto pelas brumas'}; }
+  return null; }
+function dir416(){ const H=S.hs403, p=me(); if(!H||!p||!H.st) return ''; const C=CH403[H.c]||{}, F=H.f;
+  if(C.id==='c21'){ const A=arq176(); if(!A||!A.ship) return 'Primeiro, o veleiro da vila (no Cais).'; if(!F.fap&&!F.ofo) return `O Farol Apagado fica na ${fai416().n}. Vá pela carta náutica.`; if(!F.som) return both416()?'De noite, com os dois faróis acesos, saia do Cais para a Ilha que Some.':'Acenda o farol velho também: a ilha só aparece com os dois acesos.'; if(!F.trompa) return 'A Concha-Trompa está no cais dos Filhos, na Ilha que Some.'; }
+  if(C.id==='c22'){ if(!F.btok) return 'De noite, sopre a Concha-Trompa na beira d\'água.'; if(!F.baia) return 'De noite, na beira d\'água, siga o Boto pelas brumas.'; }
+  return ''; }
+(function(){ try{
+  scBuild404();
+  // o Farol Apagado e a Ilha que Some nas ilhas geradas
+  const g0=islGen176; islGen176=function(I,vis){ const F=g0.apply(this,arguments); try{ const H=S.hs403; if(!H||H.off) return F; const st=(dx,dy)=>{ const i=(F.sy+dy)*F.w+F.sx+dx; return F.t[i]&&!F.obj.has(i)?i:null; };
+      if(!I.som&&I.id===fai416().id&&onCh416('c21')&&!H.f.fap){ for(const [dx,dy] of [[0,-3],[1,-3],[-1,-3],[0,-4],[2,-2]]){ const i=st(dx,dy); if(i!=null){ F.obj.set(i,{k:'posto',fap:1}); break; } } }
+      if(I.som){ F.mon=[]; let n=0; for(const [dx,dy] of [[0,-2],[2,-2],[-2,-2],[0,-3],[1,-3],[-1,-3]]){ const i=st(dx,dy); if(i==null) continue; if(n===0) F.obj.set(i,{k:'posto',cais:1}); else if(n===1) F.obj.set(i,{k:'fonte',nomes:1}); else if(n===2){ F.obj.set(i,{k:'concha',trompa:1}); } n++; if(n>2) break; } } }catch(e){} return F; };
+  const ie0=islEnter176; islEnter176=function(p,I){ if(I&&I.som){ const A=arq176(); if(!A) return; DG={isl:I,ci:{t:2,key:'isl90',n:I.n,floors:1,x:0,y:0},floor:1,loot:{},spd:.27}; const F=islGen176(I,0); Object.assign(DG,F,{px:F.sx,py:F.sy,fx:F.sx,fy:F.sy,moveP:1,face:[0,-1],seen:new Uint8Array(F.w*F.h).fill(1)}); work=null; hudCache=''; updateHUD(); toast('A Ilha que Some. Um cais de pedra branca na bruma.'); send416('som'); return; } return ie0.apply(this,arguments); };
+  const t0=dgTarget; dgTarget=function(p){ const D=DG; if(D&&D.isl){ for(const [x,y] of [[D.px+D.face[0],D.py+D.face[1]],...DIRS.map(([a,b])=>[D.px+a,D.py+b])]){ if(x<0||y<0||x>=D.w||y>=D.h) continue; const o=D.obj.get(y*D.w+x); if(!o) continue; if(o.fap) return {k:'fap',o,x,y,label:'Acender o Farol Apagado'}; if(o.trompa) return {k:'trompa',o,x,y,label:'Pegar a Concha-Trompa'}; if(o.nomes) return {k:'nomes',o,x,y,label:'Ler os nomes da parede'}; if(o.cais) return {k:'cais',o,x,y,label:'Cais dos Filhos'}; } } return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&D.isl){ const t=dgTarget(p); if(t&&t.k==='fap'){ const c=fapCost416(); for(const k in c) if((p.bag[k]|0)<c[k]){ toast(`Para acender: ${Object.entries(c).map(([k,n])=>`${n} ${LABEL[k].toLowerCase()}`).join(', ')}.`); return; } for(const k in c) p.bag[k]-=c[k]; D.obj.delete(t.y*D.w+t.x); toast(Object.keys(c).length?'O Farol Apagado acendeu!':'O Olho de Fogo acendeu o Farol Apagado, para sempre.'); sfx('level'); send416('fap'); return; }
+      if(t&&t.k==='trompa'){ D.obj.delete(t.y*D.w+t.x); toast('Uma concha grande, que soa grave como um barco antigo. A Concha-Trompa!'); sfx('level'); send416('trompa'); return; }
+      if(t&&t.k==='nomes'){ toast('Centenas de nomes de Lumiar gravados à faca. Os Filhos voltam aqui para lembrar.'); return; }
+      if(t&&t.k==='cais'){ toast('Barcos velhos amarrados no cais de pedra branca.'); return; } } return a0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs416'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; host416(p,String(o[1])); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near416(p); };
+  const ac0=act405; act405=function(k,a){ if(k==='trompa'||k==='seguir'||k==='som') return act416(k); return ac0.apply(this,arguments); };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const d=dir416(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); }catch(e){} return h; };
+  const c0=hsChip403; hsChip403=function(){ const c=c0.apply(this,arguments); try{ const d=dir416(); const H=S.hs403; if(c&&d&&!(H&&H.f.vk)) c.sub=d; }catch(e){} return c; };
+  setInterval(()=>{ try{ tick416(); }catch(e){} },1000);
+  try{ VER214='416'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u416={tick416,host416,act416,near416,dir416,fai416,both416,boto416,fapCost416,jrPick416,SOM416,gen:(I,v)=>islGen176(I,v),enter:(p,I)=>islEnter176(p,I),setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),dg:()=>DG};
+}catch(e){ try{ console.warn('Parte 416',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
