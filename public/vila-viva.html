@@ -19069,6 +19069,35 @@ function cantSched422(M,D){ const F=S.hs403&&S.hs403.f; const L=cantPlan422(F,S.
   window.__vila.u422={cantPlan422,CANT422,setCtx:(c,o)=>{ SND.ctx=c; SND.out=o; },M:()=>MUS130,mus:dt=>mus130(dt)};
 }catch(e){ try{ console.warn('Parte 422',e); }catch(_){} } })();
 
+// ===== Parte 423: os finais B e C mais completos — no final B, Lumiar entra na carta náutica como ilha nova (ruínas com baús antigos e o Farol de Lumiar) e vira a sétima cidade das caravanas, com os Filhos da Maré morando lá; no final C, o Guardião sai do mapa, o santuário vira o Memorial do Guardião (aceita oferendas e dá uma bênção por semana, à escolha da vila) e o Sopro da Mãe faz tocos e árvores renascerem mais rápido =====
+const P423=1;
+const LUM423={id:91,d:2,a:1.2,bio:'recife',n:'Lumiar',lum:1};
+function finOf423(){ const F=S&&S.hs403&&S.hs403.f; return F&&F.fin||null; }
+function town423(){ if(finOf423()!=='B'||TOWNS50.some(t=>t.id==='lumiar')) return; const t={id:'lumiar',n:'Lumiar',ic:'🏛️',col:'#2a7a8a',era:0,gap:4,hat:'chapeu_explorador',spec:['peixe_dourado','vidro','perola','cristal'],want:['pao','madeira','tabuas','tecido'],lore:'A cidade de baixo voltou à luz. Os Filhos da Maré moram nas casas brancas e trocam o que o mar dá.'}; t.spec=t.spec.filter(k=>RES.includes(k)&&LABEL[k]&&VALUE[k]!=null); t.want=t.want.filter(k=>RES.includes(k)&&LABEL[k]&&VALUE[k]!=null); TOWNS50.push(t); try{ const K=tk50('lumiar'); if((K.xp|0)<LV50[2]) K.xp=LV50[2]; }catch(e){} }
+// o Memorial do Guardião
+function memHTML423(b,p,orig){ const g=gdS170(b), wk=g.bw!=null&&(S.day|0)-(g.bw|0)<7, act=g.bl&&S.t<g.bl.u&&GBL170[g.bl.k];
+  let h=`<p class="hint">🕯️ <b>Memorial do Guardião.</b> “Obrigado pelo mel. E pelo pão. E pelas risadas.” Ele voltou para ela, e o santuário guarda a última fala dele.</p><div class="sec">Bênção da semana</div>`;
+  if(act) h+=`<p class="hint">Ativa: <b>${act.n}</b>. ${act.d}</p>`;
+  if(wk) h+=`<p class="hint">A vila já recebeu a bênção desta semana. A próxima vem em ${7-((S.day|0)-(g.bw|0))} ${7-((S.day|0)-(g.bw|0))===1?'dia':'dias'}.</p>`;
+  else h+=Object.entries(GBL170).filter(([k])=>k!=='aurora').map(([k,B])=>`<div class="row"><div class="grow"><b>${B.n}</b><small>${B.d}</small></div><button class="small-btn" data-gd423="${k}">Pedir</button></div>`).join('');
+  h+='<p class="hint">O Sopro da Mãe ajuda a vila para sempre: mais madeira e pedra a cada golpe, e tocos e árvores renascem mais rápido.</p>';
+  const i=orig.indexOf('<div class="sec">Oferenda</div>'); return h+(i>=0?orig.slice(i):''); }
+function bless423(p,k){ const b=gdB170(); if(!b||finOf423()!=='C'||!GBL170[k]||k==='aurora') return false; const g=gdS170(b); if(g.bw!=null&&(S.day|0)-(g.bw|0)<7) return false; g.bl={k,u:S.t+1}; g.bw=S.day|0; GDC170.t=0; addLog(`${p.name} pediu a bênção da semana no Memorial do Guardião: ${GBL170[k].n}.`); try{ computeJoy(); }catch(e){} return true; }
+// o Sopro da Mãe: tocos contam um dia a mais de vez em quando
+var SOP423=-1;
+function sopro423(){ if(role==='guest'||finOf423()!=='C') return; const d=S.day|0; if(SOP423===d) return; if(SOP423<0){ SOP423=d; return; } SOP423=d; let n=0; for(let i=0;i<S.obj.length;i++) if(S.obj[i]===O.STUMP&&Math.random()<.34){ S.amt[i]=(S.amt[i]|0)+1; n++; } return n; }
+(function(){ try{
+  const i0=isles176; isles176=function(){ const L=i0.apply(this,arguments); try{ if(finOf423()==='B'&&!L.some(I=>I.id===LUM423.id)) L.push(LUM423); }catch(e){} return L; };
+  const g0=islGen176; islGen176=function(I,vis){ const F=g0.apply(this,arguments); try{ if(I&&I.lum){ F.mon=[]; let n=0; for(const [dx,dy] of [[3,-3],[-3,-3],[4,-6],[-4,-6],[0,-8]]){ const i=(F.sy+dy)*F.w+F.sx+dx; if(F.t[i]&&!F.obj.has(i)){ F.obj.set(i,{k:'chest'}); n++; } } } }catch(e){} return F; };
+  const s0=gdSpirit170; gdSpirit170=function(){ if(finOf423()==='C') return; return s0.apply(this,arguments); };
+  const h0=gdHTML170; gdHTML170=function(b,p){ const h=h0.apply(this,arguments); try{ if(finOf423()==='C') return memHTML423(b,p,h); }catch(e){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const bt=ev.target.closest&&ev.target.closest('[data-gd423]'); if(!bt) return; ev.stopPropagation(); const p=me(); if(!p) return; const k=bt.dataset.gd423; if(role==='guest') reqQ.push(['hs423','bl',k]); else if(bless423(p,k)) toast(`${GBL170[k].n}! ${GBL170[k].d}`); try{ renderSheet(); }catch(e){} },true);
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs423'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[1]==='bl') bless423(p,String(o[2])); return; } return r0.apply(this,arguments); };
+  setInterval(()=>{ try{ if(!S||lobby) return; town423(); sopro423(); }catch(e){} },2000);
+  try{ VER214='423'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u423={town423,bless423,sopro423,memHTML423,LUM423,isles:()=>isles176(),gen:(I,v)=>islGen176(I,v),towns:()=>TOWNS50,gdHTML:(b,p)=>gdHTML170(b,p)};
+}catch(e){ try{ console.warn('Parte 423',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
