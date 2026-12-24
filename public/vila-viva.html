@@ -20338,6 +20338,27 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u462={DF462,PRE462,SH462,twoHand462,blk462,front462,cost462,myBlk462,shieldOf462,start462,stop462,attacker462};
 }catch(e){ try{ console.warn('Parte 462',e); }catch(_){} } })();
 
+// ===== Parte 463: aparar no tempo certo — levantar a guarda bem na hora do golpe (até 0,3 s antes) apara: o golpe não entra, não gasta fôlego e o bicho fica tonto; o próximo golpe seu nele em até 2 s bate 50% mais forte =====
+// Chefes não ficam tontos, mas o contra-ataque de +50% vale neles também. Levantar e baixar a guarda sem parar (menos de 0,5 s entre uma e outra) não apara.
+(function(){ try{
+  const U=window.__vila.u458, D=window.__vila.u462; if(!U||!D) throw new Error('precisa das Partes 458 e 462');
+  const AP463={prev:-1e9,cur:0,used:0,n:0}; const WIN463=300, GAP463=500, RIP463=2000, BOOST463=1.5;
+  // pura: este golpe cai dentro da janela de aparar?
+  function parry463(now,t0,prevT0,used){ if(used===t0) return false; if(t0-prevT0<GAP463) return false; return now-t0>=0&&now-t0<=WIN463; }
+  // guarda nova: guarda quando foi a anterior (cada vez que a guarda sobe, t0 muda)
+  (function(){ let v=D.DF462.t0||0; Object.defineProperty(D.DF462,'t0',{get(){ return v; },set(n){ if(n!==v){ AP463.prev=v||-1e9; v=n; } },enumerable:true,configurable:true}); })();
+  function sync463(){}
+  D.PRE462.unshift((dmg,a,p)=>{ sync463(); const now=performance.now(); if(!parry463(now,D.DF462.t0,AP463.prev,AP463.used)) return false; AP463.used=D.DF462.t0; AP463.n++;
+    const px=DG?DG.px:p.x, py=DG?DG.py:p.y; a.rip463=now+RIP463; const st=U.stun458(a,2000,!!DG);
+    try{ floatText('Aparou!',px,py-1,{col:'255,240,160',big:1}); if(st) floatText('Tonto!',a.x,a.y-.8,{col:'255,230,120'}); burst63(px,py,['#fff6c0','#ffd24a','#fff'],10,3.6); const H=window.__vila.u450; if(H){ H.hitstop450(90); H.mark450(a,px,py,true); } if(SND.ctx&&sndVol()){ const v=fxVol108(); tone('triangle',1320,1980,.1,.16*v); tone('square',660,990,.06,.08*v,.02); } }catch(e){}
+    return true; });
+  // contra-ataque
+  U.MUL458.push(c=>{ const a=c.a; if(!c.sec&&a&&(a.rip463||0)>performance.now()){ a.rip463=0; c.rip463=1; return BOOST463; } return 1; });
+  U.POST458.push(c=>{ if(c.rip463) try{ floatText('contra-ataque!',c.a.x,c.a.y-1.1,{col:'255,220,140',sm:1}); }catch(e){} });
+  try{ VER214='463'; }catch(e){}
+  window.__vila.u463={AP463,parry463,WIN463,GAP463,RIP463,BOOST463};
+}catch(e){ try{ console.warn('Parte 463',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
