@@ -17653,6 +17653,142 @@ function pmTouch405(){ const H=S&&S.hs403, p=me(); if(!H||!p||H.f.pmx==null||H.f
   try{ VER214='405'; VERD214='24/12/2026'; }catch(e){}
   window.__vila.u405={tick405,tai405,fire405,act405,ofHost405,plHost405,near405,clDir405,spot405,night405,STUMP:O.STUMP,TREE:O.TREE,idx:(x,y)=>idx(x,y),curu:()=>spawnMon('curupira'),die:(a,k)=>monDie(a,k)};
 }catch(e){ try{ console.warn('Parte 405',e); }catch(_){} } })();
+// ===== Parte 406: capítulos 3 a 5 da história e a primeira escolha — o farol velho (com a Ponta do Farol quando o mapa não tem a ilhota), a Matinta Pereira que cobra a promessa de manhã, o Saci que leva a página do mapa e devolve pelo gorro, a Pedra Pintada nas serras com decalques, a carta da Torre de Vidro, a votação da história (Contar tudo ou Guardar segredo) e o prêmio do ato I: a réplica da Pedra Pintada na praça =====
+const P406=1;
+Object.assign(SC404,{
+  c3a:{t:'Uma torre de pedra branca',l:[['tai','Escutem isso: "Perto da costa há uma torre de pedra branca. Os antigos acendiam fogo lá em cima toda noite. Na porta está escrito: para ela ver a lua e sonhar manso."'],['tai','Que lua? Que "ela"? Esse homem escrevia como quem tem medo de dizer o nome.']]},
+  c3b:{t:'O mar parou',cam:1,l:[['narr','A luz do farol gira. Por um instante, a água em volta da ilha inteira fica lisa como espelho, e peixes brilhantes sobem à tona.'],['guardiao','...luz bonita... parece a lua...'],['tai','O mar parou. Vocês viram? O mar inteiro parou para olhar.'],['narr','Caída no chão, perto da porta do farol, uma placa de pedra solta. Alguém escreveu nela há muito tempo.']]},
+  m1:{t:'O assobio da Matinta',l:[['narr','Um assobio agudo e comprido: "Fiiite... Matinta Perêêê..." Um pássaro escuro pousa no telhado mais próximo.'],['viz','É a Matinta. Se prometer agrado, tem que dar. Amanhã cedo ela vem cobrar.']]},
+  m1b:{t:'A velha bate à porta',l:[['narr','Batem na porta. Uma velha de xale preto, apoiada num cajado.'],['velha','Bom dia, meu bem. Vim buscar o que me prometeram ontem. Velha com frio não conta segredo.']]},
+  m2:{t:'A adivinha da Matinta',l:[['matinta','Ah, que bom. Gente que cumpre o que diz. Então escuta:'],['matinta','"Quem dorme enrolada não tem pé nem mão. Quando a boca acha o rabo, treme o chão."'],['matinta','Guarda isso, que vai servir. Fiiite!'],['narr','Ela sai pela porta. Lá fora, um pássaro escuro levanta voo.']]},
+  m3:{t:'A Matinta não deixou dormir',l:[['narr','A Matinta assobiou a noite inteira perto da casa de quem prometeu e não pagou. De manhã, a velha volta para cobrar de novo.']]},
+  s1:{t:'A travessura do Saci',cam:1,l:[['narr','Um redemoinho atravessa a praça, derruba a pilha de lenha e passa pela casa de Tainá. Uma risada no vento.'],['tai','O DIÁRIO! Ele levou a página do mapa! A única que tinha desenho da serra!'],['tai','Ele volta no fim da tarde, eu sei. Quem pegar o gorro dele pega a página de volta.']]},
+  s2:{t:'O gorro do Saci',l:[['saci','Tá bom, tá bom! Devolve meu gorro que eu devolvo o papel!'],['saci','Mas ó: eu só peguei porque o desenho tava errado. A pedra pintada fica mais pra cima. (risada) De nada!']]},
+  c5a:{t:'A Pedra Pintada',cam:1,l:[['narr','A laje tem desenhos de gente pequena em canoas, três torres com fogo em cima e, em volta de tudo, uma cobra enorme enrolada. O rabo quase encosta na boca.'],['tai','...isso é a ilha. A ilha inteira é essa cobra.']]},
+  c5b:{t:'A carta da Torre chega',l:[['narr','Uma carta lacrada com vidro azul aparece no armazém.'],['torre','"Prezada Tainá, os sinais são da língua do Povo da Maré, gente que sumiu do mapa há séculos. As duas linhas grandes dizem: AQUI DORME A QUE SONHA. NÃO ACORDE QUEM TE ABRIGA E TE DÁ DE COMER. Mande mais. Mande tudo. Conselho dos Vidreiros"'],['tai','(baixinho) A gente mora em cima dela. A gente come o que ela sonha.']]},
+  c5c:{t:'O Guardião lembra',cam:1,l:[['guardiao','A ilha lembra de vocês.'],['guardiao','Ela gosta quando vocês riem. Fica mais leve.'],['tai','Você sabe quem ela é, pequenino?'],['guardiao','...eu sou um pedaço do sonho dela. Acho. Eu não lembro de tudo. Zzz...']]}
+});
+Object.assign(SPK404,{velha:()=>({name:'Uma velha de xale preto',ic:'🧓'}),matinta:()=>({name:'Matinta Pereira',ic:'🐦'}),saci:()=>({name:'Saci',ic:'🌪️'}),torre:()=>({name:'Carta da Torre de Vidro',ic:'✉️'})});
+Object.assign(CORD404,{c3:'Lá na ilhota do farol\na luz dormia apagada;\ndez madeiras, duas barras,\ne a noite ficou clareada.\nA Dormente viu a lua\ne sorriu sem dizer nada.',
+  c4:'"Fiiite!", faz lá no telhado\na Matinta a assobiar;\nquem dá pão ou mel à velha\nganha enigma pra guardar,\nquem fecha a porta na cara\nfica acordado até clarear.',
+  c5:'Na serra tem uma pedra\npintada por mão antiga;\ndiz: "aqui dorme a que sonha,\nnão acorde quem te abriga".\nA vila leu e calou\ncom um frio na barriga.'});
+Object.assign(HD404,{c3:'O farol velho voltou a brilhar, e o mar parou para olhar',c4:'Matinta cobra a promessa e Saci devolve a página do mapa',c5:'A ILHA TEM DONA'});
+Object.assign(PG403,{carta1:'Carta dos Antigos nº 1, placa de pedra no farol: "Fogo aceso toda noite. Para ela ver a lua e sonhar manso. Quem esquecer o fogo, esquece o sono dela."',
+  adv1:'Adivinha da Matinta: "Quem dorme enrolada não tem pé nem mão. Quando a boca acha o rabo, treme o chão."',
+  sabemos:'O que sabemos: a ilha é uma Cobra Grande que dorme. Quem fez a pedra foi o Povo da Maré. Eles acendiam faróis para ela sonhar manso.',
+  esc1c:'A vila decidiu contar tudo à Torre de Vidro. Os vidreiros prometeram uma lente nova e uma visita do estudioso Benício.',
+  esc1s:'A vila decidiu guardar segredo. Os encantados da ilha parecem confiar mais em quem sabe ficar quieto.'});
+// onde fica o farol da história: a ilhota do farol, ou a Ponta do Farol na costa
+function farol406(){ const L=S.isec152||[]; const q=L.find(o=>o&&o.tp==='farol'); if(q) return {x:q.x,y:q.y,ilha:1}; const F=S.hs403&&S.hs403.f; if(F&&F.fpx!=null) return {x:F.fpx,y:F.fpy,ponta:1}; return null; }
+// garantia: se o mapa não tem a ilhota do farol, ergue a Ponta do Farol num cabo da costa, a pé
+function fpEnsure406(H){ if(farol406()) return; const c=S.center; const nearW=(x,y)=>NB8.some(([dx,dy])=>inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]<=G.WATER); const s=spot405(c.x,c.y,10,34,(x,y)=>free405(x,y)&&nearW(x,y),1500)||spot405(c.x,c.y,8,20,free405,800); if(s){ H.f.fpx=s.x; H.f.fpy=s.y; } }
+function lit406(){ return !!S.farol152; }
+// Pedra Pintada: ponto fixo de serra, na borda das terras selvagens
+function ppEnsure406(H){ if(H.f.ppx!=null) return; const c=S.center; const s=spot405(c.x,c.y,16,40,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&NB8.some(([dx,dy])=>inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]>=G.MOUNT),2000)||spot405(c.x,c.y,18,30,free405,800)||{x:c.x+18,y:c.y-6}; H.f.ppx=s.x; H.f.ppy=s.y; }
+const dist406=(p,x,y)=>Math.hypot(p.x-x,p.y-y);
+// votação da história: guardada como valores simples na história da vila (f.vk = qual, f.v_ID = voto, f.vt0 = quando abriu)
+var VOTE406={e1:{q:'Contamos à Torre de Vidro tudo o que acharmos?',o:[['contar','Contar tudo','A Torre manda uma lente nova e o estudioso Benício visita a vila. A notícia corre até a Cidadela do Norte.'],['segredo','Guardar segredo','Os encantados confiam mais. Textos antigos continuam levando 1 dia para serem lidos sem a Cartógrafa.']],def:1}};
+function vtOpen406(H,k){ if(H.f.vk) return; H.f.vk=k; H.f.vt0=+S.t||0; for(const x in H.f) if(x.startsWith('v_')) delete H.f[x]; addLog(`Crônica da Ilha: votação aberta. ${VOTE406[k].q}`); }
+// pura: resultado (maioria; empate fica com o padrão)
+function vtResult406(votes,n,def){ const c=new Array(n).fill(0); votes.forEach(v=>{ if(v>=0&&v<n) c[v]++; }); const top=Math.max(0,...c); if(!top) return def; const L=c.map((x,i)=>x===top?i:-1).filter(i=>i>=0); return L.length>1?def:L[0]; }
+function vtVotes406(H){ const L=[]; for(const x in H.f) if(x.startsWith('v_')) L.push(H.f[x]|0); return L; }
+function vtCast406(H,pid,i){ const k=H.f.vk; if(!k||!VOTE406[k]) return false; i=i|0; if(i<0||i>=VOTE406[k].o.length) return false; H.f['v_'+(pid|0)]=i; hsCredit403(H,pid); return true; }
+function vtTick406(H){ const k=H.f.vk; if(!k||!VOTE406[k]) return; const V=VOTE406[k], on=hsOn403(), all=on.length&&on.every(p=>('v_'+p.id) in H.f), late=(+S.t||0)-(+H.f.vt0||0)>=1;
+  if(!all&&!late) return; const r=vtResult406(vtVotes406(H),V.o.length,V.def); H.f[k]=V.o[r][0]; delete H.f.vk; delete H.f.vt0; for(const x in H.f) if(x.startsWith('v_')) delete H.f[x];
+  hsPage403(H,r===0?'esc1c':'esc1s'); addLog(`Crônica da Ilha: a vila escolheu “${V.o[r][1]}”.`); }
+function vtHTML406(){ const H=S.hs403; if(!H||!H.f.vk) return ''; const V=VOTE406[H.f.vk]; if(!V) return ''; const p=me(), mine=p?H.f['v_'+p.id]:undefined, n=vtVotes406(H).length;
+  return `<div class="cap390 hs403"><small>Votação da história</small><b>${esc(V.q)}</b>${V.o.map(([k,l,d],i)=>`<div class="row"><div class="grow"><b>${esc(l)}</b><small>${esc(d)}</small></div><button class="small-btn${mine===i?'':' ghost'}" data-vt406="${i}">${mine===i?'Seu voto':'Votar'}</button></div>`).join('')}<p class="hint">${n} ${n===1?'voto':'votos'}. Fecha quando todos na vila votarem, ou em 1 dia de jogo. Empate fica com “${esc(V.o[V.def][1])}”.</p></div>`; }
+// títulos que a história dá (cada um no próprio aparelho)
+function giveTitle406(H,id,key,t){ H.rw.push({k:`ti:${key}:${id}`,e:id,m:0,f:1,t}); while(H.rw.length>80) H.rw.shift(); }
+CH403.push(
+  {id:'c3',act:1,t:'O Farol Velho',x:'O diário fala de uma luz que faz "ela" dormir em paz. A vila acende o farol velho, apagado havia séculos.',m:30,pg:'carta1',sc0:'c3a',
+   g:[{k:'farol',n:1,t:'Acenda o farol velho (10 madeiras e 2 barras)',h:'Na ilhota do farol, de barco, ou na Ponta do Farol, a pé. A Crônica diz para que lado fica.',ty:'s',f:()=>lit406()?1:0}]},
+  {id:'c4',act:1,t:'O Assobio da Matinta',x:'Um assobio estranho ronda as casas à noite. Alguém promete um agrado à Matinta Pereira, e de manhã ela vem cobrar. Na mesma noite, o Saci leva a página do mapa do diário.',m:25,pg:'adv1',
+   open:H=>{ const i=CH403.findIndex(c=>c.id==='c3'); return (H.k[i]|0)&&night405()?true:'Começa na primeira noite depois do farol aceso.'; },
+   g:[{k:'promessa',n:1,t:'Prometa um agrado à Matinta, à noite',h:'Na rua, depois das 19h, toque em Prometer um agrado.',ty:'s',f:H=>H.f.mtp?1:0},
+      {k:'pagar',n:1,t:'Pague a Matinta na manhã seguinte',h:'Até o meio-dia, com pão, mel, frutas ou peixe na mochila, toque em Entregar o agrado.',ty:'s',f:H=>H.f.mtg?1:0},
+      {k:'gorro',n:1,t:'Pegue o gorro do Saci',h:'O redemoinho do Saci aparece perto da vila no fim da tarde. Acerte ele para pegar o gorro.',ty:'s',f:H=>H.f.gor?1:0}],
+   end:H=>{ if(H.f.gby) giveTitle406(H,H.f.gby,'gorro406','Pega-Gorro'); }},
+  {id:'c5',act:1,t:'A Pedra Pintada',x:'Nas serras, a vila acha uma laje coberta de desenhos antigos. A Torre de Vidro ajuda a ler, e a frase muda tudo: a ilha é alguém.',m:40,pg:'sabemos',
+   g:[{k:'pedra',n:1,t:'Chegue à Pedra Pintada, nas serras',h:'Fica na borda das terras selvagens. Leve uma arma decente.',ty:'s',f:H=>H.f.ppv?1:0},
+      {k:'decalque',n:3,t:'Faça {n} decalques da pedra',h:'Tainá dá o papel. Cada decalque gasta 1 carvão.',ty:'c',c:['decalque406']},
+      {k:'entregar',n:1,t:'Leve os decalques até Tainá',h:'Chegue perto dela e toque em Entregar os decalques.',ty:'s',f:H=>H.f.dec?1:0},
+      {k:'carta',n:1,t:'Espere a resposta da Torre de Vidro',h:'A carta segue com a próxima caravana e a resposta chega em 1 dia.',ty:'s',f:H=>H.f.ctr?1:0},
+      {k:'santuario',n:1,t:'Tenha o Santuário do Guardião',h:'Construir › Obras. É lá que o ato termina.',ty:'s',f:()=>gdB170()?1:0},
+      {k:'escolha',n:1,t:'Vote: contamos à Torre tudo o que acharmos?',h:'A votação aparece aqui na Crônica.',ty:'s',f:H=>H.f.e1?1:0}],
+   end:H=>{ H.f.rep=1; const ids=new Set(); CH403.forEach((c,i)=>{ if((c.act|0)===1) (H.w[i]||[]).forEach(id=>ids.add(id)); }); ids.forEach(id=>H.rw.push({k:'ato1:'+id,e:id,m:50,f:3,t:'Ato I: A Ilha que Respira'})); while(H.rw.length>80) H.rw.shift(); try{ S.esf374=(+S.esf374||0)+5; }catch(e){} addLog('Na praça de {vila}, os moradores ergueram uma réplica da Pedra Pintada, com a frase traduzida embaixo.'.replace('{vila}',S.name||'a vila')); }}
+);
+// o que acontece fora das metas, no anfitrião
+var SACI406=null;
+function tick406(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, on=hsOn403(), C=CH403[H.c];
+  vtTick406(H);
+  if(C&&C.id==='c3'&&H.st) fpEnsure406(H);
+  { const i3=CH403.findIndex(c=>c.id==='c3'); if(i3>=0&&(H.c>i3||(H.c===i3&&H.st))&&lit406()&&!F.sc_c3b){ const f=farol406(); hsScene404('c3b',f||null); } }
+  if(C&&C.id==='c4'&&H.st){
+    if(!F.sc_m1){ const p=on[0]; hsScene404('m1',p?{x:p.x,y:p.y}:null); }
+    // de manhã a velha vem cobrar
+    if(F.mtp&&!F.mtg&&(S.day|0)>(F.mtd|0)&&hour()>=6&&hour()<12&&(F.mtc|0)!==(S.day|0)){ F.mtc=S.day|0; const e=S.ents.find(o=>o.id===F.mtp); hsScene404('m1b',e?{x:e.x,y:e.y}:null,true); }
+    // ninguém pagou até o meio-dia: assobio a noite toda e volta amanhã
+    if(F.mtp&&!F.mtg&&(F.mtc|0)===(S.day|0)&&hour()>=12&&(F.mtn|0)!==(S.day|0)){ F.mtn=S.day|0; F.mtd=S.day|0; hsScene404('m3',null,true); }
+    // a travessura do Saci na noite da promessa
+    if(F.mtp&&!F.sc_s1){ const t=tai405(); hsScene404('s1',t?{x:t.x,y:t.y}:null); }
+    // o redemoinho do Saci com hora marcada: fim da tarde, perto da vila, até alguém pegar o gorro
+    if(F.sc_s1&&!F.gor&&hour()>=16&&hour()<19&&!S.animals.some(a=>a.kind==='saci')){ const sp=spot405(S.center.x,S.center.y,6,12,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!S.animals.some(o=>o.x===x&&o.y===y),400); if(sp){ const a=mkAnimal('saci',sp.x,sp.y); a.hx=sp.x; a.hy=sp.y; a.mode='wild'; a.st406=1; S.animals.push(a); SACI406=a; addLog('Fim de tarde: o redemoinho do Saci apareceu perto da vila, com a página do diário rodando junto.'); } } }
+  if(C&&C.id==='c5'&&H.st){ ppEnsure406(H); const t=tai405();
+    if(!F.ppv){ const v=on.filter(p=>dist406(p,F.ppx,F.ppy)<=2.5); if(v.length){ F.ppv=1; v.forEach(p=>hsCredit403(H,p.id)); hsScene404('c5a',{x:F.ppx,y:F.ppy}); } }
+    if(F.dec&&!F.ctd) F.ctd=S.day|0;
+    if(F.ctd&&!F.ctr&&(S.day|0)>(F.ctd|0)){ F.ctr=1; hsScene404('c5b',null); }
+    const done=['pedra','decalque','entregar','carta','santuario'].every(k=>{ const g=C.g.find(x=>x.k===k); return (H.d[k]||0)>=hsNeed403(H,g); });
+    if(done&&!F.e1&&!F.vk){ const g=gdB170(); if(g) hsScene404('c5c',{x:g.x,y:g.y}); vtOpen406(H,'e1'); } } }
+// ações do jogador (o convidado manda pedido ao anfitrião)
+function act406(k,arg){ const p=me(); if(!p) return; const H=S.hs403; if(!H) return;
+  if(k==='prom'){ toast('Você prometeu um pão à Matinta para amanhã. O assobio parou.'); if(role==='guest') reqQ.push(['hs406','prom']); else promHost406(p); }
+  else if(k==='pagar'){ const r=['pao','mel','frutas','peixe'].find(x=>(p.bag[x]|0)>=1); if(!r){ toast('Leve pão, mel, frutas ou peixe para pagar a Matinta.'); return; } p.bag[r]--; toast('Você entregou o agrado. A velha sorriu.'); sfx('chest'); if(role==='guest') reqQ.push(['hs406','pagar']); else payHost406(p); }
+  else if(k==='dec'){ if((p.bag.carvao|0)<1){ toast('Cada decalque gasta 1 carvão. Faça carvão na carvoaria ou pegue no armazém.'); return; } p.bag.carvao--; toast('Decalque feito: os desenhos da pedra ficaram no papel.'); sfx('pop'); cnt('decalque406',1); }
+  else if(k==='ent'){ toast('Você entregou os decalques a Tainá. Ela vai mandar uma carta à Torre de Vidro.'); if(role==='guest') reqQ.push(['hs406','ent']); else entHost406(p); }
+  else if(k==='fp'){ if((p.bag.madeira|0)<10||(p.bag.barras|0)<2){ toast('Para acender o farol você precisa de 10 madeira e 2 barras de ferro na mochila.'); return; } p.bag.madeira-=10; p.bag.barras-=2; sfx('level'); toast('Você acendeu o farol da Ponta! Ele brilha toda noite.'); if(role==='guest') reqQ.push(['hs406','fp']); else fpHost406(p); }
+  try{ actBtn405(true); }catch(e){} }
+function promHost406(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c4'||H.f.mtp||!night405()) return false; H.f.mtp=p.id; H.f.mtd=S.day|0; hsCredit403(H,p.id); return true; }
+function payHost406(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c4'||!H.f.mtp||H.f.mtg) return false; H.f.mtg=1; hsCredit403(H,p.id); hsScene404('m2',{x:p.x,y:p.y}); return true; }
+function entHost406(p){ const H=hs403(), C=CH403[H.c], t=tai405(); if(!C||C.id!=='c5'||H.f.dec||(H.d.decalque|0)<hsNeed403(H,C.g.find(g=>g.k==='decalque'))) return false; if(t&&dist406(p,t.x,t.y)>4) return false; H.f.dec=1; hsCredit403(H,p.id); return true; }
+function fpHost406(p){ const H=hs403(), f=farol406(); if(!f||!f.ponta||S.farol152||dist406(p,f.x,f.y)>2.5) return false; S.farol152=S.day|0; hsCredit403(H,p.id); giveTitle406(H,p.id,'farol406',p.fem?'Faroleira':'Faroleiro'); addLog(`${p.name} acendeu o farol da Ponta. A luz gira sobre o mar toda noite.`); return true; }
+// botões que aparecem quando faz sentido (somam aos da Parte 405)
+function near406(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const C=CH403[H.c], F=H.f; if(!C||!H.st) return null;
+  if(C.id==='c3'){ const f=farol406(); if(f&&f.ponta&&!lit406()&&dist406(p,f.x,f.y)<=2.5) return {k:'fp',t:'Acender o farol (10 madeiras e 2 barras)'}; }
+  if(C.id==='c4'){ if(!F.mtp&&night405()) return {k:'prom',t:'Prometer um agrado à Matinta'}; if(F.mtp&&!F.mtg&&(S.day|0)>(F.mtd|0)&&hour()>=6&&hour()<12) return {k:'pagar',t:'Entregar o agrado à Matinta'}; }
+  if(C.id==='c5'){ if(F.ppx!=null&&dist406(p,F.ppx,F.ppy)<=2.5&&(H.d.decalque|0)<hsNeed403(H,C.g.find(g=>g.k==='decalque'))) return {k:'dec',t:'Fazer um decalque (1 carvão)'}; const t=tai405(); if(!F.dec&&(H.d.decalque|0)>=hsNeed403(H,C.g.find(g=>g.k==='decalque'))&&(!t||dist406(p,t.x,t.y)<=3)) return {k:'ent',t:t?'Entregar os decalques a Tainá':'Guardar os decalques para a Cartógrafa'}; }
+  return null; }
+function dir406(){ const H=S.hs403, p=me(); if(!H||!p) return ''; const C=CH403[H.c]; if(!C||!H.st) return ''; let t=null, nm='';
+  if(C.id==='c3'&&!lit406()){ t=farol406(); nm=t&&t.ilha?'O farol velho fica numa ilhota':'A Ponta do Farol fica'; }
+  if(C.id==='c5'&&H.f.ppx!=null&&!H.f.ppv){ t={x:H.f.ppx,y:H.f.ppy}; nm='A Pedra Pintada fica'; }
+  if(!t) return ''; const d=Math.round(dist406(p,t.x,t.y)); return d<=2?'Você chegou.':`${nm} ${dirName(t.x-p.x,t.y-p.y)} de você, a ${d} passos.`; }
+// réplica da Pedra Pintada na praça e Ponta do Farol desenhadas no mundo
+function draw406(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; const F=H.f, t=performance.now()/1000;
+  if(F.fpx!=null){ const X=F.fpx*T+T/2, Y=F.fpy*T+T/2; c.save(); c.fillStyle='#e8e2d4'; c.fillRect(X-3,Y-12,6,14); c.fillStyle='#7a4a12'; c.fillRect(X-4,Y-14,8,3); if(S.farol152&&night405()){ c.globalAlpha=.35+Math.sin(t*2)*.15; c.fillStyle='#ffe08a'; c.beginPath(); c.arc(X,Y-13,7,0,7); c.fill(); } c.restore(); }
+  if(F.ppx!=null&&!F.rep){ const X=F.ppx*T+T/2, Y=F.ppy*T+T/2; c.save(); c.globalAlpha=.6+Math.sin(t*2)*.2; c.strokeStyle='#f0c875'; c.beginPath(); c.arc(X,Y,T*1.2,0,7); c.stroke(); c.restore(); }
+  if(F.rep){ const fr=fire405(), X=(fr.x+2)*T+T/2, Y=(fr.y-1)*T+T/2; c.save(); c.fillStyle='#9a9384'; c.fillRect(X-6,Y-5,12,9); c.strokeStyle='#c0392b'; c.lineWidth=1; c.beginPath(); c.arc(X,Y,3,.4,5.8); c.stroke(); c.restore(); } }
+(function(){ try{
+  scBuild404();
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs406'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; const H=hs403(); if(o[1]==='prom') promHost406(p); else if(o[1]==='pagar') payHost406(p); else if(o[1]==='ent') entHost406(p); else if(o[1]==='fp') fpHost406(p); else if(o[1]==='vt') vtCast406(H,gid,o[2]|0); return; } return r0.apply(this,arguments); };
+  // quem acende o farol da ilhota ganha o título
+  const s0=sec152Host; sec152Host=function(p,k,i){ const was=!!S.farol152; const r=s0.apply(this,arguments); try{ if(k==='f'&&!was&&S.farol152&&p){ const H=hs403(); hsCredit403(H,p.id); giveTitle406(H,p.id,'farol406',p.fem?'Faroleira':'Faroleiro'); } }catch(e){} return r; };
+  // Saci da história: quem pega o gorro devolve a página
+  const md0=monDie; monDie=function(a,killer){ const st=a&&a.kind==='saci'&&role!=='guest'; const r=md0.apply(this,arguments); try{ if(st){ const H=hs403(), C=CH403[H.c]; if(C&&C.id==='c4'&&H.f.sc_s1&&!H.f.gor){ H.f.gor=1; if(killer){ H.f.gby=killer.id; hsCredit403(H,killer.id); } hsScene404('s2',{x:a.x,y:a.y}); addLog(`${killer?killer.name:'Alguém'} pegou o gorro do Saci, e a página do mapa voltou corrigida.`); } } }catch(e){} return r; };
+  // títulos chegam no aparelho de cada um
+  const cm0=hsClaim403; hsClaim403=function(){ cm0.apply(this,arguments); try{ const p=me(); if(!p||!S.hs403) return; for(const r of S.hs403.rw){ if(r.e!==p.id||!r.k.startsWith('ti:')||!(p.hsc403||[]).includes(r.k)) continue; const key=r.k.split(':')[1]; if(!(p.tt||[]).some(x=>x.k===key)) titleAdd81(p,key,r.t,true); } }catch(e){} };
+  // botões: os da 405 primeiro, depois estes
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near406(p); };
+  const a0=act405; act405=function(k,a){ if(['prom','pagar','dec','ent','fp'].includes(k)) return act406(k,a); return a0.apply(this,arguments); };
+  // Crônica: votação e direção
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const v=vtHTML406(); if(v) h=h.replace('<div class="hsrow403">',v+'<div class="hsrow403">'); const d=dir406(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); }catch(e){} return h; };
+  const g0=hsChip403; hsChip403=function(){ const c=g0.apply(this,arguments); try{ const d=dir406(); if(c&&d) c.sub=d; const H=S.hs403; if(H&&H.f.vk&&c){ c.t='História: votação aberta'; c.sub=VOTE406[H.f.vk]?VOTE406[H.f.vk].q:c.sub; } }catch(e){} return c; };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-vt406]'); if(!b) return; ev.stopPropagation(); const p=me(), H=S.hs403; if(!p||!H) return; const i=+b.dataset.vt406; if(role==='guest'){ reqQ.push(['hs406','vt',i]); H.f['v_'+p.id]=i; } else vtCast406(hs403(),p.id,i); toast('Voto registrado. Dá para mudar até a votação fechar.'); if(sheetOpen) try{ renderSheet(); }catch(e){} },true);
+  // o ato I fecha o anel em 4 palmos
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ draw406(c); }catch(e){} return r; };
+  setInterval(()=>{ try{ tick406(); }catch(e){} },1000);
+  try{ VER214='406'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u406={tick406,act406,near406,dir406,farol406,fpEnsure406,ppEnsure406,vtOpen406,vtCast406,vtTick406,vtResult406,vtHTML406,promHost406,payHost406,entHost406,fpHost406,VOTE406,die:(a,k)=>monDie(a,k),mk:(k,x,y)=>{ const a=mkAnimal(k,x,y); S.animals.push(a); return a; }};
+}catch(e){ try{ console.warn('Parte 406',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
