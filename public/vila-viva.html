@@ -18435,6 +18435,80 @@ function tick414(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.
   window.__vila.u414={tick414,host414,spots414,c18On414,gen:id=>rgGen279(id),setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),kill:(m,p)=>dgKill(m,p)};
 }catch(e){ try{ console.warn('Parte 414',e); }catch(_){} } })();
 
+// ===== Parte 415: ato IV da história, capítulos 19 e 20 e o fim do ato — O Fogo que Vigia (o Titã de Magma derruba o 6º Elo; depois dele abre a Câmara do Boitatá no Grande Vulcão, e quem fala com ele escolhe uma resposta: a luz que nunca apaga, algo para defender ou só conhecer; com a ilha calma ele dá o Olho de Fogo, e a Escama do Boitatá vira a Lâmina de brasa na ferraria), A Forja Esquecida (falas novas do Ferreiro de Cinzas conforme a escolha III, Mestre Brás confessa e entrega o 7º Elo e o Martelo, que libera uma obra-prima nova) e o fim do ato IV com a adivinha 4 da Matinta =====
+const P415=1;
+try{ LABEL.escama_boitata='Escama do Boitatá'; }catch(e){}
+try{ Object.assign(ITEMS,{lamina_brasa:{n:'Lâmina de brasa',slot:'arma',b:{dmg:7,warm:2,luck:1},cost:{escama_boitata:1,aco:3,gema:1},at:'ferraria',lvl:3,col:'#f07a20'}}); }catch(e){}
+try{ OPI392.forja=['Peça da forja de Brás','arma',0,[{dmg:4,stone:1},{dmg:6,stone:2},{dmg:7,stone:2,luck:1}],'#5a3a2a']; OPI392.forja[3].forEach((b,q)=>{ const n=OPI392.forja[0]; Object.defineProperty(ITEMS,`op_forja_${q}`,{value:{n:q?`${n} (${OPQ392[q].toLowerCase()})`:n,slot:'arma',b,rare:true,op392:q,col:'#5a3a2a'},enumerable:false,configurable:true,writable:true}); }); }catch(e){}
+Object.assign(SPK404,{boitata:()=>({name:'Boitatá',ic:'🔥'}),ferreiro:()=>({name:'Ferreiro de Cinzas',ic:'⚒️'}),mbras:()=>({name:'Mestre Brás',ic:'🔨'})});
+Object.assign(SC404,{
+  boi1:{t:'A Câmara do Boitatá',get l(){ let n=0; try{ n=stumps364(S.obj,O.STUMP); }catch(e){} return [['narr','Uma serpente de chamas azuis e laranja se desenrola de uma rocha. Os olhos dele são duas brasas do tamanho de rodas de carroça.'],['boitata','A água dorme. O fogo vigia. Eu vi vocês chegarem.'],['boitata',`O dono da mata me contou dos seus tocos. São ${n} perto da vila.`],['boitata','Diga: o que vocês querem do fogo?']]; }},
+  c20a:{t:'Mestre Brás',l:[['narr','As chamas do corpo dele baixam. Embaixo da cinza aparece um velho de avental, com as mãos pretas de carvão.'],['mbras','Foi o Conselho dos Sinos que pediu. "Mais ouro, Brás. Aperta mais." E eu apertei. Eu era o melhor ferreiro de Lumiar. Eu não sabia dizer não.'],['mbras','Ela gemeu a noite inteira, a última noite. Eu ouvi e continuei batendo.'],['mbras','Depois eu fugi pra cá, pro único lugar onde a gente tinha jurado não cavar. Achei que, se eu refizesse a corrente, consertava tudo. Toda vez que eu fechava um elo, ele rachava. Ela não deixava.'],['mbras','(tira do peito um elo incandescente) O último. Eu prendi no peito pra não esquecer. Leva. E leva o meu martelo. Com ele dá pra refazer a corrente... ou derreter tudo e fazer outra coisa.'],['mbras','Eu fiz uma corrente. Vocês façam melhor.'],['narr','Ele vira cinza fria e se desfaz num sopro.']]},
+  m6:{t:'A Matinta volta',l:[['narr','Fiiiiiiit... o assobio passa por cima dos telhados.'],['matinta','Três luzes no mar, uma voz em cada casa; quando a cobra abrir os olhos, quem canta não se atrasa.']]}
+});
+Object.assign(CORD404,{c19:'No coração do vulcão\ndorme um fogo a vigiar;\nperguntou dos nossos tocos\nantes de nos escutar;\nquem cuidou da mata leva\nluz que nunca há de apagar.',
+  c20:'Na forja que não apaga\num velho de cinza a martelar\npedia "só mais um elo"\nsem nunca poder parar.\nA vila esfriou o fogo\ne o velho pôde descansar.'});
+Object.assign(HD404,{c19:'O Boitatá perguntou da mata antes de responder',c20:'O FERREIRO DESCANSA'});
+Object.assign(PG403,{carta9:'Carta dos Antigos nº 9, no fundo do vulcão: "A água dorme, o fogo vigia. Uma luz que não apaga faz ela dormir manso."',
+  boitata:'O Boitatá vigia a ilha do fundo do vulcão. Antes de dar qualquer coisa, ele quer saber como a vila trata a mata. O Olho de Fogo é uma chama que não se gasta e acende para sempre um farol de ninar.',
+  carta10:'Carta dos Antigos nº 10, no avental de Brás: "Sete elos, um martelo. Prender de novo ou fundir num sino: quem decide é quem tem os sete."',
+  bras:'Brás descansou. Com os sete elos e o martelo, a vila pode refazer a corrente ou fundir os elos num sino. (Mestre da Forja Esquecida: quem esfriou as fornalhas entrou para esta página.)',
+  adv4:'Adivinha 4 da Matinta: "Três luzes no mar, uma voz em cada casa; quando a cobra abrir os olhos, quem canta não se atrasa."',
+  sabemos4:'O que sabemos (ato IV): o dragão sente a Cobra, o Boitatá vigia do vulcão e Brás confessou. A vila tem o martelo, e os elos que guardou.'});
+function onCh415(id){ const H=S.hs403; if(!H||H.off) return false; const C=CH403[H.c]; return !!(C&&C.id===id&&H.st); }
+CH403.push(
+  {id:'c19',act:4,t:'O Fogo que Vigia',x:'O Titã de Magma guarda o 6º elo, derretido nos punhos. Mais fundo no vulcão dorme o Boitatá, a serpente de fogo que vigia a ilha. Ele não quer briga: quer saber como a vila trata a mata.',m:120,pg:'carta9',
+   g:[{k:'tita',n:1,t:'Vença o Titã de Magma no Grande Vulcão',h:'Viagens › Regiões. O vulcão abre depois do deserto.',ty:'s',f:H=>H.f.el6?1:0},
+      {k:'boitata',n:1,t:'Fale com o Boitatá na câmara do vulcão',h:'Depois do Titã, a Câmara do Boitatá abre no lugar onde ele estava. Com a ilha calma, a resposta certa dá o Olho de Fogo.',ty:'s',f:H=>H.f.boiT?1:0}],
+   end:H=>{ hsPage403(H,'boitata'); addLog('O 6º Elo da Corrente, tirado dos punhos do Titã, foi para a prefeitura.'); }},
+  {id:'c20',act:4,t:'A Forja Esquecida',x:'A Mina da Forja Esquecida é o esconderijo de Mestre Brás. O Ferreiro de Cinzas é ele. Quando a vila esfria as fornalhas, Brás fala claro pela primeira vez em trezentos anos, confessa o erro de Lumiar e entrega o último elo.',m:0,pg:'sabemos4',
+   g:[{k:'forja',n:1,t:'Vença o Ferreiro de Cinzas na Mina da Forja Esquecida',h:'Na Guilda, em Viagens. Esfriem as fornalhas enquanto ele ataca. Nível 30 é só sugestão.',ty:'s',f:H=>H.f.el7?1:0}],
+   end:H=>{ H.f.mart=1; hsPage403(H,'carta10'); hsPage403(H,'bras'); const ids=new Set(); CH403.forEach((c,i)=>{ if((c.act|0)===4) (H.w[i]||[]).forEach(id=>ids.add(id)); }); ids.forEach(id=>H.rw.push({k:'ato4:'+id,e:id,m:120,f:3,t:'Ato IV: Fogo e Água'})); while(H.rw.length>80) H.rw.shift(); try{ S.esf374=(+S.esf374||0)+5; }catch(e){} H.f.m6d=S.day|0; addLog('O 7º Elo e o Martelo de Brás chegaram à vila. O martelo ficou exposto na ferraria, e os ferreiros já falam de uma obra-prima nova.'); }}
+);
+function host415(p,k,n){ const H=hs403(), F=H.f;
+  if(k==='t6'&&onCh415('c19')&&!F.el6){ F.el6=1; hsCredit403(H,p.id); return true; }
+  if(k==='boi'&&onCh415('c19')&&F.el6){ const m=hsMood403().st; n=n|0; hsCredit403(H,p.id); F.boiT=1; let out='';
+    if(n===1){ if(m!=='Agitada'&&!F.ofo){ F.ofo=1; out='olho'; } else if(m==='Agitada') out='mata'; }
+    else if(n===2){ out='escama'; }
+    else if(n===3){ if(m==='Calma'){ out=F.ofo?'escama':'ambos'; F.ofo=1; } else out='ri'; }
+    if(out==='escama'||out==='ambos'){ H.rw.push({k:`boi415:${p.id}:${S.day|0}`,e:p.id,m:0,f:0,t:'Escama do Boitatá',bag:'escama_boitata'}); while(H.rw.length>80) H.rw.shift(); }
+    if(out==='olho'||out==='ambos'){ addLog(`O Boitatá deu a ${p.name} o Olho de Fogo, uma chama que nunca se gasta.`); }
+    if(out==='mata') F.boiT=0;
+    F.boiLast=out; return true; }
+  if(k==='t7'&&onCh415('c20')&&!F.el7){ F.el7=1; hsCredit403(H,p.id); hsScene404('c20a',null); return true; }
+  return false; }
+function send415(k,n){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs415',k,n|0]); else host415(p,k,n); }
+// a conversa com o Boitatá: três respostas
+const BOI415=[[1,'"Uma luz que nunca apague, para ela dormir em paz."'],[2,'"Algo para nos defender."'],[3,'"Nada. Só queríamos conhecer você."']];
+function boiAsk415(){ let o=$('boi415'); if(o) o.remove(); o=document.createElement('div'); o.id='boi415'; o.setAttribute('role','dialog'); o.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:62;background:rgba(30,14,8,.95);color:#ffe8c8;padding:12px;border-radius:12px;max-width:min(92vw,420px);font-size:14px';
+  o.innerHTML='<b>O que vocês querem do fogo?</b>'+BOI415.map(([n,t])=>`<button class="small-btn" style="display:block;width:100%;margin-top:8px;text-align:left" data-boi415="${n}">${esc(t)}</button>`).join(''); document.body.appendChild(o);
+  o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-boi415]'); if(!b) return; ev.stopPropagation(); const n=+b.dataset.boi415; o.remove(); boiAnswer415(n); }); }
+function boiAnswer415(n){ const m=hsMood403().st, F=(S.hs403&&S.hs403.f)||{}; let t;
+  if(n===1) t=m==='Agitada'?'Primeiro cuidem da mata.':F.ofo?'Eu já dei a minha luz. Ela queima no seu farol.':'Então leve. (uma chama azul pousa nas suas mãos) Ela não se gasta.';
+  else if(n===2) t='Pelo menos você é sincero. (uma escama em brasa cai no chão)';
+  else t=m==='Calma'?'(ri tão alto que a câmara treme) Gostei. Leve a luz, e uma escama de lembrança.':'(só ri, um riso que estala como lenha)';
+  toast('Boitatá: '+t); send415('boi',n); }
+function tick415(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, on=hsOn403();
+  if(F.m6d!=null&&!F.sc_m6&&night405()){ const p=on[0]; hsScene404('m6',p?{x:p.x,y:p.y}:null); hsPage403(H,'adv4'); } }
+function opUnlock415(){ const F=S&&S.hs403&&S.hs403.f; if(F&&F.mart&&!OPS392.forja) OPS392.forja={d:'Feita com o martelo de Brás, que sabe prender e soltar.',s:[['mineiro',{minerio:6},'Escolher o ferro bom'],['ferreiro',{barras:6},'Bater com o martelo de Brás'],['ferreiro',{aco:3},'Temperar sem pressa']]}; }
+(function(){ try{
+  scBuild404();
+  // a câmara do Boitatá no vulcão, depois do Titã
+  const g0=rgGen279; rgGen279=function(id){ const F=g0.apply(this,arguments); try{ const H=S.hs403; if(id==='vulcao'&&H&&onCh415('c19')&&H.f.el6){ const i=F.by*F.w+F.bx; F.obj.delete(i); F.obj.set(i,{k:'altar',boi:1}); F.mon=F.mon.filter(m=>!m.boss); } }catch(e){} return F; };
+  const t0=dgTarget; dgTarget=function(p){ const D=DG; if(D&&D.reg==='vulcao'&&onCh415('c19')){ for(const [x,y] of [[D.px+D.face[0],D.py+D.face[1]],[D.px,D.py],...DIRS.map(([a,b])=>[D.px+a,D.py+b])]){ if(x<0||y<0||x>=D.w||y>=D.h) continue; const o=D.obj.get(y*D.w+x); if(o&&o.boi) return {k:'boi',o,x,y,label:'Falar com o Boitatá'}; } } return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&D.reg==='vulcao'&&onCh415('c19')){ const t=dgTarget(p); if(t&&t.k==='boi'){ dlgOpen404('boi1'); boiAsk415(); return; } } return a0.apply(this,arguments); };
+  const k0=dgKill; dgKill=function(m,p){ const D=DG, tita=D&&D.reg==='vulcao'&&m&&m.boss&&m.kind==='r_tita'&&onCh415('c19'), forja=D&&D.exp==='forja'&&m&&m.boss&&onCh415('c20'); const r=k0.apply(this,arguments); try{ if((tita||forja)&&(DG!==D||!D.mon.includes(m)||m.hp<=0)){ if(tita){ floatText('O 6º Elo cai dos punhos do Titã!',m.x,m.y-1,{col:'255,200,120',big:1}); send415('t6'); } else send415('t7'); } }catch(e){} return r; };
+  // falas do Ferreiro de Cinzas
+  const f0=dgFloor; dgFloor=function(n){ const r=f0.apply(this,arguments); try{ if(DG&&DG.exp==='forja'&&DG.last&&onCh415('c20')){ const F=S.hs403.f; toast('Ferreiro de Cinzas: '+(F.e4==='devolver'?'"No mar? Vocês jogaram no MAR? ...talvez... talvez seja melhor."':'"Meus elos... vocês trouxeram meus elos! Só mais um... me deixem terminar!"')); } }catch(e){} return r; };
+  const p0=prog277; prog277=function(i,v,mine){ const D=DG, o=D&&D.obj.get(i), was=o&&o.on; const r=p0.apply(this,arguments); try{ if(D&&D.exp==='forja'&&o&&o.k==='sel277'&&!was&&o.on&&onCh415('c20')) floatText('"Frio... faz tanto tempo que eu não sinto frio..."',i%D.w,((i/D.w)|0)-.8,{col:'200,230,255'}); }catch(e){} return r; };
+  // a escama do Boitatá chega na mochila
+  const cm0=hsClaim403; hsClaim403=function(){ try{ const p=me(), H=S.hs403; if(p&&H&&Array.isArray(H.rw)){ const P=Array.isArray(p.hsc403)?p.hsc403:(p.hsc403=[]); for(const r of H.rw){ if(r.e!==p.id||!r.bag||P.includes(r.k)) continue; P.push(r.k); p.bag[r.bag]=(p.bag[r.bag]|0)+1; toast(`Você ganhou: ${LABEL[r.bag]||r.bag}.`); } } }catch(e){} return cm0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs415'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; host415(p,String(o[1]),o[2]); return; } return r0.apply(this,arguments); };
+  setInterval(()=>{ try{ tick415(); }catch(e){} try{ opUnlock415(); }catch(e){} },1000);
+  try{ VER214='415'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u415={tick415,host415,boiAnswer415,opUnlock415,onCh415,gen:id=>rgGen279(id),setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),kill:(m,p)=>dgKill(m,p),OPS:()=>OPS392};
+}catch(e){ try{ console.warn('Parte 415',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
