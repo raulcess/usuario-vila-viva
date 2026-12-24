@@ -20422,6 +20422,39 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u464={FX464,fxOf464,burst464,ring464,DOT464,dot464,tag464};
 }catch(e){ try{ console.warn('Parte 464',e); }catch(_){} } })();
 
+// ===== Parte 465: encaixar gema na arma — na forja (ao lado de Aprimorar), cada arma pode levar uma gema: fogo queima, gelo deixa o bicho lento e veneno envenena; dá para trocar a gema pagando de novo =====
+// O "+1 a +5" já existia (Aprimorar equipamento, 20% a mais nos bônus por nível); esta parte só acrescenta o encaixe. A gema fica na arma do seu personagem e vai no save.
+(function(){ try{
+  const U=window.__vila.u458, X=window.__vila.u464; if(!U||!X) throw new Error('precisa das Partes 458 e 464');
+  const GEM465={fogo:{n:'Gema de fogo',ic:'🔥',d:'queima 0,5 por segundo por 3 s',cost:{gema:1,resina:3,moedas:20}},
+    gelo:{n:'Gema de gelo',ic:'❄',d:'deixa o bicho lento por 3 s (nas cavernas, às vezes congela)',cost:{gema:1,cristal:2,moedas:20}},
+    veneno:{n:'Gema de veneno',ic:'☠',d:'envenena 0,4 por segundo por 4 s',cost:{gema:1,veneno:2,moedas:20}}};
+  try{ if(!PFIELDS.includes('gem465')) PFIELDS.push('gem465'); if(!OWN.includes('gem465')) OWN.push('gem465'); if(typeof SV372!=='undefined'&&!SV372.includes('gem465')) SV372.push('gem465'); }catch(e){}
+  // pura: limpa o que veio do save (só armas e gemas que existem)
+  function clean465(o,isWeapon){ const r={}; if(!o||typeof o!=='object') return r; let n=0; for(const k in o){ if(n>=40) break; if(typeof k!=='string'||k.length>40||!GEM465[o[k]]||(isWeapon&&!isWeapon(k))) continue; r[k]=o[k]; n++; } return r; }
+  function isW465(k){ return !!ITEMS[k]&&ITEMS[k].slot==='arma'; }
+  function gemOf465(p){ const k=p&&p.equip&&p.equip.arma; return k&&p.gem465&&GEM465[p.gem465[k]]?p.gem465[k]:null; }
+  // na forja: lista as suas armas com a gema de cada uma
+  function gemHTML465(p){ const ws=[...new Set((p.items||[]).filter(isW465))]; if(!ws.length) return '';
+    let h='<div class="sec">Encaixar gema na arma</div><p class="hint">Uma gema por arma. Fogo queima, gelo deixa lento, veneno envenena. Trocar a gema custa de novo.</p>';
+    ws.forEach(k=>{ const it=ITEMS[k], cur=p.gem465&&p.gem465[k]; h+=`<div class="row" style="flex-wrap:wrap"><div class="grow"><b>${esc(it.n)}${cur?` · ${GEM465[cur].ic} ${GEM465[cur].n.toLowerCase()}`:''}</b><small>${cur?GEM465[cur].d:'Sem gema.'}</small></div>`;
+      Object.keys(GEM465).forEach(g=>{ if(g===cur) return; const G=GEM465[g]; h+=`<button class="small-btn ghost" data-gem465="${k}|${g}" ${has(p.bag,G.cost)?'':'disabled'} title="${esc(G.n)}: ${esc(G.d)}">${G.ic} ${g==='fogo'?'Fogo':g==='gelo'?'Gelo':'Veneno'}</button>`; });
+      h+='</div>'; });
+    h+=`<p class="hint">Custo de cada gema: ${Object.keys(GEM465).map(g=>`${GEM465[g].ic} ${Object.entries(GEM465[g].cost).map(([r,n])=>`${n} ${(LABEL[r]||r).toLowerCase()}`).join(', ')}`).join(' · ')}.</p>`;
+    return h; }
+  const eh0=enchHTML; enchHTML=function(p){ let h=eh0.apply(this,arguments)||''; try{ h+=gemHTML465(p); }catch(e){} return h; };
+  function put465(p,k,g){ const G=GEM465[g]; if(!G||!isW465(k)||!(p.items||[]).includes(k)) return false; if(!has(p.bag,G.cost)){ toast('Faltam materiais para a gema.'); return false; } pay(p.bag,G.cost); p.gem465=Object.assign({},p.gem465||{}); p.gem465[k]=g; try{ gainXP(p,'ferreiro',6); sfx('level'); }catch(e){} toast(`${G.ic} ${G.n} encaixada em ${ITEMS[k].n}: ${G.d}.`); return true; }
+  try{ $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-gem465]'); if(!t) return; ev.stopPropagation(); const [k,g]=t.dataset.gem465.split('|'); const p=me(); if(p&&put465(p,k,g)){ try{ updateHUD(); renderSheet(); }catch(e){} } }); }catch(e){}
+  // o efeito da gema no golpe
+  U.POST458.push(c=>{ if(c.sec||c.wolf||c.killed) return; const g=gemOf465(c.p); if(!g) return; const a=c.a; if(role==='guest'&&!c.dg) return;
+    if(g==='fogo') X.dot464(a,c.p,c.dg,'brasa',.5,3); else if(g==='veneno') X.dot464(a,c.p,c.dg,'veneno',.4,4);
+    else if(g==='gelo'){ if(c.dg){ if(Math.random()<.25&&U.stun458(a,1000,true)) floatText('congelou!',a.x,a.y-.9,{col:'170,220,255'}); } else if(!a.boss&&!a.dragon){ a.slow464=performance.now()+3000; floatText('lento',a.x,a.y-.9,{col:'170,220,255',sm:1}); } } });
+  // save: limpa o que vier de fora
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S) S.ents.forEach(e=>{ if(e.gem465) e.gem465=clean465(e.gem465,isW465); }); }catch(e){} return ok; };
+  try{ VER214='465'; }catch(e){}
+  window.__vila.u465={GEM465,clean465,gemOf465,gemHTML465,put465};
+}catch(e){ try{ console.warn('Parte 465',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
