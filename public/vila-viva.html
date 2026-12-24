@@ -18252,6 +18252,70 @@ function draw411(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG||!H.f.lan) r
   window.__vila.u411={tick411,act411,near411,dir411,frHost411,escHost411,cand411,vote411,mulaPaused411,lunar411};
 }catch(e){ try{ console.warn('Parte 411',e); }catch(_){} } })();
 
+// ===== Parte 412: ato III da história, capítulo 15 e a escolha III — o Sonho da Dormente: depois do aviso do Guardião, quem se deita numa cama à noite sonha o último dia de Lumiar (um lugar só daquela noite, feito com o motor das cavernas, sem luta: o mercado, a oficina de Brás, o Grande Templo com a 2ª frase da Cantiga, a cauda presa pela corrente, Naiá na beira do mar e a fuga escadaria acima quando a lua vermelha abre o olho; quem é alcançado só acorda na cama), o recado de Naiá para Caetano, a votação III sem volta (guardar os elos ou devolver ao mar) e o fim do ato III com a adivinha 3 da Matinta =====
+const P412=1;
+Object.assign(SPK404,{naia:()=>({name:'Naiá',ic:'🎶'}),bras:()=>({name:'Brás, o ferreiro',ic:'🔨'}),lumiar:()=>({name:'Gente de Lumiar',ic:'🧺'})});
+Object.assign(SC404,{
+  c15a:{t:'Pensando nela',l:[['guardiao','Se vocês dormirem pensando nela, ela mostra pra vocês.'],['narr','De noite, quem se deitar numa cama vai sonhar o mesmo sonho. Não precisa ser todo mundo.']]},
+  s0:{t:'O mercado de Lumiar',l:[['narr','Meio-dia. Gente vendendo peixe dourado e ouro em barra, crianças correndo, escadarias brancas descendo até o mar.'],['lumiar','O ouro está dando de novo!'],['lumiar','Dizem que o Brás apertou mais a corrente ontem.']]},
+  s1:{t:'A oficina de Brás',l:[['narr','Um ferreiro de carne e osso, suado, bate um elo enorme na bigorna.'],['bras','Mais apertada, mais ouro. Ela aguenta. Ela é grande.']]},
+  s2:{t:'O Grande Templo',l:[['narr','Os pilares estão inteiros. Um coro canta a Cantiga, e a segunda frase fica na sua cabeça. Uuu, uru, uuu, uru.']]},
+  s3:{t:'A cauda',l:[['narr','No fim da rua, uma parede de escamas do tamanho de um morro, com a corrente de luz cravada por elos de ferro. A parede treme. Um gemido grave atravessa a cidade.']]},
+  s4:{t:'Naiá',l:[['narr','Na beira do mar, uma menina canta sozinha.'],['naia','Você não é daqui. Você é de depois, né?'],['naia','Se você encontrar meu irmão, fala pra ele que não foi culpa dele. Ele só queria me tirar da água.'],['naia','E fala pra todo mundo que ela não está com raiva. Escuta. (o gemido grave) Isso não é raiva.'],['narr','A noite cai de repente. A lua fica vermelha e abre o olho. A água começa a subir: corra escadaria acima!']]},
+  c15b:{t:'Ao acordar',l:[['guardiao','Agora vocês sabem o que eu sei.'],['guardiao','Ela não quis afogar ninguém. Doeu tanto que ela se mexeu.']]},
+  c15c:{t:'O recado de Naiá',l:[['caen','(muito tempo calado) Ela falou isso?'],['caen','(pausa) Trezentos anos achando que...'],['narr','Caetano levanta e vai embora sem terminar a frase.']]},
+  m5:{t:'A Matinta volta',l:[['narr','Fiiiiiiit... o assobio passa por cima dos telhados.'],['matinta','O fogo dorme na montanha e vigia quem tem pressa; quem cuida da mata acha nele uma promessa.']]}
+});
+Object.assign(CORD404,{c15:'A vila inteira dormiu\nnum sonho só, sem pavor:\nLumiar no último dia,\ncantiga, mar e calor.\nMas a Cobra não tinha raiva,\no que ela tinha era dor.'});
+Object.assign(HD404,{c15:'ELA NÃO ESTAVA COM RAIVA'});
+Object.assign(PG403,{sonho:'O Sonho da Dormente: o último dia de Lumiar. O ouro dava porque Brás apertava a corrente. Quando a lua abriu o olho, a Cobra se mexeu de dor e a cidade afundou. Naiá disse: "Isso não é raiva."',
+  esc3g:'Escolha III: a vila guardou os elos. Todos os caminhos continuam abertos, inclusive refazer a corrente.',
+  esc3d:'Escolha III: a vila devolveu os elos ao mar, um por um, ao amanhecer. A ilha ficou mais calma. Sem elos, não há corrente: esse caminho fechou para sempre.',
+  adv3:'Adivinha 3 da Matinta: "O fogo dorme na montanha e vigia quem tem pressa; quem cuida da mata acha nele uma promessa."',
+  sabemos3:'O que sabemos (ato III): a corrente feriu a Cobra. Lumiar afundou por causa dela. Brás, o ferreiro, ainda está no vulcão.'});
+VOTE406.e4={q:'O que fazemos com os elos? (escolha sem volta)',o:[['guardar','Guardar os elos','A vila continua juntando os sete. Todos os finais continuam possíveis, inclusive refazer a corrente.'],['devolver','Devolver os elos ao mar','Ao amanhecer, a vila joga no mar cada elo que tem e cada um que achar. A ilha fica mais calma, mas o final da corrente fecha para sempre. Esta é a única escolha que não volta atrás.']],def:0,pg:['esc3g','esc3d']};
+// o sonho: um corredor de Lumiar com seis lugares, sem monstros
+const SNH412=[{v:'Olhar o mercado'},{v:'Entrar na oficina'},{v:'Ouvir o coro'},{v:'Olhar a parede de escamas'},{v:'Ouvir a menina'}];
+function dreamGen412(){ const w=62, h=11, my=5, T0=new Uint8Array(w*h), I=(x,y)=>y*w+x, obj=new Map(); for(let x=1;x<w-1;x++) T0[I(x,my)]=1; for(let k=0;k<5;k++){ const cx=8+k*11; for(let y=2;y<=8;y++) for(let x=cx-3;x<=cx+3;x++) T0[I(x,y)]=1; obj.set(I(cx,my-2),{k:'altar',snh:k}); } for(let y=3;y<=7;y++) for(let x=w-6;x<w-1;x++) T0[I(x,y)]=1; obj.set(I(w-2,my),{k:'up',snhx:1}); for(let x=3;x<w-3;x+=6) obj.set(I(x,1),{k:'torch'}); return {w,h,t:T0,obj,mon:[],sx:2,sy:my,boss:null,last:true}; }
+function dreamOk412(p){ const H=S.hs403; if(!H||H.off||!p||DG) return false; const C=CH403[H.c]; return !!(C&&C.id==='c15'&&H.st&&H.f.sc_c15a&&night405()&&!(p.snh412>0)); }
+function dreamEnter412(p,b){ const ci=Object.assign(caveInfo(p.x,p.y),{key:'sonho412',n:'Sonho da Dormente',floors:1,dream:1}); work=null; DG={ci,floor:1,loot:{},spd:.27,dream412:1,bed412:b||null,t412:performance.now(),seen412:[]}; dgFloor(1); DG.mon=[]; try{ DG.ev340=null; }catch(e){} toast('Você fecha os olhos pensando nela... e acorda em Lumiar, ao meio-dia.'); try{ sfx('level'); }catch(e){} hudCache=''; try{ updateHUD(); }catch(e){} }
+function dreamEnd412(why){ const D=DG; if(!D||!D.dream412) return; const p=me(), saw=!!D.seen412[4]; const b=D.bed412; DG=null; hudCache=''; try{ updateHUD(); }catch(e){} if(p&&saw){ p.snh412=1; if(role==='guest') reqQ.push(['hs412','sd',0]); else sdHost412(p); }
+  toast(why==='agua'?'A água alcançou você... e você acorda na cama, de manhã.':saw?'Você sobe a última escada e acorda na cama, de manhã.':'Você acorda antes do fim do sonho.'); try{ if(p) sleep0_412(b,p); }catch(e){} }
+var sleep0_412=null;
+function sdHost412(p){ const H=hs403(), C=CH403[H.c]; if(!C||C.id!=='c15'||!H.st) return false; H.f.sd=(H.f.sd|0)+1; hsCredit403(H,p.id); if(!H.f.sdn) H.f.sdn=[]; if(!H.f.sdn.includes(p.id)) H.f.sdn.push(p.id); H.f.cnt=Math.max(2,H.f.cnt|0); hsPage403(H,'sonho'); addLog(`${p.name} sonhou o último dia de Lumiar.`); return true; }
+function caeHost412(p){ const H=hs403(); if(H.f.cae15||!H.f.sdn||!H.f.sdn.includes(p.id)||H.f.csx==null||Math.hypot(p.x-H.f.csx,p.y-H.f.csy)>3||caeAge407(hour())!=='n') return false; H.f.cae15=1; hsCredit403(H,p.id); hsScene404('c15c',{x:H.f.csx,y:H.f.csy}); addLog(`${p.name} levou o recado de Naiá a Caetano.`); return true; }
+CH403.push(
+  {id:'c15',act:3,t:'O Sonho da Dormente',x:'Numa noite, quem dorme sonha o mesmo sonho: o último dia de Lumiar. Lá dentro, a vila descobre que a Cobra não afundou a cidade por raiva. Ela afundou por dor, por causa da corrente.',m:100,pg:'sabemos3',sc0:'c15a',at0:()=>{ const b=gdB170(); return b?{x:b.x,y:b.y}:null; },
+   g:[{k:'sonho',n:1,t:'Sonhe o último dia de Lumiar',h:'De noite, deite numa cama. Ande pelo sonho, ouça a menina na beira do mar e suba a escadaria. Basta uma pessoa.',ty:'s',f:H=>H.f.sd?1:0},
+      {k:'escolha',n:1,t:'Vote: o que fazemos com os elos?',h:'A votação aparece aqui na Crônica. Esta escolha não volta atrás.',ty:'s',f:H=>H.f.e4?1:0}],
+   end:H=>{ const ids=new Set(); CH403.forEach((c,i)=>{ if((c.act|0)===3) (H.w[i]||[]).forEach(id=>ids.add(id)); }); ids.forEach(id=>H.rw.push({k:'ato3:'+id,e:id,m:100,f:3,t:'Ato III: A Lua de Olhos Vermelhos'})); while(H.rw.length>80) H.rw.shift(); try{ S.esf374=(+S.esf374||0)+5; }catch(e){} H.f.m5d=S.day|0; if(H.f.e4==='devolver') H.f.elm=1; }}
+);
+function tick412(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, C=CH403[H.c]||{}, on=hsOn403();
+  if(C.id==='c15'&&H.st){ if(F.sd&&!F.sc_c15b){ const b=gdB170(); hsScene404('c15b',b?{x:b.x,y:b.y}:null); } if(F.sc_c15b&&!F.e4&&!F.vk) vtOpen406(H,'e4'); }
+  if(F.elm===1&&hour()>=6&&hour()<9){ F.elm=2; addLog('Ao amanhecer, a vila foi até a praia e jogou no mar, um por um, os elos da corrente. O mar ficou quieto.'); }
+  if(F.m5d!=null&&!F.sc_m5&&night405()){ const p=on[0]; hsScene404('m5',p?{x:p.x,y:p.y}:null); hsPage403(H,'adv3'); } }
+function near412(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const F=H.f; if(F.sdn&&F.sdn.includes(p.id)&&!F.cae15&&F.csx!=null&&caeAge407(hour())==='n'&&Math.hypot(p.x-F.csx,p.y-F.csy)<=2.5) return {k:'naia',t:'Levar o recado de Naiá'}; return null; }
+function dir412(){ const H=S.hs403, p=me(); if(!H||!p||!H.st) return ''; const C=CH403[H.c]||{}; if(C.id!=='c15') return ''; if(!H.f.sd) return night405()?'Deite numa cama para sonhar o último dia de Lumiar.':'De noite, quem deitar numa cama sonha com Lumiar.'; return ''; }
+(function(){ try{
+  scBuild404();
+  try{ if(!PFIELDS.includes('snh412')) PFIELDS.push('snh412'); if(!OWN.includes('snh412')) OWN.push('snh412'); }catch(e){}
+  sleep0_412=sleep66; sleep66=function(b,p){ try{ if(p&&p.id===S.ctrl&&dreamOk412(p)){ dreamEnter412(p,b); return; } }catch(e){} return sleep0_412.apply(this,arguments); };
+  const g0=dgGen; dgGen=function(ci,floor){ return ci&&ci.dream?dreamGen412():g0.apply(this,arguments); };
+  const l0=dgLightR; dgLightR=function(p){ return DG&&DG.dream412?8:l0.apply(this,arguments); };
+  const t0=dgTarget; dgTarget=function(p){ const D=DG; if(D&&D.dream412){ const cands=[[D.px+D.face[0],D.py+D.face[1]],[D.px,D.py],...DIRS.map(([a,b])=>[D.px+a,D.py+b])]; for(const [x,y] of cands){ if(x<0||y<0||x>=D.w||y>=D.h) continue; const o=D.obj.get(y*D.w+x); if(!o) continue; if(o.snh!=null) return {k:'snh',o,x,y,label:SNH412[o.snh].v}; if(o.snhx) return {k:'snhx',o,x,y,label:'Subir a escadaria'}; } return null; } return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&D.dream412){ const t=dgTarget(p); if(!t) return; if(t.k==='snh'){ const i=t.o.snh; D.seen412[i]=1; dlgOpen404('s'+i); if(i===2) try{ canPlay408(2); }catch(e){} if(i===4&&!D.fl412){ D.fl412=performance.now()+45000; toast('A lua abriu o olho! A água sobe: corra para a escadaria no fim da rua!'); } return; } if(t.k==='snhx'){ dreamEnd412('fim'); return; } return; } return a0.apply(this,arguments); };
+  const dt0=dg152Tick; dg152Tick=function(p,dt){ const D=DG; if(D&&D.dream412){ const now=performance.now(); if(D.fl412&&now>D.fl412){ dreamEnd412('agua'); return; } if(now-D.t412>240000){ dreamEnd412(D.seen412[4]?'agua':'cedo'); return; } } return dt0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs412'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[1]==='sd') sdHost412(p); else if(o[1]==='naia') caeHost412(p); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near412(p); };
+  const ac0=act405; act405=function(k,a){ if(k==='naia'){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs412','naia',0]); else caeHost412(p); try{ actBtn405(true); }catch(e){} return; } return ac0.apply(this,arguments); };
+  const d0=dlgOpen404; dlgOpen404=function(id){ const r=d0.apply(this,arguments); try{ if(r&&(id==='c15b'||id==='m5')) canPlay408(2); }catch(e){} return r; };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const d=dir412(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); }catch(e){} return h; };
+  const c0=hsChip403; hsChip403=function(){ const c=c0.apply(this,arguments); try{ const d=dir412(); const H=S.hs403; if(c&&d&&!(H&&H.f.vk)) c.sub=d; }catch(e){} return c; };
+  setInterval(()=>{ try{ tick412(); }catch(e){} },1000);
+  try{ VER214='412'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u412={tick412,near412,dir412,dreamOk412,dreamEnter412,dreamEnd412,sdHost412,caeHost412,dreamGen412,sleep:(b,p)=>sleep66(b,p),target:p=>dgTarget(p),action:p=>dgAction(p),dg:()=>DG,tickDG:(p,dt)=>dg152Tick(p,dt)};
+}catch(e){ try{ console.warn('Parte 412',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
