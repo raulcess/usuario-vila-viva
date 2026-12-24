@@ -18383,6 +18383,58 @@ function dir413(){ const H=S.hs403, p=me(); if(!H||!p||!H.st) return ''; const C
   window.__vila.u413={tick413,act413,near413,dir413,cdHost413,goal413,mul413,mood:()=>hsMood403()};
 }catch(e){ try{ console.warn('Parte 413',e); }catch(_){} } })();
 
+// ===== Parte 414: ato IV da história, capítulo 18 — Elos na Lama e na Areia: Dita traz Botas do Brejo (caminho "Estender a mão") ou o herdeiro acha a anotação de Olavo; no Pântano das Névoas, a Carta nº 7 num baú de pedra branca e Seu Lodo, o eremita da palafita, que troca o 4º Elo (a âncora da canoa) por 3 lótus da névoa ou pela Hidra vencida; no Deserto do Sol Velho, a Carta nº 8 em outro baú de pedra branca e o Rei de Areia, que derruba o 5º Elo (a base da coroa) com falas novas =====
+const P414=1;
+Object.assign(SPK404,{lodo:()=>({name:'Seu Lodo',ic:'🛶'})});
+Object.assign(SC404,{
+  c18d:{t:'Dita traz um recado',l:[['dita','Dois ferros de vocês estão longe. Um está com um velho do brejo que não sai de lá por nada. O outro está na cabeça do rei da areia. A gente viu.'],['dita','(entrega um par de Botas do Brejo) Lama não segura quem usa.']]},
+  c18h:{t:'Uma anotação de Olavo',l:[['herdeiro','Achei uma anotação do Mestre Olavo: "Brejo: um velho mora lá, diz que pescou ferro. Deserto: o rei de areia usa coroa de ferro antigo."']]},
+  lodo1:{t:'Seu Lodo',l:[['lodo','Esse ferro aí me segura a canoa faz trinta anos. Quer?'],['lodo','Me traz três flores de lótus da névoa, que eu tô velho pra colher. Ou dá um jeito na Hidra, que não me deixa pescar em paz. Um dos dois.']]},
+  lodo2:{t:'A âncora de Seu Lodo',l:[['lodo','Trato é trato. Leva o ferro. Eu amarro a canoa numa pedra, que pedra não falta.']]}
+});
+Object.assign(CORD404,{c18:'Um elo virou âncora\nno brejo da cerração,\no Rei de Areia fez de outro\na base da coroação.\nDois elos voltam pra vila,\npesados na nossa mão.'});
+Object.assign(HD404,{c18:'Elo perdido estava na canoa de um eremita e na coroa do Rei de Areia'});
+Object.assign(PG403,{carta7:'Carta dos Antigos nº 7, num baú de pedra branca no brejo: "Um velho da palafita pescou ferro do fundo. Ele não sabe o que tem."',
+  carta8:'Carta dos Antigos nº 8, num baú de pedra branca no deserto: "Isto aqui era mar raso, antes de ela se virar. O que o mar deixou, a areia guardou."'});
+function c18On414(){ const H=S.hs403; if(!H||H.off) return false; const C=CH403[H.c]; return !!(C&&C.id==='c18'&&H.st); }
+CH403.push(
+  {id:'c18',act:4,t:'Elos na Lama e na Areia',x:'Dois elos caíram longe, no Pântano das Névoas e no Deserto do Sol Velho. Desta vez a vila investiga antes de lutar: cartas antigas levam até eles, e um dos elos se consegue conversando.',m:0,pg:'carta8',
+   g:[{k:'carta7',n:1,t:'Ache o baú de pedra branca no Pântano das Névoas',h:'Viagens › Regiões. O baú é branco, longe da entrada.',ty:'s',f:H=>H.f.ct7?1:0},
+      {k:'elo4',n:1,t:'Consiga o 4º Elo com Seu Lodo',h:'Ele mora numa palafita no brejo. Leve 3 lótus da névoa ou vença a Hidra do Brejo.',ty:'s',f:H=>H.f.el4?1:0},
+      {k:'carta8',n:1,t:'Ache o baú de pedra branca no Deserto do Sol Velho',h:'O deserto abre depois do chefe do pântano.',ty:'s',f:H=>H.f.ct8?1:0},
+      {k:'elo5',n:1,t:'Vença o Rei de Areia e pegue o 5º Elo',h:'Ele está no fundo do deserto. O elo é a base da coroa dele.',ty:'s',f:H=>H.f.el5?1:0}],
+   end:H=>{ [['el4by','elo4'],['el5by','elo5']].forEach(([k,n])=>{ const id=H.f[k]; if(id) H.rw.push({k:`${n}414:${id}`,e:id,m:110,f:2,t:n==='elo4'?'O 4º Elo':'O 5º Elo'}); }); while(H.rw.length>80) H.rw.shift(); addLog('O 4º e o 5º Elos da Corrente chegaram à prefeitura.'); }}
+);
+// lugares novos nas regiões, iguais para todos no mesmo dia
+function spots414(F,id){ const R=rng32(((S.seed||1)*71+(id==='pantano'?1:2)*991+S.day*13)|0), L=[]; const ok=i=>F.t[i]&&!F.obj.has(i)&&Math.hypot(i%F.w-F.sx,((i/F.w)|0)-F.sy)>12&&Math.hypot(i%F.w-F.bx,((i/F.w)|0)-F.by)>6; for(let g=0;g<4000&&L.length<2;g++){ const i=(R()*F.w*F.h)|0; if(ok(i)&&!L.includes(i)) L.push(i); } return L; }
+function host414(p,k){ const H=hs403(); if(!c18On414()) return false; const F=H.f;
+  if(k==='ct7'&&!F.ct7){ F.ct7=1; hsPage403(H,'carta7'); hsCredit403(H,p.id); return true; }
+  if(k==='ct8'&&!F.ct8){ F.ct8=1; hsPage403(H,'carta8'); hsCredit403(H,p.id); return true; }
+  if(k==='l4'&&!F.el4){ F.el4=1; F.el4by=p.id; hsCredit403(H,p.id); addLog(`${p.name} conseguiu o 4º Elo com Seu Lodo.`); return true; }
+  if(k==='l5'&&!F.el5){ F.el5=1; F.el5by=p.id; hsCredit403(H,p.id); addLog(`O Rei de Areia caiu e a base de ferro da coroa dele rolou na areia: o 5º Elo, nas mãos de ${p.name}.`); return true; }
+  return false; }
+function send414(k){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs414',k]); else host414(p,k); }
+function tick414(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off||!c18On414()) return; const F=H.f, on=hsOn403();
+  if(F.c18x==null){ F.c18x=1; if(F.e2==='mao'){ hsScene404('c18d',null); on.forEach(p=>H.rw.push({k:'item:botas_brejo:'+p.id,e:p.id,m:0,f:0,t:'Botas do Brejo',it:'botas_brejo'})); while(H.rw.length>80) H.rw.shift(); } else hsScene404('c18h',null); } }
+(function(){ try{
+  scBuild404();
+  // baús de pedra branca e a palafita
+  const g0=rgGen279; rgGen279=function(id){ const F=g0.apply(this,arguments); try{ if(c18On414()&&(id==='pantano'||id==='deserto')){ const H=S.hs403, L=spots414(F,id); if(L[0]!=null&&!(id==='pantano'?H.f.ct7:H.f.ct8)) F.obj.set(L[0],{k:'chest',bpb:id==='pantano'?7:8}); if(id==='pantano'&&L[1]!=null) F.obj.set(L[1],{k:'altar',lodo:1}); } }catch(e){} return F; };
+  const t0=dgTarget; dgTarget=function(p){ const D=DG; if(D&&D.reg&&c18On414()){ for(const [x,y] of [[D.px+D.face[0],D.py+D.face[1]],[D.px,D.py],...DIRS.map(([a,b])=>[D.px+a,D.py+b])]){ if(x<0||y<0||x>=D.w||y>=D.h) continue; const o=D.obj.get(y*D.w+x); if(!o) continue; if(o.bpb) return {k:'bpb',o,x,y,label:'Abrir o baú de pedra branca'}; if(o.lodo){ const H=S.hs403; return {k:'lodo',o,x,y,label:H.f.el4?'Seu Lodo acena da palafita':(p.bag.lotus|0)>=3?'Dar 3 lótus a Seu Lodo':'Falar com Seu Lodo'}; } } } return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&D.reg&&c18On414()){ const t=dgTarget(p); if(t&&t.k==='bpb'){ D.obj.set(t.y*D.w+t.x,{k:'chesto'}); toast(`Dentro do baú de pedra branca, a Carta dos Antigos nº ${t.o.bpb}.`); sfx('level'); send414(t.o.bpb===7?'ct7':'ct8'); return; }
+      if(t&&t.k==='lodo'){ const H=S.hs403; if(H.f.el4){ toast('Seu Lodo: "Cuida bem do meu ferro."'); return; } if((p.bag.lotus|0)>=3){ p.bag.lotus-=3; dlgOpen404('lodo2'); send414('l4'); return; } dlgOpen404('lodo1'); return; } } return a0.apply(this,arguments); };
+  // Hidra e Rei de Areia
+  const f0=dgFloor; void f0;
+  const k0=dgKill; dgKill=function(m,p){ const D=DG, on=c18On414()&&D&&D.reg&&m&&m.boss; const r=k0.apply(this,arguments); try{ if(on&&(DG!==D||!D.mon.includes(m)||m.hp<=0)){ if(m.kind==='r_hidra'){ floatText('"Ferro... azedo... pode levar..."',m.x,m.y-1,{col:'200,255,200',big:1}); send414('l4'); } if(m.kind==='r_farao'){ floatText('"O mar... vai voltar... ele sempre volta..."',m.x,m.y-1,{col:'255,230,180',big:1}); send414('l5'); } } }catch(e){} return r; };
+  const go0=rgGo279; rgGo279=function(id){ const r=go0.apply(this,arguments); try{ if(r&&id==='deserto'&&c18On414()&&!S.hs403.f.el5) setTimeout(()=>toast('Rei de Areia: "Esta coroa é minha. Eu achei no chão quando o mar foi embora."'),1500); }catch(e){} return r; };
+  // Botas do Brejo dadas pelos Filhos
+  const cm0=hsClaim403; hsClaim403=function(){ try{ const p=me(), H=S.hs403; if(p&&H&&Array.isArray(H.rw)){ const P=Array.isArray(p.hsc403)?p.hsc403:(p.hsc403=[]); for(const r of H.rw){ if(r.e!==p.id||!String(r.k).startsWith('item:')||P.includes(r.k)) continue; P.push(r.k); if(ITEMS[r.it]){ giveItem(p,r.it); toast(`Você ganhou: ${ITEMS[r.it].n}.`); } } } }catch(e){} return cm0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs414'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; host414(p,String(o[1])); return; } return r0.apply(this,arguments); };
+  setInterval(()=>{ try{ tick414(); }catch(e){} },1000);
+  try{ VER214='414'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u414={tick414,host414,spots414,c18On414,gen:id=>rgGen279(id),setDG:d=>{ DG=d; },target:p=>dgTarget(p),action:p=>dgAction(p),kill:(m,p)=>dgKill(m,p)};
+}catch(e){ try{ console.warn('Parte 414',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
