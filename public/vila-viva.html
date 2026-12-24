@@ -19898,6 +19898,49 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u453={leap453,ring453,FJ453,RING453,FC453};
 }catch(e){ try{ console.warn('Parte 453',e); }catch(_){} } })();
 
+// ===== Parte 454: todos os chefes com barra, entrada e queda — chefes das cavernas, das expedições, serpente do mar, grifo, mula-sem-cabeça e chefes do mundo ganham nome e barra de vida no topo, uma entrada com som e, ao cair, câmera lenta curta com clarão =====
+// Os 3 chefes da Lua de Sangue continuam com a barra própria (Parte 196).
+(function(){ try{
+  const WB454=new Set(['serpente','grifo','mula_sc']);
+  const TT454={javali:'Senhor da mata',aranha:'Rainha da teia',esqueleto:'Guarda do fundo',slime:'Coroa de gosma',golem:'Pedra que anda',troll:'Rei das serras',cobra:'Veneno do escuro',jacare:'Dono do brejo',onca:'Sombra que salta',vampiro:'Senhor da noite',colosso:'Gigante de cristal',dragao:'Fogo antigo',saqueador:'Líder do bando',sapo:'Rei do brejo',arvore_viva:'Raiz mais velha',yeti:'Frio que anda',lobisomem:'Uivo da lua',serpente:'Fúria da tempestade',grifo:'Senhor dos picos',mula_sc:'Fogo da lua cheia'};
+  const BB454={id:null,k:null,sp:null,mx:1,trail:1,trailT:0,dead:0,deadT:0,nm:''}, SEEN454=new Set();
+  // pura: é chefe para a barra? (fora da Lua de Sangue)
+  function isBig454(a,ls){ if(!a) return false; if(ls) return false; return !!(a.boss||a.dragon||WB454.has(a.kind)); }
+  // pura: nome e título do chefe
+  function name454(k,boss,mon){ const n=(boss&&boss[k]&&boss[k].n)||(mon&&mon[k]&&mon[k].n)||'Chefe'; return {n,t:TT454[k]||'Chefe'}; }
+  // pura: o rastro branco da barra desce devagar até a vida atual
+  function trail454(trail,cur,dt){ if(cur>=trail) return cur; return Math.max(cur,trail-dt*.35); }
+  function lsOn454(a){ try{ return !!(isBoss188(a)); }catch(e){ return false; } }
+  function find454(){ if(!S||lobby||S.inside) return null; const p=me(); if(!p) return null;
+    if(DG){ const D=DG; let best=null, bd=10; for(const m of D.mon){ if(!m.boss||m.hp<=0) continue; let lit=true; try{ lit=dgLit(m.x,m.y); }catch(e){} if(!lit) continue; const d=Math.hypot(m.x-D.px,m.y-D.py); if(d<bd){ bd=d; best=m; } } return best?{a:best,sp:'dg'}:null; }
+    if(document.getElementById('lsbb196')) return null; let best=null, bd=10;
+    for(const a of S.animals){ if(!isBig454(a,lsOn454(a))||a.hp<=0) continue; const d=Math.hypot(a.x-p.x,a.y-p.y); if(d<bd&&(d<=7||a.angry>0||a.tgt===p.id)){ bd=d; best=a; } } return best?{a:best,sp:'w'}:null; }
+  function sting454(){ try{ if(!SND.ctx||!sndVol()||document.hidden) return; const v=fxVol108(); if(v<=0) return; tone('sawtooth',110,98,.7,.18*v,0); tone('sawtooth',165,147,.6,.1*v,.05); tone('square',220,196,.35,.06*v,.45); hiss('lowpass',420,1,.6,.14*v,0); }catch(e){} }
+  function intro454(N){ let o=document.getElementById('in454'); if(o) o.remove(); o=document.createElement('div'); o.id='in454'; o.setAttribute('role','alert');
+    o.style.cssText='position:fixed;inset:0;z-index:58;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(130px,18vh);box-sizing:border-box';
+    o.innerHTML=`<div style="background:linear-gradient(90deg,rgba(20,10,4,0),rgba(20,10,4,.88) 18%,rgba(20,10,4,.88) 82%,rgba(20,10,4,0));color:#ffeccc;text-align:center;padding:10px 60px 12px;transform:translateY(12px);opacity:0;transition:opacity .35s,transform .35s"><div style="font:600 12px system-ui,sans-serif;letter-spacing:.2em;color:#e8b860;text-transform:uppercase">${esc(N.t)}</div><div style="font:800 26px system-ui,sans-serif;text-shadow:0 2px 0 #000">${esc(N.n)}</div></div>`;
+    document.body.appendChild(o); const b=o.firstChild; requestAnimationFrame(()=>{ b.style.opacity='1'; b.style.transform='none'; }); setTimeout(()=>{ b.style.opacity='0'; },2300); setTimeout(()=>o.remove(),2800); sting454(); try{ shake63(3,.3); }catch(e){} }
+  function bar454(){ const f=find454(); let o=document.getElementById('bb454'); const now=performance.now();
+    if(!f&&!(BB454.dead&&now<BB454.deadT)){ if(o) o.remove(); if(!f){ BB454.id=null; } return; }
+    if(f&&(f.a.id!==BB454.id||f.sp!==BB454.sp)){ const a=f.a; BB454.id=a.id; BB454.k=a.kind; BB454.sp=f.sp; BB454.mx=Math.max(1,a.max||a.hp||1); BB454.trail=a.hp/BB454.mx; BB454.dead=0; BB454.nm=name454(a.kind,BOSS,MON);
+      const key=f.sp+':'+a.id+':'+((S.day|0)); if(!SEEN454.has(key)){ SEEN454.add(key); intro454(BB454.nm); } }
+    if(!o){ o=document.createElement('div'); o.id='bb454'; o.setAttribute('role','status'); o.style.cssText='position:fixed;z-index:31;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 20px));background:rgba(24,14,6,.9);color:#ffeccc;border:2px solid #b8823a;border-radius:8px;padding:6px 10px 8px;font:13px system-ui,sans-serif;pointer-events:none;box-sizing:border-box'; document.body.appendChild(o); }
+    let top=70; try{ const hb=document.querySelector('.hud .bar'); if(hb) top=hb.getBoundingClientRect().bottom+6; }catch(e){} o.style.top=top+'px';
+    const a=f&&f.a, cur=BB454.dead?0:Math.max(0,Math.min(1,(a?a.hp:0)/BB454.mx)), dt=Math.min(.5,(now-(BB454.trailT||now))/1000); BB454.trailT=now; BB454.trail=trail454(BB454.trail,cur,dt);
+    let st=''; if(BB454.dead) st='<span style="color:#ffe080;font-weight:800">Derrotado!</span>'; else if(a&&(a.st273||0)>now&&a.boss) st='<span style="color:#ffe080;font-weight:800">Tonto: ponto fraco!</span>'; else if(a&&a.fu455) st='<span style="color:#ff9080;font-weight:800">Fúria</span>';
+    o.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:15px">${esc(BB454.nm.n)} <span style="font-weight:400;font-size:11px;color:#e8b860">${esc(BB454.nm.t)}</span></b><span>${st}</span></div><div style="position:relative;height:12px;background:#3a2410;border-radius:4px;overflow:hidden;margin-top:4px"><div style="position:absolute;inset:0 auto 0 0;width:${(BB454.trail*100).toFixed(1)}%;background:#f4e6c8"></div><div style="position:absolute;inset:0 auto 0 0;width:${(cur*100).toFixed(1)}%;background:linear-gradient(#e8503a,#a8241a)"></div></div>`; }
+  function fall454(k){ const N=name454(k,BOSS,MON); BB454.dead=1; BB454.deadT=performance.now()+1800; BB454.nm=N;
+    try{ const U=window.__vila.u450; if(U&&U.slow450) U.slow450(700,.3); }catch(e){}
+    try{ if(fxOn63()){ const fl=$('flash'); if(fl){ fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); } } }catch(e){}
+    try{ floatText(`${N.n} caiu!`,(DG?DG.px:me().x),(DG?DG.py:me().y)-1.6,{col:'255,224,140',big:1}); }catch(e){} }
+  try{ const st=document.createElement('style'); st.textContent='body.mn283 #bb454{display:none!important}'; document.head.appendChild(st); }catch(e){}
+  setInterval(()=>{ try{ bar454(); }catch(e){} },150);
+  const md0=monDie; monDie=function(a,killer){ let big=false; try{ const p=me(); big=isBig454(a,lsOn454(a))&&p&&!DG&&Math.hypot(a.x-p.x,a.y-p.y)<=14; }catch(e){} const r=md0.apply(this,arguments); try{ if(big&&!S.animals.includes(a)) fall454(a.kind); }catch(e){} return r; };
+  const dk0=dgKill; dgKill=function(m,p){ const r=dk0.apply(this,arguments); try{ if(m&&m.boss&&DG&&!DG.mon.includes(m)&&p&&p.id===S.ctrl) fall454(m.kind); }catch(e){} return r; };
+  try{ VER214='454'; }catch(e){}
+  window.__vila.u454={isBig454,name454,trail454,find454,bar454,fall454,BB454,SEEN454,TT454};
+}catch(e){ try{ console.warn('Parte 454',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
