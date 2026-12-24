@@ -20075,6 +20075,100 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u457={groups457,mid457,frac457,COL457,draw457};
 }catch(e){ try{ console.warn('Parte 457',e); }catch(_){} } })();
 
+// ===== Parte 458: categorias de arma — espada, lança, martelo, adaga, punhos e arco de mão, cada uma com ritmo, alcance e tipo de dano; bicho de casca sofre mais com martelo, bicho que voa com lança, bicho de pelo com corte =====
+// O ritmo do golpe (Parte 252) passa a vir da categoria e vale também nas cavernas, ilhas e regiões (antes lá o golpe saía a cada 0,42 s com qualquer arma).
+// Lança alcança 2 casas à frente e o arco de mão 3. Martelo pode deixar tonto (chefes não). Adaga tem mais crítico e bate mais forte pelas costas.
+// As Partes seguintes (459 a 469) usam os ganchos daqui: PRE458 (antes do golpe), POST458 (depois do golpe), MUL458 (multiplicador de dano).
+(function(){ try{
+  const CAT458={
+    espada:{n:'Espada',cd:600,reach:1,mul:1,tipo:'corte',d:'golpe equilibrado'},
+    lanca:{n:'Lança',cd:750,reach:2,mul:1.1,tipo:'perfura',d:'alcança 2 casas à frente, golpe um pouco mais lento'},
+    martelo:{n:'Martelo',cd:950,reach:1,mul:1.6,tipo:'impacto',stun:.25,d:'lento e pesado, pode deixar o bicho tonto'},
+    adaga:{n:'Adaga',cd:450,reach:1,mul:.75,tipo:'corte',crit:.15,costas:1.5,d:'rápida, mais crítico e mais forte pelas costas'},
+    punhos:{n:'Punhos',cd:450,reach:1,mul:.7,tipo:'impacto',d:'socos rápidos de impacto'},
+    arco:{n:'Arco de mão',cd:900,reach:3,mul:.9,tipo:'perfura',d:'acerta até 3 casas à frente'}
+  };
+  const TIPO458={corte:'corte',perfura:'perfuração',impacto:'impacto'};
+  // pura: categoria de uma arma pela chave (as que não se encaixam viram espada)
+  const FIX458={arco_negro:'arco',clava:'martelo',faca_chifre:'adaga',garras_onca:'adaga',cutelo_garra:'espada',arpao_serpente:'lanca',punhos_colosso:'punhos',nucleo_tita:'punhos'};
+  function catOf458(k){ if(!k) return null; k=String(k); if(FIX458[k]) return FIX458[k]; if(/^op_forja/.test(k)) return 'martelo';
+    if(/lanca|arpao|tridente/.test(k)) return 'lanca'; if(/martelo|clava|maca|marreta/.test(k)) return 'martelo'; if(/adaga|faca|garra|punhal/.test(k)) return 'adaga'; if(/punho|manopla|nucleo/.test(k)) return 'punhos'; if(/arco/.test(k)) return 'arco'; return 'espada'; }
+  // pura: quanto cada tipo de dano vale contra um bicho
+  const CASCA458=['esqueleto','golem','colosso','besouro','caranguejo','x_guardiao','guardiao_mina','mimico','blindado','r_tita','formiga','formigueiro','escorpiao','d_mumia','tita'];
+  const MOLE458=['slime','lesma','cogumelo_and','polvo','sapo','zumbi','p_sanguessuga','enguia','arvore_viva'];
+  const VOA458=['morcego','coruja','aguia_gigante','vespa','ninho_vespa','mariposa','grifo','fenix','vampiro','mosquitos','vagalume'];
+  const PELO458=['urso','javali','onca','lobisomem','yeti','troll','lobo_neve','urso_polar','mamute','javali_cicatriz','lobo','porco_espinho','ogro'];
+  function base458(kind){ return String(kind||'').replace(/^ls_/,''); }
+  function weak458(kind,tipo){ const k=base458(kind);
+    if(CASCA458.includes(k)) return tipo==='impacto'?1.5:tipo==='corte'?.75:1;
+    if(VOA458.includes(k)) return tipo==='perfura'?1.5:1;
+    if(MOLE458.includes(k)) return tipo==='corte'?1.25:tipo==='impacto'?.8:1;
+    if(PELO458.includes(k)) return tipo==='corte'?1.25:1;
+    return 1; }
+  // pura: texto da fraqueza para o bestiário e a dica
+  function weakTxt458(kind){ const k=base458(kind); if(CASCA458.includes(k)) return 'casca dura: martelo e punhos batem mais, corte bate menos'; if(VOA458.includes(k)) return 'voa: lança e arco de mão acertam mais'; if(MOLE458.includes(k)) return 'corpo mole: corte acerta mais, impacto menos'; if(PELO458.includes(k)) return 'pelo e couro: corte acerta mais'; return ''; }
+  // pura: recarga do golpe (aspd = luvas da Parte 467, até 30% mais rápido)
+  function cd458(cat,aspd){ const b=cat&&CAT458[cat]?CAT458[cat].cd:900; return Math.round(b*(1-Math.max(0,Math.min(.3,aspd||0)))); }
+  // pura: o atacante está nas costas do bicho? (bicho olha para face = -1 ou 1 no eixo x)
+  function costas458(ax,face,px){ if(!face) return false; const s=Math.sign(px-ax); return s!==0&&s===-Math.sign(face); }
+  // pura: casas em linha à frente até o alcance; para no que bloqueia
+  function line458(px,py,fx,fy,reach,free){ const out=[]; for(let d=1;d<=reach;d++){ const x=px+fx*d, y=py+fy*d; out.push([x,y,d]); if(d<reach&&!free(x,y)) break; } return out; }
+  function face458(p){ const f=p&&p.face; if(Array.isArray(f)) return [f[0]|0,f[1]|0]; return [Math.sign(f||1),0]; }
+
+  const PRE458=[], POST458=[], MUL458=[];
+  var CTX458=null; const TIP458=new Set(), DGCD458={t:0,q:null};
+  function wcat458(p){ const k=p&&p.equip&&p.equip.arma; return k&&ITEMS[k]?catOf458(k):null; }
+  function aspd458(p){ try{ return bonus(p,'aspd')||0; }catch(e){ return 0; } }
+  function hostile458(a){ return !!a&&!(a.hp<=0)&&((!!MON[a.kind]&&!MON[a.kind].neutral)||a.kind==='lobo'); }
+  function tip458(cat){ if(!cat||TIP458.has(cat)) return; TIP458.add(cat); const C=CAT458[cat]; setTimeout(()=>{ try{ toast(`${C.n}: ${C.d}. Dano de ${TIPO458[C.tipo]}.`); }catch(e){} },350); }
+  // contexto do golpe: quem bate, em quem, e o multiplicador extra de quem chamou (k)
+  function begin458(p,a,dg,o){ const cat=wcat458(p); const c=Object.assign({p,a,dg:!!dg,cat,k:1,lk:0,crit:0,sec:false,t:performance.now()},o||{}); if(!c.sec) PRE458.forEach(f=>{ try{ f(c); }catch(e){} }); return c; }
+  function end458(c,hp0){ const a=c.a; c.dmg=Math.max(0,hp0-(a.hp||0)); c.killed=!(a.hp>0)||(c.dg?!(DG&&DG.mon.includes(a)):!S.animals.includes(a)); c.crit=c.dmg>0&&c.base>0&&c.dmg>=c.base*1.9; if(c.dmg>0) POST458.forEach(f=>{ try{ f(c); }catch(e){} }); }
+  function mulOf458(c){ const C=c.cat?CAT458[c.cat]:null; let m=(C?C.mul:1)*weak458(c.a&&c.a.kind,C?C.tipo:'impacto')*c.k;
+    if(C&&C.costas&&c.a&&costas458(c.a.x,c.a.face,c.dg&&DG?DG.px:c.p.x)) { m*=C.costas; c.costas=1; }
+    MUL458.forEach(f=>{ try{ m*=f(c)||1; }catch(e){} }); return m; }
+  // dano: a categoria, a fraqueza do bicho e os multiplicadores das outras partes
+  const pd0=playerDmg0; playerDmg0=function(p){ const v=pd0.apply(this,arguments); try{ const c=CTX458; if(!c||RANGED59||p!==c.p) return v; const r=v*mulOf458(c); c.base=r155(r); c.lk=1; return r; }catch(e){ return v; } };
+  // crítico da adaga (e de quem somar c.crit): só no sorteio deste golpe
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ const c=CTX458; if(k==='luck'&&c&&c.lk&&e===c.p){ c.lk=0; const C=c.cat&&CAT458[c.cat]; v+=((C&&C.crit)||0)/.04+(c.critAdd||0)/.04; } }catch(x){} return v; };
+  // ritmo pela categoria (mundo)
+  melCd252=function(p){ if(!(p&&p.equip&&p.equip.arma)) return 900; return cd458(wcat458(p),aspd458(p)); };
+  // mundo: todo golpe corpo a corpo do jogador num monstro passa por aqui
+  const mh0=monHit; monHit=function(p,a,t){ if(RANGED59||!p||!S||p.id!==S.ctrl||!a||(CTX458&&!CTX458.sec)) return mh0.apply(this,arguments);
+    const c=CTX458&&CTX458.sec?CTX458:begin458(p,a,false); const prev=CTX458; CTX458=c; const hp0=a.hp; try{ return mh0.apply(this,arguments); } finally { CTX458=prev; try{ end458(c,hp0); }catch(e){} if(!c.sec) tip458(c.cat); } };
+  // lobo (não é monstro, mas é briga)
+  const hh0=huntHit59; huntHit59=function(p,t){ try{ if(!RANGED59&&p&&S&&p.id===S.ctrl&&!CTX458){ const a=t&&animalGrid.get(idx(t.x,t.y)); if(a&&a.kind==='lobo'){ const c=begin458(p,a,false,{wolf:1}); CTX458=c; try{ return hh0.apply(this,arguments); } finally { CTX458=null; } } } }catch(e){} return hh0.apply(this,arguments); };
+  // alcance no mundo: lança e arco de mão acertam o monstro em linha à frente
+  function far458(p,reach){ const [fx,fy]=face458(p); if(!fx&&!fy) return null; const free=(x,y)=>inb(x,y)&&walk(x,y)&&!animalGrid.get(idx(x,y))&&!bldAt(x,y);
+    for(const [x,y,d] of line458(p.x,p.y,fx,fy,reach,free)){ if(d===1) { if(!inb(x,y)) return null; continue; } const a=inb(x,y)&&animalGrid.get(idx(x,y)); if(a&&hostile458(a)&&MON[a.kind]) return {kind:'hunt',label:'Lutar: '+monName(a),x,y,far458:d}; } return null; }
+  const pt0=playerTarget; playerTarget=function(p){ const t=pt0.apply(this,arguments); try{ if(t&&t.kind!=='none'&&t.kind!=='gather'&&t.kind!=='wildp') return t; const C=CAT458[wcat458(p)]; if(C&&C.reach>1){ const f=far458(p,C.reach); if(f) return f; } }catch(e){} return t; };
+  // alcance nas cavernas
+  const dt0=dgTarget; dgTarget=function(p){ const t=dt0.apply(this,arguments); try{ if(t&&t.k==='mon') return t; const C=CAT458[wcat458(p)], D=DG; if(C&&C.reach>1&&D){ const fx=D.face[0], fy=D.face[1]; const free=(x,y)=>dgWalk(x,y)&&!dgMonAt(x,y);
+        for(const [x,y,d] of line458(D.px,D.py,fx,fy,C.reach,free)){ const m=dgMonAt(x,y); if(m&&d>1) return {k:'mon',m,label:'Atacar: '+(m.boss?BOSS[m.kind].n:MON[m.kind].n),far458:d}; } } }catch(e){} return t; };
+  // cavernas, ilhas e regiões: ritmo pela categoria e golpe com contexto
+  const da0=dgAction; dgAction=function(p){ let t=null; try{ t=DG&&dgTarget(p); }catch(e){} if(!t||t.k!=='mon'||!p||!S||p.id!==S.ctrl) return da0.apply(this,arguments);
+    const now=performance.now(); if(now<DGCD458.t){ if(!DGCD458.q){ DGCD458.q=setTimeout(()=>{ DGCD458.q=null; try{ if(DG&&!sheetOpen){ lastActAt=0; doAction(); } }catch(e){} },DGCD458.t-now+10); } return; }
+    DGCD458.t=now+(p.equip&&p.equip.arma?cd458(wcat458(p),aspd458(p)):900); const m=t.m, c=begin458(p,m,true); CTX458=c; const hp0=m.hp; try{ return da0.apply(this,arguments); } finally { CTX458=null; try{ end458(c,hp0); }catch(e){} tip458(c.cat); } };
+  // golpe extra (corte em arco, estocada que atravessa, tremor...) com fração do dano
+  function extraHit458(p,a,k,o){ if(!p||!a) return 0; const c=Object.assign({p,a,dg:!!DG,cat:wcat458(p),k:k||.5,lk:0,sec:true},o||{}); const prev=CTX458; CTX458=c; const hp0=a.hp; try{
+      if(DG){ const dmg=r155(playerDmg(p)); if(dmg<=0) return 0; a.hp-=dmg; a.angry=8; floatText(`-${dmg}`,a.x,a.y-.3,{col:'255,235,200',sm:1}); burst63(a.x,a.y,['#c0392b','#e8e0d0'],4,2.6); if(a.hp<=0) dgKill(a,p); }
+      else mh0(p,a,{x:a.x,y:a.y});
+    }catch(e){} finally{ CTX458=prev; } return Math.max(0,hp0-(a.hp||0)); }
+  // tonto: bicho comum para de morder um instante (chefe não fica)
+  function stun458(a,ms,dg){ if(!a||a.boss||a.dragon||a.big279||a.mboss) return false; const now=performance.now(); if(dg||(DG&&DG.mon.includes(a))){ if(typeof dgStun273==='function'&&!dgStun273(a,ms)) return false; } else a.bite=Math.max(a.bite||0,ms/1000); a.st458=now+ms; return true; }
+  POST458.push(c=>{ if(c.sec||c.wolf||c.killed) return; const C=c.cat&&CAT458[c.cat]; if(C&&C.stun&&Math.random()<C.stun&&stun458(c.a,1400,c.dg)) floatText('Tonto!',c.a.x,c.a.y-.8,{col:'255,230,120'}); if(c.costas) floatText('pelas costas!',c.a.x,c.a.y-.9,{col:'255,200,140',sm:1}); });
+  // estrelinhas sobre quem está tonto
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ dm0.apply(this,arguments); try{ const now=performance.now(); if(a&&((a.st458||0)>now||((a.st273||0)>now&&DG))){ const tp=(typeof f==='number'&&f>4)?f:(typeof tilePx==='function'?tilePx():32); c.save(); c.fillStyle='#ffe066'; c.font=`${Math.max(9,tp*.3)|0}px sans-serif`; c.textAlign='center'; for(let i=0;i<3;i++){ const an=now/260+i*2.09; c.fillText('★',X+tp*.5+Math.cos(an)*tp*.32,Y-tp*.12+Math.sin(an)*tp*.1); } c.restore(); } }catch(e){} };
+  // texto do item: categoria e o que ela faz
+  BONUS_TXT.dmg=n=>`dano +${n}`;
+  BONUS_TXT.cat458=cat=>{ const C=CAT458[cat]; if(!C) return ''; return `${C.n}: ${C.d} (${TIPO458[C.tipo]})`; };
+  BONUS_TXT.aspd=n=>`golpe ${Math.round(n*100)}% mais rápido`;
+  function tag458(){ Object.getOwnPropertyNames(ITEMS).forEach(k=>{ const it=ITEMS[k]; if(!it||it.slot!=='arma'||!it.b) return; if(!it.b.cat458) Object.defineProperty(it.b,'cat458',{value:catOf458(k),enumerable:true,configurable:true,writable:true}); }); }
+  tag458(); setTimeout(tag458,1500);
+  try{ VER214='458'; }catch(e){}
+  window.__vila.u458={CAT458,TIPO458,catOf458,weak458,weakTxt458,cd458,costas458,line458,face458,wcat458,hostile458,begin458,end458,extraHit458,stun458,far458,PRE458,POST458,MUL458,DGCD458,get CTX(){ return CTX458; },tag458};
+}catch(e){ try{ console.warn('Parte 458',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
