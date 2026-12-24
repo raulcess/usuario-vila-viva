@@ -17421,7 +17421,7 @@ function hsHTML403(){ const H=hs403(), host=role!=='guest'; let h=`<div class="s
   if(H.off){ return h+`<p class="hint">O modo história está desligado nesta vila. Nada da história acontece até alguém ligar de novo.</p>`+(host?`<button class="small-btn" data-hs403="on">Ligar o modo história</button>`:'<p class="hint">Só quem é dono da sala pode ligar.</p>'); }
   const C=CH403[H.c];
   if(C){ const op=H.st?true:hsOpen403(C,H); h+=`<div class="cap390 hs403"><small>${esc(ATO403[C.act|0]||'')}</small><b>${esc(C.t)}</b><p>${esc(hsTxt403(C.x))}</p>`;
-    if(!H.st) h+=`<p class="hint">${op===true?'Começa em instantes.':esc(typeof op==='string'?op:'Ainda não começou.')}</p>`;
+    if(!H.st) h+=`<p class="hint">${op===true?'Começa em instantes.':esc(typeof op==='string'?hsTxt403(op):'Ainda não começou.')}</p>`;
     else h+=C.g.map(g=>{ const N=hsNeed403(H,g), v=Math.min(N,H.d[g.k]||0), ok=v>=N; return `<div class="cg390${ok?' ok':''}"><i aria-hidden="true">${ok?'✓':''}</i><div><b>${esc(hsGoalTxt403(H,g))}${N>1?` <em>${v} de ${N}</em>`:''}</b>${ok?'':`<small>${esc(g.h||'')}</small>`}</div></div>`; }).join('')+`<p class="pr390">Ao concluir: ${C.m|0} moedas e fama para cada pessoa que ajudou.</p>`;
     const w=(H.w[H.c]||[]).map(id=>{ const e=S.ents.find(o=>o.id===id); return e?e.name:''; }).filter(Boolean); if(w.length) h+=`<p class="hint">Ajudando agora: ${esc(w.join(', '))}</p>`; h+='</div>'; }
   else h+=`<div class="cap390 hs403"><b>A ilha ainda guarda segredos</b><p>Os capítulos que já chegaram ao jogo foram vividos. A história continua nas próximas atualizações.</p></div>`;
@@ -17541,6 +17541,118 @@ function scHTML404(){ const L=scSeen404(); if(!L.length) return ''; return `<div
   try{ VER214='404'; VERD214='24/12/2026'; }catch(e){}
   window.__vila.u404={SC404,SPK404,NARR404,CORD404,HD404,scLines404,scWho404,scDanger404,dlgOpen404,dlgClose404,hsScene404,scWatch404,scSeen404,scHTML404,camGo404,camOv404,jn:(a,b,n)=>jnMake171(a,b,n),DLG:()=>DLG404,resetSeen:()=>{ SCN404=null; }};
 }catch(e){ try{ console.warn('Parte 404',e); }catch(_){} } })();
+// ===== Parte 405: prólogo e capítulos 1 e 2 da história — a faísca que entra na pedra morna (e vai para o santuário quando ele fica pronto), a ilha que dá de novo, Tainá (a Velha do Caixote) chega pela praia e vira a Cartógrafa da Ilha, o Diário de Olavo, pegadas viradas até uma clareira, oferenda, mudas plantadas nos tocos e o curupira que fala; o curupira da Parte 364 passa a se cansar e ir embora em vez de ser vencido, sem deixar saque =====
+const P405=1;
+const night405=()=>{ const h=hour(); return h>=19||h<5; };
+function fire405(){ const b=blds().find(b=>b.type==='fogueira'&&b.done); return b?{x:b.x,y:b.y}:{x:S.center.x,y:S.center.y}; }
+function tai405(){ const H=S.hs403; const id=H&&H.f&&H.f.tai; return id?S.ents.find(e=>e.id===id)||null:null; }
+// pura: acha uma casa livre perto de (x,y) num raio entre r0 e r1, aceitando só as que passam em ok
+function spot405(cx,cy,r0,r1,ok,tries){ for(let t=0;t<(tries||400);t++){ const a=Math.random()*Math.PI*2, r=r0+Math.random()*(r1-r0), x=Math.round(cx+Math.cos(a)*r), y=Math.round(cy+Math.sin(a)*r); if(ok(x,y)) return {x,y}; } return null; }
+const free405=(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&S.obj[idx(x,y)]===O.NONE;
+// cenas (os textos do roteiro)
+Object.assign(SC404,{
+  p1:{t:'A faísca que ficou',cam:1,l:[['narr','A fogueira estala. Uma faísca maior que as outras sobe, para no ar como se olhasse em volta e desce devagar até uma pedra lisa, a poucos passos.'],['viz','Viu isso? A faísca... entrou na pedra.'],['viz','Minha avó dizia que fogo novo acorda coisa velha. Besteira, né?'],['narr','A pedra brilha fraquinho, uma vez, e apaga.']]},
+  p1b:{t:'A faísca encontra uma casa',cam:1,l:[['narr','A pedra morna perto da fogueira brilha uma última vez. A faísca sai dela, atravessa a vila devagar e entra no santuário novo.'],['guardiao','Zzz… quentinho…']]},
+  p2:{t:'A pedra que respira',l:[['viz','Engraçado. Ontem não tinha pedra aqui. Tenho certeza.'],['viz','Essa ilha é generosa demais. Dá vontade de agradecer, mas agradecer pra quem?']]},
+  c1a:{t:'A Velha do Caixote',cam:1,l:[['narr','Um caixote bate na areia. Agarrada a ele, encharcada, uma senhora de cabelo branco abraça um diário embrulhado em lona.'],['tai','Terra! Terra firme! Ai, meus joelhos...'],['tai','O pescador que me trouxe... o barco virou na neblina, ali na ponta. Ele está bem, voltou nadando pro barco. Eu é que não nado tão bem assim.'],['tai','(encosta a mão no chão) Isso aqui está quente. Isso aqui respira.'],['tai','Vocês têm pão? Eu falo melhor de barriga cheia. E eu tenho muito o que falar.']]},
+  c1b:{t:'A história de Tainá',cam:1,l:[['tai','Quarenta anos atrás eu era ajudante do Mestre Olavo, da Torre de Vidro. A gente procurava uma ilha que, segundo os livros velhos, "dorme e sonha".'],['tai','O navio ancorou na neblina. O Mestre desceu no bote com seis pessoas. Eu fiquei a bordo cuidando dos mapas. Esperamos dez dias. Aí veio uma tempestade e arrastou o navio para longe. Nunca mais achamos a ilha.'],['tai','Eu fiquei velha procurando. Semana passada, um pescador de Porto Claro me falou de uma fumaça nova no meio do mar. A fumaça de vocês.'],['tai','(abre o diário) Este é o diário dele. Eu copiei o que ele escrevia nos primeiros dias, antes de descer. Metade está em branco. Eu quero terminar antes de morrer. Vocês me ajudam?']]},
+  c1t:{t:'Tainá dorme no sereno',l:[['tai','Dormi perto da fogueira, com o sereno nas costas. Na minha idade! Se sobrar uma tenda, eu aceito. Mas fico assim mesmo: daqui eu não saio.']]},
+  c2a:{t:'Pegadas viradas',cam:1,l:[['narr','Uma trilha de pegadas pequenas sai da mata e para na fogueira. Os dedos apontam para o lado de onde elas vieram.'],['viz','Quem andou de costas aqui de madrugada?'],['tai','(folheando o diário) Ninguém andou de costas. Olhe aqui: o Mestre desenhou a mesma pegada. Embaixo ele escreveu: "o dono da mata veio ver quem chegou".'],['tai','As pegadas vão para a mata. Sigam até o fim. E levem alguma coisa boa: frutas ou mel. Visita não chega de mão vazia.']]},
+  c2b:{t:'O dono da mata',cam:1,l:[['narr','Um assobio fino. Um menino de cabelo cor de fogo aparece sentado num galho, de costas. Os pés dele apontam para trás.'],['curu','Corta pra viver, eu deixo. Corta por cortar, eu cobro.'],['curu','A ilha sente cada toco. Ela dorme, mas sente.'],['narr','Ele some num redemoinho de folhas.'],['tai','"Ela." Vocês ouviram? Ele disse "ela".']]},
+  c2c:{t:'O curupira está de olho',l:[['curu','E alguém aí já cortou onde eu pedi pra não cortar. Tô de olho.']]}
+});
+Object.assign(SPK404,{tai:()=>{ const e=tai405(); return e?{e,title:'a Cartógrafa'}:{name:'Tainá',ic:'👵'}; }, curu:()=>({name:'Curupira',ic:'🔥'}), guardiao:()=>({name:'O Guardião',ic:'✨'})});
+Object.assign(CORD404,{c1:'Veio uma velha das ondas\nnum caixote a boiar,\ntrazia um diário molhado\ne muita coisa a contar.\nQuem dá pão a quem tem fome\nganha história pra guardar.',
+  c2:'Quem corta e não planta nada\nacorda com assombração:\npegada virada pra trás\nno barro do cafundão.\nCurupira não perdoa\nquem maltrata o seu chão.'});
+Object.assign(HD404,{c1:'Senhora chega num caixote e diz que a ilha respira',c2:'Pegadas viradas levam a vila até o dono da mata'});
+Object.assign(PG403,{olavo1:'Diário de Olavo, dia 1: "A terra é quente ao toque. Os bichos não fogem de nós. As árvores cortadas voltam a nascer em outro lugar, como se a ilha mudasse de ideia." — O.',humor:'A ilha sente como vocês vivem nela. Tocos de árvore pesam; mudas plantadas aliviam.'});
+// capítulos 1 e 2
+CH403.push(
+  {id:'c1',act:1,t:'A Velha do Caixote',x:'Uma senhora chega à praia agarrada a um caixote. A vila cuida dela, e ela conta que veio terminar a expedição que sumiu quando ela era jovem.',m:20,pg:'olavo1',
+   open:()=>S.era>=1||(S.day|0)>=6?true:'Começa quando {vila} virar Pequena vila (8 moradores) ou no dia 6.',
+   g:[{k:'comida',n:2,t:'Dê comida de presente a Tainá ({n} vezes)',h:'Na ficha dela, em Presentear: pão, peixe, frutas, carne ou mel.',ty:'c',c:['tai405']},
+      {k:'teto',n:1,t:'Arranje um teto para Tainá',h:'Uma casa com vaga. Se não houver, em 2 dias ela se ajeita perto da fogueira.',ty:'s',f:H=>{ const e=tai405(); return (e&&e.homeId&&S.blds[e.homeId])||H.f.c1t?1:0; }},
+      {k:'historia',n:1,t:'Ouça a história de Tainá à noite',h:'Chegue perto dela depois das 19h.',ty:'s',f:H=>H.f.c1h?1:0}],
+   end:H=>{ const e=tai405(); if(e){ try{ titleAdd81(e,'tai405','Cartógrafa da Ilha',true); }catch(x){} } }},
+  {id:'c2',act:1,t:'Pegadas Viradas',x:'Pegadas viradas para trás aparecem da mata até a fogueira. A vila descobre que a mata tem dono e aprende a primeira regra da ilha: tirar para viver pode, tirar por tirar não.',m:30,pg:'humor',
+   open:H=>{ const i=CH403.findIndex(c=>c.id==='c1'); const d=(H.k[i]|0); return d&&(S.day|0)>=d+1?true:'Começa um dia depois da chegada de Tainá.'; },
+   g:[{k:'clareira',n:1,t:'Siga as pegadas até a clareira na mata',h:'A clareira aparece no mapa. A Crônica diz para que lado ela fica.',ty:'s',f:H=>H.f.c2v?1:0},
+      {k:'oferenda',n:1,t:'Deixe uma oferenda na clareira',h:'Chegue na clareira com frutas ou mel na mochila e toque em Deixar oferenda.',ty:'s',f:H=>H.f.c2o?1:0},
+      {k:'mudas',n:6,t:'Plante {n} mudas nos tocos de árvore',h:'Tainá trouxe mudas. Pare ao lado de um toco e toque em Plantar muda.',ty:'c',c:['muda405'],sc:1}],
+   end:H=>{ H.f.c2d=1; }}
+);
+// o que acontece fora das metas, rodando no anfitrião
+var CURU405=new Set();
+function tick405(){ if(role==='guest'||!S||lobby) return; const H=hs403(); if(H.off) return; const F=H.f, on=hsOn403(), fr=fire405(), C=CH403[H.c];
+  // prólogo: a faísca na primeira noite com alguém perto da fogueira
+  if(!F.sc_p1&&night405()&&on.some(e=>Math.hypot(e.x-fr.x,e.y-fr.y)<7)){ const s=spot405(fr.x,fr.y,2,4,free405); if(s){ F.pmx=s.x; F.pmy=s.y; } hsScene404('p1',fr); }
+  if(F.sc_p1&&!F.pmg&&F.pmx!=null){ const g=gdB170(); if(g){ F.pmg=1; hsScene404('p1b',{x:g.x,y:g.y}); } }
+  if(!F.sc_p2&&(S.day|0)>=2&&hour()>=6&&hour()<12) hsScene404('p2',fr);
+  // capítulo 1: Tainá chega pela praia
+  if(C&&C.id==='c1'&&H.st){ let e=tai405();
+    if(!e&&!F.tai){ const s=spot405(S.center.x,S.center.y,6,30,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&S.ground[idx(x,y)]===G.SAND,800)||spot405(S.center.x,S.center.y,3,10,free405)||{x:S.center.x,y:S.center.y+2};
+      e=spawnVillager('explorador',s.x,s.y,62); e.name='Tainá'; e.fem=true; e.hair='#e8e4dc'; e.sn=''; F.tai=e.id; F.tx=s.x; F.ty=s.y; addLog('Uma senhora chegou à praia agarrada a um caixote. Ela se chama Tainá.'); hsScene404('c1a',s); }
+    if(e){ if(!F.c1h&&night405()&&on.some(p=>Math.hypot(p.x-e.x,p.y-e.y)<5)){ F.c1h=1; on.forEach(p=>{ if(Math.hypot(p.x-e.x,p.y-e.y)<8) hsCredit403(H,p.id); }); hsScene404('c1b',{x:e.x,y:e.y}); }
+      if(!F.c1t&&!(e.homeId&&S.blds[e.homeId])&&(S.day|0)>=(H.st|0)+2){ F.c1t=1; hsScene404('c1t',{x:e.x,y:e.y}); } } }
+  // capítulo 2: pegadas, clareira e mudas
+  if(C&&C.id==='c2'&&H.st){
+    if(F.clx==null){ const s=spot405(S.center.x,S.center.y,14,24,(x,y)=>free405(x,y)&&S.ground[idx(x,y)]===G.GRASS&&NB8.filter(([dx,dy])=>inb(x+dx,y+dy)&&[O.TREE,O.OAK,O.PINE].includes(S.obj[idx(x+dx,y+dy)])).length>=1,1200)||spot405(S.center.x,S.center.y,12,20,free405,800)||{x:S.center.x+14,y:S.center.y};
+      F.clx=s.x; F.cly=s.y; try{ const L=S.pg207||(S.pg207=[]); const n=9; for(let k=1;k<=n;k++){ const x=Math.round(s.x+(fr.x-s.x)*k/(n+1)), y=Math.round(s.y+(fr.y-s.y)*k/(n+1)); if(inb(x,y)&&walk(x,y)) L.push([x,y,k%2,S.day|0]); } S.pg207=L.slice(-24); }catch(x){} hsScene404('c2a',fr); }
+    if(!F.c2v){ const v=on.filter(p=>Math.hypot(p.x-F.clx,p.y-F.cly)<=2.5); if(v.length){ F.c2v=1; v.forEach(p=>hsCredit403(H,p.id)); } } }
+  if(H.c>CH403.findIndex(c=>c.id==='c2')&&F.c2v&&!F.sc_c2b) hsScene404('c2b',{x:F.clx,y:F.cly});
+  // Tainá fica na vila até a história dela terminar
+  const t=tai405(); if(t&&t.age>66) t.age=66;
+  // curupira lembra do encontro
+  if(F.c2d) S.animals.forEach(a=>{ if(a.kind!=='curupira'||CURU405.has(a)) return; CURU405.add(a); addLog('O curupira voltou para a mata cheia de tocos: “De novo? Eu avisei.” Plante mudas nos tocos e ele vai embora.'); }); }
+// ações do jogador perto da clareira e dos tocos (o convidado manda pedido)
+function act405(k,arg){ const p=me(); if(!p) return; const H=S.hs403; if(!H) return;
+  if(k==='of'){ const r=(p.bag.frutas|0)>=1?'frutas':(p.bag.mel|0)>=1?'mel':null; if(!r){ toast('Leve frutas ou mel para a oferenda.'); return; } p.bag[r]--; toast('Você deixou a oferenda na clareira. A mata ficou quieta.'); sfx('chest'); if(role==='guest') reqQ.push(['hs405','of']); else ofHost405(p); }
+  else if(k==='pl'){ const i=arg|0; if(S.obj[i]!==O.STUMP) return; if(role==='guest'){ reqQ.push(['hs405','pl',i]); toast('Muda plantada.'); } else if(plHost405(p,i)) toast('Muda plantada. Ela vai crescer ali.'); cnt('muda405',1); }
+  try{ actBtn405(true); }catch(e){} }
+function ofHost405(p){ const H=hs403(); const F=H.f; if(F.c2o||F.clx==null||Math.hypot(p.x-F.clx,p.y-F.cly)>3) return false; F.c2o=1; hsCredit403(H,p.id); return true; }
+function plHost405(p,i){ if(S.obj[i]!==O.STUMP) return false; const x=i%W, y=(i/W)|0; if(Math.hypot(p.x-x,p.y-y)>2.5) return false; S.obj[i]=O.TREE; S.amt[i]=2; redrawArea(x,y,x,y); return true; }
+// botão de ação flutuante, só quando faz sentido
+function near405(p){ const H=S.hs403; if(!H||H.off) return null; const C=CH403[H.c]; if(!C||C.id!=='c2'||!H.st||S.inside||DG) return null; const F=H.f;
+  if(!F.c2o&&F.clx!=null&&Math.hypot(p.x-F.clx,p.y-F.cly)<=2.5) return {k:'of',t:'Deixar oferenda na clareira'};
+  const N=(H.n&&H.n.mudas)||6; if((H.d.mudas|0)<N) for(const [dx,dy] of [[0,0],...NB8]){ const x=p.x+dx, y=p.y+dy; if(inb(x,y)&&S.obj[idx(x,y)]===O.STUMP) return {k:'pl',t:'Plantar muda neste toco',a:idx(x,y)}; }
+  return null; }
+var ACT405=null;
+function actBtn405(force){ const p=me(); let b=$('act405'); const a=p&&!lobby?near405(p):null; const key=a?a.k+':'+(a.a||0):'';
+  if(!force&&key===(ACT405||'')) return; ACT405=key; if(!a){ if(b) b.hidden=true; return; }
+  if(!b){ b=document.createElement('button'); b.id='act405'; b.type='button'; b.className='small-btn'; document.body.appendChild(b); b.addEventListener('click',ev=>{ ev.stopPropagation(); act405(b.dataset.k,b.dataset.a); }); }
+  b.dataset.k=a.k; b.dataset.a=a.a||0; b.textContent=a.t; b.hidden=false; }
+// para que lado fica a clareira (na Crônica e no cartão do alto)
+function clDir405(){ const H=S.hs403, p=me(); if(!H||!p||H.f.clx==null) return ''; const d=Math.round(Math.hypot(H.f.clx-p.x,H.f.cly-p.y)); return d<=2?'Você está na clareira.':`A clareira fica ${dirName(H.f.clx-p.x,H.f.cly-p.y)} de você, a ${d} passos.`; }
+// pedra morna e clareira desenhadas no mundo
+function draw405(c){ const H=S&&S.hs403; if(!H||H.off||S.inside||DG) return; const F=H.f, t=performance.now()/1000;
+  if(F.pmx!=null&&!F.pmg){ const X=F.pmx*T+T/2, Y=F.pmy*T+T/2; c.save(); c.fillStyle='#8d8a80'; c.fillRect(X-4,Y-2,8,5); if(night405()){ c.globalAlpha=.25+Math.sin(t*1.5)*.15; c.fillStyle='#ffcf6a'; c.beginPath(); c.arc(X,Y,6,0,7); c.fill(); } c.restore(); }
+  if(F.clx!=null&&!F.c2d){ const X=F.clx*T+T/2, Y=F.cly*T+T/2; c.save(); c.globalAlpha=.55+Math.sin(t*2)*.2; c.strokeStyle='#f0c875'; c.lineWidth=1; c.beginPath(); c.arc(X,Y,T*1.2,0,7); c.stroke(); c.restore(); } }
+// toque na pedra morna à noite
+var PMT405=0;
+function pmTouch405(){ const H=S&&S.hs403, p=me(); if(!H||!p||H.f.pmx==null||H.f.pmg||!night405()) return; if(Math.abs(p.x-H.f.pmx)<=1&&Math.abs(p.y-H.f.pmy)<=1&&performance.now()-PMT405>60000){ PMT405=performance.now(); toast('Uma pedra morna. Parece que alguém está dormindo aqui dentro.'); } }
+(function(){ try{
+  scBuild404();
+  const st=document.createElement('style'); st.textContent=`#act405{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:59;padding:10px 16px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.45)}#act405[hidden]{display:none}`; document.head.appendChild(st);
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs405'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[1]==='of') ofHost405(p); else if(o[1]==='pl') plHost405(p,o[2]|0); return; } return r0.apply(this,arguments); };
+  // presente de comida para Tainá conta para a história
+  const ra0=relAction; relAction=function(cmd,arg,p){ const e=entOf(sheetPid), had=p&&p.bag?(p.bag[arg]|0):0; const r=ra0.apply(this,arguments); try{ if(cmd==='rgift'&&e&&tai405()===e&&['pao','peixe','frutas','carne','mel'].includes(arg)&&(p.bag[arg]|0)<had) cnt('tai405',1); }catch(x){} return r; };
+  // curupira: se cansa e vai embora, sem saque
+  try{ if(MON.curupira){ MON.curupira.loot={}; } }catch(e){}
+  const md0=monDie; monDie=function(a,killer){ if(a&&a.kind==='curupira'){ try{ kill63(a); }catch(e){} quietRemove207(a); addLog('O curupira cansou da briga e sumiu entre as árvores. Ele volta enquanto houver tocos demais: mudas plantadas acalmam a mata.'); return; } return md0.apply(this,arguments); };
+  // a semente encantada vira presente para quem plantou mudas
+  const cl0=hsClose403; hsClose403=function(H){ const C=CH403[H.c]; const r=cl0.apply(this,arguments); try{ if(C&&C.id==='c2') (H.w[H.c-1]||[]).forEach(id=>H.rw.push({k:'semente:'+id,e:id,m:0,f:1,t:'Presente do curupira: semente encantada'})); }catch(e){} return r; };
+  const cm0=hsClaim403; hsClaim403=function(){ const p=me(); const before=p&&Array.isArray(p.hsc403)?p.hsc403.length:0; cm0.apply(this,arguments); try{ if(!p||!S.hs403) return; for(const r of S.hs403.rw){ if(r.e===p.id&&r.k.startsWith('semente:')&&(p.hsc403||[]).includes(r.k)&&!(p.sem405)){ p.sem405=1; p.bag.semente_encantada=(p.bag.semente_encantada|0)+1; } } }catch(e){} };
+  // título Mão na Terra para quem plantou
+  const ac0=act405; act405=function(k,a){ ac0.apply(this,arguments); try{ if(k==='pl'){ const p=me(); if(p) titleAdd81(p,'mao405','Mão na Terra',true); } }catch(e){} };
+  // Crônica: Tainá, direção da clareira
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const H=hs403(), C=CH403[H.c]; if(C&&C.id==='c2'&&H.st&&!H.f.c2v){ const d=clDir405(); if(d) h=h.replace('<p class="pr390">',`<p class="hint"><b>${esc(d)}</b></p><p class="pr390">`); } }catch(e){} return h; };
+  const g0=hsChip403; hsChip403=function(){ const c=g0.apply(this,arguments); try{ const H=S.hs403; if(c&&H&&CH403[H.c]&&CH403[H.c].id==='c2'&&!H.f.c2v){ const d=clDir405(); if(d) c.sub=d; } }catch(e){} return c; };
+  const dp0=drawPeg207; drawPeg207=function(c){ const r=dp0.apply(this,arguments); try{ draw405(c); }catch(e){} return r; };
+  if(!PFIELDS.includes('sem405')) [PFIELDS,OWN].forEach(L=>{ if(!L.includes('sem405')) L.push('sem405'); });
+  setInterval(()=>{ try{ tick405(); }catch(e){} try{ actBtn405(); }catch(e){} try{ pmTouch405(); }catch(e){} },1000);
+  try{ VER214='405'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u405={tick405,tai405,fire405,act405,ofHost405,plHost405,near405,clDir405,spot405,night405,STUMP:O.STUMP,TREE:O.TREE,idx:(x,y)=>idx(x,y),curu:()=>spawnMon('curupira'),die:(a,k)=>monDie(a,k)};
+}catch(e){ try{ console.warn('Parte 405',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

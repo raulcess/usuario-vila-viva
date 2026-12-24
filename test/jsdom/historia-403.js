@@ -15,6 +15,7 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  const m0=p.bag.moedas|0, f0=p.fame|0; U.hsClaim403(); T((p.bag.moedas|0)===m0+15&&(p.fame|0)>f0,'quem ajudou recebe no próprio aparelho',[m0,p.bag.moedas]);
  U.hsClaim403(); T((p.bag.moedas|0)===m0+15,'não recebe duas vezes');
  // capítulo de teste com meta de contador e porta por era
+ U.CH403.splice(1); // só o motor: tira os capítulos que as partes seguintes acrescentam
  U.CH403.push({id:'tst',act:1,t:'Teste',x:'x',m:5,open:()=>S.era>=1||S.day>=6?true:'Abre na Pequena vila ou no dia 6.',g:[{k:'caca',n:3,t:'Cace {n}',ty:'c',c:['caca'],sc:1}]});
  const era0=S.era, day0=S.day; S.era=0; S.day=2; U.hsTick403(); T(Hs.c===1&&!Hs.st,'capítulo espera a era ou o dia',Hs);
  T(/Abre na Pequena vila/.test(U.hsHTML403()),'a Crônica diz o que falta para começar');
