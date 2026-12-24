@@ -18798,6 +18798,105 @@ function tickPlaces418(){ if(role==='guest'||!S||lobby) return; const H=S.hs403;
   window.__vila.u418={CT418,ctTick418,host418,act418,near418,ctHTML418,ctOn418,touroPaused418,tickPlaces418,sleep:(b,p)=>sleep66(b,p)};
 }catch(e){ try{ console.warn('Parte 418',e); }catch(_){} } })();
 
+// ===== Parte 419: Contos da Ilha, contos 7 a 12 — Comadre Fulozinha (agrado na cerca três noites seguidas e a proteção das montarias), a Alma que Não Descansa (a flauta de bambu achada no fundo de uma caverna e devolvida aos Filhos ou ao mar da baía), o Canto da Mãe-d'Água (dançar na beira ao entardecer sem entrar na água; no final C o Coro precisa de menos vozes), as Adivinhas da Matinta (responder as quatro na Crônica e ganhar a Pena da Matinta), o Lobo Branco (pegadas na neve no inverno e carne três noites seguidas) e a Garrafa do Corsário (três marcas de caveira em pedra branca no arquipélago e o baú do Corsário, que pode voltar para os Filhos) =====
+const P419=1;
+try{ LABEL.flauta_bambu='Flauta de bambu'; LABEL.bandeira_corsario='Bandeira do Corsário'; Object.assign(ITEMS,{pena_matinta:{n:'Pena da Matinta',slot:'amuleto',b:{sight:2,luck:2},rare:true,col:'#3a3a4a'}}); }catch(e){}
+Object.assign(SPK404,{alma:()=>({name:'Uma alma de Lumiar',ic:'👤'}),maedagua:()=>({name:'Mãe-d\'Água',ic:'🧜'})});
+Object.assign(SC404,{
+  ct8a:{t:'A flauta devolvida',l:[['alma','(o homem magro olha a flauta e, pela primeira vez, sorri) Era do menino da casa ao lado. Eu segurei pra ele não perder na água...'],['narr','A alma some em paz, como fumaça na brisa do mar.']]},
+  ct9a:{t:'O canto da Mãe-d\'Água',l:[['maedagua','(do meio da água) Você dançou sem entrar. Poucos sabem ouvir sem se afogar.'],['maedagua','Leve a minha volta da cantiga. Com ela, menos vozes bastam para ela escutar.']]},
+  ct10a:{t:'A Matinta de dia',l:[['matinta','(de dia, pela única vez, sentada no muro) Acertou todas, meu bem. Toma: essa pena assobia quando tem coisa escondida por perto. Fiiite!']]},
+  ct12a:{t:'O tesouro devolvido',l:[['corina','(olha o baú e depois para vocês) Vocês podiam ter ficado com tudo.']]}
+});
+Object.assign(PG403,{carta17:'Carta dos Antigos nº 17, cantada pela Mãe-d\'Água: uma volta da Cantiga que faz poucas vozes soarem como muitas.',
+  carta18:'Carta dos Antigos nº 18, num acampamento de caçadores na neve: "O povo da maré caçava com lobos brancos. Eles enxergam no escuro."',
+  carta19:'Carta dos Antigos nº 19, a confissão do Corsário: "Fugi de Lumiar com o tesouro da capela na noite da água. Nunca tive coragem de devolver."',
+  conto7:'Comadre Fulozinha: a vila deixou agrados na cerca três noites seguidas, e a Comadre passou a cuidar das montarias.',
+  conto8:'A Alma que Não Descansa: a flauta de bambu de um menino de Lumiar foi devolvida depois de trezentos anos.',
+  conto10:'As Adivinhas da Matinta: a vila acertou todas, e a Matinta apareceu de dia.',
+  conto11:'O Lobo Branco: a vila deixou carne na neve três noites seguidas, e o lobo branco passou a andar com quem o alimentou.'});
+// as adivinhas e as respostas
+const ADV419=[['adv1','A adivinha do ato I',['A Cobra que dorme','O dragão','A Lua'],0],['adv2','A adivinha do ato II',['Os sete elos','Os sete faróis','As sete ilhas'],0],['adv3','A adivinha do ato III',['O Boitatá','O Saci','O Curupira'],0],['adv4','A adivinha do ato IV',['Os três faróis','As três luas','Os três sinos'],0]];
+function snow419(p){ return [[0,0],...NB8].some(([dx,dy])=>inb(p.x+dx,p.y+dy)&&S.ground[idx(p.x+dx,p.y+dy)]===G.SNOW); }
+function winter419(){ return (SEAS[S.season]||{}).n==='Inverno'; }
+function isl419(){ const L=isles176(); const r=rng32(((S.seed||1)*61+7)|0); const c=L.find(I=>/Corsário/.test(I.n)); const rest=L.filter(I=>I!==c&&I.id!==fai416().id); const a=rest[(r()*rest.length)|0], b=rest.filter(I=>I!==a)[(r()*(rest.length-1))|0]; return [a.id,b.id,(c||rest.filter(I=>I!==a&&I!==b)[0]).id]; }
+CT418.push(
+  {id:'fulo',n:'Comadre Fulozinha',boato:'amanheceu com a crina das montarias toda trançada, e ninguém viu quem fez.',fim:'A Comadre cuida das montarias da vila.',
+   open:H=>S.ents.some(e=>e.mount),
+   st:H=>[[(H.f.fun|0)>=3,`Deixe um agrado (1 mel ou 1 fruta) na cerca, de noite, três noites seguidas (${Math.min(3,H.f.fun|0)} de 3)`]],
+   end:H=>{ hsPage403(H,'conto7'); H.f.fulo=1; }},
+  {id:'alma',n:'A Alma que Não Descansa',boato:'nas pedras brancas da praia, à noite, anda um homem magro que não diz nada. Parece procurar alguma coisa.',fim:'A alma descansou. A flauta tem história.',
+   open:H=>past418(H,'c9'),
+   st:H=>[[!!H.f.flt,'Ache a flauta de bambu no fundo de uma caverna (2º andar ou mais)'],[!!H.f.fld,'Devolva a flauta aos Filhos da Maré, ou jogue no mar da Baía de Lumiar']],
+   end:H=>{ hsPage403(H,'conto8'); hsScene404('ct8a',null); }},
+  {id:'maedagua',n:'O Canto da Mãe-d\'Água',boato:'ao entardecer, perto da água grande, alguém canta lá do meio do lago.',fim:'A Mãe-d\'Água ensinou uma volta da Cantiga. Carta nº 17.',
+   open:H=>atAct418(H,2),
+   tick:H=>{ spotSand418(H,'ma',8,34,(x,y)=>nearWater418(x,y)); },
+   st:H=>[[!!H.f.mad,'Ao entardecer, dance na beira da água sem entrar, enquanto ela canta']],
+   end:H=>{ H.f.mae=1; hsPage403(H,'carta17'); hsScene404('ct9a',null); }},
+  {id:'adiv',n:'As Adivinhas da Matinta',boato:'a Matinta passou assobiando: "Já sabe as respostas, meu bem? Quero ver."',fim:'A Matinta apareceu de dia e deu a pena dela.',
+   open:H=>['adv1','adv2','adv3','adv4'].every(k=>H.pg.some(x=>x[0]===k)),
+   st:H=>[[!!H.f.advok,'Responda as quatro adivinhas aqui na Crônica']],
+   end:H=>{ hsPage403(H,'conto10'); hsScene404('ct10a',null); if(H.f.advby) H.rw.push({k:'item:pena_matinta:'+H.f.advby,e:H.f.advby,m:0,f:0,t:'Pena da Matinta',it:'pena_matinta'}); }},
+  {id:'lobo',n:'O Lobo Branco',boato:'um caçador jura que viu um lobo branco perto dos picos nevados.',fim:'O lobo branco anda com a vila. Carta nº 18.',
+   open:H=>atAct418(H,2)&&winter419(),
+   st:H=>[[!!H.f.lbv,'No inverno, siga as pegadas na neve até o acampamento antigo'],[(H.f.lbn|0)>=3,`Deixe carne lá três noites seguidas (${Math.min(3,H.f.lbn|0)} de 3)`]],
+   end:H=>{ hsPage403(H,'carta18'); hsPage403(H,'conto11'); if(H.f.lbby) giveTitle406(H,H.f.lbby,'lobo419','Amigo do Lobo Branco'); }},
+  {id:'corsario',n:'A Garrafa do Corsário',boato:'um cartógrafo de passagem fala de um mapa velho com uma caveira desenhada, que leva a três ilhas.',fim:'O baú do Corsário foi achado. Carta nº 19.',
+   open:H=>atAct418(H,2)&&!!(arq176()&&arq176().ship),
+   st:H=>{ const L=isl419(); const nm=id=>{ const I=isles176().find(x=>x.id===id); return I?I.n:'uma ilha'; }; return [[!!H.f.cs1,`Ache a marca de caveira na ${nm(L[0])}`],[!!H.f.cs2,`Ache a marca de caveira na ${nm(L[1])}`],[!!H.f.cs3,`Desenterre o baú na ${nm(L[2])}`]]; },
+   end:H=>{ hsPage403(H,'carta19'); S.stock.bandeira_corsario=(S.stock.bandeira_corsario|0)+1; if(H.f.e2==='mao'){ hsScene404('ct12a',null); try{ const K=tk50('cidadela'); void K; }catch(e){} addLog('A vila devolveu o tesouro da capela aos Filhos da Maré.'); } }}
+);
+function host419(p,k,n){ const H=hs403(), F=H.f;
+  if(k==='fu'&&ctOn418('fulo')){ if((F.fud|0)===(S.day|0)) return false; F.fun=(F.fud|0)===(S.day|0)-1?(F.fun|0)+1:1; F.fud=S.day|0; return true; }
+  if(k==='flt'&&ctOn418('alma')&&!F.flt){ F.flt=1; F.fltby=p.id; return true; }
+  if(k==='fld'&&ctOn418('alma')&&F.flt&&!F.fld){ F.fld=1; hsCredit403(H,p.id); return true; }
+  if(k==='mad'&&ctOn418('maedagua')&&!F.mad){ F.mad=1; hsCredit403(H,p.id); return true; }
+  if(k==='adv'&&ctOn418('adiv')&&!F.advok){ F.advok=1; F.advby=p.id; return true; }
+  if(k==='lbv'&&ctOn418('lobo')&&!F.lbv){ F.lbv=1; return true; }
+  if(k==='lbn'&&ctOn418('lobo')&&F.lbv){ if((F.lbd|0)===(S.day|0)) return false; F.lbn=(F.lbd|0)===(S.day|0)-1?(F.lbn|0)+1:1; F.lbd=S.day|0; F.lbby=p.id; return true; }
+  if(/^cs[123]$/.test(k)&&ctOn418('corsario')&&!F[k]){ F[k]=1; hsCredit403(H,p.id); return true; }
+  return false; }
+function send419(k,n){ const p=me(); if(!p) return; if(role==='guest') reqQ.push(['hs419',k,n|0]); else host419(p,k,n); }
+function near419(p){ const H=S.hs403; if(!H||H.off||S.inside||DG) return null; const F=H.f, h=hour();
+  if(ctOn418('fulo')&&night405()&&(F.fud|0)!==(S.day|0)){ const b=blds().find(b=>b.done&&/curral|estabulo|cerca/.test(b.type)); const fr=fire405(); const t=b||fr; if(d418(p,t.x,t.y)<=3.5) return {k:'fu',t:'Deixar um agrado na cerca'}; }
+  if(ctOn418('alma')&&F.flt&&!F.fld){ if(H.f.e2==='mao'&&H.f.fcx!=null&&d418(p,H.f.fcx,H.f.fcy)<=3) return {k:'fld',t:'Devolver a flauta aos Filhos'}; if(H.f.baia&&nearW416(p)) return {k:'fld',t:'Jogar a flauta no mar da baía'}; }
+  if(ctOn418('maedagua')&&!F.mad&&h>=17&&h<19.5&&F.max!=null&&d418(p,F.max,F.may)<=3) return p.po160==='dancar'?{k:'mad0',t:'Dançando na beira... continue'}:{k:'mad0',t:'Dance na beira (menu de poses)'};
+  if(ctOn418('lobo')&&winter419()&&snow419(p)){ if(!F.lbv) return {k:'lbv',t:'Seguir as pegadas na neve'}; if(night405()&&(F.lbd|0)!==(S.day|0)) return {k:'lbn',t:'Deixar carne para o lobo branco'}; }
+  return null; }
+var MAD419=0;
+function act419(k){ const p=me(); if(!p) return; const F=S.hs403.f;
+  if(k==='fu'){ const f=['mel','frutas'].find(x=>(p.bag[x]|0)>0); if(!f){ toast('Deixe 1 mel ou 1 fruta como agrado.'); return; } p.bag[f]--; toast('Você deixou um agrado na cerca. Amanhã as crinas estarão trançadas.'); send419('fu'); }
+  else if(k==='fld'){ p.bag.flauta_bambu=0; toast('A flauta de bambu voltou para casa.'); send419('fld'); }
+  else if(k==='mad0'){ if(p.po160!=='dancar'){ try{ pose160('dancar'); }catch(e){} } toast('Fique dançando na beira, sem entrar na água.'); }
+  else if(k==='lbv'){ toast('As pegadas levam a uma caverna rasa com um acampamento de caçadores antigos. Um lobo branco rosna lá dentro.'); send419('lbv'); }
+  else if(k==='lbn'){ if((p.bag.carne|0)<1){ toast('Leve carne para o lobo.'); return; } p.bag.carne--; toast('Você deixou carne na neve. O lobo branco olha de longe.'); send419('lbn'); }
+  try{ actBtn405(true); }catch(e){} }
+// a dança da Mãe-d'Água: 20 segundos dançando ao entardecer
+function madTick419(){ const p=me(), H=S&&S.hs403; if(!p||!H||!ctOn418('maedagua')||H.f.mad) { MAD419=0; return; } const h=hour(), F=H.f; if(h>=17&&h<19.5&&F.max!=null&&d418(p,F.max,F.may)<=3&&p.po160==='dancar'&&!S.inside&&!DG){ MAD419++; if(MAD419>=20){ MAD419=0; toast('Do meio da água, a Mãe-d\'Água canta mais alto. Ela ouviu você.'); send419('mad'); } } else MAD419=0; }
+// a flauta no fundo de uma caverna
+var FLT419={f:0,t:0};
+function fltTick419(){ const H=S&&S.hs403; if(!H||!ctOn418('alma')||H.f.flt||!DG||DG.isl||DG.reg||DG.exp||DG.dream412||DG.lm417||(DG.floor|0)<2){ FLT419.f=0; return; } if(FLT419.f!==DG.floor){ FLT419.f=DG.floor; FLT419.t=performance.now(); return; } if(performance.now()-FLT419.t>20000){ const p=me(); if(p){ p.bag.flauta_bambu=1; toast('Numa sala esquecida da caverna, uma flauta de bambu, pequena, de criança.'); send419('flt'); } FLT419.f=0; } }
+// respostas das adivinhas na Crônica
+function advHTML419(){ const H=S.hs403; if(!H||!ctOn418('adiv')) return ''; return `<div class="cap390 hs403"><small>Adivinhas da Matinta</small>${ADV419.map(([pg,t,o],i)=>`<div class="row" style="flex-direction:column;align-items:stretch"><b>${esc(t)}</b><small>${esc(PG403[pg]||'')}</small><div>${o.map((x,j)=>`<button class="small-btn${(ADVA419[i]===j)?'':' ghost'}" data-adv419="${i}:${j}">${esc(x)}</button>`).join(' ')}</div></div>`).join('')}</div>`; }
+var ADVA419=[];
+(function(){ try{
+  // marcas de caveira e o baú nas ilhas
+  const g0=islGen176; islGen176=function(I,vis){ const F=g0.apply(this,arguments); try{ if(!I.som&&ctOn418('corsario')){ const L=isl419(), j=L.indexOf(I.id), Hf=S.hs403.f; if(j>=0&&!Hf['cs'+(j+1)]){ for(const [dx,dy] of [[2,-4],[-2,-4],[0,-5],[3,-3]]){ const i=(F.sy+dy)*F.w+F.sx+dx; if(F.t[i]&&!F.obj.has(i)){ F.obj.set(i,j<2?{k:'posto',csk:j+1}:{k:'chest',csk:3}); break; } } } } }catch(e){} return F; };
+  const t0=dgTarget; dgTarget=function(p){ const D=DG; if(D&&D.isl&&ctOn418('corsario')){ for(const [x,y] of [[D.px+D.face[0],D.py+D.face[1]],...DIRS.map(([a,b])=>[D.px+a,D.py+b])]){ if(x<0||y<0||x>=D.w||y>=D.h) continue; const o=D.obj.get(y*D.w+x); if(o&&o.csk) return {k:'csk',o,x,y,label:o.csk<3?'Ler a marca de caveira na pedra branca':'Desenterrar o baú do Corsário'}; } } return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&D.isl){ const t=dgTarget(p); if(t&&t.k==='csk'){ D.obj.delete(t.y*D.w+t.x); toast(t.o.csk<3?'Uma caveira entalhada em pedra branca, com uma seta apontando para outra ilha.':'Um baú enterrado com o selo da Capela da Maré!'); sfx('level'); send419('cs'+t.o.csk); return; } } return a0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs419'){ const p=entOf(gid); if(!p||!opRate89(gid)) return; host419(p,String(o[1]),o[2]); return; } return r0.apply(this,arguments); };
+  const n0=near405; near405=function(p){ return n0.apply(this,arguments)||near419(p); };
+  const ac0=act405; act405=function(k,a){ if(['fu','fld','mad0','lbv','lbn'].includes(k)) return act419(k); return ac0.apply(this,arguments); };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const x=advHTML419(); if(x) h=h.replace('<p class="pr390">',x+'<p class="pr390">'); }catch(e){} return h; };
+  $('sheetBody').addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-adv419]'); if(!b) return; ev.stopPropagation(); const [i,j]=b.dataset.adv419.split(':').map(Number); ADVA419[i]=j; if(ADV419.every((a,k)=>ADVA419[k]===a[3])){ toast('A Matinta assobiou de longe: acertou todas!'); send419('adv'); } else if(ADV419.every((a,k)=>ADVA419[k]!=null)) toast('Alguma resposta não está certa. A Matinta ri de longe.'); try{ renderSheet(); }catch(e){} },true);
+  // a Comadre trança as crinas e as montarias andam mais rápido ao amanhecer
+  const b0=bonus; bonus=function(p,k){ const v=b0.apply(this,arguments); try{ if(k==='speed'&&p&&p.riding&&S.hs403&&S.hs403.f.fulo){ const h=hour(); if(h>=5&&h<9) return v+.05; } }catch(e){} return v; };
+  setInterval(()=>{ try{ madTick419(); }catch(e){} try{ fltTick419(); }catch(e){} },1000);
+  try{ VER214='419'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u419={host419,act419,near419,isl419,advHTML419,madTick419,fltTick419,ADV419,setDG:d=>{ DG=d; },FLT419,gen:(I,v)=>islGen176(I,v),target:p=>dgTarget(p),action:p=>dgAction(p)};
+}catch(e){ try{ console.warn('Parte 419',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
