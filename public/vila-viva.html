@@ -19504,6 +19504,59 @@ function names444(){ const F=FAM444.fc, now=performance.now(); if(F.m&&now-F.t<2
   window.__vila.u444={FAM444,famIds444,famHome444,regroup444,famName444,names444};
 }catch(e){ try{ console.warn('Parte 444',e); }catch(_){} } })();
 
+// ===== Parte 445: reformas que mudam o prédio — no nível 2 a taverna, a capela, a escola, a prefeitura e a torre escolhem um rumo, e o nível 3 dobra o efeito =====
+// Antes a reforma desses prédios só dava +3 de felicidade (ou nada, na prefeitura). Agora cada rumo tem efeito de verdade. A vila escolhe sozinha se ninguém escolher em 2 dias.
+const P445=1;
+var RUMO445={
+  taverna:{a:{n:'Salão de música',d:'Alivia mais o cansaço da vila: +3 por dia a cada nível.'},b:{n:'Cozinha farta',d:'A vila gasta menos comida: 4% a menos a cada nível.'}},
+  capela:{a:{n:'Coro da capela',d:'+3 de felicidade a cada nível.'},b:{n:'Abrigo dos doentes',d:'Todo dia, cada doente tem 20% de chance a cada nível de sarar.'}},
+  escola:{a:{n:'Sala dos pequenos',d:'As crianças crescem 1 ano a mais por dia a cada nível.'},b:{n:'Aulas para adultos',d:'Todo dia, 2 moradores a cada nível ganham experiência no ofício.'}},
+  prefeitura:{a:{n:'Mestre de obras',d:'Obras e reformas andam 10% mais rápido a cada nível.'},b:{n:'Sala do conselho',d:'Os pedidos da vila pagam 20% mais moedas a cada nível.'}},
+  torre:{a:{n:'Arqueiros',d:'À noite os vigias acertam lobos perto da torre (alcance 6, +2 a cada nível).'},b:{n:'Mirante',d:'Todo dia a torre mostra o mapa num raio de 11, +6 a cada nível.'}}
+};
+// pura: força do rumo: nível 1 = 0, nível 2 = 1, nível 3 = 2 (só conta se o rumo foi escolhido)
+const pow445=b=>!b||!b.done||b.st||!RUMO445[b.type]||(b.r445!=='a'&&b.r445!=='b')?0:Math.max(0,Math.min(2,(b.lvl||1)-1));
+// maior força entre os prédios desse tipo com esse rumo
+function best445(t,k){ let m=0; blds().forEach(b=>{ if(b.type===t&&b.r445===k) m=Math.max(m,pow445(b)); }); return m; }
+function choose445(b,k,who){ if(!b||!RUMO445[b.type]||(k!=='a'&&k!=='b')||(b.lvl||1)<2) return false; if(b.r445&&b.r445d!=null&&S.day-b.r445d<SEASON_DAYS) return false; if(b.r445===k) return false;
+  b.r445=k; b.r445d=S.day; delete b.r445w; addLog(`${BD[b.type].n} seguiu o rumo ${RUMO445[b.type][k].n.toLowerCase()}${who?`, escolha ${who}`:''}: ${RUMO445[b.type][k].d}`); try{ computeJoy(); }catch(e){} return true; }
+// a vila escolhe sozinha se ninguém escolheu em 2 dias
+function auto445(){ blds().forEach(b=>{ if(!RUMO445[b.type]||!b.done||b.st||(b.lvl||1)<2||b.r445) return; if(b.r445w==null){ b.r445w=S.day; return; } if(S.day-b.r445w<2) return;
+  let k=Math.random()<.5?'a':'b'; if(b.type==='taverna') k=S.fed?'a':'b'; if(b.type==='capela') k=S.ents.some(e=>e.sick)?'b':'a'; if(b.type==='escola') k=S.ents.filter(e=>PROF[e.prof]&&PROF[e.prof].child).length>=4?'a':'b';
+  const m=mayorE(); choose445(b,k,m?`${m.fem?'da prefeita':'do prefeito'} ${m.name}`:'da vila'); }); }
+function daily445(){ if(role==='guest') return; auto445();
+  const cb=best445('capela','b'); if(cb) S.ents.forEach(e=>{ if(e.sick&&Math.random()<.2*cb){ e.sick=0; addLog(`${e.name} sarou no abrigo da capela.`); } });
+  const ea=best445('escola','a'); if(ea) S.ents.forEach(e=>{ if(PROF[e.prof]&&PROF[e.prof].child) e.age=Math.min(13,(e.age|0)+ea); });
+  const eb=best445('escola','b'); if(eb){ const A=S.ents.filter(e=>!(PROF[e.prof]&&PROF[e.prof].child)&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&SKILLS.includes(e.prof)); for(let k=0;k<2*eb&&A.length;k++){ const e=A.splice(Math.floor(Math.random()*A.length),1)[0]; gainXP(e,e.prof,15); } }
+  blds().forEach(b=>{ if(b.type==='torre'&&b.r445==='b'){ const f=pow445(b); if(f) try{ reveal(b.x,b.y,11+6*f); }catch(e){} } }); }
+// torre com arqueiros: à noite, de 3 em 3 s
+function archers445(){ if(role==='guest'||!S||!S.animals) return 0; const h=hour(); if(h>=6&&h<19.5) return 0; let n=0;
+  blds().forEach(b=>{ if(b.type!=='torre'||b.r445!=='a') return; const f=pow445(b); if(!f) return; const r=6+2*f;
+    S.animals.filter(a=>a.kind==='lobo'&&Math.hypot(a.x-b.x,a.y-b.y)<=r).slice(0,1).forEach(a=>{ if(Math.random()<.15*f){ killAnimal(a); S.nightKills=(S.nightKills||0)+1; n++; } }); });
+  return n; }
+function html445(b){ const R=RUMO445[b&&b.type]; if(!R) return ''; const L=b.lvl||1; let h='<div class="sec">Rumo da reforma</div>';
+  const row=k=>`<div class="row"><div class="grow"><b>${b.r445===k?'✓ ':''}${R[k].n}</b><small>${R[k].d}</small></div>${L>=2&&b.r445!==k&&!(b.r445&&b.r445d!=null&&S.day-b.r445d<SEASON_DAYS)?`<button class="small-btn" data-b="r445:${k}">${b.r445?'Trocar':'Escolher'}</button>`:''}</div>`;
+  if(L<2) return h+`<p class="hint">No nível 2, ${esc(BD[b.type].n.toLowerCase())} escolhe um destes rumos. O nível 3 dobra o efeito.</p>`+row('a')+row('b');
+  if(!b.r445) h+=`<p class="hint">Escolha um rumo. Se ninguém escolher em 2 dias, a vila escolhe sozinha.</p>`;
+  else h+=`<p class="hint">Força agora: ${pow445(b)}${L<3?' (o nível 3 dobra)':' (máxima)'}.${b.r445d!=null&&S.day-b.r445d<SEASON_DAYS?` Dá para trocar a partir do dia ${b.r445d+SEASON_DAYS}.`:''}</p>`;
+  return h+row('a')+row('b'); }
+(function(){ try{
+  const u0=upgHTML; upgHTML=function(b,p){ let h=u0.apply(this,arguments); try{ h+=html445(b); }catch(e){} return h; };
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&!b.st&&!INTERIOR.has(b.type)) h+=html445(b); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='r445'){ const b=sheetBld; if(!b) return; if(role==='guest'){ reqQ.push(['r445',b.id,s[1]]); toast('Pedido enviado para quem hospeda a vila.'); return; } if(choose445(b,s[1],p&&p.name?'de '+p.name:'')) toast(`Rumo escolhido: ${RUMO445[b.type][s[1]].n}.`); return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='r445'){ const e=entOf(gid); if(!e||!opRate89(gid)||permOf89(gid)<1) return; choose445(S.blds[o[1]|0],String(o[2]),'de '+e.name); return; } return r0.apply(this,arguments); };
+  const l0=leisure; leisure=function(){ const L=l0.apply(this,arguments); try{ const f=best445('taverna','a'); if(f) L.push([3*f,'Salão de música']); }catch(e){} return L; };
+  const fm=foodMul53; foodMul53=function(){ const v=fm.apply(this,arguments); try{ const f=best445('taverna','b'); if(f) return v*(1-.04*f); }catch(e){} return v; };
+  const cj=computeJoy; computeJoy=function(){ const r=cj.apply(this,arguments); try{ const f=best445('capela','a'); if(f&&Array.isArray(S.joyF)){ S.joyF.push([3*f,'Coro da capela']); S.joyF.sort((a,b)=>b[0]-a[0]); S.joyT=Math.max(0,Math.min(100,45+S.joyF.reduce((a,x)=>a+x[0],0))); } }catch(e){} return r; };
+  const wb=workBld; workBld=function(b,n){ try{ const f=best445('prefeitura','a'); if(f) n=n*(1+.1*f); }catch(e){} return wb.call(this,b,n); };
+  const gq=genQuest; genQuest=function(){ const r=gq.apply(this,arguments); try{ const f=best445('prefeitura','b'); if(f&&S.quest&&S.quest.reward) S.quest.reward.moedas=Math.round(S.quest.reward.moedas*(1+.2*f)); }catch(e){} return r; };
+  const d0=dailyVillage; dailyVillage=function(){ const r=d0.apply(this,arguments); try{ daily445(); }catch(e){} return r; };
+  setInterval(()=>{ try{ archers445(); }catch(e){} },3000);
+  for(const t in RUMO445) UPG_EFFECT[t]=({torre:'Alcance maior contra lobos. ',prefeitura:''}[t]??'+3 de felicidade. ')+'No nível 2 escolhe um rumo; o nível 3 dobra o efeito.';
+  try{ VER214='445'; }catch(e){}
+  window.__vila.u445={RUMO445,pow445,best445,choose445,auto445,daily445,archers445,html445};
+}catch(e){ try{ console.warn('Parte 445',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
