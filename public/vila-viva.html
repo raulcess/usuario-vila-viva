@@ -19309,6 +19309,17 @@ function draw433(c){ const F=S&&S.hs403&&S.hs403.f; if(!F||!ctrOn433()||!F.mn433
   window.__vila.u433={ctrOn433,mnSpots433,hideGold433,backGold433,giftGold433,near433,O:()=>O};
 }catch(e){ try{ console.warn('Parte 433',e); }catch(_){} } })();
 
+// ===== Parte 434: a espuma de Caetano depois do final B — se a vila chegou ao final B sem ter feito o conto “Um Dia Inteiro”, o conto continua aberto; quando a vila o termina, Naiá vem buscar o irmão: ele envelhece até o fim, sorrindo, e os dois viram espuma de mar ao pôr do sol =====
+const P434=1;
+Object.assign(SC404,{c25s:{t:'Espuma de mar',l:[['narr','Ao pôr do sol, uma menina vem descendo a escadaria branca de Lumiar, cantando.'],['naia','Caetano. Pronto?'],['caetano','(menino, depois homem, depois velho, e fica velho) Pronto.'],['narr','Ele senta ao lado dela na beira d\'água. Os dois riem de alguma coisa que ninguém mais ouve. A onda seguinte leva só espuma.']]}});
+PG403.espuma='Caetano e Naiá: depois que a vila passou um dia inteiro com ele, os dois viraram espuma de mar ao pôr do sol, na beira de Lumiar.';
+function esp434(H){ const F=H.f; if(F.fin!=='B'||!F.cf_dia||F.esp434) return false; if(F.diaPre434) return false; F.esp434=S.day|0; hsPage403(H,'espuma'); hsScene404('c25s',null,true); addLog('Caetano ficou livre da maldição e partiu com Naiá. Na beira de Lumiar, a onda levou só espuma.'); return true; }
+(function(){ try{
+  setInterval(()=>{ try{ if(role==='guest'||!S||!S.hs403) return; const H=S.hs403, F=H.f; if(F.fin==='B'&&F.diaPre434==null) F.diaPre434=F.cf_dia?1:0; esp434(H); }catch(e){} },1500);
+  try{ VER214='434'; VERD214='24/12/2026'; }catch(e){}
+  window.__vila.u434={esp434};
+}catch(e){ try{ console.warn('Parte 434',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
