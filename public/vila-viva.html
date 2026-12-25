@@ -21278,6 +21278,91 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u483={FX483,big483,prep483,fury483,pose483,parts483};
 }catch(e){ console.warn('Parte 483',e) } })();
 
+// ===== Parte 484: golpe próprio em cada chefe de caverna — além dos golpes que já tinham, cada um ganha um golpe que só ele faz: o Slime-rei se divide e solta uma onda de gosma, a Cobra-rainha encara (quem estiver olhando para ela fica paralisado: vire de costas), a Mãe-aranha bota casulos que chocam se ninguém quebrar, o Jacaré-ancião afunda e sai debaixo de você, o Cavaleiro Ossudo levanta esqueletos do chão, a Onça-sombra some no escuro e ataca pelas costas, o Conde Morcego vira névoa e suga vida, o Golem ergue pilares e faz o chão tremer em cruz (atrás de um pilar você fica a salvo) e o Colosso planta cristais que explodem se não forem quebrados =====
+// Depois de sair da água, da sombra ou da névoa, o chefe fica um instante exposto: ponto fraco, +50% de dano.
+(function(){ try{
+  const U80=window.__vila.u480;
+  const SIG484={slime:'gosma',cobra:'olhar',aranha:'casulos',jacare:'mergulho',esqueleto:'ossos',onca:'sombra',vampiro:'nevoa',golem:'pilares',colosso:'cristais'};
+  const TIP484={slime:['se divide em dois príncipes quando perde vida','onda de gosma em anel que deixa lento'],cobra:['encara: vire de costas ou fica paralisado'],aranha:['bota casulos: quebre antes de chocar'],jacare:['afunda e sai debaixo de você: saia da marca e bata enquanto ele está exposto'],esqueleto:['levanta esqueletos do chão'],onca:['some no escuro e ataca pelas costas: olhos vermelhos avisam'],vampiro:['vira névoa e suga vida de quem fica perto'],golem:['ergue pilares e faz o chão tremer em cruz: esconda-se atrás de um pilar'],colosso:['planta cristais que explodem em cruz: quebre-os antes']};
+  const MSG484={olhar:'A Cobra-rainha vai te encarar! Vire de costas para ela.',casulos:'A Mãe-aranha botou casulos: quebre antes que chocem!',mergulho:'O Jacaré-ancião afundou… ele vai sair debaixo de você!',ossos:'Ossos saem do chão: esqueletos vão levantar!',sombra:'A Onça-sombra sumiu no escuro… cuidado com as costas!',nevoa:'O Conde Morcego virou névoa: não fique perto dele.',pilares:'O Golem ergueu pilares: o chão vai tremer em cruz, esconda-se atrás de um!',cristais:'Cristais vão explodir em cruz: quebre-os ou saia de perto!',gosma:'Onda de gosma em volta do Slime-rei!'};
+  try{ if(U80) for(const k in TIP484) TIP484[k].forEach(t=>U80.addTip480(k,t)); }catch(e){}
+  // pura: anel entre duas distâncias
+  function ring484(x,y,a,b){ const c=[]; for(let dy=-b;dy<=b;dy++) for(let dx=-b;dx<=b;dx++){ const d=Math.abs(dx)+Math.abs(dy); if(d>=a&&d<=b) c.push([x+dx,y+dy]); } return c; }
+  // pura: cruz a partir de um ponto, para no que bloqueia
+  function cross484(x,y,len,ok){ const c=[]; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) for(let i=1;i<=len;i++){ const X=x+dx*i, Y=y+dy*i; if(!ok(X,Y)) break; c.push([X,Y]); } return c; }
+  // pura: a pessoa está olhando para o chefe?
+  function facing484(face,px,py,mx,my){ if(!face) return true; const dx=Math.sign(mx-px), dy=Math.sign(my-py); return face[0]*dx+face[1]*dy>0; }
+  // pura: a casa atrás de quem olha para um lado
+  function behind484(px,py,face){ const f=face||[1,0]; return [px-f[0],py-f[1]]; }
+  // pura: passo em direção ao alvo
+  function step484(x,y,tx,ty){ const dx=Math.sign(tx-x), dy=Math.sign(ty-y); return Math.abs(tx-x)>=Math.abs(ty-y)?[x+dx,y]:[x,y+dy]; }
+  // pura: quantos limites de vida (2/3 e 1/3) já passaram
+  function splits484(hp,max){ return hp<max/3?2:hp<max*2/3?1:0; }
+  function inC484(c,x,y){ return c.some(q=>q[0]===x&&q[1]===y); }
+  function nm484(m){ return (BOSS[m.kind]&&BOSS[m.kind].n)||'O chefe'; }
+  function hint484(D,k){ const s=D.seen484||(D.seen484={}); if(!s[k]&&MSG484[k]){ s[k]=1; toast(MSG484[k]); } }
+  function free484(D,x,y){ return dgWalk(x,y)&&!D.mon.some(o=>o.x===x&&o.y===y)&&!(x===D.px&&y===D.py); }
+  function tel484(D,m,cells,t,dmg,k,extra){ D.tel152=(D.tel152||[]).concat(cells.filter(([x,y])=>dgWalk(x,y)).map(([x,y])=>Object.assign({x,y,t,t0:t,dmg,k,cx:m.x,cy:m.y},extra||{}))); }
+  function spots484(D,cx,cy,n,r1,r2){ const out=[]; const C=ring484(cx,cy,r1,r2).sort(()=>Math.random()-.5); for(const [x,y] of C){ if(out.length>=n) break; if(free484(D,x,y)&&!out.some(q=>q[0]===x&&q[1]===y)) out.push([x,y]); } return out; }
+  let ID484=7000;
+  function add484(D,kind,x,y,o){ const M=MON[kind]; if(!M) return null; const m=Object.assign({id:ID484++,kind,x,y,fx:x,fy:y,moveP:1,speed:M.run*1.15,face:1,hp:3,max:3,dmg:M.dmg*.7,cd:0,bite:1,angry:6},o||{}); D.mon.push(m); return m; }
+  function expose484(m,ms){ const now=performance.now(); m.hid484=0; m.wkFrom455=now; m.st273=now+(ms||1500); floatText('Exposto!',m.x,m.y-1,{col:'255,224,90',big:1}); }
+  function sig484(m,D){ const k=SIG484[m.kind], now=performance.now(); if(!k) return false;
+    if(k==='gosma'){ const c=ring484(m.x,m.y,2,3); tel484(D,m,c,1.1,m.dmg*.8,'area'); m.s484={k,t:1.1,c}; }
+    else if(k==='olhar'){ m.s484={k,t:1.3}; floatText('◉ ◉',m.x,m.y-1.1,{col:'200,120,255',big:1}); }
+    else if(k==='casulos'){ const n=Math.max(0,3-D.mon.filter(o=>o.egg484).length); const S0=spots484(D,m.x,m.y,n,1,3); if(!S0.length) return false; S0.forEach(([x,y])=>add484(D,'aranha',x,y,{egg484:now+6000,st273:now+6000,hp:3,max:3})); }
+    else if(k==='mergulho'){ m.hid484=1; m.st273=now+4000; m.s484={k,t:1.6,ph:0}; try{ burst63(m.x,m.y,['#9fd8ff','#e8f6ff'],10,2.4,{up:1.2}); }catch(e){} }
+    else if(k==='ossos'){ const S0=spots484(D,D.px,D.py,2,1,2); if(!S0.length) return false; tel484(D,m,S0,1,m.dmg*.7,'chuva'); m.s484={k,t:1,c:S0}; }
+    else if(k==='sombra'){ m.hid484=1; m.st273=now+4000; m.s484={k,t:1.2,ph:0}; }
+    else if(k==='nevoa'){ m.hid484='mist'; m.st273=now+4000; m.s484={k,t:2.4,tk:.5}; }
+    else if(k==='pilares'){ D.mon.filter(o=>o.pil484).forEach(o=>D.mon.splice(D.mon.indexOf(o),1)); const S0=spots484(D,D.px,D.py,3,1,2); S0.forEach(([x,y])=>add484(D,'golem',x,y,{pil484:now+9000,st273:now+9000,hp:8,max:8,dmg:0})); m.s484={k,t:1}; try{ shake63(3,.25); }catch(e){} }
+    else if(k==='cristais'){ const n=Math.max(0,4-D.mon.filter(o=>o.cr484).length); const S0=spots484(D,D.px,D.py,n,1,3); if(!S0.length) return false; S0.forEach(([x,y])=>{ const c=add484(D,'colosso',x,y,{cr484:now+3200,st273:now+3200,hp:4,max:4,dmg:0}); if(c) tel484(D,m,cross484(x,y,2,(X,Y)=>dgWalk(X,Y)).concat([[x,y]]),3.2,m.dmg*1.1,'area',{cr484:c.id}); }); }
+    hint484(D,k); floatText('!',m.x,m.y-.7); return true; }
+  function run484(m,D,dt){ const S0=m.s484; if(!S0) return; const now=performance.now(); S0.t-=dt; const k=S0.k;
+    if(k==='nevoa'){ S0.tk-=dt; if(S0.tk<=0){ S0.tk=.5; const [nx,ny]=step484(m.x,m.y,D.px,D.py); if(dgWalk(nx,ny)&&!(nx===D.px&&ny===D.py)&&!D.mon.some(o=>o!==m&&o.x===nx&&o.y===ny)){ m.fx=m.x; m.fy=m.y; m.x=nx; m.y=ny; m.moveP=0; }
+        if(Math.abs(m.x-D.px)+Math.abs(m.y-D.py)<=1){ const d=Math.max(.3,Math.round(m.dmg*.3*10)/10); applyHit(d); if(!DG) return; m.hp=Math.min(m.max,m.hp+Math.max(.5,m.max*.02)); floatText('sugou!',D.px,D.py-.8,{col:'230,60,80'}); } }
+      if(S0.t<=0){ m.s484=null; expose484(m,1200); } return; }
+    if(k==='mergulho'&&S0.ph===0){ if(S0.t<=0){ const tx=D.px, ty=D.py; tel484(D,m,[[tx,ty],...DIRS.map(([dx,dy])=>[tx+dx,ty+dy])],.7,m.dmg*1.5,'salto'); S0.ph=1; S0.t=.7; S0.tx=tx; S0.ty=ty; } return; }
+    if(k==='sombra'&&S0.ph===0){ if(S0.t<=0){ let [bx,by]=behind484(D.px,D.py,D.face); if(!dgWalk(bx,by)){ const a=DIRS.map(([dx,dy])=>[D.px+dx,D.py+dy]).find(([x,y])=>dgWalk(x,y)); if(a){ bx=a[0]; by=a[1]; } } tel484(D,m,[[D.px,D.py]],.7,m.dmg*1.6,'salto'); floatText('◉◉',bx,by-.4,{col:'255,60,40',big:1}); S0.ph=1; S0.t=.7; S0.tx=bx; S0.ty=by; } return; }
+    if(S0.t>0) return; m.s484=null;
+    if(k==='gosma'){ if(inC484(S0.c,D.px,D.py)){ D.slow152=2.5; floatText('grudou na gosma!',D.px,D.py-.8,{col:'150,230,110'}); } }
+    else if(k==='olhar'){ if(facing484(D.face,D.px,D.py,m.x,m.y)&&Math.hypot(m.x-D.px,m.y-D.py)<=8){ D.para484=performance.now()+1400; D.slow152=Math.max(D.slow152||0,1.4); applyHit(Math.max(.5,Math.round(m.dmg*.6*10)/10)); if(!DG) return; floatText('Paralisado!',D.px,D.py-.8,{col:'200,120,255',big:1}); } else floatText('Escapou do olhar!',D.px,D.py-.8,{col:'200,255,200'}); }
+    else if(k==='mergulho'){ const sp=[[S0.tx,S0.ty],...DIRS.map(([dx,dy])=>[S0.tx+dx,S0.ty+dy])].find(([x,y])=>free484(D,x,y))||[m.x,m.y]; m.fx=m.x=sp[0]; m.fy=m.y=sp[1]; m.moveP=1; try{ burst63(m.x,m.y,['#9fd8ff','#e8f6ff','#2a8a7a'],14,3,{up:1.6}); shake63(3,.2); }catch(e){} expose484(m,1600); }
+    else if(k==='sombra'){ const sp=free484(D,S0.tx,S0.ty)?[S0.tx,S0.ty]:[m.x,m.y]; m.fx=m.x=sp[0]; m.fy=m.y=sp[1]; m.moveP=1; expose484(m,1300); }
+    else if(k==='ossos'){ let n=0; for(const [x,y] of S0.c){ if(D.mon.filter(o=>o.sum152).length>=4) break; if(!free484(D,x,y)) continue; add484(D,'esqueleto',x,y,{sum152:1,hp:Math.max(2,Math.round((MON.esqueleto.hp||4)*.5)),max:Math.max(2,Math.round((MON.esqueleto.hp||4)*.5)),dmg:MON.esqueleto.dmg*.7}); n++; try{ burst63(x,y,['#f4ecd8','#8a7a6a'],8,2,{up:1.2}); }catch(e){} } if(n) floatText('Levantem!',m.x,m.y-1,{col:'220,220,240',big:1}); }
+    else if(k==='pilares'){ tel484(D,m,cross484(m.x,m.y,7,(x,y)=>dgWalk(x,y)&&!D.mon.some(o=>o.pil484&&o.x===x&&o.y===y)),1.2,m.dmg*1.3,'investida'); floatText('O chão treme!',m.x,m.y-1,{col:'255,200,140',big:1}); } }
+  // o chefe escolhe o golpe próprio de vez em quando
+  const b0=boss152; boss152=function(m,p,dt){ const D=DG; if(!D||!m||!SIG484[m.kind]) return b0.apply(this,arguments); if(m.s484) return;
+    if(m.kind==='slime'){ const n=splits484(m.hp,m.max); while((m.dv484|0)<n){ m.dv484=(m.dv484|0)+1; const S0=spots484(D,m.x,m.y,2,1,2); S0.forEach(([x,y])=>add484(D,'slime',x,y,{sum152:1,hp:Math.max(2,Math.round(m.max*.1)),max:Math.max(2,Math.round(m.max*.1)),dmg:m.dmg*.5})); if(S0.length){ floatText('Se dividiu!',m.x,m.y-1.1,{col:'150,230,110',big:1}); try{ toast('O Slime-rei se dividiu em dois príncipes!'); }catch(e){} } } }
+    m.sg484=(m.sg484==null?6:m.sg484)-dt; const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py);
+    if(m.sg484<=0&&d<=8&&!(D.tel152&&D.tel152.length)){ if(sig484(m,D)){ m.sg484=(m.fu455?8:11)+Math.random()*2; return; } m.sg484=1.5; }
+    return b0.apply(this,arguments); };
+  // relógio dos golpes, casulos, pilares e cristais
+  const t0=dg152Tick; dg152Tick=function(p,dt){ const r=t0.apply(this,arguments); try{ const D=DG; if(!D) return r; const now=performance.now();
+    for(const m of D.mon.slice()){ if(m.s484){ run484(m,D,dt); if(!DG) return r; }
+      if(m.egg484&&now>=m.egg484){ m.egg484=0; floatText('Chocou!',m.x,m.y-.7,{col:'200,140,230'}); }
+      if(m.pil484&&now>=m.pil484){ D.mon.splice(D.mon.indexOf(m),1); try{ burst63(m.x,m.y,['#8a849a','#6a6478'],8,2,{up:.8}); }catch(e){} }
+      if(m.cr484&&now>=m.cr484){ D.mon.splice(D.mon.indexOf(m),1); try{ burst63(m.x,m.y,['#ff9af0','#b8e0ff','#fff'],14,3.2,{up:1.2}); shake63(2.5,.18); }catch(e){} } }
+    if(D.para484&&now>=D.para484) D.para484=0; }catch(e){} return r; };
+  // escondido não pode ser alvo; paralisado não ataca
+  const ma0=dgMonAt; dgMonAt=function(x,y){ const m=ma0.apply(this,arguments); if(m&&m.hid484){ return DG.mon.find(o=>o!==m&&o.x===x&&o.y===y&&!o.hid484)||undefined; } return m; };
+  const da0=dgAction; dgAction=function(p){ const D=DG; if(D&&D.para484&&performance.now()<D.para484){ floatText('Paralisado!',D.px,D.py-.8,{col:'200,120,255'}); return; } return da0.apply(this,arguments); };
+  // casulo, pilar e cristal quebram sem saque; quebrar o cristal desarma a cruz dele
+  const dk0=dgKill; dgKill=function(m,p){ const D=DG; if(D&&m&&(m.egg484||m.pil484||m.cr484)){ const i=D.mon.indexOf(m); if(i>=0) D.mon.splice(i,1); if(m.cr484) D.tel152=(D.tel152||[]).filter(q=>q.cr484!==m.id); try{ burst63(m.x,m.y,m.egg484?['#f0e8f0','#c8a0c0']:m.cr484?['#ff9af0','#ffffff']:['#8a849a','#6a6478'],10,2.6,{up:1}); sfx('hit'); }catch(e){} floatText(m.egg484?'Casulo quebrado!':m.cr484?'Cristal quebrado!':'Pilar caiu!',m.x,m.y-.7,{col:'255,240,200'}); return; }
+    const r=dk0.apply(this,arguments); try{ if(D&&m&&m.boss&&DG===D) D.mon=D.mon.filter(o=>!o.pil484&&!o.cr484); }catch(e){} return r; };
+  // desenho: casulo, pilar, cristal, água, névoa
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ if(!a||!DG) return dm0.apply(this,arguments); const t=performance.now()/1000;
+    if(a.egg484){ const w=a.egg484-performance.now()<1500?Math.sin(t*30)*1:0; c.fillStyle='#3a2a3a'; c.fillRect(X+4+w,Y+5,8,10); c.fillStyle='#f0e8f0'; c.fillRect(X+5+w,Y+4,6,11); c.fillStyle='#c8a0c0'; c.fillRect(X+6+w,Y+7,1,5); c.fillRect(X+9+w,Y+6,1,6); c.fillStyle='#e8d0e8'; c.fillRect(X+7+w,Y+5,2,2); return; }
+    if(a.pil484){ c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(X+2,Y+14,12,2); c.fillStyle='#4a4458'; c.fillRect(X+3,Y-6,10,20); c.fillStyle='#8a849a'; c.fillRect(X+4,Y-6,8,19); c.fillStyle='#aaa4b8'; c.fillRect(X+4,Y-6,8,2); c.fillStyle='#6a6478'; c.fillRect(X+6,Y,1,8); c.fillRect(X+9,Y-3,1,6); c.fillStyle='#4a8a3a'; c.fillRect(X+4,Y+10,3,2); return; }
+    if(a.cr484){ const g=.6+Math.sin(t*10)*.4, k=Math.max(0,1-(a.cr484-performance.now())/3200); c.fillStyle='#34508a'; c.fillRect(X+5,Y+2,6,12); c.fillStyle=`rgba(255,${Math.round(154-100*k)},240,1)`; c.fillRect(X+6,Y+1,4,12); c.fillStyle=`rgba(255,255,255,${g})`; c.fillRect(X+7,Y+3,1,6); c.fillStyle='#b8e0ff'; c.fillRect(X+3,Y+8,3,6); c.fillRect(X+10,Y+7,3,7); return; }
+    if(a.hid484==='mist'){ c.save(); c.globalAlpha*=.55; for(let i=0;i<4;i++){ const ox=Math.sin(t*2+i*1.6)*4, oy=Math.cos(t*2.3+i)*2; c.fillStyle=i%2?'#5a1a3a':'#8a3a5a'; c.beginPath(); c.ellipse(X+8+ox,Y+9+oy,5,3,0,0,6.283); c.fill(); } c.fillStyle='#ffe040'; c.fillRect(X+6,Y+7,1,1); c.fillRect(X+9,Y+7,1,1); c.restore(); return; }
+    if(a.hid484){ if(a.kind==='jacare'){ c.strokeStyle='rgba(180,230,255,.7)'; c.lineWidth=1; const r=3+((t*3)%1)*5; c.beginPath(); c.ellipse(X+8,Y+13,r,r*.45,0,0,6.283); c.stroke(); c.fillStyle='#ffe040'; c.fillRect(X+6,Y+12,1,1); c.fillRect(X+10,Y+12,1,1); } return; }
+    if(a.s484&&a.s484.k==='olhar'){ dm0.apply(this,arguments); c.fillStyle=`rgba(200,120,255,${.35+.25*Math.sin(t*12)})`; c.beginPath(); c.ellipse(X+8,Y+6,9,6,0,0,6.283); c.fill(); return; }
+    return dm0.apply(this,arguments); };
+  VER214='484';
+  window.__vila.u484={SIG484,ring484,cross484,facing484,behind484,step484,splits484,sig484,run484};
+}catch(e){ console.warn('Parte 484',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
