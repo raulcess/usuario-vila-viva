@@ -26242,6 +26242,37 @@ function hutB623(a,x,y,i){ return {id:-(62300+i),type:'casa',x,y,w:2,h:2,done:tr
   window.__vila.u623={K623,seed623,folkEnt623,hutB623};
 }catch(e){ try{ console.warn('Parte 623',e); }catch(_){} } })();
 
+// ===== Parte 624: bichos nascem longe da vila — monstros soltos e bichos de caça não aparecem mais dentro ou colados na vila: a distância mínima passa a acompanhar o tamanho da vila (onde estão as casas e oficinas, mais uma margem) e ninguém nasce a menos de 7 casas de um prédio; quem nasceu perto vai para um lugar livre mais longe =====
+// Pedido no teste: estava nascendo bicho muito perto da vila. Antes a conta media só da fogueira (9 a 16 casas), e a vila cresceu bem além disso.
+// Ataques de verdade (lobos da noite, investidas, chefes, invasões e eventos) continuam vindo como antes: só bicho solto ("wild") e bicho de caça são mudados.
+// Quem hospeda decide onde o bicho nasce; o convidado recebe pela rede o mesmo mundo.
+const P624=1;
+var K624={marg:10,min:18,max:46,bld:7,band:22,per:40,pct:.85};
+var VR624={t:-1,r:K624.min};
+const SEEN624=new WeakSet();
+// pura: raio da vila a partir das distâncias dos prédios até o centro
+function radius624(ds){ if(!ds||!ds.length) return K624.min; const L=ds.slice().sort((a,b)=>a-b); const v=L[Math.min(L.length-1,Math.floor(L.length*K624.pct))]; return Math.max(K624.min,Math.min(K624.max,v+K624.marg)); }
+function vr624(){ const now=performance.now(); if(now-VR624.t<4000) return VR624.r; const c=S.center; const ds=[]; try{ for(const b of blds()){ if(!b||!b.done||b.type==='horta'||b.nb623) continue; if(typeof FARM_B!=='undefined'&&FARM_B[b.type]) continue; ds.push(Math.hypot(b.x+b.w/2-.5-c.x,b.y+b.h/2-.5-c.y)); } }catch(e){} VR624={t:now,r:radius624(ds)}; return VR624.r; }
+// o bicho conta? (solto ou de caça; nada de ataque, chefe, evento ou bicho de alguém)
+function wild624(a){ if(!a||a.hp<=0||a.boss||a.mboss||a.dragon||a.alpha||a.raid61||a.dummy477||a.tame||a.pet||a.own||a.ev||a.inv) return false; if(a.kind==='ovelha') return false; if(MON[a.kind]) return a.mode==='wild'; return !!(typeof GAME!=='undefined'&&GAME[a.kind]); }
+function nearBld624(x,y,r){ for(const b of blds()){ if(!b||b.nb623) continue; const dx=Math.max(b.x-x,0,x-(b.x+b.w-1)), dy=Math.max(b.y-y,0,y-(b.y+b.h-1)); if(Math.max(dx,dy)<r) return true; } return false; }
+// lugar ruim para nascer?
+function bad624(x,y){ const c=S.center; if(Math.hypot(x-c.x,y-c.y)<vr624()) return true; return nearBld624(x,y,K624.bld); }
+// lugar livre mais longe, de preferência perto da direção em que ele estava
+function spot624(a){ const c=S.center, R=vr624(); let ang=Math.atan2(a.y-c.y,a.x-c.x); if(!Number.isFinite(ang)) ang=Math.random()*6.283;
+  for(let k=0;k<400;k++){ const aa=ang+(Math.random()-.5)*(k<150?1.2:6.283), r=R+2+Math.random()*K624.band, x=Math.round(c.x+Math.cos(aa)*r), y=Math.round(c.y+Math.sin(aa)*r); if(!inb(x,y)) continue; const i=idx(x,y); if(!walk(x,y)||bldAt(x,y)||animalGrid.get(i)||S.obj[i]!==O.NONE) continue; if(nearBld624(x,y,K624.bld)) continue; return {x,y}; }
+  return null; }
+function move624(a,sp){ try{ animalGrid.delete(idx(a.x,a.y)); }catch(e){} a.x=sp.x; a.y=sp.y; a.fx=sp.x; a.fy=sp.y; a.moveP=1; a.path=[]; if(a.hx!=null||MON[a.kind]){ a.hx=sp.x; a.hy=sp.y; } try{ animalGrid.set(idx(a.x,a.y),a); }catch(e){} }
+(function(){ try{
+  // cada quadro, só em quem hospeda: olha os bichos que ainda não viu
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ tick624(); }catch(e){ if(!tick624.w){ tick624.w=1; console.warn('Parte 624',e); } } };
+  function tick624(){ if(role==='guest'||lobby||!S||!S.animals||!S.center) return; let n=0;
+    for(const a of S.animals){ if(!a||SEEN624.has(a)) continue; SEEN624.add(a); if(++n>K624.per) break; if(!wild624(a)) continue; if(!bad624(a.x,a.y)) continue; const sp=spot624(a); if(sp) move624(a,sp); } }
+  // monstros soltos também escolhem o lugar já longe (menos trabalho de mudar depois)
+  const ms0=monSpot; monSpot=function(kind){ let sp=null; for(let k=0;k<6;k++){ sp=ms0.apply(this,arguments); if(!sp||!bad624(sp.x,sp.y)) return sp; } return sp; };
+  window.__vila.u624={K624,radius624,vr624,wild624,bad624,spot624,SEEN624};
+}catch(e){ try{ console.warn('Parte 624',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
