@@ -22206,6 +22206,41 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u499={key499,pick499,flee499,scan499,scatter499,lead499};
 }catch(e){ try{ console.warn('Parte 499',e); }catch(_){} } })();
 
+// ===== Parte 500: medo e fuga — feras com pouca vida às vezes fogem por uns segundos e voltam (javali, urso, onça, lobo, cobra, escorpião...); de noite, quem leva tocha ou lanterna afasta os bichos da noite (esqueleto, zumbi, espectro, morcego): eles rodeiam a 2 casas e só criam coragem depois de um tempo ou se você bater; e com a guarda levantada, o bicho comum na sua frente às vezes recua =====
+// Elites, ancestrais, chefes, bandos e ataques à vila não têm medo. A fuga com pouca vida vale também nas cavernas.
+(function(){ try{
+  const B=window.__vila.u492, U=window.__vila.u458, D2=window.__vila.u462; if(!B||!U) throw new Error('precisa das Partes 458 e 492');
+  const FERA500=['javali','urso','onca','lobo_neve','cobra','escorpiao','raposa_p','capivara','jacare','javali_cicatriz','urso_polar','porco_espinho','aranha','formiga'];
+  const NOITE500=['esqueleto','zumbi','espectro','morcego','vampiro','mosquitos'];
+  // pura: foge com pouca vida? (uma vez por bicho)
+  function scared500(kind,hp,max,rnd){ if(!FERA500.includes(kind)||!(max>0)||hp>max*.25||hp<=0) return false; return (rnd||Math.random)()<.5; }
+  // pura: o bicho da noite tem medo da sua luz agora?
+  function light500(kind,light,dark,angry,brave){ return NOITE500.includes(kind)&&light>0&&dark&&!(angry>0)&&!brave; }
+  function plain500(a){ return !!a&&!!MON[a.kind]&&!a.elite&&!a.mboss&&!a.boss&&!a.dragon&&!a.band&&!a.raid61&&!a.nem497&&!a.ld499&&!MON[a.kind].ls; }
+  function maxOf500(a){ try{ return a.max||monMax(a)||1; }catch(e){ return a.max||1; } }
+  function away500(a,fx,fy,dg){ let best=null, bd=Math.hypot(a.x-fx,a.y-fy); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=a.x+dx, y=a.y+dy; if(!B.free492(x,y,dg)) continue; const d=Math.hypot(x-fx,y-fy); if(d>bd){ bd=d; best=[x,y]; } } if(best) B.move492(a,best[0],best[1],dg?(a.speed||.4):((MON[a.kind].run||.3)*.85),dg); return !!best; }
+  // depois de apanhar: talvez fuja
+  U.POST458.push(c=>{ const a=c.a; if(c.killed||!a||a.fd500||!plain500(a)) return; if(role==='guest'&&!c.dg) return; const k=String(a.kind).replace(/^ls_/,''); if(!scared500(k,a.hp,maxOf500(a))) { if(a.hp<=maxOf500(a)*.25) a.fd500=1; return; }
+    a.fd500=1; a.fl500=performance.now()+4000; a.path=[]; try{ floatText('foge!',a.x,a.y-1,{col:'190,220,255',sm:1}); }catch(e){} });
+  function noite500(){ try{ return darkness()>.3; }catch(e){ const h=hour(); return h>=19||h<6; } }
+  function lightOf500(p){ try{ return bonus(p,'light')||0; }catch(e){ return 0; } }
+  function fear500(a,dg){ const now=performance.now(), t=B.target492(dg); if(!t) return false;
+    if(a.fl500){ if(now<a.fl500){ if(!(a.moveP<1)) away500(a,t.x,t.y,dg); a.bite=Math.max(a.bite||0,.3); return true; } a.fl500=0; a.angry=Math.max(a.angry||0,6); }
+    if(dg) return false;
+    const p=me(), d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y), k=String(a.kind).replace(/^ls_/,'');
+    if(d<=4&&light500(k,lightOf500(p),noite500(),a.angry,(a.brave500||0)<now&&a.brave500)){ if(!a.brave500) a.brave500=now+7000; if(!a.lt500){ a.lt500=1; try{ floatText('tem medo da luz',a.x,a.y-1,{col:'255,236,160',sm:1}); }catch(e){} }
+      if(d<=2){ away500(a,t.x,t.y,false); } a.bite=Math.max(a.bite||0,.3); return true; }
+    if(D2&&D2.DF462&&D2.DF462.on&&d===1&&!(a.pd495||a.pd498)){ const f=U.face458(p); if(D2.front462(p.x,p.y,f[0],f[1],a.x,a.y)&&(a.rb500||0)<now){ a.rb500=now+1000; if(Math.random()<.35&&away500(a,p.x,p.y,false)){ a.bite=Math.max(a.bite||0,.8); try{ floatText('recuou',a.x,a.y-1,{col:'210,215,225',sm:1}); }catch(e){} return true; } } }
+    return false; }
+  const ms0=monStep; monStep=function(a,dt){ try{ if(plain500(a)&&S&&!lobby&&role!=='guest'&&fear500(a,false)) return; }catch(e){} return ms0.apply(this,arguments); };
+  const dm0=dgMonsters; dgMonsters=function(p,dt){ try{ if(DG) for(const m of DG.mon){ if(!m.fl500||!plain500(m)) continue; if(fear500(m,true)){ m.cd=Math.max(m.cd||0,.2); m.bite=Math.max(m.bite||0,.3); } } }catch(e){} return dm0.apply(this,arguments); };
+  // gotinhas de medo
+  const dw0=drawMon; drawMon=function(c,a,X,Y,m,f){ dw0.apply(this,arguments); try{ const now=performance.now(); if(a&&(a.fl500>now||(a.lt500&&!(a.angry>0)&&!(a.brave500<now)))){ c.save(); c.fillStyle='#bfe0ff'; c.fillRect(X+12,Y+1,1,2); c.fillRect(X+14,Y,1,2); c.restore(); } }catch(e){} };
+  try{ const t0=tips225; tips225=function(k,m){ const r=t0.apply(this,arguments); try{ if(Array.isArray(r)){ if(NOITE500.includes(k)) r.splice(Math.max(0,r.length-1),0,'De noite, tocha ou lanterna afasta: ele só cria coragem depois de um tempo.'); else if(FERA500.includes(k)) r.splice(Math.max(0,r.length-1),0,'Com pouca vida pode fugir e voltar: termine logo.'); } }catch(e){} return r; }; }catch(e){}
+  try{ VER214='500'; }catch(e){}
+  window.__vila.u500={FERA500,NOITE500,scared500,light500,plain500,fear500};
+}catch(e){ try{ console.warn('Parte 500',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
