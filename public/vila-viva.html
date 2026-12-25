@@ -25921,6 +25921,50 @@ function eat598(e,where){ need598(e); e.fo598=S.fed===false?60:100; e.timer=2.5;
   try{ VER214='598'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 598',e); }catch(_){} } })();
 
+// ===== Parte 599: companheiro com tática — o morador que vai junto recua para trás de você quando fica com pouca vida e se recupera antes de voltar à luta; esquiva quando um bicho prepara o golpe nele; bate em sequência (o terceiro golpe é mais forte); não é mais teletransportado quando fica para trás (corre até você pelo caminho); e na caverna vai atrás do bicho que está te atacando em vez de esperar ele encostar =====
+// Recuar: abaixo de 35% da vida, até voltar a 70% (recupera 4% por segundo longe da briga). Teletransporte só se não houver caminho ou se estiver muito longe (mais de 40 casas no mundo, 24 na caverna).
+const P599=1;
+var K599={low:.35,ok:.7,regen:.04,combo:3,comboX:1.5,farW:40,farD:24,help:4};
+function cave599(c,tx,ty){ const D=DG, W2=D.w, s=c.y*W2+c.x, prev=new Map([[s,-1]]), q=[s]; let qi=0;
+  while(qi<q.length&&qi<700){ const k=q[qi++], cx=k%W2, cy=(k/W2)|0; if(k!==s&&Math.abs(cx-tx)+Math.abs(cy-ty)===1){ let t=k; while(prev.get(t)!==s) t=prev.get(t); return [t%W2,(t/W2)|0]; }
+    for(const [dx,dy] of DIRS){ const nx=cx+dx, ny=cy+dy, n=ny*W2+nx; if(prev.has(n)||!dgWalk(nx,ny)||dgMonAt(nx,ny)||(nx===D.px&&ny===D.py)) continue; prev.set(n,k); q.push(n); } } return null; }
+function hp599(e){ const mx=hpMax(e)||10; return hpOf(e)/mx; }
+(function(){ try{
+  if(typeof step550!=='function'||typeof tick551!=='function') throw new Error('precisa das Partes 550 e 551');
+  // terceiro golpe mais forte
+  const dm0=dmg550; dmg550=function(e,r){ let d=dm0.apply(this,arguments); try{ e.cb599=((e.cb599||0)+1)%K599.combo; if(e.cb599===0){ d=Math.round(d*K599.comboX*2)/2; try{ floatText('golpe forte!',e.x,e.y-.7,{col:'200,230,255'}); }catch(x){} } }catch(x){} return d; };
+  const s0=step550; step550=function(e,dt,r){ try{ const L=entOf(r.p); if(L&&here550(L)&&!e.sick&&!isHurt(e)&&e.moveP>=1){ const now=performance.now(), dL=Math.abs(e.x-L.x)+Math.abs(e.y-L.y);
+        // correr até você pelo caminho (sem teletransporte)
+        if(dL>K550.far&&dL<=K599.farW){ const rr=bfs(e.x,e.y,nbGoal((x,y)=>Math.abs(x-L.x)+Math.abs(y-L.y)<=1),9000); if(rr&&rr.path.length){ const [nx,ny]=rr.path[0]; if(walk(nx,ny)){ stepTo(e,nx,ny,.2); e.state='idle'; e.job={kind:'cp550'}; return true; } } }
+        // esquiva: bicho preparando o golpe nele
+        const wu=S.animals.find(a=>a.wu246&&a.wu246.t===e.id&&Math.abs(a.x-e.x)+Math.abs(a.y-e.y)<=1);
+        if(wu&&!(e.dg599>now)){ let best=null,bd=1; for(const [dx,dy] of DIRS){ const x=e.x+dx,y=e.y+dy; if(!walk(x,y)||bldAt(x,y)||animalGrid.get(idx(x,y))) continue; const d=Math.abs(x-wu.x)+Math.abs(y-wu.y); if(d>bd){ bd=d; best=[x,y]; } } if(best){ e.dg599=now+1500; stepTo(e,best[0],best[1],.2); try{ floatText('esquivou',e.x,e.y-.6,{col:'200,230,255'}); }catch(x){} return true; } }
+        // recuar com pouca vida
+        const lo=hp599(e); if(lo<K599.low&&!e.rt599){ e.rt599=1; try{ npcSay(e,pick(['Estou mal, vou recuar um pouco!','Me cobre, preciso respirar!','Vou ficar atrás de você!'])); }catch(x){} }
+        if(e.rt599){ if(lo>=K599.ok){ e.rt599=0; try{ npcSay(e,'Pronto, voltei!'); }catch(x){} }
+          else { const mx=hpMax(e)||10; const a=foe550(e,L); if(!a||Math.abs(a.x-e.x)+Math.abs(a.y-e.y)>2) e.hp=Math.min(mx,hpOf(e)+mx*K599.regen*dt);
+            // fica do outro lado de você em relação ao bicho
+            let tx=L.x,ty=L.y; if(a){ const sx=Math.sign(L.x-a.x)||0, sy=Math.sign(L.y-a.y)||0; tx=L.x+sx*2; ty=L.y+sy*2; }
+            if(Math.abs(e.x-tx)+Math.abs(e.y-ty)>1){ const rr=bfs(e.x,e.y,(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)<=1&&!(x===L.x&&y===L.y)?{x,y}:null,1500,(x,y)=>walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y))); if(rr&&rr.path.length){ const [nx,ny]=rr.path[0]; stepTo(e,nx,ny,.24); } }
+            e.state='idle'; e.job={kind:'cp550'}; return true; } } } }catch(x){}
+    return s0.apply(this,arguments); };
+  // caverna
+  const h0=hit551; hit551=function(c,m,p,far){ try{ c.cb599=((c.cb599||0)+1)%K599.combo; if(c.cb599===0&&m&&DG&&DG.mon.includes(m)){ const ex=Math.round(c.dmg*(K599.comboX-1)*2)/2; m.hp-=ex; try{ floatText('golpe forte!',c.x,c.y-.7,{col:'200,230,255'}); }catch(x){} } }catch(x){} return h0.apply(this,arguments); };
+  const t0=tick551; tick551=function(p,dt){ try{ const D=DG; const c=D&&D.cp551; if(c&&c.hp>0&&p&&c.moveP>=1){ const dP=Math.abs(c.x-D.px)+Math.abs(c.y-D.py);
+        // ficou para trás: corre pelo caminho
+        if(dP>12&&dP<=K599.farD){ const s=stepTo551(c,D); if(s){ c.fx=c.x; c.fy=c.y; if(s[0]!==c.x) c.face=Math.sign(s[0]-c.x); c.x=s[0]; c.y=s[1]; c.moveP=0; return; } }
+        const adj=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>dgMonAt(c.x+dx,c.y+dy)).find(Boolean);
+        // pouca vida: recua para perto de você, longe dos bichos
+        if(c.hp<c.max*K599.low) c.rt599=1; if(c.rt599&&c.hp>=c.max*K599.ok) c.rt599=0;
+        if(c.rt599){ if(!adj) c.hp=Math.min(c.max,c.hp+c.max*K599.regen*dt); if(adj){ let best=null,bd=0; for(const [dx,dy] of DIRS){ const x=c.x+dx,y=c.y+dy; if(!dgWalk(x,y)||dgMonAt(x,y)||(x===D.px&&y===D.py)) continue; const n=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>dgMonAt(x+a,y+b)).length; const s=-n*3-Math.abs(x-D.px)-Math.abs(y-D.py); if(best==null||s>bd){ bd=s; best=[x,y]; } } if(best){ c.fx=c.x; c.fy=c.y; c.x=best[0]; c.y=best[1]; c.moveP=0; if(!c.rs599){ c.rs599=1; try{ floatText('recuando!',c.x,c.y-.6,{col:'200,230,255'}); }catch(x){} } return; } } c.rs599=0; }
+        // vai atrás do bicho que está te atacando
+        else if(!adj){ const m=D.mon.find(m=>Math.abs(m.x-D.px)+Math.abs(m.y-D.py)<=1)||D.mon.find(m=>m.angry>0&&Math.abs(m.x-D.px)+Math.abs(m.y-D.py)<=K599.help);
+          if(m&&Math.abs(m.x-c.x)+Math.abs(m.y-c.y)>1){ const st=cave599(c,m.x,m.y); if(st&&!dgMonAt(st[0],st[1])&&!(st[0]===D.px&&st[1]===D.py)){ c.fx=c.x; c.fy=c.y; if(st[0]!==c.x) c.face=Math.sign(st[0]-c.x); c.x=st[0]; c.y=st[1]; c.moveP=0; return; } } } } }catch(x){}
+    return t0.apply(this,arguments); };
+  window.__vila.u599={K599,hp599};
+  try{ VER214='599'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 599',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
