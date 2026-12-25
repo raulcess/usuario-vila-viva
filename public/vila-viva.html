@@ -26131,6 +26131,37 @@ function talk620(p){ const T=tr566(p), M=mis566(T); if(!M) return false; const p
   window.__vila.u620={K620,G620,done620,stay620,dist620,atHome620,near620,arrow620,talk620};
 }catch(e){ try{ console.warn('Parte 620',e); }catch(_){} } })();
 
+// ===== Parte 621: mirar e clicar ficou fácil — o mouse acerta o bicho ou o morador pelo desenho (cabeça, corpo ou pé, mesmo andando entre duas casas), e o Espaço prefere o bicho que está colado em você, também na diagonal, em vez da árvore ou da pedra da frente =====
+// Pedido no teste: estava muito difícil dar alvo nos monstros e clicar nos moradores. Antes o clique só valia na casa exata do pé do boneco (quem anda fica entre duas casas) e o Espaço só via as 4 casas em cruz, com a árvore da frente ganhando do bicho do lado.
+// Vale igual para quem hospeda e para convidados: tudo aqui é só a escolha do alvo no próprio aparelho; o golpe continua indo pelo caminho de sempre.
+const P621=1;
+var K621={hx:.72,up:.95,dn:.95,big:.45,adj:1.45};
+var FM621=null;
+// pura: o ponto (mx,my) do mundo cai no desenho de quem está em (ex,ey)? devolve a distância ou -1
+function hit621(mx,my,ex,ey,big){ const cx=ex+.5, cy=ey+.25, r=big?K621.big:0; const dx=Math.abs(mx-cx), dy=my-cy; if(dx>K621.hx+r) return -1; if(dy<-(K621.up+r*1.6)||dy>K621.dn+r*.6) return -1; return Math.hypot(dx,dy*.8); }
+// pura: bicho que conta como alvo de luta ou caça
+function foe621(a){ if(!a||a.hp<=0||a.kind==='ovelha'||a.tame||a.pet) return false; return !!(MON[a.kind]||a.kind==='lobo'||(typeof GAME!=='undefined'&&GAME[a.kind])); }
+function bigOf621(a){ return !!(a&&(a.boss||a.mboss||a.dragon||a.elite||a.big279)); }
+// quem está desenhado embaixo do mouse (fx,fy em casas, com fração)
+function pick621(fx,fy){ const p=me(); let best=null, bd=1e9;
+  try{ for(const a of S.animals){ if(!a||a.hp<=0) continue; if(!S.explored[idx(a.x,a.y)]) continue; const [ex,ey]=entPos(a); const d=hit621(fx,fy,ex,ey,bigOf621(a)); if(d<0) continue; const dd=d-(foe621(a)?.15:0); if(dd<bd){ bd=dd; best={a}; } } }catch(e){}
+  try{ for(const e of S.ents){ if(!e||(p&&e.id===p.id)||e.state==='sleep'||e.inHome) continue; const [ex,ey]=entPos(e); const d=hit621(fx,fy,ex,ey,false); if(d<0) continue; if(d<bd){ bd=d; best={e}; } } }catch(e){}
+  if(!best) return null;
+  if(best.e){ const pe=best.e; return {kind:'person',label:`${pe.name} · ${profLabel(pe)}`,sub:'Falar com '+pe.name,x:pe.x,y:pe.y,e:pe}; }
+  const a=best.a, t=targetAt(a.x,a.y); return t&&t.kind!=='none'?t:null; }
+// o bicho colado em você (também na diagonal), do mais perto para o mais longe
+function near621(p){ if(!p||!S||!S.animals) return null; const [px,py]=entPos(p); let best=null, bd=1e9;
+  for(const a of S.animals){ if(!foe621(a)) continue; if(Math.max(Math.abs(a.x-p.x),Math.abs(a.y-p.y))>1&&(()=>{ const [ax,ay]=entPos(a); return Math.hypot(ax-px,ay-py)>K621.adj; })()) continue; const d=Math.hypot(a.x-p.x,a.y-p.y); if(d<bd){ bd=d; best=a; } }
+  return best; }
+(function(){ try{
+  // guarda onde o mouse está, com fração
+  const tm0=tileOfMouse46; tileOfMouse46=function(mx,my){ const r=tm0.apply(this,arguments); try{ const tp=tilePx(); FM621={fx:(mx-VW/2)/tp+cam.x,fy:(my-VH/2)/tp+cam.y,tx:r[0],ty:r[1]}; }catch(e){ FM621=null; } return r; };
+  const hv0=hover46; hover46=function(tx,ty){ const h=hv0.apply(this,arguments); try{ if(h&&(h.kind==='visitor'||h.kind==='self'||h.kind==='g620')) return h; const F=FM621; if(F&&F.tx===tx&&F.ty===ty&&inb(tx,ty)&&S.explored[idx(tx,ty)]){ const q=pick621(F.fx,F.fy); if(q) return q; } }catch(e){ if(!hover46.w621){ hover46.w621=1; console.warn('Parte 621',e); } } return h; };
+  // Espaço: o bicho colado ganha da árvore, da pedra ou do prédio da frente
+  const pt0=playerTarget; playerTarget=function(p){ const t=pt0.apply(this,arguments); try{ if(!p||S.inside||DG) return t; if(t&&(t.kind==='hunt'||t.kind==='person'||t.kind==='heal'||t.kind==='fire'||t.kind==='visitor'||t.kind==='g620'||t.kind==='tm559'||t.kind==='nb557'||t.kind==='car'||t.kind==='shear'||t.kind==='tame')) return t; const a=near621(p); if(a){ const u=targetAt(a.x,a.y); if(u&&u.kind==='hunt') return u; } }catch(e){} return t; };
+  window.__vila.u621={K621,hit621,foe621,pick621,near621,get FM(){ return FM621; }};
+}catch(e){ try{ console.warn('Parte 621',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
