@@ -4251,7 +4251,7 @@ function monDie(a,killer){ kill63(a); const M=MON[a.kind], B=a.boss&&BOSS[a.kind
   if(me_){ qEv('kill',B?'boss_'+a.kind:a.kind); if(B) bossSeed(killer,a.kind,.5); else if(a.kind==='troll'&&Math.random()<.2) giveSeed(killer,'flor_gelo',1,true); const L=Object.assign({},B?B.loot:a.mini?{gosma:1}:M.loot); if(!B) varLoot(L,a); if(a.elite||a.mboss) eliteLoot61(L,a,killer); if(!B&&Math.random()<.08+bonus(killer,'luck')*.03) L.gema=(L.gema||0)+1; if(!B&&Math.random()<.4) L.moedas=(L.moedas||0)+1+((Math.random()*3)|0);
     const parts=[]; for(const k in L){ killer.bag[k]=(killer.bag[k]||0)+L[k]; parts.push(`+${L[k]} ${LABEL[k]}`); } floatText(parts.slice(0,3).join(' '),a.x,a.y);
     gainXP(killer,'cacador',B?40:a.mini?2:M.xp); killer.fame=(killer.fame||0)+(B?15:a.mini?.2:1); cnt('monstros'); colMark('cri',a.kind); if(a.v) colMark('cri',a.kind+'_'+a.v); firstTime(killer,'monstro');
-    if(B){ cnt('chefes'); colMark('cri','chefe_'+a.kind); if(!killer.items.includes(B.item)&&bossDrop(B,killer,a.kind)){ giveItem(killer,B.item); toast(`Você derrotou ${bossArt(a.kind)} e ganhou: ${ITEMS[B.item].n}!`); colMark('itens',B.item); } else toast(`Você derrotou ${bossArt(a.kind)}!`); sfx('level'); eggDrop(killer,a.kind,Math.min(3,Math.floor((S.day||1)/30))); dragRelic(killer,a.kind); } }
+    if(B){ cnt('chefes'); colMark('cri','chefe_'+a.kind); if(!killer.items.includes(B.item)&&bossDrop(B,killer,a.kind)){ giveItem(killer,B.item); toast(`Você derrotou ${bossArt(a.kind)} e ganhou: ${ITEMS[B.item].n}!`); colMark('itens',B.item); } else toast(`Você derrotou ${bossArt(a.kind)}!`); eggDrop(killer,a.kind,Math.min(3,Math.floor((S.day||1)/30))); dragRelic(killer,a.kind); } }
   else if(killer&&!remoteCtrl.has(killer.id)){ const L=B?B.loot:M.loot; for(const k in L) S.stock[k]=(S.stock[k]||0)+Math.ceil(L[k]/2); }
   if(B){ addLog(`${nm} derrotou ${bossArt(a.kind)}! A vila comemora.`); S.bossNews=null; }
   if(a.kind==='slime'&&!a.mini&&role!=='guest'){ for(let k=0;k<2;k++){ for(const [dx,dy] of DIRS){ const x=a.x+dx,y=a.y+dy; if(walk(x,y)&&!bldAt(x,y)&&!S.animals.some(o=>o.x===x&&o.y===y)){ const s2=mkAnimal('slime',x,y); s2.mini=true; s2.hp=1; s2.hx=a.hx; s2.hy=a.hy; s2.angry=4; S.animals.push(s2); break; } } } }
@@ -4483,7 +4483,7 @@ function dgKill(m,p){ const D=DG; D.mon.splice(D.mon.indexOf(m),1); const M=MON[
   if(m.boss){ try{ rare137Give(p,.35,'chefe'); }catch(e){} qEv('kill','boss_'+m.kind); bossSeed(p,m.kind,.6); const B=BOSS[m.kind]; floatText(dgGive(p,Object.assign({},B.loot)).slice(0,3).join(' '),m.x,m.y); gainXP(p,'cacador',50); p.fame=(p.fame||0)+15; cnt('monstros'); cnt('chefes'); colMark('cri','chefe_'+m.kind); colMark('cri',m.kind);
     if(!p.items.includes(B.item)&&bossDrop(B,p,m.kind)){ giveItem(p,B.item); colMark('itens',B.item); toast(`Você derrotou ${bossArt(m.kind)} e ganhou: ${ITEMS[B.item].n}!`); } else toast(`Você derrotou ${bossArt(m.kind)}!`);
     eggDrop(p,m.kind,D.ci.t); dragRelic(p,m.kind);
-    sfx('level'); D.obj.set(dgI(m.x,m.y),{k:'portal'}); const cs=DIRS.map(([dx,dy])=>[m.x+dx,m.y+dy]).find(([x,y])=>dgWalk(x,y)&&!D.obj.has(dgI(x,y))); if(cs) D.obj.set(dgI(cs[0],cs[1]),{k:'chest',boss:1});
+    D.obj.set(dgI(m.x,m.y),{k:'portal'}); const cs=DIRS.map(([dx,dy])=>[m.x+dx,m.y+dy]).find(([x,y])=>dgWalk(x,y)&&!D.obj.has(dgI(x,y))); if(cs) D.obj.set(dgI(cs[0],cs[1]),{k:'chest',boss:1});
     const rec=(CAD.cav=CAD.cav||{})[D.ci.key]=(CAD.cav[D.ci.key]||{best:0}); rec.bossDay=S.day; rec.wins=(rec.wins||0)+1; cadDirty=true; addLog(`${p.name} derrotou ${bossArt(m.kind)} no fundo ${caveDa(D.ci)} ${D.ci.n}!`); return; }
   const L=Object.assign({},m.mini?{gosma:1}:M.loot); varLoot(L,m); if(Math.random()<.35) L.moedas=1+((Math.random()*3)|0); if(Math.random()<.04+bonus(p,'luck')*.02) L.gema=1;
   const parts=dgGive(p,L); if(parts.length) floatText(parts.slice(0,2).join(' '),m.x,m.y); qEv('kill',m.kind); gainXP(p,'cacador',m.mini?2:M.xp); cnt('monstros'); colMark('cri',m.kind); if(m.v) colMark('cri',m.kind+'_'+m.v); firstTime(p,'monstro');
@@ -22449,6 +22449,47 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   try{ VER214='509'; }catch(e){}
   window.__vila.u509={txt509,wantCharge509,tip509,N509,seen509};
 }catch(e){ try{ console.warn('Parte 509',e); }catch(_){} } })();
+
+// ===== Parte 510: música na luta — perto de bicho bravo a trilha muda para um tema de luta com tambor; perto de chefe, um tema mais pesado e uma entrada própria de cada chefe (4 notas tiradas do nome dele); ao vencer o chefe toca uma fanfarra e a música volta ao normal =====
+// A troca é rápida (no próximo compasso) e a música de luta segue o volume da música. A Lua de Sangue mantém a trilha própria dela.
+(function(){ try{
+  const FT510={on:false,boss:null,last:-1e9,start:0,won:-1e9,seen:{}}, DR510={next:null,b:0};
+  // moods novos
+  const mo0=moods130; moods130=function(){ const M=mo0(); return Object.assign(M,{
+    fight:{r:57,bpm:118,sc:[0,2,3,5,7,8,10],pr:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-2,2]],w:'pluck',d:.62},
+    boss:{r:52,bpm:126,sc:[0,1,4,5,7,8,11],pr:[[0,4,7],[1,5,8],[-1,2,5],[0,4,7]],w:'triangle',d:.7} }); };
+  // pura: quem está brigando perto (mundo: lista de bichos; caverna: lista de monstros) → null | 'fight' | 'boss'
+  function fightOf510(list,px,py,dg){ let f=null; for(const a of list||[]){ if(!a||!(a.hp>0)) continue; const M=(typeof MON!=='undefined')&&MON[a.kind]; if(!dg&&(!M||M.neutral)) continue; const d=dg?Math.abs(a.x-px)+Math.abs(a.y-py):Math.hypot(a.x-px,a.y-py); const big=a.boss||a.mboss||a.dragon||a.big279; if(big&&d<=(dg?9:12)) return 'boss'; if(d<=(dg?6:7)&&(dg||a.angry>0||a.hunt||a.target)) f='fight'; } return f; }
+  function bossOf510(list,px,py){ let b=null,bd=1e9; for(const a of list||[]){ if(a&&(a.boss||a.mboss||a.dragon)&&a.hp>0){ const d=Math.hypot(a.x-px,a.y-py); if(d<bd){ bd=d; b=a; } } } return b; }
+  // pura: 4 notas (graus da escala) tiradas do nome do chefe
+  function motif510(kind){ let h=7; const s=String(kind||''); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; const m=[]; for(let i=0;i<4;i++){ m.push(h%7); h=Math.floor(h/7)+i*13; } m[3]=0; return m; }
+  function state510(){ const p=me(); if(!p||lobby||!S) return null; if(DG){ const D=DG; return {k:fightOf510(D.mon,D.px,D.py,true),b:bossOf510(D.mon,D.px,D.py)}; } if(S.inside) return null; return {k:fightOf510(S.animals,p.x,p.y,false),b:bossOf510(S.animals,p.x,p.y)}; }
+  // instrumentos (vão no mesmo canal da música)
+  function kick510(t,v){ const c=SND.ctx, o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(42,t+.13); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.2*v,t+.005); g.gain.exponentialRampToValueAtTime(0.0001,t+.22); o.connect(g); g.connect(MUS130.bus); o.start(t); o.stop(t+.26); }
+  function noise510(t,f,type,q,dur,peak){ const c=SND.ctx; if(!SND.noise) return; const s=c.createBufferSource(), fl=c.createBiquadFilter(), g=c.createGain(); s.buffer=SND.noise; fl.type=type; fl.frequency.value=f; fl.Q.value=q; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+.004); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); s.connect(fl); fl.connect(g); g.connect(MUS130.bus); s.start(t,Math.random()); s.stop(t+dur+.05); }
+  function brass510(t,f,dur,peak){ const c=SND.ctx, o=c.createOscillator(), lp=c.createBiquadFilter(), g=c.createGain(); o.type='sawtooth'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.setValueAtTime(400,t); lp.frequency.linearRampToValueAtTime(1400,t+.08); lp.frequency.exponentialRampToValueAtTime(500,t+dur); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(peak,t+.04); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(lp); lp.connect(g); g.connect(MUS130.bus); o.start(t); o.stop(t+dur+.05); }
+  // pura: o que toca em cada meia batida (boss = mais cheio)
+  function beat510(b,boss){ const i=b%8; return {kick:boss?(i%2===0||i===7):(i===0||i===4||i===5),snare:i===2||i===6,hat:true}; }
+  function drums510(t,half,boss){ const P=beat510(DR510.b++,boss); if(P.kick) kick510(t,1); if(P.snare) noise510(t,1900,'bandpass',.8,.12,.07); if(P.hat) noise510(t,7500,'highpass',.7,.03,.022); if(boss&&DR510.b%16===1) noise510(t,300,'lowpass',.6,.6,.06); }
+  function stinger510(kind){ const c=SND.ctx; if(!c||!MUS130.bus) return; const D=moods130().boss, m=motif510(kind), t=c.currentTime+.05; m.forEach((k,i)=>{ const f=mf130(D.r+D.sc[k]); brass510(t+i*.22,f,i===3?.9:.28,.07); brass510(t+i*.22,f/2,i===3?.9:.28,.04); if(i===0||i===3) kick510(t+i*.22,1.3); }); }
+  function victory510(){ if(!SND.ctx||!sndVol()||document.hidden) return; const v=fxVol108(); if(v<=0) return; const r=60; [0,4,7,12].forEach((s,i)=>tone('triangle',mf130(r+s),mf130(r+s),.22,.13*v,.1+i*.13)); [0,4,7,12,16].forEach(s=>tone('sine',mf130(r+s),mf130(r+s),1.5,.06*v,.65)); tone('sine',140,42,.25,.35*v,.65); hiss('highpass',5000,.7,.5,.07*v,.65); }
+  // a cada quadro da música
+  const m0=mus130; mus130=function(dt){ const M=MUS130, c=SND.ctx;
+    try{ if(c&&M.bus){ const now=performance.now(), st=state510(), lsOn=!!(S&&S.ls186&&S.ls186.ph&&S.ls186.ph!=='fim');
+        if(st&&st.k&&!lsOn&&now-FT510.won>4000){ if(!FT510.on){ FT510.on=true; FT510.start=now; if(M.rest>0){ M.rest=0; M.play=8; } M.bar=M.beat===0?Math.ceil(M.bar/4)*4:Math.floor(M.bar/4)*4+3; } FT510.last=now; { const nb=st.k==='boss'; if(nb!==FT510.boss&&M.mood&&M.mood!==(nb?'boss':'fight')) M.bar=M.beat===0?Math.ceil(M.bar/4)*4:Math.floor(M.bar/4)*4+3; FT510.boss=nb; }
+          const b=st.b; if(b&&FT510.boss){ const key=b.kind+':'+(b.id||''); if(!FT510.seen[key]||now-FT510.seen[key]>90000){ FT510.seen[key]=now; try{ stinger510(b.kind); }catch(e){} } } }
+        else if(FT510.on&&now-FT510.last>6000){ FT510.on=false; FT510.boss=false; } } }catch(e){}
+    const r=m0.apply(this,arguments);
+    try{ if(c&&M.bus&&(M.mood==='fight'||M.mood==='boss')&&M.vol>.005){ const bt=60/(M.mood==='boss'?126:118)/2; if(DR510.next==null||DR510.next<c.currentTime-.2) DR510.next=M.t; let n=0; while(DR510.next<M.t-1e-4&&n++<16){ drums510(DR510.next,bt,M.mood==='boss'); DR510.next+=bt; } } else DR510.next=null; }catch(e){}
+    return r; };
+  const g0=musMood130; musMood130=function(){ const m=g0(); if(m==='lsw'||m==='lsr') return m; if(FT510.on) return FT510.boss?'boss':'fight'; return m; };
+  // vitória sobre chefe: fanfarra e volta ao normal
+  function won510(a){ if(!a||!(a.boss||a.mboss||a.dragon)) return; FT510.won=performance.now(); FT510.on=false; try{ victory510(); }catch(e){} }
+  const md0=monDie; monDie=function(a,killer){ const r=md0.apply(this,arguments); try{ if(killer&&killer.id===S.ctrl) won510(a); }catch(e){} return r; };
+  const dk0=dgKill; dgKill=function(m,p){ const was=m&&(m.boss||m.mboss); const r=dk0.apply(this,arguments); try{ if(was) won510(m); }catch(e){} return r; };
+  try{ VER214='510'; }catch(e){}
+  window.__vila.u510={FT510,DR510,fightOf510,bossOf510,motif510,beat510,state510,stinger510,victory510};
+}catch(e){ try{ console.warn('Parte 510',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
