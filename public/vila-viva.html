@@ -20422,7 +20422,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   // fura-casca: a casca dura não reduz e chefe leva +25%
   U.MUL458.push(c=>{ const k=c.p&&c.p.equip&&c.p.equip.arma; if(k!=='lanca_eclipse'||!c.a) return 1; let m=c.a.boss||c.a.dragon?1.25:1; const C=U.CAT458[c.cat]; const w=U.weak458(c.a.kind,C?C.tipo:'impacto'); if(w<1) m/=w; return m; });
   function foeAt464(x,y,dg){ if(dg){ const m=DG&&dgMonAt(x,y); return m&&m.hp>0?m:null; } if(!inb(x,y)) return null; const a=animalGrid.get(idx(x,y)); return a&&MON[a.kind]&&U.hostile458(a)?a:null; }
-  U.POST458.push(c=>{ if(c.sec||c.wolf) return; const k=c.p.equip&&c.p.equip.arma, F=fxOf464(k); if(!F) return; const a=c.a; if(role==='guest'&&!c.dg&&F.fx!=='vida'&&F.fx!=='eco') return;
+  U.POST458.push(c=>{ if(c.sec||c.wolf) return; const k=c.p.equip&&c.p.equip.arma, F=fxOf464(k); if(!F) return; const a=c.a; // Parte 521: no convidado também (o que mudar no monstro vai para quem hospeda)
     if(F.fx==='veneno'||F.fx==='brasa'){ if(!c.killed) dot464(a,c.p,c.dg,F.fx,F.dps,F.s); }
     else if(F.fx==='sangra'){ if(c.crit&&!c.killed){ dot464(a,c.p,c.dg,'sangra',F.dps,F.s); floatText('sangrando!',a.x,a.y-1,{col:'240,110,110',sm:1}); } }
     else if(F.fx==='pedra'){ if(!c.killed&&Math.random()<.3&&U.stun458(a,1000,c.dg)) floatText('Tonto!',a.x,a.y-.8,{col:'255,230,120'}); }
@@ -20463,7 +20463,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   function put465(p,k,g){ const G=GEM465[g]; if(!G||!isW465(k)||!(p.items||[]).includes(k)) return false; if(!has(p.bag,G.cost)){ toast('Faltam materiais para a gema.'); return false; } pay(p.bag,G.cost); p.gem465=Object.assign({},p.gem465||{}); p.gem465[k]=g; try{ gainXP(p,'ferreiro',6); sfx('craft'); }catch(e){} toast(`${G.ic} ${G.n} encaixada em ${ITEMS[k].n}: ${G.d}.`); return true; }
   try{ $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-gem465]'); if(!t) return; ev.stopPropagation(); const [k,g]=t.dataset.gem465.split('|'); const p=me(); if(p&&put465(p,k,g)){ try{ updateHUD(); renderSheet(); }catch(e){} } }); }catch(e){}
   // o efeito da gema no golpe
-  U.POST458.push(c=>{ if(c.sec||c.wolf||c.killed) return; const g=gemOf465(c.p); if(!g) return; const a=c.a; if(role==='guest'&&!c.dg) return;
+  U.POST458.push(c=>{ if(c.sec||c.wolf||c.killed) return; const g=gemOf465(c.p); if(!g) return; const a=c.a; // Parte 521: convidado também
     if(g==='fogo') X.dot464(a,c.p,c.dg,'brasa',.5,3); else if(g==='veneno') X.dot464(a,c.p,c.dg,'veneno',.4,4);
     else if(g==='gelo'){ if(c.dg){ if(Math.random()<.25&&U.stun458(a,1000,true)) floatText('congelou!',a.x,a.y-.9,{col:'170,220,255'}); } else if(!a.boss&&!a.dragon){ a.slow464=performance.now()+3000; floatText('lento',a.x,a.y-.9,{col:'170,220,255',sm:1}); } } });
   // save: limpa o que vier de fora
@@ -21954,7 +21954,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   U.MUL458.push(c=>{ const a=c.a; if(trait493(a)!=='blindado') return 1; if(a.ar493==null) a.ar493=Math.max(2,Math.round(max493(a)*.35)); if(a.ar493<=0) return 1; const C=c.cat&&U.CAT458[c.cat]; c.ar493=1; return armMul493(C?C.tipo:'impacto'); });
   U.POST458.push(c=>{ const a=c.a; if(!c.ar493||!a||a.ar493==null||a.ar493<=0) return; const C=c.cat&&U.CAT458[c.cat]; a.ar493-=c.dmg*(C&&C.tipo==='impacto'?2:1); if(a.ar493<=0&&!c.killed){ a.ar493=0; try{ floatText('armadura quebrou!',a.x,a.y-1.1,{col:'210,215,225'}); burst63(a.x,a.y,['#c8d0d8','#8a929a','#fff'],10,3.2); }catch(e){} } });
   // Chamador: no primeiro golpe chama 2 iguais
-  U.POST458.push(c=>{ const a=c.a; if(c.sec||c.killed||!a||a.ca493||trait493(a)!=='chamador') return; if(role==='guest'&&!c.dg) return; a.ca493=1; let n=0; for(let i=0;i<2;i++) if(B.add492(a.kind,a.x,a.y,c.dg)) n++; if(n) try{ floatText('chamou ajuda!',a.x,a.y-1.1,{col:'208,160,255'}); if(SND.ctx&&sndVol()) tone('sawtooth',260,520,.25,.12*fxVol108()); }catch(e){} });
+  U.POST458.push(c=>{ const a=c.a; if(c.sec||c.killed||!a||a.ca493||trait493(a)!=='chamador') return; if(role==='guest'&&!c.dg){ a.ca493=1; try{ const Q=window.__vila.u521; if(Q) Q.q521(['ca',a.id]); floatText('chamou ajuda!',a.x,a.y-1.1,{col:'208,160,255'}); }catch(e){} return; } a.ca493=1; let n=0; for(let i=0;i<2;i++) if(B.add492(a.kind,a.x,a.y,c.dg)) n++; if(n) try{ floatText('chamou ajuda!',a.x,a.y-1.1,{col:'208,160,255'}); if(SND.ctx&&sndVol()) tone('sawtooth',260,520,.25,.12*fxVol108()); }catch(e){} });
   // Espinhoso: golpe de perto devolve um quarto
   let SP493=0;
   U.POST458.push(c=>{ const a=c.a; if(c.sec||!a||trait493(a)!=='espinhoso') return; const C=c.cat&&U.CAT458[c.cat]; if(C&&C.reach>1) return; const now=performance.now(); if(now<SP493) return; SP493=now+400; const d=Math.max(.5,Math.round(c.dmg*.25*2)/2); try{ floatText('espinhos!',a.x,a.y-1.1,{col:'208,168,96',sm:1}); applyHit(d,c.dg?undefined:a); }catch(e){} });
@@ -22239,7 +22239,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   function maxOf500(a){ try{ return a.max||monMax(a)||1; }catch(e){ return a.max||1; } }
   function away500(a,fx,fy,dg){ let best=null, bd=Math.hypot(a.x-fx,a.y-fy); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=a.x+dx, y=a.y+dy; if(!B.free492(x,y,dg)) continue; const d=Math.hypot(x-fx,y-fy); if(d>bd){ bd=d; best=[x,y]; } } if(best) B.move492(a,best[0],best[1],dg?(a.speed||.4):((MON[a.kind].run||.3)*.85),dg); return !!best; }
   // depois de apanhar: talvez fuja
-  U.POST458.push(c=>{ const a=c.a; if(c.killed||!a||a.fd500||!plain500(a)) return; if(role==='guest'&&!c.dg) return; const k=String(a.kind).replace(/^ls_/,''); if(!scared500(k,a.hp,maxOf500(a))) { if(a.hp<=maxOf500(a)*.25) a.fd500=1; return; }
+  U.POST458.push(c=>{ const a=c.a; if(c.killed||!a||a.fd500||!plain500(a)) return; // Parte 521: convidado também assusta const k=String(a.kind).replace(/^ls_/,''); if(!scared500(k,a.hp,maxOf500(a))) { if(a.hp<=maxOf500(a)*.25) a.fd500=1; return; }
     a.fd500=1; a.fl500=performance.now()+4000; a.path=[]; try{ floatText('foge!',a.x,a.y-1,{col:'190,220,255',sm:1}); }catch(e){} });
   function noite500(){ try{ return darkness()>.3; }catch(e){ const h=hour(); return h>=19||h<6; } }
   function lightOf500(p){ try{ return bonus(p,'light')||0; }catch(e){ return 0; } }
@@ -22843,6 +22843,48 @@ function runAs520(g,fn){ if(!g||role!=='host'||AS520) return fn(); const sv={ctr
   try{ VER214='520'; }catch(e){}
   window.__vila.u520={near520,guests520,runAs520,FXQ520};
 }catch(e){ try{ console.warn('Parte 520',e); }catch(_){} } })();
+
+// ===== Parte 521: o golpe do convidado também controla o monstro — atordoar, derrubar (postura), deixar lento, puxar, empurrar, assustar, quebrar a armadura, veneno e brasa das armas e gemas e o "chamou ajuda" passam a valer no mundo de quem hospeda, não só na tela do convidado =====
+// Antes, no mundo, o convidado só tirava vida: tudo o que o golpe dele fazia ao monstro (tonto, caído, lento, fugindo, empurrado) ficava só na tela dele e o monstro seguia andando no mundo de quem hospeda.
+// Agora o convidado anota o que o golpe mudou no monstro (e nos vizinhos, por causa do tremor e da onda) e manda junto com o resto; quem hospeda confere a distância e os limites e aplica.
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  const Q521=[];
+  const LIM521={st:3000,dn:3000,sl:3500,fl:4500};
+  // pura: o que mudou num monstro entre antes e depois do golpe (ms a partir de agora)
+  function snap521(a){ return {x:a.x,y:a.y,st:a.st458||0,dn:a.down472||0,sl:a.slow464||0,fl:a.fl500||0,fd:a.fd500?1:0,po:a.po472||0,ar:a.ar493,an:a.angry||0}; }
+  function diff521(s,a,now){ const o={}; let n=0; const ms=(v0,v)=>v>v0&&v>now?Math.round(v-now):0;
+    const st=ms(s.st,a.st458||0); if(st){ o.st=st; n++; } const dn=ms(s.dn,a.down472||0); if(dn){ o.dn=dn; n++; } const sl=ms(s.sl,a.slow464||0); if(sl){ o.sl=sl; n++; } const fl=ms(s.fl,a.fl500||0); if(fl){ o.fl=fl; n++; }
+    if(a.fd500&&!s.fd){ o.fd=1; n++; } if((a.po472||0)>s.po){ o.po=Math.round((a.po472||0)*10)/10; n++; } if(a.ar493!=null&&s.ar!=null&&a.ar493<s.ar){ o.ar=Math.max(0,Math.round(a.ar493*10)/10); n++; }
+    if((a.angry||0)>s.an){ o.an=1; n++; } if(a.x!==s.x||a.y!==s.y){ o.x=a.x; o.y=a.y; n++; } return n?o:null; }
+  // pura: limites de quem hospeda
+  function clamp521(o){ const r={}; for(const k of ['st','dn','sl','fl']) if(o[k]>0) r[k]=Math.min(LIM521[k],+o[k]||0); if(o.fd) r.fd=1; if(o.an) r.an=1; if(o.po>0) r.po=Math.min(100,+o.po||0); if(o.ar!=null&&isFinite(+o.ar)) r.ar=Math.max(0,+o.ar); if(Number.isInteger(o.x)&&Number.isInteger(o.y)){ r.x=o.x; r.y=o.y; } return r; }
+  function q521(op){ if(role!=='guest') return; if(Q521.length<24) Q521.push(op); }
+  // convidado: antes e depois de cada golpe no mundo
+  function near521(a){ const out=[a]; try{ for(const b of S.animals){ if(b===a||!(b.hp>0)||!MON[b.kind]) continue; if(Math.abs(b.x-a.x)<=3&&Math.abs(b.y-a.y)<=3){ out.push(b); if(out.length>=10) break; } } }catch(e){} return out; }
+  U.POST458.unshift(c=>{ if(role!=='guest'||c.dg||!c.a||c.wolf) return; c.s521=near521(c.a).map(b=>[b,snap521(b)]); });
+  U.POST458.push(c=>{ if(role!=='guest'||c.dg||!c.s521) return; const now=performance.now(); c.s521.forEach(([b,s])=>{ if(!S.animals.includes(b)) return; const o=diff521(s,b,now); if(o) q521(['cb',b.id,o]); }); c.s521=null; });
+  // quem hospeda: aplica no monstro de verdade
+  function apply521(gid,op){ if(!Array.isArray(op)) return false; const g=S.ents.find(e=>e.id===gid); if(!g) return false; const a=S.animals.find(o=>o.id===op[1]); if(!a||!(a.hp>0)||!MON[a.kind]) return false; if(Math.abs(a.x-g.x)+Math.abs(a.y-g.y)>8) return false; const now=performance.now();
+    if(op[0]==='ca'){ const T=window.__vila.u493, B=window.__vila.u492; if(a.ca493||!T||!B||T.trait493(a)!=='chamador') return false; a.ca493=1; let n=0; for(let i=0;i<2;i++) if(B.add492(a.kind,a.x,a.y,false)) n++; if(n) try{ floatText('chamou ajuda!',a.x,a.y-1.1,{col:'208,160,255'}); }catch(e){} return n>0; }
+    if(op[0]!=='cb'||!op[2]||typeof op[2]!=='object') return false; const o=clamp521(op[2]); const big=a.boss||a.dragon||a.big279||a.mboss;
+    if(o.st&&!big){ a.st458=Math.max(a.st458||0,now+o.st); a.bite=Math.max(a.bite||0,o.st/1000); }
+    if(o.dn&&!big){ a.down472=Math.max(a.down472||0,now+o.dn); a.st458=Math.max(a.st458||0,now+o.dn); a.bite=Math.max(a.bite||0,o.dn/1000); a.po472=0; }
+    else if(o.po){ a.po472=Math.max(a.po472||0,o.po); a.pt472=now; }
+    if(o.sl&&!a.boss&&!a.dragon) a.slow464=Math.max(a.slow464||0,now+o.sl);
+    if(o.fl){ a.fl500=Math.max(a.fl500||0,now+o.fl); a.path=[]; } if(o.fd) a.fd500=1;
+    if(o.ar!=null&&a.ar493!=null&&o.ar<a.ar493) a.ar493=o.ar;
+    if(o.an) a.angry=Math.max(a.angry||0,6);
+    if(o.x!=null&&!big&&(o.x!==a.x||o.y!==a.y)&&Math.abs(o.x-a.x)+Math.abs(o.y-a.y)<=2&&inb(o.x,o.y)&&walk(o.x,o.y)&&!animalGrid.get(idx(o.x,o.y))){ const i0=idx(a.x,a.y); movMon245(a,o.x,o.y); try{ if(animalGrid.get(i0)===a) animalGrid.delete(i0); animalGrid.set(idx(o.x,o.y),a); }catch(e){} }
+    return true; }
+  const og0=onGuestDiff; onGuestDiff=function(m){ try{ const d=m&&m.data; if(role==='host'&&d&&Array.isArray(d.cb521)){ let gid=null; remoteCtrl.forEach((pe,eid)=>{ if(pe===m.peer) gid=eid; }); if(gid!=null) d.cb521.slice(0,24).forEach(op=>{ try{ apply521(gid,op); }catch(e){} }); } }catch(e){} return og0.apply(this,arguments); };
+  try{ if(og0.w334) onGuestDiff.w334=1; }catch(e){}
+  // convidado: vai junto com o pacote de sempre
+  const em0=netEmit; netEmit=function(topic,msg){ try{ if(topic==='gd'&&msg&&role==='guest'&&Q521.length&&!msg.cb521) msg.cb521=Q521.splice(0,24); }catch(e){} return em0.apply(this,arguments); };
+  const gt0=guestTick; guestTick=function(dt){ const r=gt0.apply(this,arguments); try{ if(Q521.length&&typeof gdT!=='undefined'&&gdT>=.45) netEmit('gd',{}); }catch(e){} return r; };
+  try{ VER214='521'; }catch(e){}
+  window.__vila.u521={Q521,LIM521,snap521,diff521,clamp521,q521,apply521};
+}catch(e){ try{ console.warn('Parte 521',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
