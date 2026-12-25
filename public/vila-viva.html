@@ -23344,6 +23344,46 @@ function tick530(){ if(!S||role==='guest'||lobby||S.praca||typeof put525!=='func
   window.__vila.u530={list530raw,N530,NM530,natural530,genName530,cleanBn530,list530,of530,stats530,lack530,canName530,rename530,html530,drawSigns530,mapDraw530,tick530};
 }catch(e){ try{ console.warn('Parte 530',e); }catch(_){} } })();
 
+// ===== Parte 531: barcos de pesca — com cais, um pescador da vila sai de barco de manhã, pesca no mar ou no rio e volta à tarde com peixe para o armazém =====
+// Antes os pescadores só pescavam da beira. Agora cada cais (até 3) tem um barco: quem tem nível alto vai mais longe e traz peixe grande e, às vezes, peixe dourado.
+const P531=1;
+var K531={max:3,step:.6,out:6.5,back:14.5,far:24,near:7};
+function cleanBoat531(a){ return Array.isArray(a)?a.filter(b=>b&&typeof b.x==='number'&&typeof b.y==='number').slice(0,K531.max).map(b=>({c:b.c|0,x:b.x|0,y:b.y|0,f:Array.isArray(b.f)?[Math.sign(b.f[0]|0),Math.sign(b.f[1]|0)]:[0,1],ph:['dock','out','fish','back'].includes(b.ph)?b.ph:'dock',e:b.e|0,n:String(b.n||'').slice(0,20)})):[]; }
+function dockWater531(b){ for(let r=1;r<=2;r++) for(let y=b.y-r;y<b.y+b.h+r;y++) for(let x=b.x-r;x<b.x+b.w+r;x++){ if(x>=b.x-r+1&&x<b.x+b.w+r-1&&y>=b.y-r+1&&y<b.y+b.h+r-1) continue; if(isWater(x,y)) return {x,y}; } return null; }
+// caminho só por água até um lugar a "dist" casas do cais (pura sobre o mapa)
+function seaPath531(sx,sy,dist){ const prev=new Map(), q=[[sx,sy]], d0=new Map([[idx(sx,sy),0]]); let best=null, bs=-1;
+  while(q.length){ const [x,y]=q.shift(), i=idx(x,y), d=d0.get(i); const sc=d<=dist?d:dist-(d-dist); if(sc>bs){ bs=sc; best=[x,y]; } if(d>=dist+4) continue;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy; if(!isWater(nx,ny)) continue; const j=idx(nx,ny); if(d0.has(j)) continue; d0.set(j,d+1); prev.set(j,i); q.push([nx,ny]); } }
+  if(!best) return []; const path=[]; let cur=idx(best[0],best[1]); const st=idx(sx,sy); while(cur!==st&&cur!=null){ path.push([cur%W,Math.floor(cur/W)]); cur=prev.get(cur); } return path.reverse(); }
+function fisher531(used){ let best=null, bl=-1; S.ents.forEach(e=>{ if(e.prof!=='pescador'||e.id===S.ctrl||remoteCtrl.has(e.id)||e.sick||used.has(e.id)) return; const l=lvlOf(e,'pescador'); if(l>bl){ bl=l; best=e; } }); return best; }
+// o que o barco traz (pura, com o sorteio passado)
+function catch531(lvl,dist,r){ const out={peixe:3+Math.floor((lvl|0)/5)}; const big=Math.min(4,Math.floor(((lvl|0)+dist)/12)); if(big>0) out.peixe_grande=big; if((lvl|0)>=20&&dist>=18&&r<.15+(lvl-20)*.01) out.peixe_dourado=1; return out; }
+var BD531={}; var BH531=new Map(); // caminhos do anfitrião (não vão no save)
+function tick531(){ if(!S||role==='guest'||lobby||S.praca) return; const h=hour(), C=blds().filter(b=>b.type==='cais'&&b.done).slice(0,K531.max); let L=cleanBoat531(S.boat531).filter(b=>C.some(c=>c.id===b.c));
+  C.forEach(c=>{ if(!L.some(b=>b.c===c.id)){ const w=dockWater531(c); if(w) L.push({c:c.id,x:w.x,y:w.y,f:[0,1],ph:'dock',e:0,n:''}); } });
+  const used=new Set(L.filter(b=>b.ph!=='dock').map(b=>b.e));
+  L.forEach(b=>{ const c=S.blds[b.c]; const H2=BH531.get(b.c)||{path:[],i:0,t:0,dist:0};
+    if(b.ph==='dock'){ if(h>=K531.out&&h<K531.out+2&&(BD531[b.c]|0)!==(S.day|0)){ const e=fisher531(used); if(!e) return; const lv=lvlOf(e,'pescador'), dist=Math.min(K531.far,K531.near+Math.floor(lv/2)); const P=seaPath531(b.x,b.y,dist); if(P.length<3) return; used.add(e.id); BD531[b.c]=S.day|0; b.ph='out'; b.e=e.id; b.n=e.name; H2.path=P; H2.i=0; H2.dist=P.length; H2.home=[b.x,b.y]; BH531.set(b.c,H2); } return; }
+    if(b.ph==='out'){ const nx=H2.path[H2.i]; if(!nx){ b.ph='fish'; return; } b.f=[Math.sign(nx[0]-b.x),Math.sign(nx[1]-b.y)]; b.x=nx[0]; b.y=nx[1]; H2.i++; if(H2.i>=H2.path.length) b.ph='fish'; return; }
+    if(b.ph==='fish'){ if(h>=K531.back||h<K531.out){ b.ph='back'; H2.i=H2.path.length-2; } else if(!H2.path.length){ b.ph='back'; } return; }
+    if(b.ph==='back'){ const nx=H2.i>=0?H2.path[H2.i]:H2.home; if(!nx||(nx[0]===b.x&&nx[1]===b.y&&H2.i<0)){ land531(b,H2); return; } b.f=[Math.sign(nx[0]-b.x),Math.sign(nx[1]-b.y)]; b.x=nx[0]; b.y=nx[1]; H2.i--; if(H2.i<-1) land531(b,H2); } });
+  S.boat531=L; }
+function land531(b,H2){ const e=S.ents.find(o=>o.id===b.e), lv=e?lvlOf(e,'pescador'):1, got=catch531(lv,H2.dist||0,Math.random()); for(const k in got) S.stock[k]=(S.stock[k]||0)+got[k]; try{ if(e) gainXP(e,'pescador',6+Math.floor((H2.dist||0)/3)); }catch(x){}
+  const parts=Object.entries(got).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`); addLog(`O barco de ${b.n||'um pescador'} voltou ao cais com ${parts.join(', ')}.`);
+  const hm=H2.home||(S.blds[b.c]&&dockWater531(S.blds[b.c])&&[dockWater531(S.blds[b.c]).x,dockWater531(S.blds[b.c]).y]); if(hm){ b.x=hm[0]; b.y=hm[1]; } b.ph='dock'; b.e=0; b.f=[0,1]; H2.path=[]; H2.i=0; }
+function drawBoats531(c,time){ if(!S) return; cleanBoat531(S.boat531).forEach(b=>{ const X=b.x*T, Y=b.y*T-4+Math.sin((time||0)*2+b.c)*1; boat132Draw(c,X,Y,b.f,time||0);
+    if(b.ph!=='dock'){ const e=S.ents.find(o=>o.id===b.e); const sk=(e&&e.skin)||'#e0b089'; c.fillStyle=(PROF.pescador&&PROF.pescador.shirt)||'#3a8fa8'; c.fillRect(X+5,Y+5,6,5); c.fillStyle=sk; c.fillRect(X+6,Y+1,4,4); c.fillStyle='#d8b86a'; c.fillRect(X+5,Y,6,2);
+      if(b.ph==='fish'){ c.fillStyle='#6a4424'; c.fillRect(X+11,Y-4,1,9); c.fillStyle='rgba(240,240,240,.7)'; c.fillRect(X+12,Y-4,1,1); c.fillRect(X+13,Y-2,1,12); c.fillStyle='#e04a3a'; c.fillRect(X+13,Y+10+Math.round(Math.sin((time||0)*3)),2,2); } } }); }
+(function(){ try{
+  const d0=drawGraves; drawGraves=function(c){ const r=d0.apply(this,arguments); try{ drawBoats531(c,performance.now()/1000); }catch(e){} return r; };
+  try{ if(!META.includes('boat531')) META.push('boat531'); }catch(e){}
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const L=cleanBoat531(S.boat531).map(b=>b.ph==='dock'?b:Object.assign({},b,{ph:'dock',e:0})); if(L.length) d.boat531=L; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.boat531=cleanBoat531(d&&d.boat531).map(b=>Object.assign(b,{ph:'dock',e:0})); BH531.clear(); } }catch(e){} return ok; };
+  setInterval(()=>{ try{ tick531(); }catch(e){} },K531.step*1000);
+  try{ VER214='531'; }catch(e){}
+  window.__vila.u531={K531,cleanBoat531,dockWater531,seaPath531,fisher531,catch531,tick531,land531,drawBoats531,BH531};
+}catch(e){ try{ console.warn('Parte 531',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
