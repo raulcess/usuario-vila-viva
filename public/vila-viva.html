@@ -25456,6 +25456,34 @@ function goal588(a,t){ return (x,y)=>{ if(Math.abs(x-t.x)+Math.abs(y-t.y)!==1) r
   window.__vila.u613={what613,open613,close613,onPop613,arm613,ST613,get coarse(){ return coarse; }};
 }catch(e){ try{ console.warn('Parte 613',e); }catch(_){} } })();
 
+// ===== Parte 614: celular deitado — com o celular na horizontal (tela baixa), os menus abrem como painel do lado direito em vez de cobrir a tela de baixo para cima, o chat fica ao lado do direcional e mais baixo, e os botões, o direcional, o minimapa e as janelas encolhem um pouco para caber =====
+// Só vale em tela de toque deitada com até 520 px de altura; computador e celular em pé ficam como estavam.
+(function(){ try{
+  const MQ614='(orientation:landscape) and (max-height:520px) and (pointer:coarse)';
+  // pura: o CSS do modo deitado
+  function css614(){ return '@media '+MQ614+'{'+
+    '.sheet{left:auto!important;right:max(8px,env(safe-area-inset-right,0px))!important;top:6px!important;bottom:6px!important;width:min(56vw,460px)!important;max-height:none!important;border:1px solid var(--line)!important;border-radius:14px!important;padding-bottom:0!important}'+
+    '.chat{left:calc(max(10px,env(safe-area-inset-left,0px)) + 140px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;width:min(42vw,340px)!important}'+
+    '.chat.open .chat-log{max-height:min(30vh,150px)!important}'+
+    '.dpad{transform:scale(.8);transform-origin:left bottom}'+
+    '.controls{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)!important}'+
+    '.act{width:76px!important;height:76px!important;font-size:13px!important}'+
+    '.side{flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-end!important;max-width:44vw}'+
+    '.side .btn{min-width:64px!important;padding:5px 7px!important;font-size:12px!important}'+
+    '.hud{padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important;gap:4px!important}'+
+    '#mm160{width:70px!important;height:70px!important;top:calc(env(safe-area-inset-top,0px) + 50px)!important}'+
+    '.ov160{top:6px!important;max-height:calc(100vh - 12px)!important}'+
+    '#fx610{max-width:38vw}'+
+    '.toast{max-width:50vw}'+
+    '}'; }
+  const st=document.createElement('style'); st.id='css614'; st.textContent=css614(); document.head.appendChild(st);
+  // marca no corpo para outras partes saberem (e para testar)
+  function mark614(){ try{ const on=matchMedia(MQ614).matches; document.body.classList.toggle('land614',on); return on; }catch(e){ return false; } }
+  try{ const m=matchMedia(MQ614); if(m&&m.addEventListener) m.addEventListener('change',mark614); }catch(e){} addEventListener('resize',mark614); setTimeout(mark614,0);
+  VER214='614'; VERD214='25/12/2026';
+  window.__vila.u614={css614,mark614,MQ614};
+}catch(e){ try{ console.warn('Parte 614',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
