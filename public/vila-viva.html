@@ -25882,6 +25882,45 @@ const hh597=v=>{ v=((v%24)+24)%24; const H=Math.floor(v), M=Math.round((v-H)*60)
   try{ VER214='597'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 597',e); }catch(_){} } })();
 
+// ===== Parte 598: fome, cansaço e humor de cada morador — cada um agora sente fome e cansaço próprios: come duas vezes por dia (na taverna, se houver, ou em casa; no almoço na taverna come de verdade), dorme para recuperar energia e vai deitar mais cedo quando está exausto; com fome ou cansado trabalha mais devagar e reclama; e o humor de cada um aparece em cima da cabeça e na ficha (antes fome e alegria eram só da vila inteira) =====
+// A comida continua saindo do armazém uma vez por dia, como antes (comer não gasta a mais). Se a vila passou fome, a refeição enche menos.
+// Ícones: pãozinho = com fome, "z" = exausto, gota azul = triste, notinha = muito animado. A ficha (Vila › Moradores) mostra fome, energia e humor.
+const P598=1;
+var K598={fomeH:4.5,cansaH:3.2,dormeH:14,come:45,almoco:[11.5,13.8],fome:20,exausto:20,lento:1.22};
+function need598(e){ if(e.fo598==null) e.fo598=70+hash597(e.id*3)*25; if(e.en598==null) e.en598=70+hash597(e.id*5)*25; return e; }
+function mood598(e){ need598(e); let m=0; if(e.fo598<25) m-=2; else if(e.fo598<45) m-=1; if(e.en598<20) m-=2; else if(e.en598<40) m-=1; const j=S.joy||0; if(j>=70) m+=1; if(j<30) m-=1; const T=traitOf(e)||{}; if(T.joy) m+=1; if(e.partner) m+=.5; if(e.grief||e.luto) m-=1; return m; }
+function moodTxt598(m){ return m>=1.5?'muito animado':m>=.5?'animado':m>-.5?'bem':m>-2?'chateado':'triste'; }
+function eatSpot598(e){ const L=blds().filter(b=>b.done&&b.type==='taverna'); let best=null,bd=1e9; for(const b of L){ const d=Math.hypot(b.x-e.x,b.y-e.y); if(d<bd){ bd=d; best=b; } } if(best&&bd<40) return best; try{ return bedOf51(e); }catch(x){ return null; } }
+function eat598(e,where){ need598(e); e.fo598=S.fed===false?60:100; e.timer=2.5; e.state='idle'; e.job=null; e.ea598=S.t; try{ floatText(where==='taverna'?'almoçando':'comendo',e.x,e.y-.6,{col:'240,220,170'}); }catch(x){} }
+(function(){ try{
+  if(typeof hash597!=='function') throw new Error('precisa da Parte 597');
+  const s0=aiStep; aiStep=function(e,dt,night){ try{ if(role!=='guest'&&e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)){ need598(e); const dh=dt*24/DAY;
+        e.fo598=Math.max(0,e.fo598-K598.fomeH*dh); e.en598=e.state==='sleep'?Math.min(100,e.en598+K598.dormeH*dh):Math.max(0,e.en598-(e.state==='work'?K598.cansaH*1.25:K598.cansaH)*dh);
+        if(e.moveP>=1&&e.state!=='sleep'&&!(e.fl594&&e.fl594.until>performance.now())&&!e.br594&&!e.gt594&&!e.sick&&!isHurt(e)){
+          // chegou para comer
+          if(e.job&&e.job.kind==='eat598'&&!e.path.length){ const b=S.blds[e.job.id]; eat598(e,b&&b.type==='taverna'?'taverna':'casa'); return; }
+          // almoço de verdade na taverna
+          const h=hour(); if(h>=K598.almoco[0]&&h<=K598.almoco[1]&&e.fo598<85&&!(e.ea598&&S.t-e.ea598<.2)){ const tv=blds().find(b=>b.done&&b.type==='taverna'&&Math.abs(b.x+(b.w>>1)-e.x)<=(b.w>>1)+2&&Math.abs(b.y+(b.h>>1)-e.y)<=(b.h>>1)+2); if(tv&&!e.path.length){ eat598(e,'taverna'); return; } }
+          // com fome: vai comer quando estiver livre
+          if(e.fo598<K598.come&&e.state==='idle'&&!e.path.length&&(e.carry.n|0)===0&&!PROF[e.prof].child){ const b=eatSpot598(e); if(b){ try{ release(e); }catch(x){} const rr=bfs(e.x,e.y,nbGoal((x,y)=>bldAt(x,y)===b),6000); if(rr){ setPath(e,rr,{kind:'eat598',id:b.id}); if(Math.random()<.4) try{ npcSay(e,pick(['Vou comer alguma coisa.','Que fome!','Hora de comer.'])); }catch(x){} return; } } else e.fo598=Math.max(e.fo598,K598.come+5); }
+          if(PROF[e.prof].child&&e.fo598<K598.come&&e.state==='idle'){ e.fo598=S.fed===false?60:95; }
+        } } }catch(x){}
+    return s0.apply(this,arguments); };
+  // exausto vai deitar mais cedo (e dorme até recuperar um pouco)
+  const n0=night597; night597=function(e,h){ const r=n0.apply(this,arguments); try{ need598(e); if(!r&&e.en598<K598.exausto&&(h>=17||h<8)) return true; if(r===false&&e.state==='sleep'&&e.en598<35&&h<9) return true; }catch(x){} return r; };
+  const w0=workTime; workTime=function(e,base,sk){ let t=w0.apply(this,arguments); try{ if(e&&e.id!==S.ctrl&&e.fo598!=null){ if(e.fo598<K598.fome) t*=K598.lento; if(e.en598<K598.exausto) t*=K598.lento; } }catch(x){} return t; };
+  const l0=npcLine163; npcLine163=function(e){ try{ need598(e); if(e.fo598<K598.fome&&Math.random()<.4) return pick(['Estou com uma fome…','Não consigo trabalhar direito de barriga vazia.','Alguém aí tem um pedaço de pão?']); if(e.en598<K598.exausto&&Math.random()<.4) return pick(['Estou morto de cansaço.','Preciso de uma boa noite de sono.','Meus olhos estão fechando sozinhos…']); }catch(x){} return l0.apply(this,arguments); };
+  const f0=famHTML; famHTML=function(e){ let h=f0.apply(this,arguments); try{ if(e&&e.id!==S.ctrl){ need598(e); const fo=e.fo598>70?'satisfeito':e.fo598>K598.come?'começando a ter fome':e.fo598>K598.fome?'com fome':'com muita fome', en=e.en598>60?'descansado':e.en598>35?'um pouco cansado':e.en598>K598.exausto?'cansado':'exausto';
+        h=`<p class="hint">Fome: ${fo} · Energia: ${en} · Humor: ${moodTxt598(mood598(e))}.</p>`+h; } }catch(x){} return h; };
+  const d0=drawPerson; drawPerson=function(c,e,time){ const r=d0.apply(this,arguments); try{ if(e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&e.state!=='sleep'&&!e.inHome&&e.fo598!=null){ const [ex,ey]=entPos(e), X=ex*T+11, Y=ey*T-9+Math.sin(time*3+e.id)*.6; const m=mood598(e);
+        if(e.fo598<K598.fome){ c.fillStyle='#c8873a'; c.fillRect(X,Y+1,5,3); c.fillStyle='#e8b060'; c.fillRect(X+1,Y,3,1); }
+        else if(e.en598<K598.exausto){ c.fillStyle='#dfe8ff'; c.font='bold 6px system-ui,sans-serif'; c.fillText('z',X,Y+4); }
+        else if(m<=-2){ c.fillStyle='#7ab4ff'; c.fillRect(X+1,Y,2,1); c.fillRect(X,Y+1,4,3); }
+        else if(m>=1.5&&((time+e.id)%6)<1.2){ c.fillStyle='#ffe08a'; c.fillRect(X+2,Y,1,4); c.fillRect(X+2,Y,3,1); c.fillRect(X,Y+3,3,2); } } }catch(x){} return r; };
+  window.__vila.u598={K598,need598,mood598,moodTxt598,eatSpot598};
+  try{ VER214='598'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 598',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
