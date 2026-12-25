@@ -21252,6 +21252,32 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u482={SPR482,has482,frame482,cv482,draw482};
 }catch(e){ console.warn('Parte 482',e) } })();
 
+// ===== Parte 483: chefes com animação própria — todo chefe respira, surge crescendo quando aparece, se encolhe e treme piscando claro antes de soltar um golpe, balança a cabeça quando fica tonto e, furioso, ganha um brilho vermelho em volta e solta faíscas da cor dele (poeira no javali, gelo no troll e no yeti, brasa na onça, folhas na árvore, fogo no dragão…) =====
+// Só muda o desenho: os golpes e a vida continuam iguais. Com os efeitos visuais desligados nas Configurações, ficam só respirar e o aviso de golpe.
+(function(){ try{
+  const FX483={javali:['#c8a878','#8a6a4a'],aranha:['#a86ac8','#e8e0d0'],esqueleto:['#bfe8ff','#f4ecd8'],slime:['#9ae070','#d8ffc8'],golem:['#7fe0ff','#c8f4ff'],troll:['#d8ecff','#9fd0ff'],cobra:['#e8c860','#8a7ab8'],jacare:['#9fd8ff','#6a9a4a'],onca:['#ffb040','#e85a1a'],vampiro:['#e02a3a','#5a1a3a'],colosso:['#ff9af0','#b8e0ff'],saqueador:['#ffb040','#5a5a5a'],sapo:['#8ad860','#e8d040'],arvore_viva:['#6ac04a','#e85a8a'],yeti:['#ffffff','#bfe8ff'],lobisomem:['#d8d0c8','#ff3a2a'],dragao:['#ff9a2a','#ffe060'],serpente:['#9fd8ff','#e8f6ff'],grifo:['#d8a858','#f4f0e6'],mula_sc:['#ff9a2a','#ffd24a']};
+  const WB483=new Set(['serpente','grifo','mula_sc']), PT483=new Map();
+  // pura: é chefe para a animação?
+  function big483(a){ return !!a&&(!!a.boss||!!a.dragon||WB483.has(a.kind)); }
+  // pura: está preparando golpe?
+  function prep483(a,dgTel){ return !!(a&&(a.pend481||a.pend456||(a.boss&&dgTel))); }
+  // pura: está furioso?
+  function fury483(a,max){ return !!(a&&(a.fu481||a.fu455||(max>0&&a.hp>0&&a.hp<max*.5))); }
+  // pura: tamanho e inclinação do quadro — respira (sy), surge (ap), prepara (p), tonto (st)
+  function pose483(t,ap,prep,st){ let sx=1, sy=1+.035*Math.sin(t*2.4), rot=0, dx=0, al=1; if(ap!=null&&ap<.7){ const k=ap/.7, e=1-Math.pow(1-k,3); sx*=.55+.45*e; sy*=.55+.45*e; al=Math.min(1,k*1.6); }
+    if(prep){ sx*=1.08; sy*=.9; dx=Math.sin(t*60)*.6; } if(st) rot=Math.sin(t*7)*.09; return {sx,sy,rot,dx,al}; }
+  function maxOf483(a){ try{ return a.max||monMax(a)||1; }catch(e){ return a.max||1; } }
+  function parts483(a){ if(!fxOn63()) return; const now=performance.now(), last=PT483.get(a)||0; if(now-last<260) return; PT483.set(a,now); const C=FX483[a.kind]||['#ff8a4a','#ffe0a0'];
+    try{ burst63(a.x+(Math.random()-.5)*.6,a.y-.2,C,3,1.2,{up:1.4,g:-1.5,life:.7,sz:2}); }catch(e){} }
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ if(!big483(a)) return dm0.apply(this,arguments); const now=performance.now(), t=now/1000;
+    if(a.ap483==null) a.ap483=now; const ap=(now-a.ap483)/1000, dgTel=!!(DG&&DG.mon&&DG.mon.includes(a)&&DG.tel152&&DG.tel152.length), pr=prep483(a,dgTel), st=(a.st458||0)>now||(a.st481||0)>now||((a.st273||0)>now&&!!DG), fu=fury483(a,maxOf483(a));
+    const P=pose483(t,ap,pr,st), fx=fxOn63(); c.save(); c.translate(X+8+P.dx,Y+15); if(P.rot) c.rotate(P.rot); c.scale(P.sx,P.sy); c.translate(-8,-15); if(P.al<1) c.globalAlpha*=P.al;
+    let fl=''; if(pr&&((now/90)|0)%2===0) fl='brightness(1.7)'; if(fu&&fx) fl+=(fl?' ':'')+`drop-shadow(0 0 ${1.5+Math.sin(t*8)}px rgba(255,50,30,.95))`; if(fl) c.filter=fl;
+    try{ dm0.call(this,c,a,0,0,m,f); } finally{ c.restore(); } if(fu&&fx) parts483(a); };
+  VER214='483';
+  window.__vila.u483={FX483,big483,prep483,fury483,pose483,parts483};
+}catch(e){ console.warn('Parte 483',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
