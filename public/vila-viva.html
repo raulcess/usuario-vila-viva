@@ -25965,6 +25965,33 @@ function hp599(e){ const mx=hpMax(e)||10; return hpOf(e)/mx; }
   try{ VER214='599'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 599',e); }catch(_){} } })();
 
+// ===== Parte 600: guardas melhores — o guarda (e o caçador que defende a vila) esquiva quando um bicho prepara o golpe nele, recua para perto da fogueira para se recuperar quando fica com pouca vida e volta depois, e chama um colega: dois guardas no mesmo bicho atacam por lados opostos (antes batiam parados, dano fixo, até cair) =====
+// Recuar: abaixo de 35% da vida, até 75%; perto da fogueira recupera 5% por segundo. Dupla: o colega livre mais perto, a até 12 casas, vem ajudar.
+const P600=1;
+var K600={low:.35,ok:.75,regen:.05,pair:12,dodgeMs:1500};
+function foeOf600(e){ let w=null,bd=99; for(const a of S.animals){ if(a.kind!=='lobo'&&!(MON[a.kind]&&!MON[a.kind].neutral&&Math.hypot(a.x-S.center.x,a.y-S.center.y)<20)) continue; const d=Math.abs(a.x-e.x)+Math.abs(a.y-e.y); if(d<bd){ bd=d; w=a; } } return w; }
+(function(){ try{
+  const g0=guardStep; guardStep=function(e,dt){ try{ if(role!=='guest'&&e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&e.moveP>=1){ const now=performance.now(), mx=hpMax(e)||10, r=hpOf(e)/mx;
+        // recuar para se recuperar
+        if(r<K600.low&&!e.rt600){ e.rt600=1; try{ npcSay(e,pick(['Estou ferido, vou recuar!','Segurem aí, já volto!','Preciso de um minuto!'])); }catch(x){} }
+        if(e.rt600){ if(r>=K600.ok){ e.rt600=0; try{ npcSay(e,'De volta ao posto!'); }catch(x){} }
+          else { const c=S.center, near=Math.hypot(e.x-c.x,e.y-c.y)<=3; if(near) e.hp=Math.min(mx,hpOf(e)+mx*K600.regen*dt);
+            else if(!e.path.length){ const rr=bfs(e.x,e.y,(x,y)=>Math.hypot(x-c.x,y-c.y)<=3?{x,y}:null,4000); if(rr) e.path=rr.path.slice(0,6); }
+            if(e.path.length){ const [nx,ny]=e.path.shift(); if(walk(nx,ny)&&!bldAt(nx,ny)) stepTo(e,nx,ny,.3); }
+            e.state='guard'; e.job={kind:'guard'}; return; } }
+        const w=foeOf600(e); if(w){ const d=Math.abs(w.x-e.x)+Math.abs(w.y-e.y);
+          // esquiva de golpe avisado
+          if(d<=1&&w.wu246&&w.wu246.t===e.id&&!(e.dg600>now)){ let best=null,bd=1; for(const [dx,dy] of DIRS){ const x=e.x+dx,y=e.y+dy; if(!walk(x,y)||bldAt(x,y)||animalGrid.get(idx(x,y))) continue; const dd=Math.abs(x-w.x)+Math.abs(y-w.y); if(dd>bd){ bd=dd; best=[x,y]; } } if(best){ e.dg600=now+K600.dodgeMs; stepTo(e,best[0],best[1],.22); try{ floatText('esquivou',e.x,e.y-.6,{col:'220,230,255'}); }catch(x){} return; } }
+          // dupla: chama o colega livre mais perto
+          if(d<=2&&!(w.pr600>now)){ w.pr600=now+8000; let mate=null,md=K600.pair+1; for(const g of S.ents){ if(g===e||g.id===S.ctrl||remoteCtrl.has(g.id)||!isGuard(g)||g.rt600||g.state==='sleep') continue; const dd=Math.abs(g.x-w.x)+Math.abs(g.y-w.y); if(dd<md&&dd>2){ md=dd; mate=g; } }
+            if(mate){ mate.gt594={x:w.x,y:w.y,until:now+12000}; try{ npcSay(e,pick([`${mate.name}, me ajuda aqui!`,`Vem, ${mate.name}!`])); }catch(x){} } }
+          // ataque por lados opostos quando já tem colega colado
+          if(d===2||d===3){ const other=S.ents.find(g=>g!==e&&isGuard(g)&&Math.abs(g.x-w.x)+Math.abs(g.y-w.y)===1); if(other){ const ox=w.x-(other.x-w.x), oy=w.y-(other.y-w.y); if(walk(ox,oy)&&!bldAt(ox,oy)&&!animalGrid.get(idx(ox,oy))){ const rr=bfs(e.x,e.y,(x,y)=>x===ox&&y===oy?{x,y}:null,400,(x,y)=>walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y))); if(rr&&rr.path.length){ const [nx,ny]=rr.path[0]; stepTo(e,nx,ny,.3); e.state='guard'; e.job={kind:'guard'}; return; } } } } } } }catch(x){}
+    return g0.apply(this,arguments); };
+  window.__vila.u600={K600,foeOf600};
+  try{ VER214='600'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 600',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
