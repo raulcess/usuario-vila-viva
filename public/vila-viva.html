@@ -24668,6 +24668,30 @@ function ola566(p){ const T=tr566(p); return [`Oi, ${p.name}! Que bom que você 
   window.__vila.u566={K566,M566,G566,trClean566,played566,tr566,trOn566,trAdd566,trProg566,fly566,home566,next566,talk566,choice566,ola566,trEnd566};
 }catch(e){ try{ console.warn('Parte 566',e); }catch(_){} } })();
 
+// ===== Parte 567: missão 1 do Guardião, a mochila — junte 3 fibras nos arbustos e 2 galhos nas árvores e o Guardião trança a Bolsa do iniciante (carrega 8 a mais); enquanto a missão dura, arbustos e árvores soltam fibra e galho com mais facilidade =====
+// Os itens da trilha ficam fora de baús, mercado e álbum (como os chapéus da Parte 372), mas valem para equipar e salvar.
+const P567=1;
+// pura: casa mais perto que satisfaz f, num raio R (só no que já foi visto)
+function near567(px,py,f,R){ let best=null,bd=1e9; R=R||14; for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){ const x=px+dx,y=py+dy; if(!inb(x,y)||!f(x,y)) continue; const d=Math.abs(dx)+Math.abs(dy); if(d<bd){ bd=d; best={x,y}; } } return best; }
+function def567(id,o){ if(Object.prototype.hasOwnProperty.call(ITEMS,id)) return; Object.defineProperty(ITEMS,id,{value:Object.assign({p372:1,tr566:1},o),enumerable:false,configurable:true,writable:true}); }
+const seen567=(x,y)=>!S.explored||!!S.explored[idx(x,y)];
+// pura: quanto da mochila já tem
+function bagProg567(bag){ const f=Math.min(3,(bag&&bag.fibra)|0), g=Math.min(2,(bag&&bag.galho)|0); return {v:f+g,n:5,txt:`${f}/3 fibras, ${g}/2 galhos`,f,g}; }
+(function(){ try{
+  const U=window.__vila.u566; if(!U) throw new Error('precisa da Parte 566');
+  def567('bolsa_iniciante',{n:'Bolsa do iniciante',slot:'bolsa',b:{carry:8},col:'#b8a070'});
+  U.M566[1]={k:'mochila',t:'Faça sua mochila',keys:[],
+    ini:`Primeira missão: uma mochila. Junte 3 fibras nos arbustos e 2 galhos nas árvores. ${fine()?'Vire para eles e segure Espaço':'Vire para eles e segure o botão grande'}. Eu tranço a bolsa para você.`,
+    prog:p=>bagProg567(p.bag),
+    arrow:p=>{ const g=bagProg567(p.bag); const want=g.f<3?O.BUSH:O.TREE; return near567(p.x,p.y,(x,y)=>S.obj[idx(x,y)]===want&&seen567(x,y)); },
+    dica:p=>{ const g=bagProg567(p.bag); return g.f<3?'Fibra sai dos arbustos verdes (os que dão frutas). A seta amarela mostra um.':'Galho sai das árvores. Pode bater em qualquer uma.'; },
+    fim:['Olha só, fibra boa! Deixa comigo…','Pronto: uma bolsa trançada. Com ela você carrega mais coisas de uma vez.'],
+    reward:p=>{ p.bag.fibra=Math.max(0,(p.bag.fibra|0)-3); p.bag.galho=Math.max(0,(p.bag.galho|0)-2); giveItem(p,'bolsa_iniciante'); if(p.equip.bolsa!=='bolsa_iniciante'&&!(ITEMS[p.equip.bolsa]&&(ITEMS[p.equip.bolsa].b||{}).carry>8)) p.equip.bolsa='bolsa_iniciante'; return 'Bolsa do iniciante (carrega 8 a mais)'; }};
+  // durante a missão, fibra e galho saem mais fácil
+  const pl0=p30Loot; p30Loot=function(p,o,r,t){ const v=pl0.apply(this,arguments); try{ if(p&&p.id===S.ctrl&&U.trOn566(p)&&(p.tr566.s===1)){ const ex=r.extra=r.extra||{}; if(o===O.BUSH&&!ex.fibra&&Math.random()<.5) ex.fibra=1; if(o===O.TREE&&!ex.galho&&Math.random()<.45) ex.galho=1; } }catch(e){} return v; };
+  window.__vila.u567={near567,def567,bagProg567};
+}catch(e){ try{ console.warn('Parte 567',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
