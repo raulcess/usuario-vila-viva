@@ -20927,7 +20927,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
 }catch(e){ console.warn('Parte 476',e) } })();
 
 // ===== Parte 477: boneco de treino no Posto da Guarda — um boneco de palha fica do lado de cada posto; bater nele mostra o dano de cada golpe, a sequência e os golpes por segundo, e ele finge atacar para você treinar defender e aparar sem risco =====
-// O boneco não morre, não gasta a arma, não dá experiência nem maestria e não é salvo. Só aparece perto de você. Na vila de outra pessoa (convidado) ele não aparece.
+// O boneco não morre, não gasta a arma, não dá experiência nem maestria e não é salvo. Só aparece perto de você. Na vila de outra pessoa (convidado) ele aparece só para o convidado (Parte 524).
 (function(){ try{
   const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
   const K477='boneco477', HP477=999;
@@ -20944,7 +20944,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   function spot477(b){ const w=b.w||(BD.quartel&&BD.quartel.w)||2, h=b.h||(BD.quartel&&BD.quartel.h)||2;
     for(const [x,y] of [[b.x+w,b.y+h-1],[b.x-1,b.y+h-1],[b.x+w-1,b.y+h],[b.x,b.y+h],[b.x+w,b.y],[b.x-1,b.y],[b.x+w,b.y+h],[b.x-1,b.y+h]]) if(inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y))) return {x,y}; return null; }
   function manage477(){ if(!S||lobby) return; const p=me(); const mine=S.animals.filter(isD477);
-    if(!p||role==='guest'){ mine.forEach(kill477); return; }
+    if(!p){ mine.forEach(kill477); return; } // Parte 524: o convidado também tem o boneco (só na tela dele)
     const Q=quarts477(); mine.forEach(a=>{ const b=Q.find(q=>q.id===a.q477); if(!b||Math.hypot(a.x-p.x,a.y-p.y)>26) kill477(a); });
     for(const b of Q){ if(S.animals.some(a=>isD477(a)&&a.q477===b.id)) continue; if(Math.hypot(b.x-p.x,b.y-p.y)>18) continue; const sp=spot477(b); if(!sp) continue;
       const a=mkAnimal(K477,sp.x,sp.y); a.dummy477=1; a.q477=b.id; a.hp=a.max=HP477; a.hx=sp.x; a.hy=sp.y; a.face=-1; a.next477=performance.now()+2000; S.animals.push(a); try{ animalGrid.set(idx(sp.x,sp.y),a); }catch(e){} } }
@@ -22950,6 +22950,41 @@ function runAs520(g,fn){ if(!g||role!=='host'||AS520) return fn(); const sv={ctr
   try{ VER214='523'; }catch(e){}
   window.__vila.u523={heal523,near523,rvBoss523,apply523};
 }catch(e){ try{ console.warn('Parte 523',e); }catch(_){} } })();
+
+// ===== Parte 524: o resto do jeito de lutar chega ao convidado — o convidado vê o monstro se encolher antes do bote, o urso em pé, a onça de tocaia, o espectro sumindo, o bicho caído e tonto, e o monstro que outro jogador derrubou tomba em vez de sumir; o boneco de treino aparece também na vila de quem joga como convidado (só para ele) e o Kraken pode subir na viagem do convidado às ilhas =====
+// Antes: essas animações só existiam em quem hospeda, o boneco de quem hospeda aparecia para o convidado como uma ovelha de 999 de vida e o Kraken nunca subia para o convidado.
+(function(){ try{
+  const U02=window.__vila.u502, U90=window.__vila.u490, U77=window.__vila.u477;
+  // pura: as marcas de animação de um bicho num texto curto
+  function anim524(a,now){ let s=''; if(a.wu502) s+='w'; if(a.lg502&&now-a.lg502<220) s+='l'; if(a.hid498) s+='h'; if(a.fade498) s+='f'; const u=(a.up498||0)-now; if(u>0) s+='u'+Math.min(2000,Math.round(u))+','; const d=(a.down472||0)-now; if(d>0) s+='d'+Math.min(3000,Math.round(d))+','; const t=(a.st458||0)-now; if(t>0&&!(d>0)) s+='t'+Math.min(3000,Math.round(t))+','; return s; }
+  // pura: aplica as marcas no bicho do convidado
+  function put524(a,s,now){ s=String(s||''); a.wu502=s.includes('w'); if(s.includes('l')) a.lg502=now; a.hid498=s.includes('h')?1:0; if(s.includes('f')){ if(!a.fade498) a.fade498=now; } else a.fade498=0;
+    const num=k=>{ const m=s.match(new RegExp(k+'(\\d+),')); return m?Math.min(3000,+m[1]):0; }; const u=num('u'), d=num('d'), t=num('t'); a.up498=u?now+u:0; a.down472=d?now+d:0; a.st458=t?now+t:(d?now+d:0); a.an524=s?1:0; }
+  const DQ524=[];
+  // quem hospeda: o boneco é só de quem está na vila dele; marcas e mortes vão no pacote
+  const ss0=sendSt; sendSt=function(){ const all=S.animals; const dm=all.some(a=>a&&a.dummy477); if(dm) S.animals=all.filter(a=>!a.dummy477);
+    const em0=netEmit; let first=true;
+    netEmit=function(topic,msg){ try{ if(topic==='st'&&msg&&first&&role==='host'){ first=false; const now=performance.now(), A={}; let n=0; for(const a of S.animals){ if(!MON[a.kind]||a.boss) continue; const f=anim524(a,now); if(f){ A[a.id]=f; if(++n>=40) break; } } msg.an524=A; if(DQ524.length) msg.dd524=DQ524.splice(0,20); } }catch(e){} return em0.apply(this,arguments); };
+    try{ return ss0.apply(this,arguments); } finally { netEmit=em0; if(dm) S.animals=all; } };
+  const md0=monDie; monDie=function(a,k){ try{ if(role==='host'&&a&&a.id!=null&&online()){ DQ524.push(a.id); if(DQ524.length>30) DQ524.shift(); } }catch(e){} return md0.apply(this,arguments); };
+  // convidado
+  function isD(a){ return !!(a&&a.dummy477); }
+  const os0=onSt; onSt=function(m){ let keep=null, dead=null; try{ if(role==='guest'&&m&&m.peer===NET.hostPeer){ const d=m.data||{};
+        keep=S.animals.filter(isD); keep.forEach(a=>{ if(a.id>0) a.id=-(477000+((a.q477|0)%1000)); });
+        if(Array.isArray(d.dd524)){ const ids=new Set(d.dd524.slice(0,20)); dead=S.animals.filter(a=>ids.has(a.id)&&!isD(a)); } } }catch(e){}
+    const r=os0.apply(this,arguments);
+    try{ if(!keep) return r; const d=m.data||{}, now=performance.now();
+      keep.forEach(a=>{ if(!S.animals.includes(a)){ S.animals.push(a); try{ animalGrid.set(idx(a.x,a.y),a); }catch(e){} } });
+      if(dead&&U02) dead.forEach(a=>{ if(!S.animals.includes(a)) try{ U02.corpse502(a,false); }catch(e){} });
+      if(d.an524&&typeof d.an524==='object'){ for(const a of S.animals){ if(isD(a)||!MON[a.kind]) continue; const f=d.an524[a.id]; if(f!=null) put524(a,f,now); else if(a.an524) put524(a,'',now); } } }catch(e){} return r; };
+  // convidado: boneco de treino na vila dele (só na tela dele, como em quem hospeda)
+  if(U77){ setInterval(()=>{ try{ if(role!=='guest'||!S||lobby) return; for(const a of S.animals){ if(!isD(a)) continue; if(a.id>0) a.id=-(477000+((a.q477|0)%1000)); try{ monStep(a,.1); }catch(e){} } }catch(e){} },100); }
+  // convidado: o Kraken também pode subir na viagem dele (a vez dele fica só na tela dele)
+  let last524=null;
+  if(U90&&U90.KR490){ const vg0=voyage176; voyage176=function(p,I){ try{ if(I&&role==='guest'&&!U90.KR490.pend&&U90.kraken490(I.d|0,S.day|0,last524,Math.random())){ U90.KR490.pend=I; last524=S.day|0; } }catch(e){} return vg0.apply(this,arguments); }; }
+  try{ VER214='524'; }catch(e){}
+  window.__vila.u524={anim524,put524,DQ524};
+}catch(e){ try{ console.warn('Parte 524',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

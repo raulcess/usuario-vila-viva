@@ -24,7 +24,7 @@ C.window.__vila.u462.DF462.t0=5550; C.__now=5700; C.monStep(d,.1); ok('aparar be
 d.hp=10; C.__now=9000; C.monStep(d,.1); ok('vida volta sozinha',d.hp===999);
 d.x=20; C.monStep(d,.1); ok('não sai do lugar',d.x===12);
 p.x=60; tick(); ok('some quando você vai longe',!C.S.animals.includes(d));
-p.x=13; C.role='guest'; tick(); ok('convidado não vê boneco',!C.S.animals.some(a=>a.dummy477));
+p.x=13; C.role='guest'; tick(); ok('convidado também tem o boneco (Parte 524)',C.S.animals.some(a=>a.dummy477));
 ok('posto explica o boneco',/Boneco de treino/.test(C.quarHTML({},p))&&C.help177().includes('boneco de treino'));
 ok('versão',C.VER214==='477');
 report('boneco de treino 477');
