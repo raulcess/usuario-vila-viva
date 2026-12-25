@@ -22986,6 +22986,87 @@ function runAs520(g,fn){ if(!g||role!=='host'||AS520) return fn(); const sv={ctr
   window.__vila.u524={anim524,put524,DQ524};
 }catch(e){ try{ console.warn('Parte 524',e); }catch(_){} } })();
 
+// ===== Parte 525: beleza da vila — os moradores plantam árvores nas ruas, põem bancos, canteiros e vasos, e a praça ganha fonte e chafariz conforme a era =====
+// Antes só o jogador decorava (Parte 136). Agora a vila também enfeita as próprias ruas, com o material do armazém, e a beleza perto das casas alegra os moradores.
+// Árvore de rua e chafariz ficam guardados como arvore_peq e fonte_peq com a cor 9 (o jogador sempre põe cor 0 nessas peças): assim o save e a leitura inicial já reconhecem.
+const P525=1;
+var B525={own:-525,gap:3,near:6,every:5,care:25,ci:9};
+const store525=k=>k==='arvore_rua'?['arvore_peq',B525.ci]:k==='chafariz'?['fonte_peq',B525.ci]:[k,null];
+const logic525=pc=>!pc?null:pc[0]==='arvore_peq'&&pc[1]===B525.ci?'arvore_rua':pc[0]==='fonte_peq'&&pc[1]===B525.ci?'chafariz':pc[0];
+const NAME525={arvore_rua:'Árvore de rua',chafariz:'Chafariz'};
+const name525=k=>NAME525[k]||((cat136()[k]||{}).n)||k;
+const kinds525=era=>{ const L=['arvore_rua','canteiro','banco_praca','arvore_rua']; if(era>=2) L.push('vaso_flor','cerca_viva'); if(era>=3) L.push('arvore_rua','banco_praca'); return L; };
+const want525=(era,p)=>Math.min(70,4+(era|0)*5+Math.floor((p|0)/3));
+const W525={arvore_rua:2,chafariz:6,fonte_peq:3,banco_praca:1.5,canteiro:1,vaso_flor:1,cerca_viva:.8,arvore_peq:1.2,arbusto:.8,estatua_pedra:1.5,estatua_heroi:2,lampiao:.6};
+const COST525={arvore_rua:{madeira:2,frutas:1},chafariz:{pedra:20,pedra_lapidada:6}};
+function own525(pc){ return !!pc&&pc[2]===B525.own; }
+function count525(){ const D=S.dec136||{}; let n=0, ch=0, fo=0; for(const k in D) (D[k].s||[]).forEach(pc=>{ if(own525(pc)){ const l=logic525(pc); if(l==='chafariz') ch++; else if(l==='fonte_peq') fo++; else n++; } }); return {n,ch,fo}; }
+// pontos de beleza: peças (da vila ou dos jogadores) até 6 casas de uma casa pronta ou do centro
+var BC525={v:-1,nb:-1,t:0,r:0};
+function beauty525(){ if(!S||!S.dec136) return 0; const now=Date.now(), L=blds(), nb=L.length; if(BC525.v===(S.decV|0)&&BC525.nb===nb&&now-BC525.t<4000) return BC525.r;
+  const H=L.filter(b=>b.done&&b.type==='casa').map(b=>[b.x+b.w/2-.5,b.y+b.h/2-.5]); if(S.center) H.push([S.center.x,S.center.y]); let s=0; const D=S.dec136;
+  for(const k in D){ const st=D[k].s||[]; if(!st.length) continue; const x=(+k)%W, y=Math.floor(+k/W); if(!H.some(h=>Math.abs(h[0]-x)<=B525.near&&Math.abs(h[1]-y)<=B525.near)) continue; st.forEach(pc=>{ s+=W525[logic525(pc)]||.4; }); }
+  s=Math.round(s); BC525={v:S.decV|0,nb,t:now,r:s}; return s; }
+const joy525=b=>Math.max(0,Math.min(10,Math.floor((b|0)/5)));
+// lugar livre que não tapa caminho nem porta
+function free525(x,y,wide){ if(!inb(x,y)) return false; const i=idx(x,y), g=S.ground[i]; if(g<G.SAND||g>=G.PATH) return false; const o=S.obj[i]; if(o!==O.NONE&&o!==O.FLOWER) return false;
+  if(bldAt(x,y)||(S.decB&&S.decB[i])||((S.dec136||{})[i]&&(S.dec136[i].s||[]).length)) return false; if(typeof graveAt==='function'&&graveAt(x,y)) return false;
+  if(blds().some(b=>y>=b.y+b.h&&y<=b.y+b.h+1&&x>=b.x-1&&x<=b.x+b.w)) return false; // frente de prédio fica livre
+  if(S.ents.some(e=>e.x===x&&e.y===y)) return false;
+  let blk=0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) if(!walk(x+dx,y+dy)) blk++; if(blk>(wide?0:1)) return false;
+  if(wide){ let d8=0; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++) if((dx||dy)&&!walk(x+dx,y+dy)) d8++; if(d8>1) return false; }
+  return true; }
+function nearOwn525(x,y,r,k){ const D=S.dec136||{}; for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){ if(!inb(x+dx,y+dy)) continue; const q=D[idx(x+dx,y+dy)]; if(q&&(q.s||[]).some(pc=>own525(pc)&&(!k||logic525(pc)===k))) return true; } return false; }
+function spot525(k){ if(!S||!S.center) return null; const c=S.center, pr=blds().find(b=>b.type==='praca'&&b.done);
+  if(k==='chafariz'||k==='fonte_peq'){ const o=pr?{x:pr.x+1,y:pr.y+pr.h+2}:{x:c.x,y:c.y+3}; for(let r=1;r<=11;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=o.x+dx, y=o.y+dy; if(free525(x,y,true)&&!nearOwn525(x,y,3,'chafariz')&&!nearOwn525(x,y,3,'fonte_peq')) return {x,y}; } return null; }
+  const R=Math.min(32,8+(S.era|0)*3), H=blds().filter(b=>b.done&&b.type==='casa'); let best=null, bs=-1;
+  for(let y=c.y-R;y<=c.y+R;y++) for(let x=c.x-R;x<=c.x+R;x++){ if(!inb(x,y)) continue; const i=idx(x,y);
+    let road=false; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) if(inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]===G.PATH) road=true; if(!road) continue;
+    if(!free525(x,y,false)) continue; if(nearOwn525(x,y,k==='arvore_rua'?B525.gap:2,k==='arvore_rua'?'arvore_rua':null)) continue;
+    let s=0; H.forEach(b=>{ const d=Math.hypot(b.x+b.w/2-x,b.y+b.h/2-y); if(d<=6) s+=6-d; }); s+=Math.max(0,8-Math.hypot(x-c.x,y-c.y)/3)+((x*7+y*13+i)%5)*.1;
+    if(s>bs){ bs=s; best={x,y}; } }
+  return best; }
+// o que a vila põe agora
+function next525(){ const L=list525(); return L[0]||null; }
+function list525(){ const era=S.era|0, cn=count525(), out=[]; if(era>=4&&!cn.ch) out.push('chafariz'); if(era>=2&&!cn.fo) out.push('fonte_peq'); if(cn.n<want525(era,pop())){ const L=kinds525(era); out.push(L[(S.n525|0)%L.length]); } return out; }
+function cost525(k){ if(COST525[k]) return COST525[k]; const D=cat136()[k]; return D?D.c:null; }
+function canPay525(c){ if(!c) return false; for(const k in c) if((S.stock[k]||0)<c[k]+12) return false; return true; }
+function worker525(x,y){ let best=null, bd=1e9; for(const e of S.ents){ const P=PROF[e.prof]; if(!P||P.child||e.prof==='guarda'||e.id===S.ctrl||remoteCtrl.has(e.id)||e.sick||e.state==='sleep'||(e.carry&&e.carry.n>0)) continue; if(e.state!=='idle'&&!(e.job&&e.job.kind==='wander')) continue;
+    const d=Math.abs(e.x-x)+Math.abs(e.y-y)-(P.build?6:0)-(e.prof==='coletor'||e.prof==='fazendeiro'?4:0); if(d<bd&&d<45){ bd=d; best=e; } } return best; }
+function put525(x,y,k){ const [sk,sci]=store525(k), C=cat136(); if(!C[sk]||!free525(x,y,k==='chafariz'||k==='fonte_peq')) return false; const c=cost525(k); if(!canPay525(c)) return false; pay(S.stock,c);
+  const i=idx(x,y), D=S.dec136||(S.dec136={}); const r=D[i]||(D[i]={f:null,s:[]}); r.s.push([sk,sci!=null?sci:(C[sk].col?((x*3+y)%9):0),B525.own]); if(S.obj[i]===O.FLOWER){ S.obj[i]=O.NONE; try{ redrawArea(x,y,x,y); }catch(e){} }
+  S.decV=(S.decV|0)+1; dec136Rebuild(); S.n525=(S.n525|0)+1; return true; }
+var PEND525=null;
+function tick525(){ if(!S||!S.stock||role==='guest'||lobby||S.praca||!S.center) return; if(typeof night51==='function'&&night51()) return;
+  if(PEND525){ const e=S.ents.find(o=>o.id===PEND525.eid); if(!e||!e.job||e.job.kind!=='b525'||Date.now()-PEND525.t>90000){ if(e&&e.job&&e.job.kind==='b525'){ e.job=null; e.state='idle'; e.path=[]; } PEND525=null; } else return; }
+  let k=null, sp=null; for(const q of list525()){ if(!canPay525(cost525(q))) continue; const s2=spot525(q); if(s2){ k=q; sp=s2; break; } } if(!k) return; const e=worker525(sp.x,sp.y); if(!e) return;
+  const r=bfs(e.x,e.y,nbGoal((x,y)=>x===sp.x&&y===sp.y),6000); if(!r) return; release(e); setPath(e,r,{kind:'b525',x:sp.x,y:sp.y,k}); PEND525={eid:e.id,t:Date.now()}; }
+function care525(){ if(!S||role==='guest'||lobby||S.praca) return; if(typeof night51==='function'&&night51()) return; const D=S.dec136||{}, L=[]; for(const k in D) if((D[k].s||[]).some(own525)) L.push(+k); if(!L.length) return;
+  const i=L[Math.floor(Math.random()*L.length)], x=i%W, y=Math.floor(i/W), e=worker525(x,y); if(!e||Math.abs(e.x-x)+Math.abs(e.y-y)>20) return; const r=bfs(e.x,e.y,nbGoal((a,b)=>a===x&&b===y),3000); if(r){ release(e); setPath(e,r,{kind:'b525w',x,y}); } }
+const SAY525={arvore_rua:['Daqui a uns anos essa árvore dá sombra na rua toda.','Plantei mais uma na rua.'],banco_praca:['Banco novo: agora dá para sentar e prosear.'],canteiro:['Um canteiro alegra a rua.'],vaso_flor:['Flores na rua da vila!'],cerca_viva:['Cerca viva fica mais bonita que madeira.'],fonte_peq:['Fonte nova na praça!'],chafariz:['O chafariz ficou pronto! Que beleza.']};
+function beautyHTML525(){ const b=beauty525(), j=joy525(b), cn=count525(), w=want525(S.era|0,pop()), nx=next525();
+  return `<div class="sec">Beleza da vila</div><div class="row"><div class="grow"><b>${b} pontos de beleza${j?` (+${j} de alegria)`:''}</b><small>Árvores, bancos, canteiros, fontes e enfeites até 6 casas das casas contam, os da vila e os seus. A vila já pôs ${cn.n} de ${w} enfeites nesta era${cn.fo?', a fonte':''}${cn.ch?' e o chafariz':''}.${nx?` Próximo: ${name525(nx).toLowerCase()} (paga o armazém).`:' Por enquanto está bom: mais enfeites vêm com mais gente e novas eras.'}</small></div></div>`; }
+function drawTree525(c,X,b,t){ const Rr=(x,y,w,h,cc)=>{ c.fillStyle=cc; c.fillRect(X+x,y,w,h); }, sw=Math.round(Math.sin((t||0)*1.3+X*.07)*.6), sn=(()=>{ try{ return !!SE().snow; }catch(e){ return false; } })(), au=(()=>{ try{ return season()===2; }catch(e){ return false; } })();
+  const L1=sn?'#d8e4ea':au?'#c8742a':'#2f7a2c', L2=sn?'#f2f6f8':au?'#e0a040':'#5aa848', L3=sn?'#b8c8d0':au?'#a8562a':'#2a6a28';
+  Rr(4,b-2,8,2,'rgba(0,0,0,.18)'); Rr(7,b-12,2,11,'#6a4424'); Rr(8,b-12,1,11,'#8a5a32'); Rr(5,b-3,6,1,'#7a5a3a');
+  Rr(1+sw,b-24,14,10,L1); Rr(3+sw,b-27,10,3,L1); Rr(2+sw,b-14,12,2,L3); Rr(3+sw,b-25,6,4,L2); Rr(9+sw,b-21,4,3,L2); Rr(4+sw,b-18,2,2,L2); }
+function drawFount525(c,X,b,t){ const Rr=(x,y,w,h,cc)=>{ c.fillStyle=cc; c.fillRect(X+x,y,w,h); };
+  Rr(0,b-7,16,7,'#9a968c'); Rr(0,b-7,16,1,'#c8c4ba'); Rr(1,b-6,14,3,'#4a98cc'); Rr(2,b-6,5,1,'#8acaf0'); Rr(0,b-1,16,1,'#7a766c'); Rr(6,b-15,4,9,'#b8b4aa'); Rr(7,b-15,1,9,'#d8d4ca'); Rr(4,b-16,8,2,'#c8c4ba'); Rr(7,b-19,2,3,'#b8b4aa');
+  for(let q=0;q<6;q++){ const ph=((t||0)*1.6+q/6)%1, side=q%2?1:-1; Rr(8+side*Math.round(ph*6)-(side<0?1:0),b-19-Math.round(18*ph*(1-ph)*1.6)+Math.round(ph*8),1,1,'#bfe6ff'); } }
+(function(){ try{
+  const p0=piece136; piece136=function(c,k,ci,X,Y,t,yo){ if(ci===B525.ci&&(k==='arvore_peq'||k==='fonte_peq')){ const b=Y+16-(yo|0); if(k==='arvore_peq') drawTree525(c,X,b,t); else drawFount525(c,X,b,t); return; } return p0.apply(this,arguments); };
+  const a0=arrive; arrive=function(e){ const j=e.job||{};
+    if(j.kind==='b525'){ PEND525=null; if(adjacent(e,j.x,j.y)){ faceTo(e,j.x,j.y); e.swing=.3; if(put525(j.x,j.y,j.k)){ try{ if(Math.random()<.5) npcSay(e,pick(SAY525[j.k]||['Ficou bonito.'])); else if(Math.random()<.3) addLog(`${e.name} pôs ${name525(j.k).toLowerCase()} na rua.`); }catch(x){} } } e.job=null; e.state='idle'; e.timer=1.2+Math.random(); return; }
+    if(j.kind==='b525w'){ if(adjacent(e,j.x,j.y)){ faceTo(e,j.x,j.y); e.swing=.3; if(Math.random()<.25) try{ npcSay(e,pick(['Rego as plantas da rua todo dia.','Tirei o mato do canteiro.','Essa rua está ficando bonita.','Dei uma podada na árvore.'])); }catch(x){} } e.job=null; e.state='idle'; e.timer=1.5+Math.random()*1.5; return; }
+    return a0.apply(this,arguments); };
+  const j0=joy53; joy53=function(add){ const r=j0.apply(this,arguments); try{ const n=joy525(beauty525()); if(n) add(n,'Beleza da vila'); }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=beautyHTML525(); }catch(e){} return h; };
+  setInterval(()=>{ try{ tick525(); }catch(e){} },B525.every*1000);
+  setInterval(()=>{ try{ if(Math.random()<.5) care525(); }catch(e){} },B525.care*1000);
+  try{ VER214='525'; }catch(e){}
+  window.__vila.u525={B525,list525,store525,logic525,name525,kinds525,want525,W525,COST525,own525,count525,beauty525,joy525,free525,nearOwn525,spot525,next525,cost525,canPay525,worker525,put525,tick525,care525,beautyHTML525,drawTree525,drawFount525};
+}catch(e){ try{ console.warn('Parte 525',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
