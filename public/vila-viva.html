@@ -22022,6 +22022,53 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u495={SIG495,MUL495,WIN495,sig495,plan495,start495,elite495};
 }catch(e){ try{ console.warn('Parte 495',e); }catch(_){} } })();
 
+// ===== Parte 496: saque de elite — todo monstro elite deixa um material de elite do seu tipo (presa das feras, placa dos de casca, pena dos que voam, gosma dos moles, osso dos mortos-vivos e lasca dos outros); na forja, cada material vira um reforço de arma em 3 níveis: Feroz (mais dano), Firme (mais defesa), Leve (golpe mais rápido), Vivo (cura ao acertar), Sombrio (mais dano à noite e nas cavernas) e de Caça (mais dano em elites e chefes) =====
+// Uma arma leva um reforço; trocar de tipo recomeça do nível 1. O reforço fica na arma do seu personagem e vai no save. O ancestral deixa 2 ou 3 materiais.
+(function(){ try{
+  const U=window.__vila.u458, B=window.__vila.u492; if(!U||!B) throw new Error('precisa das Partes 458 e 492');
+  const MAT496={presa_elite:{n:'Presa de elite',ic:'garra',c:'#f0e0b0',b:'#8a6a3a',ref:'feroz'},placa_elite:{n:'Placa de elite',ic:'escama',c:'#b8c4cc',b:'#56606a',ref:'firme'},pena_elite:{n:'Pena de elite',ic:'pena',c:'#a8e0ff',b:'#3a6a8a',ref:'leve'},
+    gosma_elite:{n:'Gosma de elite',ic:'pote',c:'#90e070',b:'#3a7030',ref:'vivo'},osso_elite:{n:'Osso de elite',ic:'chifre',c:'#e8e0f0',b:'#5a4a7a',ref:'sombrio'},lasca_elite:{n:'Lasca de elite',ic:'joia',c:'#ffd040',b:'#8a6a10',ref:'caca'}};
+  const REF496={feroz:{n:'Feroz',d:n=>`+${6*n}% de dano`},firme:{n:'Firme',d:n=>`+${n*.5} de defesa`},leve:{n:'Leve',d:n=>`golpe ${4*n}% mais rápido`},vivo:{n:'Vivo',d:n=>`cura ${n*.25} de vida a cada acerto`},sombrio:{n:'Sombrio',d:n=>`+${8*n}% de dano à noite e nas cavernas`},caca:{n:'de Caça',d:n=>`+${10*n}% de dano em elites, ancestrais e chefes`}};
+  const MORTO496=['esqueleto','zumbi','espectro','vampiro','mineiro','d_mumia','fantasma','corpo_seco'];
+  // pura: material de elite de cada bicho
+  function mat496(kind){ const k=String(kind||'').replace(/^ls_/,''); if(MORTO496.includes(k)) return 'osso_elite'; const w=t=>U.weak458(k,t); if(w('impacto')>1) return 'placa_elite'; if(w('perfura')>1) return 'pena_elite'; if(w('corte')>1&&w('impacto')<1) return 'gosma_elite'; if(w('corte')>1) return 'presa_elite'; return 'lasca_elite'; }
+  // pura: quantos caem (elite 1, às vezes 2; ancestral 2 ou 3)
+  function n496(mboss,rnd){ rnd=rnd||Math.random; return mboss?2+(rnd()<.5?1:0):1+(rnd()<.25?1:0); }
+  // pura: custo do próximo nível (n = nível que vai ter)
+  function cost496(mat,n){ const o={moedas:15*n}; o[mat]=2*n; return o; }
+  // pura: nível de um reforço numa arma ({k,lv})
+  function lvOf496(r,k){ return r&&r.k===k?Math.max(0,Math.min(3,r.lv|0)):0; }
+  for(const k in MAT496){ try{ const M=MAT496[k]; mat346(k,M.n,M.ic,M.c,M.b,30,.3); }catch(e){} }
+  try{ if(!PFIELDS.includes('ref496')) PFIELDS.push('ref496'); if(!OWN.includes('ref496')) OWN.push('ref496'); if(typeof SV372!=='undefined'&&!SV372.includes('ref496')) SV372.push('ref496'); }catch(e){}
+  function isW496(k){ return !!ITEMS[k]&&ITEMS[k].slot==='arma'; }
+  function clean496(o){ const r={}; if(!o||typeof o!=='object') return r; let n=0; for(const k in o){ if(n>=40) break; const v=o[k]; if(typeof k!=='string'||k.length>40||!isW496(k)||!v||!REF496[v.k]) continue; r[k]={k:v.k,lv:Math.max(1,Math.min(3,v.lv|0))}; n++; } return r; }
+  function cur496(p){ const k=p&&p.equip&&p.equip.arma; return k&&p.ref496&&p.ref496[k]?p.ref496[k]:null; }
+  function lv496(p,ref){ return lvOf496(cur496(p),ref); }
+  // saque: mundo
+  const el0=eliteLoot61; eliteLoot61=function(L,a,k){ const r=el0.apply(this,arguments); try{ if(a&&MON[a.kind]&&!a.boss){ const m=mat496(a.kind); L[m]=(L[m]||0)+n496(!!a.mboss); } }catch(e){} return r; };
+  // saque: caverna
+  const dk0=dgKill; dgKill=function(m,p){ const el=!!(m&&m.elite&&!m.boss&&!m.mini&&MON[m.kind]); const r=dk0.apply(this,arguments); try{ if(el&&p&&DG){ const k=mat496(m.kind), L={}; L[k]=n496(false); dgGive(p,L); floatText(`+${L[k]} ${MAT496[k].n.toLowerCase()}`,m.x,m.y-1.1,{col:'255,210,80',sm:1}); } }catch(e){} return r; };
+  // efeitos
+  U.MUL458.push(c=>{ const p=c.p; let m=1; const f=lv496(p,'feroz'); if(f) m*=1+.06*f; const s=lv496(p,'sombrio'); if(s){ let night=false; try{ const h=hour(); night=h>=19||h<6; }catch(e){} if(c.dg||night) m*=1+.08*s; } const k=lv496(p,'caca'); if(k&&c.a&&(c.a.elite||c.a.mboss||c.a.boss)) m*=1+.1*k; return m; });
+  let VV496=0;
+  U.POST458.push(c=>{ if(c.sec) return; const v=lv496(c.p,'vivo'); if(!v) return; const now=performance.now(); if(now<VV496) return; VV496=now+300; const p=c.p, mx=hpMax(p); if(hpOf(p)<mx){ p.hp=Math.min(mx,hpOf(p)+.25*v); try{ floatText('+'+(.25*v),p.x,p.y-.9,{col:'120,230,120',sm:1}); }catch(e){} } });
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(e&&e.ref496&&(k==='def'||k==='aspd')){ if(k==='def') v+=.5*lv496(e,'firme'); else v+=.04*lv496(e,'leve'); } }catch(x){} return v; };
+  // na forja
+  function refHTML496(p){ const ws=[...new Set((p.items||[]).filter(isW496))]; if(!ws.length) return '';
+    let h='<div class="sec">Reforço de elite</div><p class="hint">Cada material de elite vira um reforço de arma, até o nível 3. Uma arma leva um tipo; trocar de tipo recomeça do 1.</p>';
+    ws.forEach(w=>{ const r=p.ref496&&p.ref496[w]; h+=`<div class="row" style="flex-wrap:wrap"><div class="grow"><b>${esc(ITEMS[w].n)}${r?` · ${REF496[r.k].n} ${r.lv}`:''}</b><small>${r?REF496[r.k].d(r.lv):'Sem reforço.'}</small></div>`;
+      for(const mk in MAT496){ const M=MAT496[mk], rk=M.ref, lv=lvOf496(r,rk); if(lv>=3) continue; const nx=lv+1, cs=cost496(mk,nx); if(!(p.bag[mk]>0)&&!lv) continue; h+=`<button class="small-btn ghost" data-ref496="${w}|${mk}" ${has(p.bag,cs)?'':'disabled'} title="${esc(REF496[rk].n)} ${nx}: ${esc(REF496[rk].d(nx))} · ${cs[mk]} ${esc(M.n.toLowerCase())}, ${cs.moedas} moedas">${esc(REF496[rk].n)} ${nx}</button>`; }
+      h+='</div>'; });
+    h+=`<p class="hint">Materiais: ${Object.keys(MAT496).map(k=>`${MAT496[k].n} → ${REF496[MAT496[k].ref].n} (${p.bag[k]||0})`).join(' · ')}. Custo: 2 por nível do material e 15 moedas por nível.</p>`; return h; }
+  const eh0=enchHTML; enchHTML=function(p){ let h=eh0.apply(this,arguments)||''; try{ h+=refHTML496(p); }catch(e){} return h; };
+  function put496(p,w,mk){ const M=MAT496[mk]; if(!M||!isW496(w)||!(p.items||[]).includes(w)) return false; const r=p.ref496&&p.ref496[w], lv=lvOf496(r,M.ref); if(lv>=3) return false; const cs=cost496(mk,lv+1); if(!has(p.bag,cs)){ toast('Faltam materiais para o reforço.'); return false; }
+    pay(p.bag,cs); p.ref496=Object.assign({},p.ref496||{}); p.ref496[w]={k:M.ref,lv:lv+1}; try{ gainXP(p,'ferreiro',6+lv*3); sfx('level'); }catch(e){} toast(`${ITEMS[w].n}: reforço ${REF496[M.ref].n} ${lv+1} (${REF496[M.ref].d(lv+1)}).`); return true; }
+  try{ $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-ref496]'); if(!t) return; ev.stopPropagation(); const [w,mk]=t.dataset.ref496.split('|'); const p=me(); if(p&&put496(p,w,mk)){ try{ updateHUD(); renderSheet(); }catch(e){} } }); }catch(e){}
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S) S.ents.forEach(e=>{ if(e.ref496) e.ref496=clean496(e.ref496); }); }catch(e){} return ok; };
+  try{ VER214='496'; }catch(e){}
+  window.__vila.u496={MAT496,REF496,mat496,n496,cost496,lvOf496,clean496,cur496,lv496,refHTML496,put496};
+}catch(e){ try{ console.warn('Parte 496',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
