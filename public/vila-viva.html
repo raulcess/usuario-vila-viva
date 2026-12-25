@@ -10496,7 +10496,7 @@ function drawSta160(tp,ox,oy){ if(lobby||S.inside||DG||STA160.v>=100) return; co
 (function(){ try{ const b=document.createElement('button'); b.id='run160'; b.type='button'; b.className='btn'; b.textContent='🏃'; b.setAttribute('aria-label','Correr (segure)'); b.title='Segure para correr (gasta fôlego)'; b.hidden=true; document.body.appendChild(b);
   const on=e=>{ e.preventDefault(); SPRB160=true; b.classList.add('on'); }, off=()=>{ SPRB160=false; b.classList.remove('on'); };
   b.addEventListener('pointerdown',on); ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off)); b.addEventListener('contextmenu',e=>e.preventDefault());
-  setInterval(()=>{ try{ const a=$('actBtn'), show=!lobby&&S&&me()&&!sheetOpen&&!S.inside&&!DG&&a&&a.offsetParent!==null; b.hidden=!show; if(!show) return; const r=a.getBoundingClientRect(); b.style.left=Math.round(r.left+r.width/2-32)+'px'; b.style.top=Math.round(r.top-56)+'px'; }catch(e){} },500); }catch(e){} })();
+  setInterval(()=>{ try{ const a=$('actBtn'), show=!lobby&&S&&me()&&!sheetOpen&&!S.inside&&a&&a.offsetParent!==null; b.hidden=!show; b.style.visibility=DG?'hidden':''; if(!show) return; /* Parte 538: nas cavernas o botão de correr fica invisível, mas segura o lugar dos botões de esquiva, defesa e troca */ const r=a.getBoundingClientRect(); b.style.left=Math.round(r.left+r.width/2-32)+'px'; b.style.top=Math.round(r.top-56)+'px'; }catch(e){} },500); }catch(e){} })();
 // crianças acompanham o pai, a mãe ou o mestre no trabalho e pegam um pouco do ofício
 function kidFollow160(e){ const h=hour(); if(h<8||h>17.5||(e.age|0)<5||rnd()>.55) return false;
   let m=e.mt&&entOf(e.mt.m); const par=e.par||[];
@@ -23606,6 +23606,40 @@ var HT537={n:0};
   try{ VER214='537'; }catch(e){}
   window.__vila.u537={HT537,msg537};
 }catch(e){ try{ console.warn('Parte 537',e); }catch(_){} } })();
+// ===== Parte 538: esquiva e golpe especial nas cavernas — F (ou 💨) pula para longe do monstro mais perto também nas cavernas e ilhas, e a tecla ' faz o empurrão com escudo do guarda e o tiro duplo do caçador lá dentro; no celular, os botões de esquiva, defesa e troca de arma aparecem nas cavernas =====
+// Antes: esquivar e o golpe especial não faziam nada nas cavernas, justo onde ficam chefes e elites, e no celular os botões 💨, 🛡 e ⇄ sumiam lá dentro.
+(function(){ try{
+  // pura: casas para onde dá para pular, de 2 em 2 e depois de 1 em 1, fugindo de (tx,ty)
+  function spot538(px,py,tx,ty,face,free){ let dx=Math.sign(px-tx), dy=Math.sign(py-ty); if(!dx&&!dy){ dx=-(face&&face[0]||1); }
+    const tries=[[dx,dy],[dx,0],[0,dy],[dy,dx],[-dy,-dx]].filter(([a,b])=>a||b);
+    for(const [a,b] of tries){ for(const k of [2,1]){ const x=px+a*k, y=py+b*k; if(!free(x,y)) continue; if(k===2&&!free(px+a,py+b)) continue; return {x,y,dx:a,dy:b}; } } return null; }
+  function near538(D,r){ let b=null,bd=r; for(const m of D.mon){ if(!m||m.hp<=0) continue; const d=Math.hypot(m.x-D.px,m.y-D.py); if(d<bd){ bd=d; b=m; } } return b; }
+  function free538(x,y){ return dgWalk(x,y)&&!dgMonAt(x,y); }
+  function cost538(p){ let mul=.8; try{ const U=window.__vila.u468; if(U&&p.equip&&p.equip.roupa) mul=U.PESO468[U.pesoOf468(p)].dodge; }catch(e){} return Math.round(DGCOST240*mul); }
+  function dgDodge538(){ const p=me(), D=DG; if(!p||!D||lobby||zz66) return false; const now=performance.now(); if(now<DG240.cd) return false;
+    const c=cost538(p); if(STA160.tired||STA160.v<c){ toast('Sem fôlego para esquivar. Espere a barra encher um pouco.'); return false; }
+    const t=near538(D,6), sp=spot538(D.px,D.py,t?t.x:D.px+(D.face&&D.face[0]||1),t?t.y:D.py+(D.face&&D.face[1]||0),D.face,free538);
+    if(!sp){ toast('Sem espaço para esquivar.'); return false; }
+    STA160.v=Math.max(0,STA160.v-c); STA160.last=now; DG240.cd=now+DGCD240; DG240.inv=now+DGINV240; DG240.n++;
+    D.fx=D.px; D.fy=D.py; D.px=sp.x; D.py=sp.y; D.moveP=1; try{ dgReveal(); }catch(e){}
+    try{ burst63(sp.x,sp.y,['#e8dcc0','#bfae8a','#fff'],6,2.4); floatText('esquiva',sp.x,sp.y,{col:'200,230,255'}); sfx('step'); }catch(e){} try{ cnt('esquiva240'); }catch(e){} return true; }
+  function dgSig538(){ const p=me(), D=DG; if(!p||!D||lobby||sheetOpen) return false; const S0=SIG245[p.prof]; if(!S0){ toast('Golpe especial: só guardas (empurrão com escudo) e caçadores (tiro duplo).'); return false; }
+    const now=performance.now(); if(now<SG245.cd){ toast(`${S0.n}: recarregando (${Math.ceil((SG245.cd-now)/1000)} s).`); return false; }
+    if(p.prof==='guarda'){ const T=D.mon.filter(m=>m&&m.hp>0&&Math.hypot(m.x-D.px,m.y-D.py)<=1.9).slice(0,6); if(!T.length){ toast('Ninguém colado em você para empurrar.'); return false; }
+      T.forEach(m=>{ const sp=m.boss||m.big279?null:spot538(m.x,m.y,D.px,D.py,null,(x,y)=>free538(x,y)&&!(x===D.px&&y===D.py)); dgHurt273(p,m,Math.max(1,playerDmg(p)*.5),'210,220,255'); if(sp&&D.mon.includes(m)){ m.x=sp.x; m.y=sp.y; m.fx=sp.x; m.fy=sp.y; m.moveP=1; dgStun273(m,1200); } });
+      try{ burst63(D.px,D.py,['#d8dce6','#a8b0c0','#fff'],10,3.4); shake63(2.2,.14); sfx('hit'); floatText('🛡 Empurrão!',D.px,D.py-.6,{col:'210,220,255'}); }catch(e){} }
+    else { const bid=(p.equip||{}).arco; if(!bid){ toast('Tiro duplo precisa de um arco equipado.'); return false; } const ty=arrowType59(p); if(!ty){ toast('Sem flechas para o tiro duplo.'); return false; }
+      const T=D.mon.filter(m=>m&&m.hp>0&&Math.hypot(m.x-D.px,m.y-D.py)<=7).sort((a,b)=>Math.hypot(a.x-D.px,a.y-D.py)-Math.hypot(b.x-D.px,b.y-D.py)).slice(0,2); if(!T.length){ toast('Nenhum alvo ao alcance do arco.'); return false; }
+      if(T.length===1) T.push(T[0]); p.bag[ty]--; p.swing=.25; try{ wear(p,'arco'); }catch(e){} const dmg=bowDmg59(p,ty);
+      T.forEach((m,i)=>{ const go=()=>{ try{ if(DG===D) dgHurt273(p,m,dmg,'230,220,170'); }catch(e){} }; if(i) setTimeout(go,90); else go(); });
+      try{ sfx('bow'); floatText('🏹 Tiro duplo!',D.px,D.py-.6,{col:'230,220,170'}); }catch(e){} }
+    SG245.cd=now+S0.cd; SG245.n++; try{ cnt('golpe245'); updateHUD(); }catch(e){} return true; }
+  const d0=dodge240; dodge240=function(dir){ if(DG&&!S.inside) return dgDodge538(); return d0.apply(this,arguments); };
+  const s0=sig245; sig245=function(){ if(DG&&!S.inside) return dgSig538(); return s0.apply(this,arguments); };
+  const t0=threat240; threat240=function(p){ if(DG) return near538(DG,6); return t0.apply(this,arguments); };
+  try{ VER214='538'; }catch(e){}
+  window.__vila.u538={spot538,near538,cost538,dgDodge538,dgSig538};
+}catch(e){ try{ console.warn('Parte 538',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
