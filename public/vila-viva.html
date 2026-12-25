@@ -22575,6 +22575,35 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u512={L512,ST512,water512,floor512,windOf512,step512};
 }catch(e){ try{ console.warn('Parte 512',e); }catch(_){} } })();
 
+// ===== Parte 513: tema da vila — uma melodia de verdade, com frases que voltam (A A B A), toca na tela de entrada e de escolha da vila e uma vez em cada manhã na vila; a música ganhou um eco leve, como numa sala =====
+// O tema usa o volume da música. Na entrada ele só começa depois do primeiro toque ou clique (o navegador exige isso para tocar som).
+(function(){ try{
+  const TH513={bus:null,vol:0,t:0,i:0,on:false,day:-1,left:0}, EC513={on:false};
+  // as frases: [semitons acima do Dó, batidas]; acordes por compasso
+  const PH513={A1:[[7,1],[9,.5],[7,.5],[4,1],[2,1],[4,1],[7,1],[9,2]],A2:[[12,1],[9,.5],[7,.5],[4,1],[7,1],[2,1],[4,1],[0,2]],B1:[[9,1],[12,1],[14,1],[12,1],[9,1],[7,1],[9,2]],B2:[[7,1],[9,.5],[12,.5],[14,1],[16,1],[14,1],[12,.5],[9,.5],[12,2]]};
+  const CH513={A1:[[0,4,7],[5,9,12]],A2:[[-3,0,4],[0,4,7]],B1:[[5,9,12],[0,4,7]],B2:[[2,5,9],[7,11,14]]};
+  const FORM513=['A1','A2','A1','A2','B1','B2','A1','A2'];
+  // pura: a lista de notas do tema inteiro {t: batida, s: semitom, d: duração em batidas, k: 'm' melodia | 'c' acorde | 'b' baixo}
+  function score513(){ const out=[]; let t=0; for(const ph of FORM513){ const P=PH513[ph], Cc=CH513[ph]; Cc.forEach((ch,bar)=>{ ch.forEach(s=>out.push({t:t+bar*4,s:s-12,d:4,k:'c'})); out.push({t:t+bar*4,s:ch[0]-24,d:3,k:'b'}); }); let u=t; for(const [s,d] of P){ out.push({t:u,s,d,k:'m'}); u+=d; } t+=8; } return {notes:out,len:t}; }
+  const SC513=score513();
+  function note513(type,f,when,dur,peak){ const c=SND.ctx, o=c.createOscillator(), g=c.createGain(); let n=o;
+    if(type==='pluck'){ const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(Math.min(6000,f*6),when); lp.frequency.exponentialRampToValueAtTime(Math.max(200,f*1.3),when+Math.min(1.2,dur)); o.type='triangle'; o.connect(lp); n=lp; } else o.type=type;
+    o.frequency.value=f; g.gain.setValueAtTime(0.0001,when); g.gain.linearRampToValueAtTime(peak,when+(type==='pluck'?.006:.08)); g.gain.exponentialRampToValueAtTime(0.0001,when+dur); n.connect(g); g.connect(TH513.bus); o.start(when); o.stop(when+dur+.05); }
+  function echo513(src){ try{ const c=SND.ctx; const d=c.createDelay(1), fb=c.createGain(), lp=c.createBiquadFilter(), wet=c.createGain(); d.delayTime.value=.33; fb.gain.value=.3; lp.type='lowpass'; lp.frequency.value=2200; wet.gain.value=.22; src.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(SND.out); return true; }catch(e){ return false; } }
+  function start513(once){ const c=SND.ctx; TH513.on=true; TH513.lob=!once; TH513.i=0; TH513.t=c.currentTime+.4; TH513.left=once?1:1e9; }
+  function sched513(){ const c=SND.ctx, bt=60/84; let n=0; while(TH513.on&&n++<24){ const q=SC513.notes[TH513.i]; if(!q){ TH513.left--; if(TH513.left<=0){ TH513.on=false; break; } TH513.i=0; TH513.t+=SC513.len*bt+bt*2; continue; } const when=TH513.t+q.t*bt; if(when>c.currentTime+.8) break; if(when>=c.currentTime-.05){ const f=mf130(60+q.s); if(q.k==='m'){ note513('pluck',f,when,q.d*bt*1.1,.06); note513('sine',f*2,when+.01,q.d*bt*.7,.012); } else if(q.k==='c') note513('sine',f,when,q.d*bt,.018); else note513('sine',f,when,q.d*bt,.04); } TH513.i++; } }
+  const m0=mus130; mus130=function(dt){ const c=SND.ctx, M=MUS130; const r=m0.apply(this,arguments);
+    try{ if(!c||!M.bus) return r; if(!TH513.bus){ TH513.bus=c.createGain(); TH513.bus.gain.value=0; TH513.bus.connect(SND.out); echo513(TH513.bus); } if(!EC513.on) EC513.on=echo513(M.bus);
+      const mv=musVol130(); const p=me(); let want=0;
+      if(!lobby&&TH513.lob) TH513.on=false;
+      if(lobby&&!document.hidden){ if(!TH513.on) start513(false); want=mv*.55; }
+      else if(!lobby&&S&&p&&!DG&&!S.inside&&!partyOn()){ const h=hour(); const fight=window.__vila.u510&&window.__vila.u510.FT510.on; if(!TH513.on&&h>=6&&h<9&&TH513.day!==S.day&&!fight){ TH513.day=S.day; start513(true); M.rest=Math.max(M.rest,Math.ceil(SC513.len/4)+2); } if(TH513.on&&!fight) want=mv*.55; if(fight) TH513.on=false; }
+      else TH513.on=false;
+      TH513.vol+=(want-TH513.vol)*Math.min(1,(dt||0)*.8); TH513.bus.gain.value=TH513.vol; if(TH513.on) sched513(); }catch(e){} return r; };
+  try{ VER214='513'; }catch(e){}
+  window.__vila.u513={TH513,PH513,FORM513,score513,SC513,start513};
+}catch(e){ try{ console.warn('Parte 513',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
