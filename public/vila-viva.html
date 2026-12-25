@@ -25830,6 +25830,36 @@ function weak595(e){ return !!(PROF[e.prof].child||(e.age|0)>=K595.elder||isHurt
   try{ VER214='595'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 595',e); }catch(_){} } })();
 
+// ===== Parte 596: moradores andam como gente — o caminho corta as quinas na diagonal (sem passar por dentro de árvore ou parede), então eles não andam mais em "L" nem em escadinha; quando alguém parado está no caminho, dão um passinho de lado ou esperam um instante em vez de atravessar a pessoa; e se algo novo bloqueia o caminho no meio, procuram outro até o mesmo lugar =====
+// O passo na diagonal leva o tempo certo (não é mais rápido). Depois de 1 s esperando, passam assim mesmo (para ninguém ficar preso). Só moradores; você e os convidados andam como antes.
+const P596=1;
+var K596={wait:1,diag:1.41};
+let OCC596={f:-1,m:new Map()};
+function occ596(){ const f=performance.now(); if(OCC596.f!==f){ const m=new Map(); for(const e of S.ents){ if(e.moveP>=1&&!(e.path&&e.path.length)&&!e.inHome) m.set(idx(e.x,e.y),e); } OCC596={f,m}; } return OCC596.m; }
+function free596(x,y){ return walk(x,y)&&!bldAt(x,y); }
+function oct596(ax,ay,bx,by){ const out=[]; let x=ax,y=ay,n=0; while((x!==bx||y!==by)&&n++<40){ const dx=Math.sign(bx-x), dy=Math.sign(by-y); let nx=x,ny=y;
+    if(dx&&dy&&free596(x+dx,y)&&free596(x,y+dy)){ nx=x+dx; ny=y+dy; } else if(dx&&free596(x+dx,y)) nx=x+dx; else if(dy&&free596(x,y+dy)) ny=y+dy; else return null;
+    out.push([nx,ny]); x=nx; y=ny; } return (x===bx&&y===by)?out:null; }
+// puxa o caminho: troca trechos em L e escadinha por diagonais retas, nunca mais longo que o original
+function smooth596(sx,sy,P){ if(!Array.isArray(P)||P.length<2) return P; const out=[]; let cx=sx,cy=sy,i=0;
+  while(i<P.length){ let best=-1,bw=null; for(let j=Math.min(P.length-1,i+24);j>i;j--){ const w=oct596(cx,cy,P[j][0],P[j][1]); if(w&&w.length<=j-i+1){ best=j; bw=w; break; } }
+    if(best<0){ out.push([P[i][0],P[i][1]]); cx=P[i][0]; cy=P[i][1]; i++; } else { for(const t of bw) out.push(t); cx=P[best][0]; cy=P[best][1]; i=best+1; } }
+  return out; }
+(function(){ try{
+  const sp0=setPath; setPath=function(e,res,job){ const r=sp0.apply(this,arguments); try{ if(e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&e.path&&e.path.length>1){ const last=e.path[e.path.length-1]; const sm=smooth596(e.x,e.y,e.path); if(sm.length&&sm[sm.length-1][0]===last[0]&&sm[sm.length-1][1]===last[1]) e.path=sm; } }catch(x){} return r; };
+  const st0=stepTo; stepTo=function(e,nx,ny,speed){ const dx=nx-e.x, dy=ny-e.y; const dg=Math.abs(dx)===1&&Math.abs(dy)===1; const r=st0.call(this,e,nx,ny,dg?speed*K596.diag:speed); if(dg) e.face=[dx,0]; return r; };
+  const s0=aiStep; aiStep=function(e,dt,night){ try{ if(role!=='guest'&&e&&e.moveP>=1&&e.path&&e.path.length&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)){ const [nx,ny]=e.path[0];
+        // algo novo bloqueou: outro caminho até o mesmo destino
+        if(!walk(nx,ny)||bldAt(nx,ny)){ const L=e.path[e.path.length-1], job=e.job; const rr=bfs(e.x,e.y,(x,y)=>x===L[0]&&y===L[1]?{x,y}:null,4000,(x,y)=>free596(x,y)||(x===L[0]&&y===L[1])); if(rr&&rr.path.length){ e.path=smooth596(e.x,e.y,rr.path); e.job=job; } }
+        else { const o=occ596().get(idx(nx,ny)); if(o&&o!==e){ e.wt596=(e.wt596||0)+dt;
+            if(e.wt596<K596.wait){ const n2=e.path[1]; let side=null; for(const [dx,dy] of NB8){ const x=e.x+dx,y=e.y+dy; if(x===nx&&y===ny||!free596(x,y)||occ596().get(idx(x,y))) continue; if(Math.abs(dx)+Math.abs(dy)===2&&!(free596(e.x+dx,e.y)&&free596(e.x,e.y+dy))) continue; const okN=!!n2&&Math.max(Math.abs(n2[0]-x),Math.abs(n2[1]-y))<=1&&(Math.abs(n2[0]-x)+Math.abs(n2[1]-y)<2||(free596(n2[0],y)&&free596(x,n2[1]))); if(okN){ side=[x,y]; break; } }
+              if(side&&n2){ e.path[0]=side; e.wt596=0; }
+              else return; } else e.wt596=0; } else e.wt596=0; } } }catch(x){}
+    return s0.apply(this,arguments); };
+  window.__vila.u596={K596,smooth596,occ596};
+  try{ VER214='596'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 596',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
