@@ -23384,6 +23384,58 @@ function drawBoats531(c,time){ if(!S) return; cleanBoat531(S.boat531).forEach(b=
   window.__vila.u531={K531,cleanBoat531,dockWater531,seaPath531,fisher531,catch531,tick531,land531,drawBoats531,BH531};
 }catch(e){ try{ console.warn('Parte 531',e); }catch(_){} } })();
 
+// ===== Parte 532: cemitério — os túmulos soltos em volta da capela vão para um cemitério com cerca e portão, e os parentes levam flores =====
+// Antes cada túmulo ficava num canto livre perto da capela ou do centro. Agora, com 3 túmulos (ou capela e 1), a vila separa um cemitério que cresce quando enche.
+const P532=1;
+var M532={min:3,sizes:[[7,5],[9,7],[11,9]],visit:30,flower:4};
+function cleanCem532(c){ if(!c||typeof c!=='object') return null; const o={x:c.x|0,y:c.y|0,w:c.w|0,h:c.h|0}; return o.w>=5&&o.h>=4&&o.w<=13&&o.h<=11?o:null; }
+const plots532=c=>{ const L=[]; for(let y=c.y+1;y<c.y+c.h-1;y++) for(let x=c.x+1;x<c.x+c.w-1;x+=1) L.push({x,y}); return L.filter((p,i)=>((p.y-c.y)%2===1)); };
+const inCem532=(c,x,y,m)=>!!c&&x>=c.x-(m|0)&&x<c.x+c.w+(m|0)&&y>=c.y-(m|0)&&y<c.y+c.h+(m|0);
+function okRect532(x,y,w,h){ for(let yy=y;yy<y+h;yy++) for(let xx=x;xx<x+w;xx++){ if(!inb(xx,yy)) return false; const i=idx(xx,yy), g=S.ground[i]; if(g<G.SAND||g>G.PATH||g===G.PATH) return false; const o=S.obj[i]; if(o!==O.NONE&&o!==O.FLOWER&&o!==O.STUMP) return false; if(bldAt(xx,yy)||(S.decB&&S.decB[i])) return false; if(Math.abs(xx-S.center.x)<=2&&Math.abs(yy-S.center.y)<=2) return false; }
+  if(blds().some(b=>b.y+b.h>=y-1&&b.y+b.h<=y+h&&b.x+b.w>x-1&&b.x<x+w+1)) return false; return true; }
+function find532(w,h){ const cp=blds().find(b=>b.type==='capela'&&b.done), o=cp?{x:cp.x+cp.w+1,y:cp.y}:{x:S.center.x+9,y:S.center.y+6};
+  for(let r=0;r<=22;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=o.x+dx, y=o.y+dy; if(!cp&&Math.hypot(x+w/2-S.center.x,y+h/2-S.center.y)<8) continue; if(okRect532(x,y,w,h)) return {x,y,w,h}; } return null; }
+// arruma os túmulos nas covas do cemitério (pura sobre a lista)
+function arrange532(c,graves){ const P=plots532(c); let k=0; graves.forEach(g=>{ if(k<P.length){ g.x=P[k].x; g.y=P[k].y; k++; } }); return k; }
+function ensure532(){ if(!S||role==='guest'||!S.center) return null; const G2=S.graves||[]; const cp=blds().some(b=>b.type==='capela'&&b.done); let c=cleanCem532(S.cem532);
+  if(!c){ if(G2.length<M532.min&&!(cp&&G2.length>=1)) return null; } const need=G2.length+1; let si=c?M532.sizes.findIndex(s=>s[0]===c.w&&s[1]===c.h):-1;
+  if(c&&plots532(c).length>=need) return c; let nsi=M532.sizes.findIndex(s=>plots532({x:0,y:0,w:s[0],h:s[1]}).length>=need); if(nsi<0) nsi=M532.sizes.length-1; if(c&&nsi<=si) return c;
+  const nc=find532(M532.sizes[nsi][0],M532.sizes[nsi][1]); if(!nc) return c; const old=G2.map(g=>[g.x,g.y]); S.cem532=nc; arrange532(nc,G2); try{ old.forEach(([x,y])=>redrawArea(x,y,x,y)); redrawArea(nc.x,nc.y,nc.x+nc.w,nc.y+nc.h); }catch(e){}
+  addLog(c?'A vila aumentou o cemitério e levou os túmulos com cuidado.':`A vila fez um cemitério com cerca e portão${cp?' ao lado da capela':''}. Os túmulos foram levados para lá.`); return nc; }
+function freePlot532(c){ return plots532(c).find(p=>!graveAt(p.x,p.y))||null; }
+// parentes vivos de quem está enterrado
+function kin532(g){ return S.ents.filter(e=>(PROF[e.prof]&&!PROF[e.prof].child)&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&((Array.isArray(e.par)&&e.par.includes(g.id))||e.id===g.pt||(Array.isArray(g.p)&&g.p.includes(e.id))||(Array.isArray(e.par)&&Array.isArray(g.p)&&g.p.length&&e.par.some(x=>g.p.includes(x))))); }
+const rel532=(e,g)=>Array.isArray(e.par)&&e.par.includes(g.id)?(g.f?'mãe':'pai'):e.id===g.pt?(g.f?'minha esposa':'meu marido'):Array.isArray(g.p)&&g.p.includes(e.id)?(g.f?'minha filha':'meu filho'):(g.f?'minha irmã':'meu irmão');
+function visit532(){ if(!S||role==='guest'||lobby) return; if(typeof night51==='function'&&night51()) return; const G2=(S.graves||[]).filter(g=>typeof g.id==='number'&&!(g.fl>=S.day-1)); if(!G2.length) return;
+  const g=G2[Math.floor(Math.random()*G2.length)], K=kin532(g).filter(e=>e.state==='idle'&&!e.sick&&!(e.carry&&e.carry.n>0)); if(!K.length) return; const e=K[0];
+  const r=bfs(e.x,e.y,nbGoal((x,y)=>x===g.x&&y===g.y),5000); if(r){ release(e); setPath(e,r,{kind:'c532',x:g.x,y:g.y}); } }
+function flower532(g,who){ if(!g) return false; g.fl=S.day|0; g.fb=String(who||'').slice(0,30); return true; }
+function drawCem532(c){ const cm=cleanCem532(S&&S.cem532); if(!cm) return; const X0=cm.x*T, Y0=cm.y*T, gx=cm.x+Math.floor(cm.w/2);
+  const post=(x,y)=>{ c.fillStyle='#e8e4da'; c.fillRect(x*T+7,y*T+6,2,8); c.fillStyle='#c8c4ba'; c.fillRect(x*T+7,y*T+13,2,1); };
+  const rail=(x,y,hz)=>{ c.fillStyle='#e8e4da'; if(hz){ c.fillRect(x*T,y*T+8,16,1); c.fillRect(x*T,y*T+11,16,1); for(let k=1;k<16;k+=4) c.fillRect(x*T+k,y*T+6,2,8); } else { c.fillRect(x*T+7,y*T,2,16); } };
+  c.fillStyle='rgba(60,80,40,.12)'; c.fillRect(X0+8,Y0+8,(cm.w-1)*T,(cm.h-1)*T);
+  for(let x=cm.x;x<cm.x+cm.w;x++){ rail(x,cm.y,1); if(Math.abs(x-gx)>0) rail(x,cm.y+cm.h-1,1); }
+  for(let y=cm.y+1;y<cm.y+cm.h-1;y++){ rail(cm.x,y,0); rail(cm.x+cm.w-1,y,0); }
+  [[cm.x,cm.y],[cm.x+cm.w-1,cm.y],[cm.x,cm.y+cm.h-1],[cm.x+cm.w-1,cm.y+cm.h-1]].forEach(([x,y])=>post(x,y));
+  const GX=gx*T, GY=(cm.y+cm.h-1)*T; c.fillStyle='#5a4a3a'; c.fillRect(GX,GY-6,2,20); c.fillRect(GX+14,GY-6,2,20); c.fillRect(GX,GY-7,16,2); c.fillStyle='#8a7a6a'; c.fillRect(GX+7,GY-12,2,6); c.fillRect(GX+5,GY-10,6,2); }
+function drawFl532(c){ (S.graves||[]).forEach(g=>{ if(!(g.fl>=S.day-M532.flower)) return; const X=g.x*T, Y=g.y*T; const C=['#e84a6a','#f0d040','#e8e8f8','#d86ad8']; for(let k=0;k<4;k++){ c.fillStyle='#3f8a34'; c.fillRect(X+3+k*3,Y+13,1,3); c.fillStyle=C[(k+g.d)%4]; c.fillRect(X+2+k*3,Y+12,3,2); } }); }
+(function(){ try{
+  const gs=graveSpot; graveSpot=function(t){ try{ if(role!=='guest'){ const c=ensure532(); if(c){ const p=freePlot532(c); if(p) return p; } } }catch(e){} return gs.apply(this,arguments); };
+  const d0=drawGraves; drawGraves=function(c){ try{ drawCem532(c); }catch(e){} const r=d0.apply(this,arguments); try{ drawFl532(c); }catch(e){} return r; };
+  SPOT443.push((x,y,w,h,t)=>{ const cm=cleanCem532(S.cem532); if(!cm) return 0; for(let yy=y;yy<y+h;yy++) for(let xx=x;xx<x+w;xx++) if(inCem532(cm,xx,yy,1)) return null; return 0; });
+  const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='c532'){ const g=graveAt(j.x,j.y); if(g&&adjacent(e,j.x,j.y)){ faceTo(e,j.x,j.y); flower532(g,e.name); try{ if(Math.random()<.5) npcSay(e,pick([`Trouxe flores, ${rel532(e,g)}.`,`Saudade, ${rel532(e,g)}.`,'Aqui está mais bonito agora.'])); if(Math.random()<.35) addLog(`${e.name} levou flores ao túmulo de ${g.n}.`); }catch(x){} } e.job=null; e.state='idle'; e.timer=4+Math.random()*3; return; } return a0.apply(this,arguments); };
+  const gv=graveStory74; graveStory74=function(g){ const r=gv.apply(this,arguments); try{ const box=document.querySelector('#gv74 .o74')||document.getElementById('gv74'); if(box&&g){ const p=me(); const fresh=g.fl>=S.day-M532.flower; const d=document.createElement('div'); d.className='ln'; d.textContent=fresh?`Flores frescas${g.fb?`, deixadas por ${g.fb}`:''}.`:'Sem flores.'; box.appendChild(d);
+      const b=document.createElement('button'); b.textContent='Deixar flores'; b.style.marginLeft='8px'; b.onclick=()=>{ if(!p) return; if(role==='guest') reqQ.push(['fl532',g.x,g.y]); flower532(g,p.name); sfx('rustle'); d.textContent=`Flores frescas, deixadas por ${p.name}.`; b.disabled=true; }; box.appendChild(b); } }catch(e){} return r; };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='fl532'){ const e=entOf(gid); if(e&&opRate89(gid)) flower532(graveAt(o[1]|0,o[2]|0),e.name); return; } return r0.apply(this,arguments); };
+  const nd=newDay; newDay=function(){ const r=nd.apply(this,arguments); try{ if(role!=='guest') ensure532(); }catch(e){} return r; };
+  try{ if(!META.includes('cem532')) META.push('cem532'); }catch(e){}
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const c=cleanCem532(S.cem532); if(c) d.cem532=c; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.cem532=cleanCem532(d&&d.cem532); } }catch(e){} return ok; };
+  setInterval(()=>{ try{ if(Math.random()<.6) visit532(); }catch(e){} },M532.visit*1000);
+  try{ VER214='532'; }catch(e){}
+  window.__vila.u532={M532,cleanCem532,plots532,inCem532,okRect532,find532,arrange532,ensure532,freePlot532,kin532,rel532,visit532,flower532,drawCem532,drawFl532};
+}catch(e){ try{ console.warn('Parte 532',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
