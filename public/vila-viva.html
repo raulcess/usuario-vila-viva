@@ -24976,6 +24976,31 @@ function now577(trail,goal,night){ if(trail) return trail; if(goal&&goal.t) retu
   window.__vila.u577={side577,away577,now577,K577};
 }catch(e){ try{ console.warn('Parte 577',e); }catch(_){} } })();
 
+// ===== Parte 578: funções do Guardião, parte 2 — o Manto de Aurora leva você para casa uma vez por dia (botão na seção dele ou Shift+H), deixando você na porta da sua casa ou na fogueira; e cura aos poucos quem descansa na praça perto dele =====
+const P578=1;
+var K578={cura:4,cada:12};
+// pura: pode levar para casa hoje?
+const canHome578=(rec,day)=>!rec||(rec|0)!==(day|0);
+// pura: casa livre ao lado da porta (embaixo da casa primeiro)
+function door578(b,free){ if(!b) return null; const L=[[b.x,b.y+b.h],[b.x+1,b.y+b.h],[b.x-1,b.y+b.h-1],[b.x+b.w,b.y+b.h-1],[b.x,b.y-1],[b.x-1,b.y],[b.x+b.w,b.y]]; for(const [x,y] of L) if(free(x,y)) return {x,y}; return null; }
+(function(){ try{
+  const U=window.__vila.u566, F=window.__vila.u575; if(!U||!F) throw new Error('precisa das Partes 566 e 575');
+  [PFIELDS,OWN,SV372].forEach(L=>{ if(!L.includes('gh578')) L.push('gh578'); });
+  const free=(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y);
+  function home578(p){ if(!p||!F.can575(S.era,4)) return 'O Guardião aprende isso na era Pequena cidade.'; if(DG||S.inside) return 'Saia da caverna ou da casa primeiro.'; if(p.riding) return 'Desça da montaria primeiro.'; if(!canHome578(p.gh578,S.day)) return 'Ele já levou você hoje. Amanhã de novo.';
+    const b=myHouse(p); let t=b&&b.done?door578(b,free):null; let onde='na porta da sua casa'; if(!t){ const f=blds().find(b=>b.type==='fogueira'); t=f?door578(f,free):null; onde='na fogueira'; } if(!t) return 'Não achei um lugar livre para deixar você.';
+    if(p.riding) return 'Desça da montaria primeiro.'; p.x=t.x; p.y=t.y; p.fx=t.x; p.fy=t.y; p.moveP=1; p.path=[]; try{ cw46=null; }catch(e){} p.gh578=S.day|0; U.G566.x=t.x; U.G566.y=t.y-1; sfx('quest'); try{ burst63(t.x,t.y,['#ffd0f0','#c070e0','#ffffff'],14,3,{up:2}); }catch(e){} toast(`O Guardião levou você ${onde}.`); return null; }
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-g578]'); if(!b) return; ev.stopPropagation(); const w=home578(me()); if(w) toast(w); else closeSheet(); },true);
+  addEventListener('keydown',ev=>{ if(ev.code!=='KeyH'||!ev.shiftKey||ev.repeat||sheetOpen||typing(ev)||lobby||!me()) return; ev.preventDefault(); ev.stopImmediatePropagation(); const w=home578(me()); if(w) toast(w); },true);
+  const row=p=>`<div class="row"><div class="grow"><b>Levar para casa</b><small>${F.can575(S.era,4)?(canHome578(p.gh578,S.day)?'Uma vez por dia, para a porta da sua casa (ou a fogueira). Atalho: Shift+H.':'Já usado hoje.'):'Libera na era Pequena cidade.'}</small></div><button class="small-btn" data-g578="1"${F.can575(S.era,4)&&canHome578(p.gh578,S.day)?'':' disabled'}>Ir</button></div>`;
+  const add=(h,p)=>h.replace(/(<div class="sec">O Guardião<\/div>)/,`$1${row(p)}`);
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.type==='fogueira'&&!gdB170()) return add(h,p); }catch(e){} return h; };
+  const gh0=gdHTML170; gdHTML170=function(b,p){ const h=gh0.apply(this,arguments); try{ return add(h,p); }catch(e){ return h; } };
+  // cura na praça: cada aparelho cura o próprio jogador
+  let tC=0; const tt0=tutTick; tutTick=function(dt){ const r=tt0.apply(this,arguments); try{ tC-=dt; if(tC>0||!S||lobby) return r; tC=K578.cada; if(!F.can575(S.era,4)) return r; const p=me(); if(!p||DG||S.inside) return r; const [hx,hy]=home566(); if(Math.hypot(p.x-hx,p.y-hy)>K578.cura) return r; const m=hpMax(p), h=hpOf(p); if(h<m){ p.hp=Math.min(m,h+1); try{ floatText('+1 ♥',p.x,p.y-.6,{col:'255,190,230'}); }catch(e){} } }catch(e){} return r; };
+  window.__vila.u578={canHome578,door578,home578,K578};
+}catch(e){ try{ console.warn('Parte 578',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
