@@ -21980,6 +21980,48 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u494={ICO494,eyes494,eyeX494,who494};
 }catch(e){ try{ console.warn('Parte 494',e); }catch(_){} } })();
 
+// ===== Parte 495: golpe avisado de elite — cada monstro elite ganha um golpe forte do seu tipo, com aviso no chão antes: o urso dá patada em volta, a cobra e o jacaré dão bote em linha, o golem e o troll jogam pedra onde você está, a onça e a aranha saltam em você, o slime cospe uma poça de veneno =====
+// Sair das casas marcadas a tempo escapa do golpe. Deixar o elite tonto ou derrubado (postura) no meio do aviso cancela o golpe. Vale no mundo e nas cavernas.
+(function(){ try{
+  const B=window.__vila.u492; if(!B) throw new Error('precisa da Parte 492');
+  // tipo de golpe: area = em volta dele; bote = linha até você; pedra = cai onde você está; salto = pula em você; poca = poça de veneno onde você está
+  const SIG495={urso:['area','Patada'],urso_polar:['area','Patada'],ogro:['area','Porretada'],mamute:['area','Pisão'],colosso:['area','Tremor'],esqueleto:['area','Giro'],mineiro:['area','Picaretada'],
+    troll:['pedra','Arremesso'],golem:['pedra','Pedrada'],yeti:['pedra','Bola de neve'],
+    onca:['salto','Salto'],aranha:['salto','Salto'],lobisomem:['salto','Salto'],sapo:['salto','Salto'],espectro:['salto','Aparição'],
+    cobra:['bote','Bote'],jacare:['bote','Bote'],javali:['bote','Investida'],lobo_neve:['bote','Bote'],escorpiao:['bote','Ferroada'],zumbi:['bote','Agarrão'],vampiro:['bote','Mergulho'],morcego:['bote','Mergulho'],formiga:['bote','Mordida'],
+    slime:['poca','Cuspe'],lesma:['poca','Cuspe'],cogumelo_and:['poca','Esporos']};
+  const MUL495={area:1.5,bote:1.6,pedra:1.7,salto:1.6,poca:1};
+  const WIN495={area:850,bote:800,pedra:1000,salto:900,poca:900};
+  const CD495=7000;
+  // pura: golpe do bicho (os que não estão na lista: grandes batem em volta, pequenos dão bote)
+  function sig495(kind){ if(SIG495[kind]) return SIG495[kind]; const M=MON[kind]; if(!M) return null; return (M.sc||1)>=1||(M.hp||0)>=10?['area','Golpe forte']:['bote','Bote']; }
+  // pura: casas do golpe e se dá para usar agora; a = bicho, t = alvo, free = casa livre
+  function plan495(k,ax,ay,tx,ty,free){ const dx=tx-ax, dy=ty-ay, ch=Math.max(Math.abs(dx),Math.abs(dy)), mh=Math.abs(dx)+Math.abs(dy);
+    if(k==='area'){ if(ch>1) return null; return {tiles:B.ring492(ax,ay,1,true)}; }
+    if(k==='bote'){ if((dx&&dy)||mh<2||mh>4) return null; const sx=Math.sign(dx), sy=Math.sign(dy), L=B.line492(ax,ay,sx,sy,4); for(let i=0;i<mh-1;i++) if(!free(L[i][0],L[i][1])) return null; return {tiles:L,dir:[sx,sy]}; }
+    if(k==='pedra'||k==='poca'){ if(mh<2||mh>6) return null; return {tiles:k==='pedra'?[[tx,ty],[tx+1,ty],[tx-1,ty],[tx,ty+1],[tx,ty-1]]:B.ring492(tx,ty,1),ring:[tx,ty]}; }
+    if(k==='salto'){ if(mh<2||mh>5) return null; return {tiles:[[tx,ty],[tx+1,ty],[tx-1,ty],[tx,ty+1],[tx,ty-1]],ring:[tx,ty],land:[tx,ty]}; }
+    return null; }
+  function elite495(a){ return !!a&&!!a.elite&&!a.boss&&!a.dragon&&!!MON[a.kind]; }
+  function after495(a,P,k,dg){ // o que o bicho faz depois do golpe
+    if(k==='bote'&&P.dir){ let last=null; for(const [x,y] of P.tiles){ if(!B.free492(x,y,dg)) break; last=[x,y]; } if(last) B.move492(a,last[0],last[1],.08,dg); }
+    else if(k==='salto'&&P.land){ const sp=B.ring492(P.land[0],P.land[1],1,true).filter(([x,y])=>B.free492(x,y,dg)).sort((p,q)=>Math.hypot(p[0]-a.x,p[1]-a.y)-Math.hypot(q[0]-a.x,q[1]-a.y))[0]; if(sp) B.move492(a,sp[0],sp[1],.1,dg); }
+    try{ if(k==='area'||k==='pedra') { burst63(P.ring?P.ring[0]:a.x,P.ring?P.ring[1]:a.y,['#d8c8a8','#8a7a60','#fff'],10,3.4); shake63(3,.15); } }catch(e){} }
+  function start495(a,dg){ const now=performance.now(); if(!elite495(a)||(a.cd495||0)>now||a.pd495||B.busy492(a)) return false; const t=B.target492(dg); if(!t) return false; if(!dg&&!(a.angry>0||(MON[a.kind]&&MON[a.kind].aggro))) return false;
+    const S0=sig495(a.kind); if(!S0) return false; const [k,nm]=S0; const P=plan495(k,a.x,a.y,t.x,t.y,(x,y)=>B.free492(x,y,dg)); if(!P) return false;
+    const ms=WIN495[k]; a.cd495=now+CD495+Math.random()*2000; a.pd495={k,at:now+ms}; if(t.x!==a.x) a.face=Math.sign(t.x-a.x);
+    if(dg){ a.bite=Math.max(a.bite||0,ms/1000+.25); a.cd=Math.max(a.cd||0,ms/1000+.1); } else a.bite=Math.max(a.bite||0,ms/1000+.2);
+    B.tele492({src:a,tiles:P.tiles,ring:P.ring,rr:k==='salto'?.2:0,ms,col:k==='poca'?'120,220,90':'240,70,40',
+      hit:()=>{ if(B.busy492(a)) return; B.hurt492(a,MUL495[k],dg); if(k==='poca'){ try{ varBite({kind:'aranha',v:'venenosa',hp:1,max:1},me()); }catch(e){} } if(a.kind==='escorpiao'&&k==='bote'){ try{ varBite({kind:'aranha',v:'venenosa',hp:1,max:1},me()); }catch(e){} } },
+      done:()=>{ a.pd495=null; if(B.busy492(a)){ try{ floatText('golpe cancelado!',a.x,a.y-1,{col:'255,230,120',sm:1}); }catch(e){} return; } after495(a,P,k,dg); }});
+    try{ floatText(nm+'!',a.x,a.y-1.05,{col:'255,120,80',big:1}); if(SND.ctx&&sndVol()) tone('triangle',380,180,.2,.12*fxVol108()); }catch(e){} return true; }
+  function waiting495(a){ if(!a.pd495) return false; if(performance.now()>a.pd495.at+400){ a.pd495=null; return false; } return true; }
+  const ms0=monStep; monStep=function(a,dt){ try{ if(elite495(a)&&S&&!lobby&&role!=='guest'){ if(waiting495(a)){ a.repath-=dt; return; } if(start495(a,false)) return; } }catch(e){} return ms0.apply(this,arguments); };
+  const dm0=dgMonsters; dgMonsters=function(p,dt){ try{ if(DG) for(const m of DG.mon){ if(!elite495(m)) continue; if(waiting495(m)){ m.cd=Math.max(m.cd||0,.15); m.bite=Math.max(m.bite||0,.3); continue; } if(m.moveP>=1&&start495(m,true)) {} } }catch(e){} return dm0.apply(this,arguments); };
+  try{ VER214='495'; }catch(e){}
+  window.__vila.u495={SIG495,MUL495,WIN495,sig495,plan495,start495,elite495};
+}catch(e){ try{ console.warn('Parte 495',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
