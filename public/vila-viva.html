@@ -2609,9 +2609,9 @@ var TQ103=[], TL103={}, toastShown103=0;
 function toast(msg){ msg=String(msg); const el=$('toast'), now=performance.now();
   if(toastT>0&&el.textContent===msg){ toastT=Math.max(toastT,1.6); return; }
   if(TL103[msg]&&now-TL103[msg]<2500) return;
-  if(toastT>0&&now-toastShown103<700){ if(!TQ103.includes(msg)){ TQ103.push(msg); if(TQ103.length>3) TQ103.shift(); } return; }
+  if(toastT>0&&now-toastShown103<min540(el.textContent)){ q540(msg); return; } // Parte 540: cada aviso fica um tempo mínimo na tela; os outros esperam na fila
   toastShow103(msg); }
-function toastShow103(msg){ const el=$('toast'); el.textContent=msg; el.removeAttribute('data-off'); toastT=2.8; toastShown103=performance.now(); TL103[msg]=toastShown103; }
+function toastShow103(msg){ const el=$('toast'); el.textContent=msg; el.removeAttribute('data-off'); toastT=imp540(msg)?3.6:2.8; toastShown103=performance.now(); TL103[msg]=toastShown103; }
 const floats=[];
 function floatText(txt,x,y,o){ if(typeof txt==='string'&&/\d\.\d/.test(txt)) txt=txt.replace(/\d+\.\d+/g,m=>fmt155(+m)); floats.push(o?{txt,x,y,t:0,col:o.col,big:o.big}:{txt,x,y,t:0}); }
 // miniaturas para o menu
@@ -7251,7 +7251,7 @@ function stepFrame(now,vis){
     if(S.day!==histDay){ histDay=S.day; pushHist(); }
     plannerT-=dt; if(plannerT<=0){ plannerT=4; if(sim){ fixOrph69(true); villagePlanner(); checkEra(); checkWish(); checkValve(); crisisTick(4); relTick(); try{ microTick79(4); }catch(e){} } hpTick(4); }
     for(let i=floats.length-1;i>=0;i--){ floats[i].t+=dt; if(floats[i].t>1.2) floats.splice(i,1); } tick63(dt);
-    if(toastT>0){ toastT-=dt; if(toastT<=0){ if(TQ103.length) toastShow103(TQ103.shift()); else $('toast').setAttribute('data-off',''); } }
+    if(toastT>0){ toastT-=dt; if(TQ103.length&&performance.now()-toastShown103>=min540($('toast').textContent)) toastT=0; if(toastT<=0){ if(TQ103.length) toastShow103(TQ103.shift()); else $('toast').setAttribute('data-off',''); } }
     const [pxx,pyy]=lobby?[S.center.x+Math.sin(time*.07)*4,S.center.y+Math.cos(time*.05)*3]:(camOv404()||entPos(p)), k=lobby?1-Math.pow(.2,dt):(Math.hypot(pxx+.5-cam.x,pyy+.5-cam.y)>2.5?1-Math.pow(.0005,dt):1); cam.x+=(pxx+.5-cam.x)*k; cam.y+=(pyy+.5-cam.y)*k;
     for(const e of S.ents){ if(e.say){ e.say.t-=dt; if(e.say.t<=0) e.say=null; } if(e.emo){ e.emo.t-=dt; if(e.emo.t<=0) e.emo=null; } }
     sndTick(dt);
@@ -23659,6 +23659,17 @@ var CG539={pend:0,win:350};
   try{ VER214='539'; }catch(e){}
   window.__vila.u539={CG539,keep539};
 }catch(e){ try{ console.warn('Parte 539',e); }catch(_){} } })();
+// ===== Parte 540: avisos que dá tempo de ler — cada aviso fica pelo menos 1,6 s na tela (2,6 s se for perigo, perda ou conquista) antes do próximo; os outros esperam numa fila de até 6, e os importantes passam na frente; quando a fila acaba, o aviso fica o tempo todo =====
+// Antes: um aviso novo cobria o anterior depois de só 0,7 s e a fila guardava 3, jogando fora o mais velho, mesmo que fosse "perdeu metade do saque". Os avisos antigos continuam na lista de Avisos (tecla N ou menu › 🔔 Avisos).
+const MIN540=1600, MINI540=2600, QMAX540=6;
+function imp540(msg){ try{ const k=kind295(String(msg||'')); return k==='perigo'||k==='conquista'||/perdeu|perdida|perderam/i.test(String(msg||'')); }catch(e){ return false; } }
+function min540(cur){ return imp540(cur)?MINI540:MIN540; }
+function q540(msg){ if(TQ103.includes(msg)) return; if(imp540(msg)){ const i=TQ103.findIndex(m=>!imp540(m)); if(i>=0) TQ103.splice(i,0,msg); else TQ103.push(msg); } else TQ103.push(msg);
+  while(TQ103.length>QMAX540){ const j=TQ103.findIndex(m=>!imp540(m)); TQ103.splice(j>=0?j:0,1); } }
+(function(){ try{
+  try{ VER214='540'; }catch(e){}
+  window.__vila.u540={imp540,min540,q540,MIN540,MINI540,QMAX540};
+}catch(e){ try{ console.warn('Parte 540',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
