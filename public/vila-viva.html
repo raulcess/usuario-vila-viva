@@ -25274,6 +25274,49 @@ const fast587=a=>{ const M=MON[a.kind]; return (M.run||.3)<=.24||!!a.elite; };
   try{ VER214='587'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 587',e); }catch(_){} } })();
 
+// ===== Parte 610: efeitos na tela — logo abaixo da vida, uma fileira de plaquinhas mostra o que está agindo em você agora e quanto falta: veneno, lento, ferido, doente, frio, peso demais, comida especial, água fresca, óleo de fogo e bênção do Guardião; tocar (ou passar o mouse) explica cada uma =====
+// Antes esses efeitos só apareciam num aviso que some ou escondidos dentro de menus. A conta é pura (fx610) e a fileira só redesenha quando algo muda.
+(function(){ try{
+  // pura: lista de efeitos de quem joga. o = {now (ms), t (dia do jogo), poisT, slowT, oil, buffT, hurt, sick, fb:{k,until}, fbTxt, cold, heavy, bless:{n,d,u}}
+  function fx610(o){ const L=[], now=o.now||0, t=o.t||0;
+    const sec=ms=>Math.max(1,Math.ceil(ms/1000)), hrs=d=>{ const h=Math.max(0,(d-t)*24); return h>=1?`${Math.ceil(h)} h`:`${Math.max(1,Math.ceil(h*60))} min`; };
+    if((o.poisT||0)>now) L.push({k:'veneno',ic:'🟢',n:'Envenenado',left:`${sec(o.poisT-now)} s`,bad:1,d:'A vida cai um pouco por alguns segundos. Um antídoto cura.'});
+    if((o.slowT||0)>now) L.push({k:'lento',ic:'🕸️',n:'Lento',left:`${sec(o.slowT-now)} s`,bad:1,d:'Você anda mais devagar por uns segundos.'});
+    if(o.hurt&&o.hurt>t) L.push({k:'ferido',ic:'🩹',n:'Ferido',left:hrs(o.hurt),bad:1,d:'Depois de desmaiar você anda mais devagar. Descansar ou um curandeiro ajuda.'});
+    if(o.sick) L.push({k:'doente',ic:'🤒',n:'Doente',left:'',bad:1,d:'Você anda mais devagar. Remédio ou a enfermaria curam.'});
+    if(o.cold) L.push({k:'frio',ic:'❄️',n:'Frio',left:'',bad:1,d:'No inverno, sem roupa quente, você anda mais devagar. Um casaco ou gorro resolve.'});
+    if(o.heavy) L.push({k:'peso',ic:'🎒',n:'Pesado',left:'',bad:1,d:'A mochila passou do que você aguenta: você anda mais devagar. Guarde ou doe algo.'});
+    if(o.fb&&o.fb.until>t) L.push({k:'comida',ic:'🍲',n:o.fbN||'Comida especial',left:hrs(o.fb.until),bad:0,d:o.fbTxt||'Efeito de uma comida especial.'});
+    if((o.buffT||0)>0) L.push({k:'agua',ic:'💧',n:'Água fresca',left:`${Math.ceil(o.buffT)} s`,bad:0,d:'Você anda mais rápido.'});
+    if((o.oil||0)>now) L.push({k:'oleo',ic:'🔥',n:'Arma em chamas',left:`${sec(o.oil-now)} s`,bad:0,d:'Cada golpe queima o alvo por alguns segundos.'});
+    if(o.bless&&o.bless.u>t) L.push({k:'bencao',ic:'✨',n:o.bless.n||'Bênção',left:hrs(o.bless.u),bad:0,d:o.bless.d||'Bênção do Guardião.'});
+    return L; }
+  // pura: assinatura para só redesenhar quando muda (o tempo entra arredondado)
+  const sig610=L=>L.map(x=>x.k+':'+x.left).join('|');
+  function html610(L){ return L.map(x=>`<span class="fx610${x.bad?' bad':' good'}" data-fx610="${x.k}" title="${x.n}${x.left?' · '+x.left:''}: ${x.d}" role="img" aria-label="${x.n}${x.left?', falta '+x.left:''}"><i>${x.ic}</i><b>${x.n}</b>${x.left?`<em>${x.left}</em>`:''}</span>`).join(''); }
+  function read610(p){ const now=performance.now(); let bless=null, fbN='', fbTxt='', cold=false, heavy=false;
+    try{ const b=gdB170(), g=b&&b.gd170; if(g&&g.bl&&GBL170[g.bl.k]&&S.t<g.bl.u) bless={n:GBL170[g.bl.k].n,d:GBL170[g.bl.k].d,u:g.bl.u}; }catch(e){}
+    try{ if(p.fb&&FOOD_FX[p.fb.k]){ fbN=LABEL[p.fb.k]||'Comida especial'; fbTxt=FOOD_FX[p.fb.k].t; } }catch(e){}
+    try{ cold=!DG&&!S.inside&&S.season===3&&!bonus(p,'warm'); }catch(e){}
+    try{ heavy=bagWeight(p)>carryCap(p); }catch(e){}
+    return fx610({now,t:S.t,poisT:p.poisT,slowT:p.slowT,oil:p.oil475,buffT:p.buffT,hurt:p.hurt,sick:p.sick,fb:p.fb,fbN,fbTxt,cold,heavy,bless}); }
+  const st=document.createElement('style'); st.id='css610'; st.textContent=
+    '#fx610{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;pointer-events:auto;max-width:260px}#fx610:empty{display:none}'+
+    '.fx610{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 3px;border-radius:7px;font:700 11px/16px system-ui,sans-serif;color:#fff;background:rgba(10,16,13,.72);box-shadow:0 0 0 1px #070c09,inset 0 0 0 1px rgba(255,255,255,.12);cursor:help;text-shadow:0 1px 1px rgba(0,0,0,.8)}'+
+    '.fx610 i{font-style:normal;font-size:12px}.fx610 em{font-style:normal;font-weight:600;opacity:.85}'+
+    '.fx610.bad{box-shadow:0 0 0 1px #070c09,inset 0 0 0 1px rgba(255,110,90,.75)}.fx610.good{box-shadow:0 0 0 1px #070c09,inset 0 0 0 1px rgba(240,200,90,.7)}'+
+    '@media (max-width:600px){.fx610 b{display:none}.fx610{padding:1px 5px 1px 3px}}';
+  document.head.appendChild(st);
+  let el=null, last='';
+  function ensure610(){ if(el&&el.isConnected) return el; const sb=document.getElementById('survBars'); if(!sb||!sb.parentNode) return null; el=document.createElement('div'); el.id='fx610'; el.setAttribute('aria-label','Efeitos ativos'); sb.parentNode.insertBefore(el,sb.nextSibling);
+    el.addEventListener('click',ev=>{ const c=ev.target.closest('[data-fx610]'); if(!c) return; ev.stopPropagation(); try{ toast(c.getAttribute('title')); }catch(e){} }); return el; }
+  function tick610(){ try{ const p=(typeof me==='function')&&me(); const box=ensure610(); if(!box) return; if(!p||lobby){ if(last){ box.innerHTML=''; last=''; } return; }
+    const L=read610(p), sg=sig610(L); if(sg!==last){ last=sg; box.innerHTML=html610(L); } }catch(e){} }
+  setInterval(tick610,400);
+  VER214='610'; VERD214='25/12/2026';
+  window.__vila.u610={fx610,sig610,html610,read610,tick610};
+}catch(e){ try{ console.warn('Parte 610',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

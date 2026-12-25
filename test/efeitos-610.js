@@ -1,0 +1,25 @@
+// Parte 610: efeitos na tela. Roda sem navegador. Uso: node test/efeitos-610.js [caminho/vila-viva.html]
+const fs=require('fs'), path=require('path'); const {load,ok,report}=require('./_prog'); const D=require('./_doc610');
+const FILE=process.argv[2]||path.join(__dirname,'..','public','vila-viva.html');
+const html=fs.readFileSync(FILE,'utf8');
+const C=load(['610'],Object.assign(D(['survBars']),{GBL170:{alegria:{n:'Bênção da alegria',d:'+6 de felicidade'}},FOOD_FX:{cafe_po:{t:'anda mais rápido por meio dia'}},LABEL:{cafe_po:'Café em pó'}}),FILE);
+const U=C.window.__vila.u610; ok('carregou',!!U);
+ok('nada ativo, nada na fileira',U.fx610({now:1000,t:3}).length===0);
+const L=U.fx610({now:1000,t:3,poisT:6000,slowT:3500,oil:61000,buffT:40.2,hurt:3.25,sick:1,fb:{k:'cafe_po',until:3.5},fbN:'Café em pó',fbTxt:'anda mais rápido',cold:true,heavy:true,bless:{n:'Bênção da alegria',u:4}});
+ok('mostra os 10 tipos',L.length===10,L.map(x=>x.k));
+const g=k=>L.find(x=>x.k===k);
+ok('veneno conta segundos',g('veneno').left==='5 s'&&g('veneno').bad===1);
+ok('lento conta segundos',g('lento').left==='3 s');
+ok('óleo de fogo 60 s',g('oleo').left==='60 s'&&g('oleo').bad===0);
+ok('água em segundos inteiros',g('agua').left==='41 s');
+ok('ferido em horas do jogo',g('ferido').left==='6 h');
+ok('comida com nome e horas',g('comida').n==='Café em pó'&&g('comida').left==='12 h');
+ok('bênção até o fim do dia',g('bencao').left==='24 h');
+ok('menos de 1 h vira minutos',U.fx610({now:0,t:3,hurt:3.01}).find(x=>x.k==='ferido').left==='15 min');
+ok('efeito que já passou some',U.fx610({now:9000,t:5,poisT:6000,oil:8000,hurt:4,fb:{k:'x',until:4.9},bless:{u:4}}).length===0);
+ok('assinatura muda com o tempo',U.sig610(U.fx610({now:1000,poisT:6000}))!==U.sig610(U.fx610({now:2100,poisT:6000})));
+const h=U.html610(L); ok('html com título explicando',/title="Envenenado · 5 s: A vida cai/.test(h)&&/class="fx610 bad"/.test(h)&&/class="fx610 good"/.test(h));
+ok('lê do jogador',U.read610.length===1);
+ok('versão',C.VER214==='610');
+ok('fica logo abaixo dos medidores',/sb\.parentNode\.insertBefore\(el,sb\.nextSibling\)/.test(html));
+report('efeitos na tela 610');
