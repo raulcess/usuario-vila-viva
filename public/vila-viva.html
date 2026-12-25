@@ -24160,6 +24160,34 @@ function html555(p){ const r=rs555(), d=cur555(), sc=school555(); let h='<div cl
   window.__vila.u555={DISC555,PTS555,K555,rs555,clean555,has555,avail555,cur555,add555,day555,give555,pick555,html555,school555};
 }catch(e){ try{ console.warn('Parte 555',e); }catch(_){} } })();
 
+// ===== Parte 556: grandes descobertas e quem estudou — nas eras de cidade a pesquisa abre a luneta, o alto-forno, a escola de ofícios, a casa de saúde e a irrigação; quem mais doou ganha o título de Estudioso ou Sábio, o Governo mostra quem mais ajudou e cada descoberta sai na Gazeta =====
+const P556=1;
+var DISC556=[
+  {k:'luneta',n:'Luneta',era:5,c:160,d:'Todo mundo enxerga mais longe (fora e nas cavernas).'},
+  {k:'altoforno',n:'Alto-forno',era:5,c:180,d:'As oficinas da vila trabalham mais 15% mais rápido.'},
+  {k:'oficios',n:'Escola de ofícios',era:6,c:220,d:'Toda experiência de ofício rende mais 10%.'},
+  {k:'saude',n:'Casa de saúde',era:6,c:220,d:'Moradores feridos se recuperam na metade do tempo e a vila fica +3 mais alegre.'},
+  {k:'irriga',n:'Irrigação',era:7,c:260,d:'As plantações dão mais: a vila gasta 10% menos comida.'}];
+var K556={t1:60,t2:200};
+(function(){ try{
+  DISC556.forEach(d=>{ if(!DISC555.some(x=>x.k===d.k)) DISC555.push(d); });
+  const wt0=workTime; workTime=function(e,base,sk){ let v=wt0.apply(this,arguments); try{ const s=sk||(e&&e.prof); if(has555('altoforno')&&CONV555.includes(s)) v*=.85; }catch(x){} return v; };
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(k==='sight'&&has555('luneta')) v+=1; }catch(x){} return v; };
+  const gx0=gainXP; gainXP=function(e,s,n){ try{ if(has555('oficios')&&n>0) n*=1.1; }catch(x){} return gx0.call(this,e,s,n); };
+  try{ const fm0=foodMul53; foodMul53=function(){ const v=fm0.apply(this,arguments); try{ if(has555('irriga')) return v*.9; }catch(x){} return v; }; }catch(x){}
+  const cj0=computeJoy; computeJoy=function(){ const r=cj0.apply(this,arguments); try{ if(has555('saude')&&Array.isArray(S.joyF)){ S.joyF.push([3,'Casa de saúde']); S.joyF.sort((a,b)=>b[0]-a[0]); S.joyT=Math.max(0,Math.min(100,45+S.joyF.reduce((a,x)=>a+x[0],0))); } }catch(e){} return r; };
+  // casa de saúde: ferido volta antes (corta pela metade o tempo que falta, uma vez por ferimento)
+  setInterval(()=>{ try{ if(!S||role==='guest'||!has555('saude')) return; S.ents.forEach(e=>{ if(e.hurt&&e.hurt>S.t&&e.hs556!==e.hurt){ e.hurt=S.t+(e.hurt-S.t)/2; e.hs556=e.hurt; } }); }catch(e){} },2000);
+  // títulos de quem estudou
+  const ad0=add555; add555=function(n,who){ const r0=ad0.apply(this,arguments); try{ if(who){ const e=entOf(who), v=rs555().who[who]||0; if(e){ if(v>=K556.t2) titleAdd81(e,'rs556',e.fem?'Sábia':'Sábio',true); else if(v>=K556.t1) titleAdd81(e,'rs556',e.fem?'Estudiosa':'Estudioso',true); } } }catch(e){} return r0; };
+  // quem mais ajudou, no Governo
+  const h0=html555; html555=function(p){ let h=h0.apply(this,arguments); try{ const W=rs555().who, L=Object.keys(W).map(k=>[entOf(+k),W[k]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,3); if(L.length) h+=`<div class="row"><div class="grow"><b>Quem mais ajudou a pesquisa</b><small>${L.map(([e,v])=>`${esc(e.name)}: ${Math.floor(v)} pontos`).join(' · ')}. Com ${K556.t1} pontos vira ${'Estudioso'}; com ${K556.t2}, Sábio.</small></div></div>`; }catch(e){} return h; };
+  // descoberta sai na Gazeta, em conquistas
+  try{ const jc0=jnCat171; jnCat171=function(t){ if(/^Descoberta em /.test(String(t))) return 'conq'; return jc0.apply(this,arguments); }; }catch(x){}
+  try{ VER214='556'; }catch(e){}
+  window.__vila.u556={DISC556,K556};
+}catch(e){ try{ console.warn('Parte 556',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
