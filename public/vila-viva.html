@@ -23286,6 +23286,64 @@ const CALL529={padeiro:['Olha o pão quentinho!'],pescador:['Peixe fresco do dia
   window.__vila.u529={V529,SELL529,goods529,isMine529,price529,surplus529,back529,spots529,open529,cleanSt529,day529,drawSt529};
 }catch(e){ try{ console.warn('Parte 529',e); }catch(_){} } })();
 
+// ===== Parte 530: bairros com nome — o centro, cada área do plano da vila (Parte 448) e cada depósito (Parte 449) viram bairros com nome, placa, cor no mapa e uma pracinha =====
+// Antes as áreas e os depósitos não tinham nome nem identidade. Agora cada bairro mostra quem mora, o que tem e o que falta, e quem administra pode trocar o nome.
+const P530=1;
+var N530={rad:11,min:3,cols:['#e8b84a','#6ab0e0','#e07a6a','#7ac070','#c08ae0','#e0a050','#60c0b0','#d070a0']};
+const NM530={casas:['Vila Nova','Jardim das Flores','Alto da Colina','Bairro do Sol','Recanto Sereno','Morada Alegre'],oficinas:['Bairro dos Ofícios','Rua das Oficinas','Bairro do Martelo','Largo dos Artesãos'],campo:['Bairro do Campo','Várzea Verde','Chácaras','Bairro da Colheita'],dep:['Largo do Depósito','Bairro do Celeiro','Vila do Armazém']};
+function natural530(x,y){ let w=0,m=0,t=0; for(let dy=-6;dy<=6;dy+=2) for(let dx=-6;dx<=6;dx+=2){ if(!inb(x+dx,y+dy)) continue; const i=idx(x+dx,y+dy), g=S.ground[i], o=S.obj[i]; if(g<=G.WATER) w++; else if(g>=G.MOUNT) m++; if(o===O.TREE||o===O.PINE) t++; } return w>=6?'Beira-Rio':m>=6?'Pé da Serra':t>=10?'do Bosque':''; }
+function genName530(kind,x,y,i){ const L=NM530[kind]||NM530.casas, base=L[(x*7+y*13+i)%L.length], nat=natural530(x,y); if(nat==='Beira-Rio'||nat==='Pé da Serra') return kind==='casas'?nat:base+' · '+nat; if(nat==='do Bosque'&&kind==='casas') return 'Vila do Bosque'; return base; }
+function cleanBn530(o){ const q={}; if(o&&typeof o==='object') for(const k in o){ if(!/^(c|z:\d{1,3},\d{1,3}|d:\d{1,6})$/.test(k)) continue; const v=String(o[k]||'').replace(/[<>\[\]{}]/g,'').replace(/https?:\/\/\S+/g,'').trim().slice(0,24); if(v) q[k]=v; } return q; }
+// lista de bairros (pura sobre o mundo)
+var LC530={t:0,k:'',v:[]};
+function list530(){ if(!S||!S.center) return []; const ck=JSON.stringify([S.zn448||0,S.bn530||0,blds().filter(b=>b.type==='deposito'&&b.done).length]), now=Date.now(); if(LC530.k===ck&&now-LC530.t<1500&&LC530.s===S) return LC530.v; const v=list530raw(); LC530={t:now,k:ck,v,s:S}; return v; }
+function list530raw(){ const out=[{key:'c',x:S.center.x,y:S.center.y,kind:'centro',auto:'Centro'}];
+  const Z=Array.isArray(S.zn448)?S.zn448:[]; Z.forEach(z=>{ if(!z||typeof z.x!=='number') return; if(out.some(b=>Math.hypot(b.x-z.x,b.y-z.y)<8)) return; out.push({key:`z:${z.x},${z.y}`,x:z.x,y:z.y,kind:z.k}); });
+  blds().filter(b=>b.type==='deposito'&&b.done).forEach(b=>{ const x=b.x+1, y=b.y+1; if(out.some(q=>Math.hypot(q.x-x,q.y-y)<8)) return; out.push({key:`d:${b.id}`,x,y,kind:'dep'}); });
+  const custom=cleanBn530(S.bn530); out.forEach((b,i)=>{ b.i=i; b.col=N530.cols[i%N530.cols.length]; b.n=custom[b.key]||b.auto||genName530(b.kind,b.x,b.y,i); }); return out; }
+function of530(x,y,L){ L=L||list530(); let best=null, bd=1e9; L.forEach(b=>{ const d=Math.hypot(b.x-x,b.y-y); if(d<bd){ bd=d; best=b; } }); return best&&(best.key==='c'?bd<=N530.rad+6:bd<=N530.rad)?best:null; }
+function stats530(L){ L=L||list530(); const S2={}; L.forEach(b=>S2[b.key]={b,casas:0,gente:0,predios:0,poco:0,dep:0,prac:0}); const bk=new Map();
+  blds().forEach(b=>{ if(!b.done) return; const q=of530(b.x+b.w/2,b.y+b.h/2,L); if(!q) return; bk.set(b.id,q.key); const s=S2[q.key]; s.predios++; if(b.type==='casa') s.casas++; if(b.type==='poco') s.poco++; if(b.type==='deposito'||b.type==='armazem'||b.type==='fogueira') s.dep++; });
+  S.ents.forEach(e=>{ if(e.homeId==null) return; const k=bk.get(e.homeId); if(k) S2[k].gente++; });
+  try{ const D=S.dec136||{}; L.forEach(b=>{ let n=0; for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++){ if(!inb(b.x+dx,b.y+dy)) continue; const r=D[idx(b.x+dx,b.y+dy)]; if(r) n+=(r.s||[]).length; } S2[b.key].prac=n; }); }catch(e){}
+  return S2; }
+function lack530(s){ const L=[]; if(!s.poco&&s.casas>=3) L.push('um poço perto'); if(!s.dep&&s.b.key!=='c'&&s.casas>=4) L.push('um depósito'); if(s.prac<3&&s.casas>=N530.min) L.push('a pracinha (a vila faz)'); return L; }
+const canName530=p=>!!p&&(role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id);
+function rename530(key,name){ const v=cleanBn530({[key]:name})[key]; const B=cleanBn530(S.bn530); if(v) B[key]=v; else delete B[key]; S.bn530=B; return v||''; }
+function html530(p){ const L=list530(); if(L.length<2) return `<div class="sec">Bairros</div><p class="hint">A vila tem só o centro. Bairros aparecem com as áreas do plano da vila e com os depósitos.</p>`;
+  const ST=stats530(L), can=canName530(p); let h=`<div class="sec">Bairros</div><p class="hint">Cada bairro tem placa e cor no mapa (M). A vila faz uma pracinha nos bairros com ${N530.min} casas ou mais.</p>`;
+  L.forEach(b=>{ const s=ST[b.key], lk=lack530(s); h+=`<div class="row" style="border-left:3px solid ${b.col}"><div class="grow"><b>${esc(b.n)}</b><small>${s.gente} moradores · ${s.casas} casas · ${s.predios} prédios${lk.length?` · falta ${lk.join(', ')}`:''}</small></div>${can?`<input id="bn530_${b.i}" maxlength="24" placeholder="Novo nome" style="width:110px"> <button class="small-btn ghost" data-b="bn530:${b.i}">Renomear</button>`:''}</div>`; });
+  return h; }
+// placa no chão
+function drawSigns530(c){ const L=list530(); if(L.length<2) return; L.forEach(b=>{ let x=b.x, y=b.y-2; for(let k=0;k<6&&(!walk(x,y)||bldAt(x,y));k++){ x++; } const X=x*T, Y=y*T; c.fillStyle='rgba(0,0,0,.2)'; c.fillRect(X+5,Y+14,8,2); c.fillStyle='#6a4424'; c.fillRect(X+7,Y+2,2,13);
+    c.fillStyle='#a8743e'; c.fillRect(X-2,Y-3,20,7); c.fillStyle=b.col; c.fillRect(X-2,Y-3,20,1); c.fillStyle='#3a2414'; c.fillRect(X-1,Y,18,1); c.fillRect(X+1,Y+2,12,1);
+    if(T>=16){ c.save(); c.font='bold 4px monospace'; c.fillStyle='#2a1a0e'; c.textAlign='center'; c.fillText(String(b.n).slice(0,10),X+8,Y+2.5); c.restore(); } }); }
+function mapDraw530(before){ const G2=MAPG145, cv=$('mapCanvas'); if(!G2||!cv||!S) return; const L=list530(); if(L.length<2) return; const c=cv.getContext('2d'), Z=G2.Z; c.save(); c.setTransform(1,0,0,1,-G2.ox*Z,-G2.oy*Z);
+  if(before){ L.forEach(b=>{ c.globalAlpha=.13; c.fillStyle=b.col; c.beginPath(); c.arc((b.x+.5)*Z,(b.y+.5)*Z,(b.key==='c'?N530.rad+4:N530.rad)*Z,0,7); c.fill(); }); }
+  else { c.globalAlpha=.92; c.font='800 15px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; L.forEach(b=>{ const x=(b.x+.5)*Z, y=(b.y-3.5)*Z; c.lineWidth=4; c.strokeStyle='rgba(20,13,7,.85)'; c.strokeText(b.n,x,y); c.fillStyle=b.col; c.fillText(b.n,x,y); }); }
+  c.restore(); }
+// pracinha: banco, árvore e canteiro em volta do centro do bairro (os moradores põem, com a Parte 525)
+var PEND530=0;
+function tick530(){ if(!S||role==='guest'||lobby||S.praca||typeof put525!=='function') return; if(typeof night51==='function'&&night51()) return; if(S.ents.some(e=>e.job&&e.job.kind==='b525')) return;
+  const L=list530(); if(L.length<2) return; const ST=stats530(L);
+  for(const b of L){ if(b.key==='c') continue; const s=ST[b.key]; if(s.casas<N530.min||s.prac>=3) continue; const k=['banco_praca','arvore_rua','canteiro'][s.prac%3]; if(!canPay525(cost525(k))) continue;
+    let sp=null; for(let r=1;r<=4&&!sp;r++) for(let dy=-r;dy<=r&&!sp;dy++) for(let dx=-r;dx<=r&&!sp;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; if(free525(b.x+dx,b.y+dy,false)) sp={x:b.x+dx,y:b.y+dy}; }
+    if(!sp) continue; const e=worker525(sp.x,sp.y); if(!e) return; const r=bfs(e.x,e.y,nbGoal((x,y)=>x===sp.x&&y===sp.y),6000); if(!r) continue; release(e); setPath(e,r,{kind:'b525',x:sp.x,y:sp.y,k}); return; } }
+(function(){ try{
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html530(p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='bn530'){ if(!canName530(p)){ toast('Só quem hospeda, o prefeito ou um gestor dá nome aos bairros.'); return; } const L=list530(), b=L[s[1]|0]; if(!b) return; const el=$('bn530_'+(s[1]|0)), v=el?String(el.value||''):'';
+      if(role==='guest'){ reqQ.push(['bn530',b.key,v.slice(0,24)]); toast('Pedido enviado para quem hospeda a vila.'); return; } const r=rename530(b.key,v); addLog(r?`${p.name} deu o nome "${r}" a um bairro.`:`${p.name} voltou o nome de um bairro para o de antes.`); try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='bn530'){ const e=entOf(gid); if(e&&opRate89(gid)&&(permOf89(gid)>=2||S.mayor===e.id)){ const r=rename530(String(o[1]),String(o[2]||'')); if(r) addLog(`${e.name} deu o nome "${r}" a um bairro.`); } return; } return r0.apply(this,arguments); };
+  const d0=drawGraves; drawGraves=function(c){ const r=d0.apply(this,arguments); try{ drawSigns530(c); }catch(e){} return r; };
+  const m0=mlabels289; mlabels289=function(){ try{ if(typeof mfOn294!=='function'||mfOn294('nomes')) mapDraw530(true); }catch(e){} const r=m0.apply(this,arguments); try{ if(typeof mfOn294!=='function'||mfOn294('nomes')) mapDraw530(false); }catch(e){} return r; };
+  try{ if(!META.includes('bn530')) META.push('bn530'); }catch(e){}
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const B=cleanBn530(S.bn530); if(Object.keys(B).length) d.bn530=B; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.bn530=cleanBn530(d&&d.bn530); } }catch(e){} return ok; };
+  setInterval(()=>{ try{ tick530(); }catch(e){} },20000);
+  try{ VER214='530'; }catch(e){}
+  window.__vila.u530={list530raw,N530,NM530,natural530,genName530,cleanBn530,list530,of530,stats530,lack530,canName530,rename530,html530,drawSigns530,mapDraw530,tick530};
+}catch(e){ try{ console.warn('Parte 530',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
