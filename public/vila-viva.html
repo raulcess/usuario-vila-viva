@@ -24797,6 +24797,37 @@ function gift571(b,G){ if(!b) return 0; b.dinv=b.dinv||{}; let n=0; for(const k 
   window.__vila.u571={homeProg571,gift571,give571,GIFT571};
 }catch(e){ try{ console.warn('Parte 571',e); }catch(_){} } })();
 
+// ===== Parte 572: o Guardião dá dicas na hora e tem uma conversa própria — durante a trilha, quando você fica parado sem avançar, está com pouca vida, com fome, com a mochila cheia ou longe da vila à noite, ele fala uma frase curta em cima da cabeça dele; na fogueira (ou no santuário) há a seção “O Guardião” com a missão atual, a dica, rever as boas-vindas e retomar as missões =====
+const P572=1;
+var K572={idle:28,gap:70};
+// pura: qual dica dar agora (a primeira que vale e que não foi dada há pouco)
+function hint572(st,last,now,gap){ const L=[]; if(st.hp!=null&&st.hp<.4) L.push(['vida',`Pouca vida! ${st.f?'Aperte O':'Toque em Comer'} e fique perto da fogueira.`]); if(st.hun!=null&&st.hun<25) L.push(['fome',`Barriga vazia. ${st.f?'O':'Comer'} come o que tem na mochila.`]); if(st.full) L.push(['cheia',`Mochila cheia: doe no armazém (${st.f?'G':'Doar'}).`]); if(st.night&&st.far) L.push(['noite','Já é noite e os bichos ficam bravos. Volte para perto da vila.']); if(st.idle&&st.dica) L.push(['parado',st.dica]);
+  for(const [k,t] of L){ if(!last[k]||now-last[k]>gap) return [k,t]; } return null; }
+const short572=t=>{ const s=String(t||''); const m=s.match(/^.*?[.!?](?=\s|$)/); return (m?m[0]:s).slice(0,90); };
+(function(){ try{
+  const U=window.__vila.u566; if(!U) throw new Error('precisa da Parte 566');
+  const ST572={x:null,y:null,v:-1,t:0,last:{},chk:0};
+  const tt0=tutTick; tutTick=function(dt){ const r=tt0.apply(this,arguments); try{ step572(dt); }catch(e){} return r; };
+  function step572(dt){ const p=me(); if(!p||lobby||auto||S.inside||DG||!U.trOn566(p)) return; const T=U.tr566(p); if(T.s<1) return; ST572.chk-=dt; ST572.t+=dt; if(ST572.chk>0) return; ST572.chk=1;
+    const pr=U.trProg566(p), v=pr?pr.v:0; if(p.x!==ST572.x||p.y!==ST572.y||v!==ST572.v){ ST572.x=p.x; ST572.y=p.y; ST572.v=v; ST572.t=0; }
+    const M=U.M566[T.s]; let d=''; try{ d=M&&M.dica?M.dica(p,T):''; }catch(e){}
+    const st={f:fine(),hp:hpOf(p)/Math.max(1,hpMax(p)),hun:hun62(p),full:bagWeight(p)>=carryCap(p)-.5,night:night66(),far:Math.hypot(p.x-S.center.x,p.y-S.center.y)>18,idle:ST572.t>=K572.idle,dica:short572(d)};
+    if(U.G566.say||DLG404) return; const now=performance.now()/1000, h=hint572(st,ST572.last,now,K572.gap); if(!h) return; ST572.last[h[0]]=now; if(h[0]==='parado') ST572.t=0; U.G566.say=h[1]; U.G566.sayT=5.5; }
+  // conversa com o Guardião (fogueira e santuário)
+  function html572(p){ const T=U.tr566(p), M=T.s>=1?U.M566[T.s]:null; let h='<div class="sec">O Guardião</div>';
+    if(U.trOn566(p)&&M){ const pr=U.trProg566(p); h+=`<p class="hint">✨ Missão ${T.s} de ${U.trEnd566()-1}: <b>${esc(M.t)}</b>${pr?` · ${esc(pr.txt||'')}`:''}</p><div class="row"><div class="grow"><b>Ouvir a dica</b><small>Ele explica de novo o que fazer.</small></div><button class="small-btn" data-g572="dica">Ouvir</button></div>`; }
+    else if(T.pul||(T.old&&!Object.keys(T.ok).length)){ h+=`<p class="hint">✨ “Quer conhecer a vila do jeito certo? Tenho umas missões curtas, cada uma com um presente.”</p><div class="row"><div class="grow"><b>Fazer as missões do novato</b><small>Mochila, ferramentas, arma, caverna e casa.</small></div><button class="small-btn" data-g572="trilha">Começar</button></div>`; }
+    else if(T.s>=U.trEnd566()) h+='<p class="hint">✨ “Você já é de casa. Eu fico aqui, cuidando de todo mundo.”</p>';
+    h+=`<div class="row"><div class="grow"><b>Rever as boas-vindas</b><small>O que é a vila e como ela funciona.</small></div><button class="small-btn ghost" data-g572="ola">Rever</button></div>`; return h; }
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-g572]'); if(!b) return; const p=me(); if(!p) return; const T=U.tr566(p), k=b.dataset.g572; ev.stopPropagation();
+    if(k==='ola'){ closeSheet(); U.talk566('ola2',U.ola566(p)); }
+    else if(k==='dica'){ const M=U.M566[T.s]; if(M){ closeSheet(); U.talk566('dica2',[M.ini||M.t].concat(M.dica?[M.dica(p,T)]:[])); } }
+    else if(k==='trilha'){ T.pul=0; T.old=0; if(T.s<1||T.s>=U.trEnd566()) T.s=1; while(T.ok[(U.M566[T.s]||{}).k]&&T.s<U.trEnd566()) T.s++; T.c={}; closeSheet(); const M=U.M566[T.s]; if(M) U.talk566('volta',[M.ini||M.t],()=>{ try{ if(M.start) M.start(p,T); }catch(e){} }); } },true);
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.type==='fogueira'&&!gdB170()) return html572(p)+h; }catch(e){} return h; };
+  const gh0=gdHTML170; gdHTML170=function(b,p){ const h=gh0.apply(this,arguments); try{ return html572(p)+h; }catch(e){ return h; } };
+  window.__vila.u572={hint572,short572,html572,K572};
+}catch(e){ try{ console.warn('Parte 572',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
