@@ -1,0 +1,23 @@
+// Parte 486: sala do chefe nas cavernas. Roda sem navegador. Uso: node test/sala-chefe-486.js [caminho/vila-viva.html]
+const {load,ok,report}=require('./_prog');
+const tt=[];
+const w=30,h=20, mk=()=>{ const t=new Uint8Array(w*h); for(let y=8;y<12;y++) for(let x=18;x<24;x++) t[y*w+x]=1; for(let x=2;x<18;x++) t[10*w+x]=1; const obj=new Map(); obj.set(9*w+12,{k:'ore'}); return {w,h,t,obj,mon:[{id:1,kind:'aranha',boss:true,x:21,y:10,hp:30,max:30}],sx:2,sy:10,boss:'aranha',last:true}; };
+const C=load(['486'],{ dgGen:()=>mk(), dg152Tick(){}, dgTarget:()=>null, dgAction:()=>'normal', pal337:()=>null, DIRS:[[0,-1],[1,0],[0,1],[-1,0]], dgI:(x,y)=>y*w+x, hash2:()=>.1, BOSS:{aranha:{n:'Mãe-aranha'}}, toast:m=>tt.push(m), sfx(){}, shake63(){}, VER214:'485' },process.argv[2]);
+const U=C.window.__vila.u486;
+ok('retângulo da arena dentro do mapa',JSON.stringify(U.rect486(2,2,30,20))==='{"x0":1,"y0":1,"x1":7,"y1":6}');
+ok('contorno',U.ring486({x0:2,y0:2,x1:4,y1:3}).length===14);
+const F=C.dgGen({},3), A=F.ar486; ok('último andar ganha arena maior',A&&A.x1-A.x0===10&&A.y1-A.y0===8&&F.t[(A.y0)*w+A.x0]===1);
+ok('quatro pilares',[...F.obj.values()].filter(o=>o.k==='pil486').length===4);
+ok('portas onde o corredor entra',A.doors.some(([x,y])=>y===10&&x===A.x0-1));
+ok('tochas nos cantos',[...F.obj.values()].filter(o=>o.k==='torch').length>=2);
+ok('andar comum fica igual',(()=>{ const G=mk(); G.last=false; return !U.carve486(G).ar486; })());
+const D=Object.assign(F,{px:2,py:10,face:[1,0]}); C.DG=D;
+C.dg152Tick({},.1); ok('fora da arena: portas abertas',!A.closed);
+D.px=20; D.py=10; C.dg152Tick({},.1); ok('entrou: portas fecham',A.closed===1&&[...D.obj.values()].some(o=>o.k==='door486')&&tt.some(t=>/portas se fecham/.test(t)));
+const dr=A.doors[0]; D.px=dr[0]+1; D.py=dr[1]; D.face=[-1,0]; const t=C.dgTarget({}); ok('porta na frente: abrir',t&&t.k==='door486');
+D.mon[0].hp=5; C.dgAction({}); ok('fugir abre e o chefe recupera a vida',!A.closed&&D.mon[0].hp===30&&![...D.obj.values()].some(o=>o.k==='door486'));
+D.px=20; D.py=10; C.dg152Tick({},.1); ok('volta e fecha de novo',A.closed===1); D.mon=[]; C.dg152Tick({},.1); ok('chefe caiu: portas abrem',!A.closed&&tt.some(t=>/se abrem/.test(t)));
+const P=C.pal337(D); ok('chão da arena desenhado',P&&P.decs&&P.decs.length===1&&C.pal337(D)===P);
+const ops=[]; const cx={fillRect:()=>ops.push(1),save(){},restore(){},translate(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){}}; P.decs[0](cx,D,0,20,10,0,0,true,{k:'pil486'},0); ok('pilar desenhado',ops.length>4);
+ok('versão',C.VER214==='486');
+report('sala do chefe 486');
