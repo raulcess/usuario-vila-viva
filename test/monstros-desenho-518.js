@@ -1,0 +1,20 @@
+// Parte 518: desenhos de 16 viram 32, esqueleto com desenho, respirar e balançar. Roda sem navegador. Uso: node test/monstros-desenho-518.js [caminho/vila-viva.html]
+const fs=require('fs'), path=require('path'); const {load,ok,report}=require('./_prog');
+const FILE=process.argv[2]||path.join(__dirname,'..','public','vila-viva.html');
+const SPR202={javali:{p:{o:'#000',B:'#840',e:'#111'},f:[Array(16).fill('................').map((r,y)=>y===8?'....oBBBBBBBeo..':y===9?'...oBBBBBBBBBo..':r),Array(16).fill('................')]}}; const calls=[];
+const mkC=()=>{ const g={fillRect(){},set fillStyle(v){}}; return {width:0,height:0,getContext:()=>g}; };
+const C=load(['518'],{SPR202,MONX:{javali:()=>calls.push('velho'),esqueleto:()=>calls.push('velho-esq')},MON:{javali:{},esqueleto:{}},window:{__vila:{u482:{has482:a=>!!a.boss}}},document:{createElement:mkC},drawMon0:()=>calls.push('ret'),liteOn:()=>false,FLY202:{}},FILE);
+const U=C.window.__vila.u518; ok('carregou e trocou os dois',!!U&&U.n===2);
+const G=[['a','a','b'],['a','b','b'],['b','b','b']]; const O=U.x2_518(G,3,3); ok('Scale2x dobra o tamanho',O.length===6&&O[0].length===6);
+ok('Scale2x alisa a diagonal',O[1][3]==='b'&&O[3][1]==='b'&&O[2][1]==='a'&&O[0][0]==='a');
+ok('cor lisa continua lisa',U.x2_518([['x','x'],['x','x']],2,2).every(r=>r.every(v=>v==='x')));
+const g=U.grid518(SPR202.javali,0,true,false); ok('grade 16×18 com olho vermelho quando bravo',g.length===18&&g[0].length===16&&g[10].includes('#ff3a2a'));
+ok('esqueleto com desenho de verdade (2 quadros 16×16)',U.SPR518_ESQ.f.length===2&&U.SPR518_ESQ.f.every(fr=>fr.length===16&&fr.every(r=>r.length===16)));
+const a1=U.anim518(0,false,0,false), a2=U.anim518(.6,false,0,false), w=U.anim518(0,true,0,false); ok('respira parado e sobe ao andar',a1.sy!==a2.sy&&w.dy<0);
+const ops=[]; const cv={save(){},restore(){},translate(){},scale(){},drawImage:(...x)=>ops.push(x),globalAlpha:1,imageSmoothingEnabled:true};
+C.MONX.javali(cv,{kind:'javali',hp:5},10,20,false,1); ok('desenha o novo em 16 de largura',ops.length===1&&ops[0][3]===16&&!calls.includes('velho'));
+C.MONX.javali(cv,{kind:'javali',hp:5,boss:1},10,20,false,1); ok('chefe com desenho próprio continua o mesmo',calls.includes('velho'));
+C.MONX.esqueleto(cv,{kind:'esqueleto',hp:5},0,0,true,-1); ok('esqueleto usa o desenho novo',!calls.includes('ret')&&!calls.includes('velho-esq'));
+U.ON=false; C.MONX.javali(cv,{kind:'javali',hp:5},1,1,false,1); ok('dá para voltar ao antigo',calls.filter(x=>x==='velho').length===2);
+ok('versão',C.VER214==='518');
+report('desenho dos monstros 518');

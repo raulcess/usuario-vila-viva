@@ -22746,6 +22746,41 @@ function glow517(c,X,Y,col,fn){ if(!OL517.on||(typeof liteOn==='function'&&liteO
   window.__vila.u517={OL517,ring517,glow517};
 }catch(e){ try{ console.warn('Parte 517',e); }catch(_){} } })();
 
+// ===== Parte 518: monstros comuns no mesmo nível de desenho dos moradores — os desenhos de 16 pixels viram 32 (alisados nas diagonais, sem perder o estilo), o esqueleto ganhou desenho de verdade no lugar dos retângulos, e todos respiram parados e balançam ao andar =====
+// Os chefes com desenho próprio (Parte 482) continuam como estão. O desenho dobrado é feito uma vez e guardado.
+const SPR518_ESQ={p:{o:'#1a1612',B:'#e8e0c8',D:'#a89e86',e:'#140a04',h:'#2a221a'},f:[
+ ['................','.........ooooo..','........oBBBBBo.','........oBeBBeo.','........oBBBBBo.','.........oBDBo..','..........oBo...','......ooooBBBoo.','.....oBBBBDBBBo.','.....oBoBDBDBoBo','.....oBoBBBBBo.o','......o.oBDBo...','........oBBBo...','.......oBo.oBo..','.......oBo.oBo..','......ohh..ohh..'],
+ ['................','.........ooooo..','........oBBBBBo.','........oBeBBeo.','........oBBBBBo.','.........oBDBo..','..........oBo...','......ooooBBBoo.','.....oBBBBDBBBo.','.....oBoBDBDBoBo','.....oBoBBBBBo.o','......o.oBDBo...','........oBBBo...','........oBooBo..','......oBo..oBo..','......ohh...ohh.']]};
+var ON518=true;
+// pura: Scale2x (dobra a grade de cores alisando as diagonais)
+function x2_518(G,w,h){ const O=[]; for(let y=0;y<h*2;y++) O.push(new Array(w*2).fill(null)); const at=(x,y)=>(x<0||y<0||x>=w||y>=h)?G[Math.max(0,Math.min(h-1,y))][Math.max(0,Math.min(w-1,x))]:G[y][x];
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const P=G[y][x], A=at(x,y-1), B=at(x+1,y), C=at(x-1,y), D=at(x,y+1); let e0=P,e1=P,e2=P,e3=P;
+    if(A!==D&&C!==B){ e0=C===A?A:P; e1=A===B?B:P; e2=C===D?C:P; e3=D===B?D:P; }
+    O[y*2][x*2]=e0; O[y*2][x*2+1]=e1; O[y*2+1][x*2]=e2; O[y*2+1][x*2+1]=e3; } return O; }
+// pura: a grade de cores (16×18) de um desenho da Parte 202, como o jogo desenha
+function grid518(D,fi,hurt,boss){ const fr=D.f[fi%D.f.length], pal=Object.assign({},D.p,boss&&D.boss||{}); if(hurt) pal.e='#ff3a2a'; const G=[]; for(let y=0;y<18;y++) G.push(new Array(16).fill(null));
+  for(let y=0;y<16;y++){ const r=fr[y]||''; for(let x=0;x<16;x++){ const ch=r[x]; if(!ch||ch==='.') continue; const col=pal[ch]; if(col) G[y+2][x]=col; } }
+  if(boss&&D.crown){ const [cx,cy]=D.crown, s=(x,y,col)=>{ if(y>=0&&y<18&&x>=0&&x<16) G[y][x]=col; }; for(let i=0;i<5;i++){ s(cx+i,cy,'#e8c040'); s(cx+i,cy+1,'#a87820'); } s(cx,cy-1,'#e8c040'); s(cx+2,cy-1,'#e8c040'); s(cx+4,cy-1,'#e8c040'); s(cx+2,cy,'#d83a4a'); }
+  return G; }
+const SPC518=new Map();
+function spr518(k,D,fi,hurt,boss){ const key=k+'|'+fi+'|'+(hurt?1:0)+'|'+(boss?1:0); let cv=SPC518.get(key); if(cv) return cv; const G=x2_518(grid518(D,fi,hurt,boss),16,18); cv=document.createElement('canvas'); cv.width=32; cv.height=36; const g=cv.getContext('2d');
+  for(let y=0;y<36;y++) for(let x=0;x<32;x++){ const col=G[y][x]; if(col){ g.fillStyle=col; g.fillRect(x,y,1,1); } } if(SPC518.size>600) SPC518.clear(); SPC518.set(key,cv); return cv; }
+// pura: respirar parado e balançar andando (quanto sobe e quanto estica)
+function anim518(t,m,id,fly){ if(fly) return {dy:Math.sin(t*5+(id||0))*.6,sy:0}; if(m) return {dy:-.6,sy:.03}; return {dy:0,sy:Math.sin(t*2.4+(id||0)*.7)*.035}; }
+function draw518(c,a,X,Y,m,f,D,k){ const t=performance.now()/1000; let fi=m?1:0; const fly=typeof FLY202!=='undefined'&&FLY202[k]; if(fly) fi=((t*(k==='slime'||k==='espectro'?3:7)+(a.id||0)*.37)|0)%2;
+  const cv=spr518(k,D,fi,a.angry>0,!!a.boss), A=anim518(t,m,a.id,fly), H=18*(1+A.sy), y0=Y-2+A.dy-(H-18);
+  c.save(); if(D.alpha) c.globalAlpha*=D.alpha; const sm=c.imageSmoothingEnabled; c.imageSmoothingEnabled=false;
+  if(f>0) c.drawImage(cv,X,y0,16,H); else { c.translate(X+16,y0); c.scale(-1,1); c.drawImage(cv,0,0,16,H); } c.imageSmoothingEnabled=sm; c.restore(); }
+(function(){ try{
+  if(typeof SPR202==='undefined'||typeof MONX==='undefined') throw new Error('precisa da Parte 202');
+  const U82=window.__vila.u482, has=a=>{ try{ return U82?U82.has482(a):false; }catch(e){ return false; } };
+  const list=Object.keys(SPR202).concat(['esqueleto']); let n=0;
+  for(const k of list){ const D=k==='esqueleto'?SPR518_ESQ:SPR202[k]; if(!D||!D.f||!MON[k]) continue; const old=MONX[k];
+    MONX[k]=function(c,a,X,Y,m,f){ if(!ON518||has(a)||(typeof liteOn==='function'&&liteOn()&&k!=='esqueleto')){ if(old) return old.apply(this,arguments); return drawMon0(c,a,X,Y,m,f); } try{ return draw518(c,a,X,Y,m,f,D,k); }catch(e){ if(old) return old.apply(this,arguments); return drawMon0(c,a,X,Y,m,f); } }; n++; }
+  try{ VER214='518'; }catch(e){}
+  window.__vila.u518={x2_518,grid518,anim518,spr518,SPR518_ESQ,n,get ON(){ return ON518; },set ON(v){ ON518=!!v; }};
+}catch(e){ try{ console.warn('Parte 518',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
