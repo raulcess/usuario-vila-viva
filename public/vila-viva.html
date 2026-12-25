@@ -1353,9 +1353,9 @@ function completeBld(b){ if(!b.st){ burst63(b.x+b.w/2-.5,b.y+b.h-.5,['#f0b54a','
   const d=BD[b.type];
   if(b.type==='casa') addLog(`Uma casa nova ficou pronta. A vila agora abriga ${cap()} pessoas.`);
   else if(b.type==='poste'){ if(lampsAll51().filter(x=>x.done).length===1) addLog('O primeiro poste de luz da vila foi aceso.'); }
-  else addLog(`${d.n} concluída. ${d.d}`);
+  else addLog(`${d.n} concluíd${bFem(b)?'a':'o'}. ${d.d}`); // Parte 544: gênero certo
   if(b.type==='torre') reveal(b.x,b.y,11);
-  toast(`${d.n} pronta!`);
+  toast(`${d.n} pront${bFem(b)?'a':'o'}!`); // Parte 544: gênero certo
   computeJoy();
   redrawArea(b.x-1,b.y-1,b.x+b.w,b.y+b.h);
 }
@@ -6547,7 +6547,7 @@ Object.assign(FIRSTS,{ovo:['Primeiro ovo de boss','cacador'],chocado:['Primeiro 
 const P34=1;
 const FALL_WIN=3, FALL_MAX=3, Q_DAYS=5, RUIN_DAYS=8;
 const NODMG=new Set(['fogueira','poco','horta','praca']);
-const FEM_B=/^(Casa|Taverna|Ferraria|Serraria|Padaria|Olaria|Capela|Escola|Praça|Prefeitura|Torre|Alfaiataria|Tenda|Cozinha|Fazenda|Guilda|Pedreira)/;
+const FEM_B=/^(Casa|Taverna|Ferraria|Serraria|Padaria|Olaria|Capela|Escola|Praça|Prefeitura|Torre|Alfaiataria|Tenda|Cozinha|Fazenda|Guilda|Pedreira|Fogueira|Horta|Cabana|Estalagem|Grande Estátua)/; // Parte 544: + fogueira, horta, cabana, estalagem e grande estátua
 const bFem=b=>FEM_B.test(BD[b.type].n);
 const graveAt=(x,y)=>(S.graves||[]).find(g=>g.x===x&&g.y===y);
 // ----- quedas e morte -----
@@ -23753,6 +23753,20 @@ var CEL543={wl:null,at:0};
   try{ VER214='543'; }catch(e){}
   window.__vila.u543={CEL543,on543,vib543,wake543,fs543,sec543,VIB543};
 }catch(e){ try{ console.warn('Parte 543',e); }catch(_){} } })();
+// ===== Parte 544: textos certos — construções no gênero certo ("Poço pronto!", "Moinho concluído", "Fogueira pronta!") e "1 moeda", "1 dia", "1 vez", "1 morador" no singular nos avisos, no diário, nos números que sobem e nos painéis =====
+// Antes: o aviso de obra pronta e o diário diziam "pronta" e "concluída" para tudo (metade das construções é masculina), e dezenas de frases podiam sair "1 moedas" ou "1 dias".
+const SG544={moedas:'moeda',dias:'dia',vezes:'vez',pessoas:'pessoa',moradores:'morador',casas:'casa',andares:'andar',gemas:'gema',pontos:'ponto',flechas:'flecha',horas:'hora',noites:'noite'};
+const RX544=/(^|[^\d.,])1 (moedas|dias|vezes|pessoas|moradores|casas|andares|gemas|pontos|flechas|horas|noites)\b/g;
+function sg544(t){ return typeof t==='string'&&t.indexOf('1 ')>=0?t.replace(RX544,(m,a,w)=>a+'1 '+SG544[w]):t; }
+(function(){ try{
+  const t0=toast; toast=function(m){ const a=[].slice.call(arguments); a[0]=sg544(String(m)); return t0.apply(this,a); };
+  const l0=addLog; addLog=function(t){ const a=[].slice.call(arguments); a[0]=sg544(t); return l0.apply(this,a); };
+  const f0=floatText; floatText=function(t){ const a=[].slice.call(arguments); a[0]=sg544(t); return f0.apply(this,a); };
+  function fixNode544(root){ try{ if(!root||!document.createTreeWalker) return; const w=document.createTreeWalker(root,4); let n; while((n=w.nextNode())){ const v=n.nodeValue; if(v&&v.indexOf('1 ')>=0){ const f=sg544(v); if(f!==v) n.nodeValue=f; } } }catch(e){} }
+  const r0=renderSheet; renderSheet=function(){ const r=r0.apply(this,arguments); try{ fixNode544($('sheetBody')); }catch(e){} return r; };
+  try{ VER214='544'; }catch(e){}
+  window.__vila.u544={sg544,fixNode544};
+}catch(e){ try{ console.warn('Parte 544',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
