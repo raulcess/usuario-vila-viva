@@ -21987,8 +21987,10 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   function icon494(c,tr,X,Y){ const P=ICO494[tr], T=R.TR493[tr]; if(!P||!T) return; c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(X-1,Y-1,7,7); P.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='.') return; c.fillStyle=ch==='a'?T.col:'#20140c'; c.fillRect(X+x,Y+y,1,1); })); }
   const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ const w=who494(a); if(!w) return dm0.apply(this,arguments);
     const now=performance.now(), gold=w==='elite', dg=B.inDG492(a); let ok=false;
-    try{ c.save(); if(dg&&gold){ c.translate(X+8,Y+15); c.scale(1.12,1.12); c.translate(-(X+8),-(Y+15)); } c.shadowColor=gold?'rgba(255,205,60,.95)':'rgba(255,60,50,.95)'; c.shadowBlur=2.2+1.6*(.5+.5*Math.sin(now/260+(a.id||0))); c.shadowOffsetX=0; c.shadowOffsetY=0; ok=true; }catch(e){}
-    try{ dm0.apply(this,arguments); } finally { if(ok){ try{ c.shadowBlur=0; c.shadowColor='transparent'; }catch(e){} } }
+    try{ c.save(); if(dg&&gold){ c.translate(X+8,Y+15); c.scale(1.12,1.12); c.translate(-(X+8),-(Y+15)); } ok=true; }catch(e){}
+    // Parte 517: contorno colorido que pulsa (antes era desfoque de sombra no corpo todo)
+    const al=(.55+.4*(.5+.5*Math.sin(now/260+(a.id||0)))).toFixed(2), args=arguments, self=this;
+    try{ if(typeof glow517==='function') glow517(c,X,Y,gold?`rgba(255,205,60,${al})`:`rgba(255,60,50,${al})`,(g,x,y)=>dm0.call(self,g,a,x,y,m,f)); else dm0.apply(this,arguments); } catch(e){ try{ dm0.apply(this,arguments); }catch(_){} }
     try{ const E=eyes494(a.kind); if(E.length){ c.fillStyle=gold?'#fff6a8':'#ff6a50'; E.forEach(([x,y])=>c.fillRect(X+eyeX494(x,f),Y+y,1,1)); c.globalAlpha*=.45; c.fillStyle=gold?'#ffd040':'#ff3020'; E.forEach(([x,y])=>c.fillRect(X+eyeX494(x,f)-.5,Y+y-.5,2,2)); c.globalAlpha/=.45; }
       for(let i=0;i<2;i++){ const t=((now/900)+i*.5+(a.id||0)*.13)%1; c.globalAlpha=Math.max(0,.9-t); c.fillStyle=gold?'#ffe680':'#ff8060'; c.fillRect(X+4+((a.id||0)*3+i*7)%9,Y+12-t*12,1,1); } c.globalAlpha=1;
       if(gold){ const tr=R.trait493(a); if(tr) icon494(c,tr,X+10,Y-6+Math.sin(now/420)); } }catch(e){}
@@ -22721,6 +22723,28 @@ function emo515(c,k,x,y,h){ const s=Math.max(1,(h||14)/12); px515(c,'bal',x,y,12
   try{ VER214='516'; }catch(e){}
   window.__vila.u516={mat516,px516,DET516,get FOK(){ return FOK516; }};
 }catch(e){ try{ console.warn('Parte 516',e); }catch(_){} } })();
+
+// ===== Parte 517: monstros com contorno e volume — os monstros desenhados do jeito antigo ganham contorno escuro de 1 pixel e luz por cima e sombra por baixo, como os moradores e os bichos da vila; o brilho de elite e de ancestral virou um contorno colorido nítido que pulsa, em vez do desfoque pesado que borrava o corpo e pesava no celular =====
+// O desenho é feito numa telinha à parte e colado de uma vez (5 colagens por monstro), sem ler pixel por pixel. No modo leve fica como antes.
+var OL517={on:true,n:0};
+function cv517(){ const c=document.createElement('canvas'); c.width=72; c.height=72; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; return {c,g}; }
+var OB517=null, OS517=null, GB517=null, GS517=null;
+// desenha fn(ctx,x,y) numa telinha, faz a silhueta na cor col e cola no c: silhueta em volta (1 px) e o desenho por cima
+function ring517(c,X,Y,fn,col,shade,buf,sil,diag){ const B=buf.g, Sg=sil.g; B.setTransform(1,0,0,1,0,0); B.globalCompositeOperation='source-over'; B.clearRect(0,0,72,72); fn(B,28,28);
+  if(shade){ B.globalCompositeOperation='source-atop'; const gr=B.createLinearGradient(0,26,0,46); gr.addColorStop(0,'rgba(255,244,214,.20)'); gr.addColorStop(.45,'rgba(255,255,255,0)'); gr.addColorStop(1,'rgba(10,6,20,.26)'); B.fillStyle=gr; B.fillRect(0,0,72,72); B.globalCompositeOperation='source-over'; }
+  Sg.setTransform(1,0,0,1,0,0); Sg.globalCompositeOperation='source-over'; Sg.clearRect(0,0,72,72); Sg.drawImage(buf.c,0,0); Sg.globalCompositeOperation='source-in'; Sg.fillStyle=col; Sg.fillRect(0,0,72,72); Sg.globalCompositeOperation='source-over';
+  const sm=c.imageSmoothingEnabled; c.imageSmoothingEnabled=false; const L=diag?[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]:[[-1,0],[1,0],[0,-1],[0,1]]; for(const [dx,dy] of L) c.drawImage(sil.c,X-28+dx,Y-28+dy); c.drawImage(buf.c,X-28,Y-28); c.imageSmoothingEnabled=sm; OL517.n++; }
+// brilho de elite/ancestral (usado pela Parte 494)
+function glow517(c,X,Y,col,fn){ if(!OL517.on||(typeof liteOn==='function'&&liteOn())){ fn(c,X,Y); return; } if(!GB517){ GB517=cv517(); GS517=cv517(); } ring517(c,X,Y,fn,col,false,GB517,GS517,true); }
+(function(){ try{
+  const D0=drawMon0; let busy=false;
+  drawMon0=function(c,a,X,Y,m,f){ if(busy||!OL517.on||(typeof liteOn==='function'&&liteOn())) return D0.apply(this,arguments); if(!OB517){ OB517=cv517(); OS517=cv517(); } busy=true; try{ ring517(c,X,Y,(g,x,y)=>D0.call(this,g,a,x,y,m,f),'rgba(24,16,12,.85)',true,OB517,OS517,false); } catch(e){ try{ D0.apply(this,arguments); }catch(_){} } finally{ busy=false; } };
+  try{ const h0=cfgHTML86; cfgHTML86=function(){ let h=h0.apply(this,arguments); try{ if(typeof h==='string') h+=`<div class="row"><div class="grow"><b>Contorno nos monstros</b><small>Contorno e volume nos monstros. Desligue se o celular ficar lento.</small></div><button class="small-btn ghost" data-ol517="1">${OL517.on?'Ligado':'Desligado'}</button></div>`; }catch(e){} return h; };
+    document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-ol517]'); if(!b) return; OL517.on=!OL517.on; PREF.ol517=OL517.on?1:0; savePref(); try{ const o=document.getElementById('cfg86'); if(o) o.innerHTML=cfgHTML86(); }catch(e){} }); }catch(e){}
+  try{ if(PREF.ol517===0) OL517.on=false; }catch(e){}
+  try{ VER214='517'; }catch(e){}
+  window.__vila.u517={OL517,ring517,glow517};
+}catch(e){ try{ console.warn('Parte 517',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
