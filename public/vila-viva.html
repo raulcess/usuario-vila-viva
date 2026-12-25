@@ -25699,6 +25699,41 @@ function spot591(a,t,M,want){ const c=S.center; let best=null,bs=-1e9; const d0=
   window.__vila.u619={max619,add619};
 }catch(e){ try{ console.warn('Parte 619',e); }catch(_){} } })();
 
+// ===== Parte 592: ler o jogador — os bichos prestam atenção em você: se você está de guarda levantada, os espertos dão a volta para te pegar pelo lado ou pelas costas (onde o escudo não segura); entre duas pessoas, preferem quem está com pouca vida; e quem atira de arco é perseguido com mais vontade (eles correm um pouco mais e demoram mais para cansar) =====
+// Dar a volta: 60% dos bichos comuns, todas as elites e os lobos; desistem depois de 3 s e atacam de frente. Pouca vida: abaixo de 35%, se estiver até 3 casas mais longe que o mais perto.
+// Arqueiro: quem atirou nos últimos 6 s. Chefes não mudam.
+const P592=1;
+var K592={smart:.6,flankMs:3000,low:.35,lowExtra:3,bowMs:6000,bowSpd:.85,tireX:3000};
+var MS592=null;
+function smart592(a){ if(a.sm592==null) a.sm592=(a.elite||a.kind==='lobo'||Math.random()<K592.smart)?1:0; return a.sm592===1; }
+function archer592(e){ return !!(e&&e.sh592&&performance.now()-e.sh592<K592.bowMs); }
+function hpR592(e){ let mx=10; try{ mx=hpMax(e); }catch(x){} return (e.hp||0)/Math.max(1,mx); }
+(function(){ try{
+  const U458=window.__vila.u458||{}, U462=window.__vila.u462||null;
+  const sb0=shootBow59; shootBow59=function(){ const r=sb0.apply(this,arguments); try{ if(r!==false){ const p=me(); if(p) p.sh592=performance.now(); } }catch(e){} return r; };
+  // entre duas pessoas, quem está com pouca vida
+  const n0=nearFoe; nearFoe=function(a,r){ const t=n0.apply(this,arguments); try{ if(!t||!a||a.boss) return t; const dt=Math.hypot(t.x-a.x,t.y-a.y); let best=t;
+      for(const e of S.ents){ if(e===t) continue; const pl=(e.id===S.ctrl&&!lobby&&!auto&&!S.inside&&!DG)||remoteCtrl.has(e.id); if(!pl||isHurt(e)) continue; const d=Math.hypot(e.x-a.x,e.y-a.y); if(d>r||d>dt+K592.lowExtra) continue; if(Math.hypot(e.x-S.center.x,e.y-S.center.y)<8&&!(a.rv586&&a.rv586.id===e.id)) continue; if(hpR592(e)<K592.low&&hpR592(e)<hpR592(best)) best=e; }
+      return best; }catch(e){ return t; } };
+  const mv0=moveAnimal; moveAnimal=function(a,nx,ny,speed){ if(MS592===a&&a.ar592) speed=speed*K592.bowSpd; return mv0.call(this,a,nx,ny,speed); };
+  const s0=monStep; monStep=function(a,dt){ if(role==='guest'||!a||a.boss||!MON[a.kind]) return s0.apply(this,arguments); const now=performance.now();
+    try{ const t=a.tgt!=null?S.ents.find(e=>e.id===a.tgt):null; a.ar592=archer592(t);
+      // arqueiro: demora mais para cansar (uma vez por perseguição)
+      if(a.ar592&&a.cs249&&now-a.cs249>3000&&!a.ex592){ a.cs249+=K592.tireX; a.ex592=1; } if(!a.cs249) a.ex592=0;
+      // guarda levantada: dar a volta
+      const me_=me(); if(t&&me_&&t===me_&&U462&&U462.DF462.on&&!DG&&smart592(a)&&!a.wu246&&common246(a)){ const f=U458.face458?U458.face458(t):[t.face||1,0]; const fx=f[0]|0, fy=f[1]|0;
+        const d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y);
+        if(d<=2&&(fx||fy)&&U462.front462(t.x,t.y,fx,fy,a.x,a.y)){ if(!a.fk592) a.fk592=now;
+          if(now-a.fk592<K592.flankMs){ const back=[[t.x-fx,t.y-fy],[t.x+fy,t.y+fx],[t.x-fy,t.y-fx]].filter(([x,y])=>walk(x,y)&&!bldAt(x,y)&&!(animalGrid.get(idx(x,y))&&animalGrid.get(idx(x,y))!==a)&&!U462.front462(t.x,t.y,fx,fy,x,y)||(x===t.x-fx&&y===t.y-fy&&walk(x,y)&&!bldAt(x,y)));
+            const goal=(x,y)=>back.some(([bx,by])=>bx===x&&by===y)?{x,y}:null; const rr=back.length?bfs(a.x,a.y,goal,200,(x,y)=>walk(x,y)&&!bldAt(x,y)&&!(x===t.x&&y===t.y)):null;
+            if(rr&&rr.path.length){ const [nx,ny]=rr.path[0]; if(!animalGrid.get(idx(nx,ny))){ animalGrid.delete(idx(a.x,a.y)); mv0(a,nx,ny,(MON[a.kind].run||.3)); animalGrid.set(idx(a.x,a.y),a); a.path=[]; if(!a.fm592){ a.fm592=1; try{ floatText('dá a volta…',a.x,a.y-.6,{col:'230,210,170'}); }catch(e){} } return; } } } }
+        else if(!U462.front462(t.x,t.y,fx,fy,a.x,a.y)) { a.fk592=0; a.fm592=0; } }
+      else { a.fk592=0; a.fm592=0; } }catch(e){}
+    MS592=a; try{ return s0.apply(this,arguments); }finally{ MS592=null; } };
+  window.__vila.u592={K592,smart592,archer592,hpR592};
+  try{ VER214='592'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 592',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
