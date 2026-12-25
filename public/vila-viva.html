@@ -23959,6 +23959,110 @@ function perks552(prof,lv){ return (JT552[fam552(prof)]||[]).map(([l,t])=>({l,t,
   window.__vila.u552={JT552,fam552,perks552,LA552:()=>LA552};
 }catch(e){ try{ console.warn('Parte 552',e); }catch(_){} } })();
 
+// ===== Parte 553: seu negócio na vila — na sua ferraria, cozinha ou taverna você contrata um morador; ele trabalha de dia (ou serve à noite, na taverna) com o que você deixa na caixa do negócio, enquanto você está fora; você paga salário, escolhe o que fazer, pode vender sozinho no mercado e recolhe produtos e moedas; vale igual para convidados =====
+// Antes um prédio seu só trabalhava quando você estava lá. Agora ele pode ter um empregado. Quem hospeda roda o empregado; o convidado manda e recebe pela caixa com recibo (nada some nem dobra se a internet cair).
+const P553=1;
+var K553={types:{ferraria:'oficina',cozinha:'oficina',taverna:'taverna'},h0:8,h1:17,t0:17,t1:22.5,sal:4,salMin:2,salMax:12,sellCap:60,box:240,quit:2,work:6,serve:9};
+const FOOD553=['pao','peixe','peixe_grande','frutas','mel','carne','leite','queijo','sopa'];
+const kind553=b=>!!b&&typeof b.owner==='number'&&K553.types[b.type]||null;
+function bz553(b){ const z=b.bz553||(b.bz553={}); z.in=z.in&&typeof z.in==='object'?z.in:{}; z.out=z.out&&typeof z.out==='object'?z.out:{}; z.m=Math.max(0,z.m|0); z.sal=Math.max(K553.salMin,Math.min(K553.salMax,z.sal==null?K553.sal:z.sal|0)); z.w=z.w|0; z.un=z.un|0; z.rc=z.rc&&typeof z.rc==='object'?z.rc:{}; z.d=z.d||{p:0,v:0,s:0,c:0}; return z; }
+function clean553(z){ if(!z||typeof z!=='object') return null; const box=o=>{ const r={}; if(o&&typeof o==='object') for(const k in o){ if(!/^[a-z_0-9]{1,24}$/.test(k)) continue; const n=Math.max(0,Math.min(9999,o[k]|0)); if(n) r[k]=n; } return r; };
+  const out={w:z.w|0,r:String(z.r||'').slice(0,24),in:box(z.in),out:box(z.out),m:Math.max(0,Math.min(99999,z.m|0)),sal:Math.max(K553.salMin,Math.min(K553.salMax,z.sal==null?K553.sal:z.sal|0)),auto:z.auto?1:0,un:Math.max(0,Math.min(9,z.un|0)),rc:{},d:{p:0,v:0,s:0,c:0}};
+  if(z.d&&typeof z.d==='object') for(const k of ['p','v','s','c']) out.d[k]=Math.max(0,Math.min(99999,z.d[k]|0)); if(z.last&&typeof z.last==='object'){ out.last={}; for(const k of ['d','p','v','s','c']) out.last[k]=Math.max(0,Math.min(99999,z.last[k]|0)); }
+  if(z.rc&&typeof z.rc==='object'){ const ks=Object.keys(z.rc).filter(k=>/^[a-z0-9]{4,16}$/.test(k)).slice(-30); ks.forEach(k=>{ const v=z.rc[k]; out.rc[k]=Array.isArray(v)?[String(v[0]).slice(0,24),Math.max(0,Math.min(9999,v[1]|0)),Math.max(0,v[2]|0)]:v===-1?-1:1; }); }
+  for(const k in z) if(/^x\d{3}$/.test(k)) out[k]=z[k]; return out; }
+function recipes553(b){ if(!b) return []; const L=b.lvl||1; if(b.type==='ferraria') return RECIPES.filter(r=>r.bld==='ferraria'&&(r.lvl||1)<=L); if(b.type==='cozinha') return RECIPES.filter(r=>r.bld==='padaria'&&(r.lvl||1)<=L); return []; }
+const rec553=b=>{ const z=b.bz553; if(!z) return null; return recipes553(b).find(r=>r.id===z.r)||null; };
+const sk553=b=>b.type==='taverna'?'chef':(rec553(b)||recipes553(b)[0]||{}).sk||'ferreiro';
+function empOf553(e){ if(!e) return null; for(const b of blds()) if(b.bz553&&b.bz553.w===e.id&&kind553(b)) return b; return null; }
+const total553=o=>Object.values(o||{}).reduce((a,n)=>a+(n|0),0);
+function why553(b,e){ if(!e) return 'Ninguém.'; if(PROF[e.prof]&&PROF[e.prof].child) return 'Criança não trabalha.'; if(e.id===S.ctrl||remoteCtrl.has(e.id)||e.id===b.owner) return 'É um jogador.'; if(typeof cpOf550==='function'&&cpOf550(e)) return `${e.name} está acompanhando alguém.`; const o=empOf553(e); if(o&&o!==b) return `${e.name} já trabalha em outro negócio.`; return null; }
+function cands553(b){ const sk=sk553(b); return S.ents.filter(e=>!why553(b,e)&&!(b.bz553&&b.bz553.w===e.id)).sort((x,y)=>lvlOf(y,sk)-lvlOf(x,sk)||(y.age<60?1:0)-(x.age<60?1:0)).slice(0,6); }
+// --- o que o dono pode fazer (sempre quem hospeda aplica) ---
+function op553(b,who,op,a,rid){ const z=bz553(b); const own=who&&b.owner===who.id; if(!own) return 'Só o dono mexe no negócio.';
+  if(rid&&z.rc[rid]!==undefined) return null;
+  const done=v=>{ if(rid){ z.rc[rid]=v; const ks=Object.keys(z.rc); if(ks.length>30) delete z.rc[ks[0]]; } return null; };
+  if(op==='hire'){ const e=entOf(a[0]|0); const w=why553(b,e); if(w) return done(-1),w; if(z.w&&z.w!==e.id) fire553(b,''); z.w=e.id; z.un=0; release(e); e.path=[]; e.job=null; e.state='idle'; addLog(`${e.name} começou a trabalhar ${b.type==='taverna'?'na taverna':'na '+(BD[b.type]?BD[b.type].n.toLowerCase():'oficina')} de ${who.name}, por ${z.sal} moedas por dia.`); try{ npcSay(e,pick(['Pode deixar comigo, patrão!','Trabalho honesto, pagamento em dia, combinado?','Vou caprichar.'])); }catch(x){} return done(1); }
+  if(op==='fire'){ fire553(b,`${who.name} dispensou ${(entOf(z.w)||{}).name||'o empregado'}.`); return done(1); }
+  if(op==='rec'){ const r=recipes553(b).find(r=>r.id===String(a[0])); if(!r) return done(-1),'Receita indisponível.'; z.r=r.id; return done(1); }
+  if(op==='sal'){ z.sal=Math.max(K553.salMin,Math.min(K553.salMax,(z.sal|0)+((a[0]|0)>0?1:-1))); return done(1); }
+  if(op==='auto'){ z.auto=z.auto?0:1; return done(1); }
+  if(op==='put'){ const k=String(a[0]), q=Math.max(0,Math.min(999,a[1]|0)); if(!q||!LABEL[k]||total553(z.in)+q>K553.box) return done(-1),'A caixa não cabe tudo isso.'; z.in[k]=(z.in[k]|0)+q; return done(1); }
+  if(op==='take'){ const k=String(a[0]), from=a[2]==='in'?z.in:z.out; const q=Math.max(0,Math.min(from[k]|0,a[1]|0)); if(!q) return done(-1),'Não tem isso na caixa.'; from[k]-=q; if(!from[k]) delete from[k]; return done([k,q,S.day]); }
+  if(op==='cash'){ const q=z.m|0; if(!q) return done(-1),'A caixa está sem moedas.'; z.m=0; return done(['moedas',q,S.day]); }
+  return 'Pedido estranho.'; }
+function fire553(b,why){ const z=bz553(b); const e=entOf(z.w); z.w=0; z.un=0; if(e){ release(e); e.path=[]; e.job=null; e.state='idle'; } if(why) addLog(why); }
+// --- trabalho do empregado (só quem hospeda) ---
+function shift553(b){ const h=hour(); return b.type==='taverna'?(h>=K553.t0&&h<K553.t1):(h>=K553.h0&&h<K553.h1); }
+function nearB553(e,b){ return e.x>=b.x-1&&e.x<=b.x+b.w&&e.y>=b.y-1&&e.y<=b.y+b.h&&!(e.x>=b.x&&e.x<b.x+b.w&&e.y>=b.y&&e.y<b.y+b.h); }
+function work553(e,b){ const z=bz553(b); const L=lvlOf(e,sk553(b));
+  if(b.type==='taverna'){ const f=FOOD553.find(k=>(z.in[k]|0)>0); if(!f) return false; const cli=S.ents.some(o=>o!==e&&!o.inHome&&o.state!=='sleep'&&Math.hypot(o.x-b.x,o.y-b.y)<=9&&!remoteCtrl.has(o.id)&&o.id!==S.ctrl); if(!cli) return true;
+    z.in[f]--; if(!z.in[f]) delete z.in[f]; const pay=Math.max(1,Math.ceil((VALUE[f]||1)*1.6+L/25)); z.m+=pay; z.d.c++; z.d.v+=pay; S.joy=Math.min(100,(S.joy||0)+.15); gainXP(e,'chef',2); try{ if(Math.random()<.2) npcSay(e,pick(['Mais um prato saindo!','Senta que já vai!','Hoje a casa está cheia.'])); }catch(x){} return true; }
+  const r=rec553(b); if(!r) return false; const inp=Object.assign({},r.in); const free=inp.agua&&hasDone('poco'); if(free) delete inp.agua;
+  if(!Object.entries(inp).every(([k,n])=>(z.in[k]|0)>=n)) return false; if(total553(z.out)>=K553.box) return false;
+  for(const k in inp){ z.in[k]-=inp[k]; if(!z.in[k]) delete z.in[k]; }
+  const dbl=Math.random()<Math.min(.4,L/120)?2:1; for(const k in r.out){ const n=r.out[k]*dbl; z.out[k]=(z.out[k]|0)+n; z.d.p+=n; }
+  gainXP(e,r.sk,3); e.fame=(e.fame||0)+.1; return true; }
+function step553(e,dt,b){ if(!b.done||b.st||!shift553(b)||e.sick||isHurt(e)) return false; if(e.moveP<1) return true;
+  if(!nearB553(e,b)){ if(!e.path.length||!(e.job&&e.job.kind==='bz553')){ const r=bfs(e.x,e.y,nbGoal((x,y)=>bldAt(x,y)===b),6000); if(!r) return false; release(e); e.path=r.path; e.job={kind:'bz553',id:b.id}; }
+    const [nx,ny]=e.path[0]; if(!walk(nx,ny)){ e.path=[]; return true; } e.path.shift(); stepTo(e,nx,ny,.34); try{ footstep(nx,ny); }catch(x){} e.state='go'; return true; }
+  e.path=[]; e.job={kind:'bz553',id:b.id}; e.state='work'; faceBld(e,b); e.bt553=(e.bt553||0)-dt;
+  if(e.bt553<=0){ const did=work553(e,b); e.bt553=(b.type==='taverna'?K553.serve:K553.work)/(1+lvlOf(e,sk553(b))/50); e.swing=did?.25:0; if(!did){ e.bt553=4; if(Math.random()<.05) try{ npcSay(e,b.type==='taverna'?'Sem comida na caixa, não tenho o que servir.':'Acabou o material da caixa.'); }catch(x){} } }
+  return true; }
+// --- fim do dia: salário, venda sozinho e relatório ---
+function day553(){ if(role==='guest') return; for(const b of blds()){ if(!kind553(b)||!b.bz553) continue; const z=bz553(b), e=entOf(z.w), own=entOf(b.owner);
+    if(z.w&&!e){ z.w=0; }
+    if(z.auto){ let cap=K553.sellCap, got=0; for(const k of Object.keys(z.out)){ const pr=Math.max(1,Math.floor((typeof price529==='function'?price529(k):VALUE[k]||1)*.8)); while((z.out[k]|0)>0&&cap>=pr){ z.out[k]--; cap-=pr; got+=pr; try{ mkRep174(k,1); }catch(x){} } if(!z.out[k]) delete z.out[k]; } if(got){ z.m+=got; z.d.v+=got; } }
+    if(e){ if(z.m>=z.sal){ z.m-=z.sal; z.d.s+=z.sal; e.bag=e.bag||{}; e.bag.moedas=(e.bag.moedas|0)+z.sal; z.un=0; if(own) try{ relAdd(e,own,1); }catch(x){} }
+      else { z.un++; if(own) try{ relAdd(e,own,-4); }catch(x){} if(z.un>=K553.quit) fire553(b,`${e.name} largou o trabalho no negócio de ${own?own.name:'alguém'}: ficou ${z.un} dias sem receber.`); else addLog(`${e.name} não recebeu o salário hoje no negócio de ${own?own.name:'alguém'}. A caixa estava sem moedas.`); } }
+    z.last={d:Math.max(0,(S.day|0)-1),p:z.d.p,v:z.d.v,s:z.d.s,c:z.d.c}; z.d={p:0,v:0,s:0,c:0}; } }
+// --- convidado: pedidos com recibo ---
+const PK553=()=>'vv553:'+(new URLSearchParams(location.search).get('sala')||'')+':'+(S.ctrl|0);
+let PEND553=[];
+function pLoad553(){ try{ const v=JSON.parse(localStorage.getItem(PK553())||'[]'); PEND553=Array.isArray(v)?v.slice(0,20):[]; }catch(e){ PEND553=[]; } }
+function pSave553(){ try{ localStorage.setItem(PK553(),JSON.stringify(PEND553)); }catch(e){} }
+const rid553=()=>Math.random().toString(36).slice(2,10);
+function ask553(b,p,op,a){ a=a||[]; if(role!=='guest'){ if(op==='put'){ const k=String(a[0]), q=a[1]|0; if((p.bag[k]|0)<q){ toast('Você não tem tudo isso.'); return; } }
+    const rid=rid553(), v=op553(b,p,op,a,rid), z=bz553(b), rc=z.rc[rid]; delete z.rc[rid]; if(typeof v==='string'){ toast(v); return; } if(rc===-1) return;
+    if(op==='put'){ const k=String(a[0]); p.bag[k]-=(a[1]|0); } if(Array.isArray(rc)){ p.bag[rc[0]]=(p.bag[rc[0]]|0)+(rc[1]|0); try{ sfx('coin'); }catch(x){} } try{ updateHUD(); }catch(x){} return; }
+  if(PEND553.length>=10){ toast('Espere a vila confirmar os pedidos anteriores.'); return; }
+  if(op==='put'){ const k=String(a[0]), q=a[1]|0; if((p.bag[k]|0)<q){ toast('Você não tem tudo isso.'); return; } p.bag[k]-=q; }
+  const pe={rid:rid553(),b:b.id,op,a,at:Date.now()}; PEND553.push(pe); pSave553(); reqQ.push(['bz553',b.id,op,a,pe.rid]); }
+function tick553(){ if(role!=='guest'||!S||lobby) return; const p=me(); if(!p) return; let ch=false;
+  for(let i=PEND553.length-1;i>=0;i--){ const pe=PEND553[i], b=S.blds[pe.b], z=b&&b.bz553, rc=z&&z.rc&&z.rc[pe.rid];
+    if(rc!==undefined){ PEND553.splice(i,1); ch=true; if(rc===-1){ if(pe.op==='put'){ const k=String(pe.a[0]); p.bag[k]=(p.bag[k]|0)+(pe.a[1]|0); } toast('O negócio não aceitou o pedido.'); } else if(Array.isArray(rc)){ p.bag[rc[0]]=(p.bag[rc[0]]|0)+(rc[1]|0); toast(`+${rc[1]} ${rc[0]==='moedas'?'moedas':(LABEL[rc[0]]||rc[0]).toLowerCase()} do seu negócio.`); try{ sfx('coin'); }catch(x){} } continue; }
+    if(!b){ if(Date.now()-pe.at>60000){ PEND553.splice(i,1); ch=true; if(pe.op==='put'){ const k=String(pe.a[0]); p.bag[k]=(p.bag[k]|0)+(pe.a[1]|0); } } continue; }
+    if(Date.now()-pe.at>8000){ pe.at=Date.now(); reqQ.push(['bz553',pe.b,pe.op,pe.a,pe.rid]); ch=true; } }
+  if(ch){ pSave553(); try{ updateHUD(); }catch(e){} } }
+// --- painel ---
+function html553(b,p){ const k=kind553(b); if(!k) return ''; const z=bz553(b), own=entOf(b.owner), mine=p&&b.owner===p.id, e=entOf(z.w); const nm=x=>(LABEL[x]||x).toLowerCase();
+  let h=`<div class="sec">${k==='taverna'?'Taverna':'Negócio'} de ${esc(own?own.name:'alguém')}</div>`;
+  if(!mine) return h+`<p class="hint">${e?`${esc(e.name)} trabalha aqui ${k==='taverna'?'servindo à noite':'de dia'}.`:'Sem empregado agora.'}</p>`;
+  h+=`<div class="row"><div class="grow"><b>${e?`Empregado: ${esc(e.name)} (${esc(profLabel(e))})`:'Sem empregado'}</b><small>${e?`Trabalha ${k==='taverna'?'das 17h às 22h, servindo os moradores com a comida da caixa':'das 8h às 17h com o que você deixar na caixa'}. Salário de ${z.sal} moedas por dia, pago pela caixa${z.un?` · ${z.un} ${z.un===1?'dia':'dias'} sem receber`:''}.`:'Contrate um morador: ele trabalha mesmo quando você está fora.'}</small></div>${e?`<button class="small-btn ghost" data-b="bz553:fire:${b.id}">Dispensar</button>`:''}</div>`;
+  h+=`<div class="row"><div class="grow"><small>Salário</small></div><button class="small-btn ghost" data-b="bz553:sal:${b.id}:-1">−</button><b style="margin:0 6px">${z.sal}</b><button class="small-btn ghost" data-b="bz553:sal:${b.id}:1">+</button></div>`;
+  if(!e) h+=cands553(b).map(c=>`<div class="row"><div class="grow"><b>${esc(c.name)}</b><small>${esc(profLabel(c))} · ${esc(sk553(b))} nível ${lvlOf(c,sk553(b))} · ${c.age} anos</small></div><button class="small-btn" data-b="bz553:hire:${b.id}:${c.id}">Contratar</button></div>`).join('')||'<p class="hint">Ninguém livre para contratar agora.</p>';
+  if(k==='oficina'){ const R=recipes553(b), r=rec553(b); h+=`<div class="row"><div class="grow"><b>O que fazer</b><small>${r?`${esc(r.n)}: ${Object.entries(r.in).map(([x,n])=>n+' '+nm(x)).join(' + ')} → ${Object.entries(r.out).map(([x,n])=>n+' '+nm(x)).join(' + ')}`:'Escolha uma receita.'}</small></div></div><div class="row" style="flex-wrap:wrap;gap:6px">${R.map(x=>`<button class="small-btn ${r&&r.id===x.id?'':'ghost'}" data-b="bz553:rec:${b.id}:${x.id}">${esc(x.n)}</button>`).join('')}</div>`;
+    if(r){ const inp=Object.keys(r.in).filter(x=>x!=='agua'||!hasDone('poco')); h+=inp.map(x=>`<div class="row"><div class="grow"><small>${esc(LABEL[x]||x)}: ${z.in[x]|0} na caixa · ${p.bag[x]|0} com você</small></div><button class="small-btn ghost" data-b="bz553:put:${b.id}:${x}:10"${(p.bag[x]|0)<1?' disabled':''}>Pôr 10</button></div>`).join(''); } }
+  else h+=FOOD553.filter(x=>LABEL[x]&&((p.bag[x]|0)>0||(z.in[x]|0)>0)).map(x=>`<div class="row"><div class="grow"><small>${esc(LABEL[x])}: ${z.in[x]|0} na caixa · ${p.bag[x]|0} com você</small></div><button class="small-btn ghost" data-b="bz553:put:${b.id}:${x}:10"${(p.bag[x]|0)<1?' disabled':''}>Pôr 10</button></div>`).join('')||'<p class="hint">Traga pão, peixe, frutas, mel, carne, leite ou queijo: a taverna serve os moradores à noite e cobra por prato.</p>';
+  const outs=Object.entries(z.out); h+=`<div class="row"><div class="grow"><b>Caixa: ${z.m} moedas</b><small>${outs.length?'Pronto: '+outs.map(([x,n])=>n+' '+nm(x)).join(', '):'Nada pronto ainda.'}${z.last?` · Ontem: ${z.last.p} feitos, ${z.last.c} pratos, ${z.last.v} moedas de venda, ${z.last.s} de salário.`:''}</small></div>${z.m?`<button class="small-btn" data-b="bz553:cash:${b.id}">Pegar moedas</button>`:''}</div>`;
+  h+=outs.map(([x,n])=>`<div class="row"><div class="grow"><small>${n} ${esc(nm(x))}</small></div><button class="small-btn ghost" data-b="bz553:take:${b.id}:${x}:${n}:out">Pegar</button></div>`).join('');
+  if(k==='oficina') h+=`<div class="row"><div class="grow"><b>Vender sozinho no mercado</b><small>No fim do dia o que estiver pronto é vendido (até ${K553.sellCap} moedas por dia) e as moedas ficam na caixa.</small></div><button class="small-btn ${z.auto?'':'ghost'}" data-b="bz553:auto:${b.id}">${z.auto?'Ligado':'Desligado'}</button></div>`;
+  return h; }
+(function(){ try{
+  const ai0=aiStep; aiStep=function(e,dt,night){ try{ if(role!=='guest'&&!night){ const b=empOf553(e); if(b&&step553(e,dt,b)) return; } }catch(x){} return ai0.apply(this,arguments); };
+  const bp0=bldPanel; bldPanel=function(b,p){ let h=bp0.apply(this,arguments); try{ h+=html553(b,p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='bz553'){ const b=S.blds[s[2]|0]; if(!b||!p||!kind553(b)) return; const op=s[1];
+      const args=op==='hire'?[s[3]|0]:op==='rec'?[s[3]]:op==='sal'?[s[3]|0]:op==='put'?[s[3],s[4]|0]:op==='take'?[s[3],s[4]|0,s[5]]:[];
+      ask553(b,p,op,args);
+      try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='bz553'){ const b=S.blds[o[1]|0], g=entOf(gid); if(!b||!g||!kind553(b)||!opRate89(gid)) return; const rid=/^[a-z0-9]{4,16}$/.test(String(o[4]||''))?String(o[4]):null; if(!rid) return; const v=op553(b,g,String(o[2]),Array.isArray(o[3])?o[3].slice(0,4):[],rid); if(typeof v==='string'&&bz553(b).rc[rid]===undefined) bz553(b).rc[rid]=-1; return; } return r0.apply(this,arguments); };
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day553(); }catch(e){} return r; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S) for(const b of blds()){ if(b.bz553){ const c=clean553(b.bz553); if(c) b.bz553=c; else delete b.bz553; } } }catch(e){} return ok; };
+  setInterval(()=>{ try{ if(!PEND553.length&&role==='guest') pLoad553(); tick553(); }catch(e){} },1000);
+  try{ VER214='553'; }catch(e){}
+  window.__vila.u553={K553,kind553,bz553,clean553,recipes553,rec553,why553,cands553,op553,fire553,work553,step553,day553,ask553,tick553,html553,empOf553,pend:()=>PEND553};
+}catch(e){ try{ console.warn('Parte 553',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
