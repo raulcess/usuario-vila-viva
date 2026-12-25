@@ -24715,6 +24715,30 @@ function toolProg568(c,bag){ const m=Math.min(5,(c&&c.dmad)|0), s=Math.min(5,(c&
   window.__vila.u568={toolProg568};
 }catch(e){ try{ console.warn('Parte 568',e); }catch(_){} } })();
 
+// ===== Parte 569: missão 3 do Guardião, o primeiro combate — você escolhe a arma inicial (espada, lança, martelo, adaga ou arco de mão, cada uma com seu jeito de bater), acerta 6 golpes (no boneco do Posto da Guarda ou em bichos) e derrota um bicho do mato; o Guardião ensina defender e o golpe carregado =====
+const P569=1;
+var W569={espada:['espada_iniciante','Espada de treino','golpe equilibrado'],lanca:['lanca_iniciante','Lança de treino','alcança 2 casas'],martelo:['martelo_iniciante','Martelo de treino','lento e pesado, deixa tonto'],adaga:['adaga_iniciante','Adaga de treino','rápida, forte pelas costas'],arco:['arco_iniciante','Arco de mão de treino','acerta até 3 casas à frente']};
+// pura: progresso do combate
+function fightProg569(c,ch){ if(!ch) return {v:0,n:7,txt:'escolha sua arma com o Guardião'}; const g=Math.min(6,(c&&c.golpe)|0), a=Math.min(1,(c&&c.abate)|0); return {v:g+a,n:7,txt:`${g}/6 golpes, ${a}/1 bicho derrotado`,g,a}; }
+(function(){ try{
+  const U=window.__vila.u566, N=window.__vila.u567; if(!U||!N) throw new Error('precisa das Partes 566 e 567');
+  for(const k in W569){ const [id,n]=W569[k]; N.def567(id,{n,slot:'arma',b:{hunt:1,dmg:1},col:'#a08060'}); }
+  function pick569(p,T){ if(T.ch) return; U.choice566('O Guardião','Escolha sua primeira arma. Cada tipo bate de um jeito:',Object.keys(W569).map(k=>{ const C=(window.__vila.u458||{}).CAT458; return [k,C&&C[k]?C[k].n:W569[k][1],W569[k][2]]; }),c=>{ const T2=U.tr566(p); if(!W569[c]||T2.ch) return; T2.ch=c; const id=W569[c][0]; giveItem(p,id); p.equip.arma=id; sfx('quest'); try{ updateHUD(); }catch(e){}
+      U.talk566('arma',[`${W569[c][1]}: boa escolha!`,`${fine()?'Segure Espaço':'Segure o botão grande'} um pouco antes de soltar para o golpe carregado, que bate mais forte.`,`${fine()?'Tab defende':'O botão de escudo defende'}: segure quando o bicho for morder. Agora acerte 6 golpes e derrote um bicho do mato.`]); }); }
+  U.M566[3]={k:'combate',t:'Aprenda a lutar',keys:['golpe','abate'],
+    ini:'Terceira missão: lá fora tem bicho bravo, e eu quero você inteiro. Vou te dar uma arma: escolha a que combina com você.',
+    start:(p,T)=>pick569(p,T),
+    prog:(p,T)=>fightProg569(T.c,T.ch),
+    arrow:p=>{ const L=(S.animals||[]).filter(a=>a&&a.hp>0&&(a.kind==='boneco477'||((window.__vila.u458||{}).hostile458?window.__vila.u458.hostile458(a):!!MON[a.kind]&&!MON[a.kind].neutral))&&Math.hypot(a.x-p.x,a.y-p.y)<16).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)); return L[0]?{x:L[0].x,y:L[0].y}:null; },
+    dica:(p,T)=>{ if(!T.ch){ setTimeout(()=>pick569(p,T),400); return 'Escolha a arma na caixa que abriu.'; } return 'Bichos do mato ficam longe do centro: javalis, slimes, aranhas. Se a vida baixar, coma algo e volte para perto da fogueira.'; },
+    fim:['Isso! Você sabe se defender.','Cada bicho tem um jeito de lutar. Olhe a ficha de combate quando quiser saber a fraqueza deles.'],
+    reward:p=>{ p.bag.carne=(p.bag.carne|0)+3; p.bag.frutas=(p.bag.frutas|0)+3; return '3 carnes e 3 frutas para o caminho'; }};
+  // golpes e abates do jogador deste aparelho (vale para quem hospeda e para convidados)
+  const U458=window.__vila.u458; if(U458&&U458.POST458) U458.POST458.push(c=>{ try{ const p=me(); if(!p||c.p!==p||!U.trOn566(p)||p.tr566.s!==3||!p.tr566.ch) return; U.trAdd566(p,'golpe',1); if(c.killed&&c.a&&c.a.kind!=='boneco477'&&!c.dg) U.trAdd566(p,'abate',1); }catch(e){} });
+  else console.warn('Parte 569: sem a Parte 458');
+  window.__vila.u569={W569,fightProg569,pick569};
+}catch(e){ try{ console.warn('Parte 569',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
