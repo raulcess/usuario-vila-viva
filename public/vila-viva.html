@@ -25611,6 +25611,35 @@ function plain590(m){ return !m.boss&&!m.lua&&m.kind!=='dragao'&&!m.st273; }
   try{ VER214='590'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 590',e); }catch(_){} } })();
 
+// ===== Parte 617: modo daltonismo — em Configurações › Imagem › Cores, “Para daltonismo” troca os pares de vermelho e verde que dizem coisas diferentes: os avisos de perigo no chão (no mundo e nas cavernas) ficam magenta, conquista fica azul, a força à vista vira azul, âmbar e magenta, e a comparação de equipamento usa azul (melhor) e laranja (pior) =====
+// As formas e os ícones continuam os mesmos; só as cores mudam. Desligado, nada muda.
+(function(){ try{
+  const CB617={fac:'#56b4e9',cui:'#e6b000',per:'#e040c8',up:'#56b4e9',dn:'#ff9a3a'};
+  // pura: troca vermelho forte de aviso (rgba) por magenta; o resto fica igual
+  function map617(v){ if(typeof v!=='string'||v.charCodeAt(0)!==114) return v; const m=/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,\s*[^)]+)?\)$/.exec(v); if(!m) return v; const r=+m[1], g=+m[2], b=+m[3]; if(r>=200&&g<=100&&b<=130) return `rgba(225,60,215${m[4]||',1'})`; return v; }
+  function on617(){ return PREF.cb617===1; }
+  let hooked=false; const orig={};
+  function hook617(on){ try{ const P=CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype; if(!P) return false;
+      if(on&&!hooked){ for(const k of ['fillStyle','strokeStyle']){ const d=Object.getOwnPropertyDescriptor(P,k); if(!d||!d.set) continue; orig[k]=d; Object.defineProperty(P,k,{configurable:true,enumerable:d.enumerable,get:d.get,set(v){ d.set.call(this,map617(v)); }}); } hooked=true; }
+      else if(!on&&hooked){ for(const k in orig) Object.defineProperty(P,k,orig[k]); hooked=false; }
+      return hooked; }catch(e){ return false; } }
+  let LV0=null;
+  function css617(){ return `#toast[data-k295="conquista"]{border-color:#3a8ad8!important}#toast[data-k295="perigo"]{border-color:#e040c8!important}`+
+    `.cmp292 .up,.sheet .row:has(> img.ic111) .cmp292 .up{color:${CB617.up}!important}.cmp292 .dn,.sheet .row:has(> img.ic111) .cmp292 .dn{color:${CB617.dn}!important}`+
+    `.fx610.bad{box-shadow:0 0 0 1px #070c09,inset 0 0 0 1px ${CB617.per}!important}`; }
+  let st=null;
+  function apply617(){ const on=on617(); try{ if(on&&!st){ st=document.createElement('style'); st.id='css617'; st.textContent=css617(); document.head.appendChild(st); } else if(!on&&st){ st.remove(); st=null; } }catch(e){}
+    try{ const L=window.__vila.u503.LV503; if(L&&!LV0) LV0=L.map(x=>x[1]); if(L&&LV0){ L[0][1]=on?CB617.fac:LV0[0]; L[1][1]=on?CB617.cui:LV0[1]; L[2][1]=on?CB617.per:LV0[2]; } }catch(e){}
+    try{ const C=window.__vila.u457.COL457; if(C){ if(!C.__o617) Object.defineProperty(C,'__o617',{value:Object.assign({},C),enumerable:false}); const o=C.__o617; for(const k in o) C[k]=on&&k!=='cone'?'225,60,215':o[k]; } }catch(e){}
+    hook617(on); return on; }
+  function sec617(){ const on=on617(); return `<div class="sec">Cores</div><div class="seg"><button class="tab" data-cb617="0" aria-selected="${!on}">Normais</button><button class="tab" data-cb617="1" aria-selected="${on}">Para daltonismo</button></div><p class="hint">Troca vermelho e verde por magenta, azul e laranja nos avisos de perigo no chão, nos avisos de conquista, na força dos bichos e na comparação de equipamento.</p>`; }
+  const h0=cfgHTML86; cfgHTML86=function(){ const h=h0.apply(this,arguments); try{ if(typeof h!=='string'||CFGT199!=='imagem'||h.indexOf('data-cb617')>=0) return h; return h+sec617(); }catch(e){ return h; } };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-cb617]'); if(!b) return; ev.stopPropagation(); PREF.cb617=+b.dataset.cb617; try{ savePref(); }catch(e){} b.parentNode.querySelectorAll('[data-cb617]').forEach(x=>x.setAttribute('aria-selected',String(x===b))); apply617(); },true);
+  setTimeout(apply617,0); setInterval(()=>{ try{ if(on617()!==!!st) apply617(); }catch(e){} },2000);
+  VER214='617'; VERD214='25/12/2026';
+  window.__vila.u617={map617,apply617,sec617,css617,hook617,CB617,get hooked(){ return hooked; }};
+}catch(e){ try{ console.warn('Parte 617',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

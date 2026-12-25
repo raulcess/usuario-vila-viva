@@ -1,0 +1,21 @@
+// Parte 617: modo daltonismo. Roda sem navegador. Uso: node test/daltonismo-617.js [caminho/vila-viva.html]
+const fs=require('fs'), path=require('path'); const {load,ok,report}=require('./_prog'); const D=require('./_doc610');
+const FILE=process.argv[2]||path.join(__dirname,'..','public','vila-viva.html');
+const set=[]; function Ctx(){} Object.defineProperty(Ctx.prototype,'fillStyle',{configurable:true,get(){ return this._f; },set(v){ this._f=v; set.push(v); }}); Object.defineProperty(Ctx.prototype,'strokeStyle',{configurable:true,get(){ return this._s; },set(v){ this._s=v; }});
+const LV=[['fácil','#7be07b'],['cuidado','#f0c040'],['perigoso','#ff5a4a']], COL={area:'230,50,40',cone:'255,140,40'};
+const C=load(['617'],Object.assign(D([]),{PREF:{},savePref(){},CanvasRenderingContext2D:Ctx,CFGT199:'imagem',cfgHTML86:()=>'<div class="sec">Qualidade</div>'}),FILE);
+C.window.__vila.u503={LV503:LV}; C.window.__vila.u457={COL457:COL};
+const U=C.window.__vila.u617; ok('carregou',!!U);
+ok('vermelho de aviso vira magenta',U.map617('rgba(230,50,40,.4)')==='rgba(225,60,215,.4)'&&U.map617('rgb(240,60,40)')==='rgba(225,60,215,1)');
+ok('outras cores ficam',U.map617('rgba(255,140,40,.5)')==='rgba(255,140,40,.5)'&&U.map617('#d33')==='#d33'&&U.map617('rgba(80,200,90,.5)')==='rgba(80,200,90,.5)');
+ok('não mexe em gradiente',typeof U.map617({x:1})==='object');
+C.PREF.cb617=1; U.apply617(); const c=new Ctx(); c.fillStyle='rgba(230,50,40,.5)';
+ok('ligado: desenho troca a cor',c._f==='rgba(225,60,215,.5)'&&U.hooked);
+ok('ligado: força à vista e cavernas',LV[0][1]==='#56b4e9'&&LV[2][1]==='#e040c8'&&COL.area==='225,60,215'&&COL.cone==='255,140,40');
+ok('ligado: CSS de avisos e comparação',/conquista"\]\{border-color:#3a8ad8/.test(U.css617())&&/\.cmp292 \.up/.test(U.css617()));
+C.PREF.cb617=0; U.apply617(); c.fillStyle='rgba(230,50,40,.5)';
+ok('desligado: tudo volta',c._f==='rgba(230,50,40,.5)'&&!U.hooked&&LV[0][1]==='#7be07b'&&COL.area==='230,50,40');
+ok('opção em Configurações › Imagem',/data-cb617="1"/.test(C.cfgHTML86())&&/Para daltonismo/.test(C.cfgHTML86()));
+C.CFGT199='geral'; ok('não aparece em Geral',!/data-cb617/.test(C.cfgHTML86()));
+ok('versão',C.VER214==='617');
+report('daltonismo 617');
