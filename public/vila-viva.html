@@ -10115,9 +10115,11 @@ function dg152Tick(p,dt){ const D=DG; if(!D) return;
   if(D.slow152>0){ D.slow152-=dt; if(D.spd0152==null) D.spd0152=D.spd; D.spd=D.spd0152*1.8; if(D.slow152<=0){ D.spd=D.spd0152; D.spd0152=null; } }
   if(D.poi152){ D.poi152.t-=dt; if(D.poi152.t<=0){ D.poi152.t=1; D.poi152.n--; applyHit(D.poi152.d); if(!DG) return; if(D.poi152&&D.poi152.n<=0) D.poi152=null; } }
   if(D.jump152){ const J=D.jump152; J.t-=dt; if(J.t<=0){ D.jump152=null; if(D.mon.includes(J.m)){ const sp=DIRS.map(([dx,dy])=>[J.x+dx,J.y+dy]).find(([x,y])=>dgWalk(x,y)&&!dgMonAt(x,y)&&!(x===D.px&&y===D.py)); if(sp){ J.m.fx=J.m.x; J.m.fy=J.m.y; J.m.x=sp[0]; J.m.y=sp[1]; J.m.moveP=0; } } } }
-  if(D.tel152&&D.tel152.length){ const hit=[]; D.tel152.forEach(q=>{ q.t-=dt; if(q.t<=0&&q.x===D.px&&q.y===D.py) hit.push(q.dmg); }); D.tel152=D.tel152.filter(q=>q.t>0); if(hit.length){ shake63(4,.25); applyHit(Math.round(Math.max(...hit)*10)/10); } } }
+  if(D.tel152&&D.tel152.length){ const hit=[]; let src505=null; D.tel152.forEach(q=>{ q.t-=dt; if(q.t<=0&&q.x===D.px&&q.y===D.py){ hit.push(q.dmg); if(!src505) src505=src505of(D,q); } }); D.tel152=D.tel152.filter(q=>q.t>0); if(hit.length){ shake63(4,.25); applyHit(Math.round(Math.max(...hit)*10)/10,src505); } } }
 function bossChest152(p,t){ const tt=DG.ci.t, L={moedas:15*tt+10,gema:tt}; if(tt>=2) L.barras=2*tt; if(tt>=3) L.cristal=tt-1; if(tt>=4) L.barra_ouro=2; floatText(dgGive(p,L).slice(0,3).join(' '),t.x,t.y-.4); try{ rare137Give(p,.25+tt*.08,'chefe'); }catch(e){} toast('Baú do chefe: um tesouro muito maior que os outros!'); }
 (function(){ try{ const _r=dgRender; dgRender=function(time){ _r(time); try{ dgFx152(time); }catch(e){} }; }catch(e){} })();
+// Parte 505: de onde veio o golpe avisado (a casa de onde o bicho lançou, ou o chefe mais perto)
+function src505of(D,q){ if(q&&q.cx!=null) return {x:q.cx,y:q.cy,k505:1}; let b=null,bd=1e9; for(const m of (D&&D.mon)||[]){ const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py); if((m.boss||m.elite)&&d<bd){ bd=d; b=m; } } return b; }
 function dgFx152(time){ const D=DG, p=me(); if(!D||!p||!D.tel152||!D.tel152.length) return; const tp=Math.round(tilePx()*1.1); const px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp);
   ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0); D.tel152.forEach(q=>{ const f=1-q.t/q.t0, X=q.x*tp+ox, Y=q.y*tp+oy; ctx.fillStyle=`rgba(230,50,40,${.18+.35*f+.12*Math.sin(time*18)})`; ctx.fillRect(X+2,Y+2,tp-4,tp-4); ctx.strokeStyle='rgba(255,120,100,.9)'; ctx.lineWidth=2; ctx.strokeRect(X+2+(tp/2-2)*(1-f),Y+2+(tp/2-2)*(1-f),(tp-4)*f,(tp-4)*f); }); ctx.restore(); }
 // --- segredos das ilhas ---
@@ -21320,13 +21322,13 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
     hint484(D,k); floatText('!',m.x,m.y-.7); return true; }
   function run484(m,D,dt){ const S0=m.s484; if(!S0) return; const now=performance.now(); S0.t-=dt; const k=S0.k;
     if(k==='nevoa'){ S0.tk-=dt; if(S0.tk<=0){ S0.tk=.5; const [nx,ny]=step484(m.x,m.y,D.px,D.py); if(dgWalk(nx,ny)&&!(nx===D.px&&ny===D.py)&&!D.mon.some(o=>o!==m&&o.x===nx&&o.y===ny)){ m.fx=m.x; m.fy=m.y; m.x=nx; m.y=ny; m.moveP=0; }
-        if(Math.abs(m.x-D.px)+Math.abs(m.y-D.py)<=1){ const d=Math.max(.3,Math.round(m.dmg*.3*10)/10); applyHit(d); if(!DG) return; m.hp=Math.min(m.max,m.hp+Math.max(.5,m.max*.02)); floatText('sugou!',D.px,D.py-.8,{col:'230,60,80'}); } }
+        if(Math.abs(m.x-D.px)+Math.abs(m.y-D.py)<=1){ const d=Math.max(.3,Math.round(m.dmg*.3*10)/10); applyHit(d,m); if(!DG) return; m.hp=Math.min(m.max,m.hp+Math.max(.5,m.max*.02)); floatText('sugou!',D.px,D.py-.8,{col:'230,60,80'}); } }
       if(S0.t<=0){ m.s484=null; expose484(m,1200); } return; }
     if(k==='mergulho'&&S0.ph===0){ if(S0.t<=0){ const tx=D.px, ty=D.py; tel484(D,m,[[tx,ty],...DIRS.map(([dx,dy])=>[tx+dx,ty+dy])],.7,m.dmg*1.5,'salto'); S0.ph=1; S0.t=.7; S0.tx=tx; S0.ty=ty; } return; }
     if(k==='sombra'&&S0.ph===0){ if(S0.t<=0){ let [bx,by]=behind484(D.px,D.py,D.face); if(!dgWalk(bx,by)){ const a=DIRS.map(([dx,dy])=>[D.px+dx,D.py+dy]).find(([x,y])=>dgWalk(x,y)); if(a){ bx=a[0]; by=a[1]; } } tel484(D,m,[[D.px,D.py]],.7,m.dmg*1.6,'salto'); floatText('◉◉',bx,by-.4,{col:'255,60,40',big:1}); S0.ph=1; S0.t=.7; S0.tx=bx; S0.ty=by; } return; }
     if(S0.t>0) return; m.s484=null;
     if(k==='gosma'){ if(inC484(S0.c,D.px,D.py)){ D.slow152=2.5; floatText('grudou na gosma!',D.px,D.py-.8,{col:'150,230,110'}); } }
-    else if(k==='olhar'){ if(facing484(D.face,D.px,D.py,m.x,m.y)&&Math.hypot(m.x-D.px,m.y-D.py)<=8){ D.para484=performance.now()+1400; D.slow152=Math.max(D.slow152||0,1.4); applyHit(Math.max(.5,Math.round(m.dmg*.6*10)/10)); if(!DG) return; floatText('Paralisado!',D.px,D.py-.8,{col:'200,120,255',big:1}); } else floatText('Escapou do olhar!',D.px,D.py-.8,{col:'200,255,200'}); }
+    else if(k==='olhar'){ if(facing484(D.face,D.px,D.py,m.x,m.y)&&Math.hypot(m.x-D.px,m.y-D.py)<=8){ D.para484=performance.now()+1400; D.slow152=Math.max(D.slow152||0,1.4); applyHit(Math.max(.5,Math.round(m.dmg*.6*10)/10),m); if(!DG) return; floatText('Paralisado!',D.px,D.py-.8,{col:'200,120,255',big:1}); } else floatText('Escapou do olhar!',D.px,D.py-.8,{col:'200,255,200'}); }
     else if(k==='mergulho'){ const sp=[[S0.tx,S0.ty],...DIRS.map(([dx,dy])=>[S0.tx+dx,S0.ty+dy])].find(([x,y])=>free484(D,x,y))||[m.x,m.y]; m.fx=m.x=sp[0]; m.fy=m.y=sp[1]; m.moveP=1; try{ burst63(m.x,m.y,['#9fd8ff','#e8f6ff','#2a8a7a'],14,3,{up:1.6}); shake63(3,.2); }catch(e){} expose484(m,1600); }
     else if(k==='sombra'){ const sp=free484(D,S0.tx,S0.ty)?[S0.tx,S0.ty]:[m.x,m.y]; m.fx=m.x=sp[0]; m.fy=m.y=sp[1]; m.moveP=1; expose484(m,1300); }
     else if(k==='ossos'){ let n=0; for(const [x,y] of S0.c){ if(D.mon.filter(o=>o.sum152).length>=4) break; if(!free484(D,x,y)) continue; add484(D,'esqueleto',x,y,{sum152:1,hp:Math.max(2,Math.round((MON.esqueleto.hp||4)*.5)),max:Math.max(2,Math.round((MON.esqueleto.hp||4)*.5)),dmg:MON.esqueleto.dmg*.7}); n++; try{ burst63(x,y,['#f4ecd8','#8a7a6a'],8,2,{up:1.2}); }catch(e){} } if(n) floatText('Levantem!',m.x,m.y-1,{col:'220,220,240',big:1}); }
@@ -21407,7 +21409,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   const t0=dg152Tick; dg152Tick=function(p,dt){ const r=t0.apply(this,arguments); try{ const D=DG; if(!D) return r; const now=performance.now();
     for(const m of D.mon){ if(!PH485[m.kind]) continue; const P=m.pend485; if(P){ P.t-=dt; if(P.t<=0){ m.pend485=null;
           if(P.k==='teiao'){ hz485(D,P.c,'teia',7000,0); } else if(P.k==='veneno'){ hz485(D,P.c,'veneno',8000,.4); } else if(P.k==='brasas'){ hz485(D,P.c,'brasa',6000,.5); } else if(P.k==='lava'){ hz485(D,P.c,'lava',8000,.7); } else if(P.k==='triplo'){ hz485(D,P.c.filter((q,i)=>i%2===0),'veneno',5000,.4); } } }
-      if(m.hd485&&Math.abs(m.x-D.px)+Math.abs(m.y-D.py)===1&&!(m.st273>now)){ m.bt485=(m.bt485==null?1.6:m.bt485)-dt; if(m.bt485<=0){ m.bt485=1.6; applyHit(Math.max(.5,Math.round(m.dmg*.6*10)/10)); if(!DG) return r; floatText('segunda cabeça!',D.px,D.py-.8,{col:'150,230,110'}); } } }
+      if(m.hd485&&Math.abs(m.x-D.px)+Math.abs(m.y-D.py)===1&&!(m.st273>now)){ m.bt485=(m.bt485==null?1.6:m.bt485)-dt; if(m.bt485<=0){ m.bt485=1.6; applyHit(Math.max(.5,Math.round(m.dmg*.6*10)/10),m); if(!DG) return r; floatText('segunda cabeça!',D.px,D.py-.8,{col:'150,230,110'}); } } }
     if(D.hz485&&D.hz485.length){ D.hz485=D.hz485.filter(h=>h.e>now); D.hzT485=(D.hzT485||0)-dt; const h=D.hz485.find(q=>q.x===D.px&&q.y===D.py);
       if(h){ if(h.k==='teia') D.slow152=Math.max(D.slow152||0,1); else if(D.hzT485<=0){ D.hzT485=.8; applyHit(h.dmg); if(!DG) return r; floatText(h.k==='lava'?'Queimou na lava!':h.k==='brasa'?'Queimou!':'veneno!',D.px,D.py-.8,{col:h.k==='veneno'?'140,230,120':'255,150,70'}); } } }
     if(D.sand485&&now>D.sand485) D.sand485=0;
@@ -21681,7 +21683,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
     if(k==='cavar'){ const sp=[[S0.tx,S0.ty],...DIRS.map(([dx,dy])=>[S0.tx+dx,S0.ty+dy])].find(([x,y])=>free489(D,x,y))||[m.x,m.y]; m.fx=m.x=sp[0]; m.fy=m.y=sp[1]; m.moveP=1; m.hid484=0; m.wkFrom455=now; m.st273=now+1500; floatText('Exposto!',m.x,m.y-1,{col:'255,224,90',big:1}); try{ burst63(m.x,m.y,['#8a7a5e','#6e5a44','#a8a294'],16,3.2,{up:1.6,sz:3}); shake63(3,.22); }catch(e){} }
     else if(k==='esporos'){ D.hz485=(D.hz485||[]).filter(h=>h.e>now).concat(S0.c.map(([x,y])=>({x,y,k:'veneno',e:now+7000,dmg:.4}))).slice(-40); sum489(D,m,'cogumelo_and',2); }
     else if(k==='raio'){ if(S0.c.some(q=>q[0]===D.px&&q[1]===D.py)){ D.slow152=Math.max(D.slow152||0,2); floatText('amaldiçoado!',D.px,D.py-.8,{col:'200,140,255'}); } }
-    else if(k==='petrificar'){ if(facing489(D.face,D.px,D.py,m.x,m.y)&&Math.hypot(m.x-D.px,m.y-D.py)<=8){ D.para484=now+2000; D.slow152=Math.max(D.slow152||0,2); applyHit(Math.max(.5,Math.round(m.dmg*.7*10)/10)); if(!DG) return; floatText('Petrificado!',D.px,D.py-.8,{col:'190,240,255',big:1}); } else floatText('Escapou do olhar!',D.px,D.py-.8,{col:'200,255,200'}); } }
+    else if(k==='petrificar'){ if(facing489(D.face,D.px,D.py,m.x,m.y)&&Math.hypot(m.x-D.px,m.y-D.py)<=8){ D.para484=now+2000; D.slow152=Math.max(D.slow152||0,2); applyHit(Math.max(.5,Math.round(m.dmg*.7*10)/10),m); if(!DG) return; floatText('Petrificado!',D.px,D.py-.8,{col:'190,240,255',big:1}); } else floatText('Escapou do olhar!',D.px,D.py-.8,{col:'200,255,200'}); } }
   const b0=boss152; boss152=function(m,p,dt){ const D=DG, Df=m&&DEF489[m.kind]; if(!D||!Df) return b0.apply(this,arguments); if(m.s489) return;
     m.sg489=(m.sg489==null?5:m.sg489)-dt; const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py);
     if(m.sg489<=0&&d<=8&&!(D.tel152&&D.tel152.length)){ const k=Df.sig[(m.n489|0)%Df.sig.length]; m.n489=(m.n489|0)+1; if(sig489(m,D,k)){ m.sg489=(m.fu455?7:10)+Math.random()*2; return; } m.sg489=1.5; }
@@ -21859,7 +21861,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   function dodging492(){ try{ return performance.now()<DG240.inv; }catch(e){ return false; } }
   function hurt492(a,mul,dg){ const p=me(); if(!p||lobby) return false; if(dodging492()){ try{ floatText('esquivou!',dg?DG.px:p.x,(dg?DG.py:p.y)-.9,{col:'200,230,255',sm:1}); }catch(e){} return false; }
     let base=1; try{ base=dg?(+a.dmg||1):monDmg(a); }catch(e){}
-    const dmg=Math.max(.5,base*(mul||1)-bonus(p,'def')*.4); applyHit(Math.round(dmg*10)/10,dg?undefined:a); return true; }
+    const dmg=Math.max(.5,base*(mul||1)-bonus(p,'def')*.4); applyHit(Math.round(dmg*10)/10,a); return true; }
   function free492(x,y,dg){ if(dg){ if(!DG) return false; return dgWalk(x,y)&&!dgMonAt(x,y)&&!(x===DG.px&&y===DG.py); } const p=me(); return inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y))&&!(p&&p.x===x&&p.y===y); }
   function move492(a,x,y,spd,dg){ if(dg){ a.fx=a.x; a.fy=a.y; if(x!==a.x) a.face=Math.sign(x-a.x); a.x=x; a.y=y; a.moveP=0; if(spd) a.speed=spd; return; }
     const i0=idx(a.x,a.y); moveAnimal(a,x,y,spd||a.speed||.3); try{ if(animalGrid.get(i0)===a) animalGrid.delete(i0); animalGrid.set(idx(a.x,a.y),a); }catch(e){} }
@@ -22356,6 +22358,13 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   try{ VER214='504'; }catch(e){}
   window.__vila.u504={keys:()=>KBA159.map(k=>k[0])};
 }catch(e){ try{ console.warn('Parte 504',e); }catch(_){} } })();
+
+// ===== Parte 505: defender e aparar valem nas cavernas — os golpes avisados (chão vermelho), os golpes próprios dos chefes de caverna (Partes 484, 485 e 489) e o golpe avisado de elite agora dizem de onde vieram, então a guarda erguida de frente segura parte do golpe e o "Aparou!" acontece =====
+(function(){ try{
+  if(typeof src505of!=='function') throw new Error('falta src505of');
+  try{ VER214='505'; }catch(e){}
+  window.__vila.u505={src505of};
+}catch(e){ try{ console.warn('Parte 505',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
