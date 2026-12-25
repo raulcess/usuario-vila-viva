@@ -24437,6 +24437,37 @@ function enrich561(F,floor,rnd){ const w=F.w, h=F.h, I=(x,y)=>y*w+x; let n=0, tc
   window.__vila.u561={K561,clean561,need561,spot561,open561,miners561,dig561,yield561,day561,enrich561,ORES561};
 }catch(e){ try{ console.warn('Parte 561',e); }catch(_){} } })();
 
+// ===== Parte 562: vagoneta e frente de escavação — no primeiro andar da mina há uma vagoneta que leva seu minério para o armazém (a vila paga um pouco e você ganha fama), e no andar mais fundo há a frente de escavação, onde você ajuda a cavar o próximo andar; o Governo mostra a mina: andares, escoras, mineiros e o que veio ontem; vale igual para convidados =====
+const P562=1;
+var K562={res:['minerio','carvao','ouro','cristal','cobre','estanho','mithril','pedra','marmore'],pay:.35,cd:900};
+let LT562=0;
+function place562(D){ if(!D||!D.ci||!D.ci.mine561||D.mk562===D.floor) return; D.mk562=D.floor; const free=(x,y)=>x>0&&y>0&&x<D.w-1&&y<D.h-1&&D.t[y*D.w+x]&&!D.obj.has(y*D.w+x)&&!(x===D.px&&y===D.py);
+  const near=(cx,cy,k)=>{ for(let r=1;r<=3;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ const x=cx+dx, y=cy+dy; if(free(x,y)){ D.obj.set(y*D.w+x,{k}); return true; } } return false; };
+  if(D.floor===1) near(D.px,D.py,'cart562');
+  if(D.floor>=D.ci.floors){ let far=null, fd=-1; for(let y=1;y<D.h-1;y++) for(let x=1;x<D.w-1;x++){ if(!free(x,y)) continue; const d=Math.abs(x-D.px)+Math.abs(y-D.py); if(d>fd){ fd=d; far=[x,y]; } } if(far) D.obj.set(far[1]*D.w+far[0],{k:'dig562'}); } }
+function cart562(p){ const L={}; let n=0; K562.res.forEach(k=>{ const q=p.bag[k]|0; if(q>0){ L[k]=q; n+=q; } }); if(!n) return 'Você não tem minério na mochila.'; let pay=0; for(const k in L){ p.bag[k]-=L[k]; pay+=(VALUE[k]||.5)*L[k]*K562.pay; } pay=Math.max(1,Math.floor(pay)); p.bag.moedas=(p.bag.moedas|0)+pay; p.fame=(p.fame||0)+n*.1;
+  if(role==='guest') reqQ.push(['mn562','cart',L]); else addStock562(L,p); try{ sfx('coin'); floatText(`+${pay}`,p.x,p.y-.5); }catch(e){} return `A vagoneta levou ${n} pedaços para o armazém. A vila pagou ${pay} moedas.`; }
+function addStock562(L,who){ let n=0; for(const k in L){ if(!K562.res.includes(k)) continue; const q=Math.max(0,Math.min(300,L[k]|0)); S.stock[k]=(S.stock[k]||0)+q; n+=q; } if(n&&who){ const m=mn561(); if(m){ m.vg=m.vg||{}; m.vg[who.id]=(m.vg[who.id]|0)+n; } } return n; }
+function hit562(p){ const now=performance.now(); if(now-LT562<K562.cd) return null; LT562=now; const n=1+lvlOf(p,'mineiro')/20; p.bag.pedra=(p.bag.pedra|0)+1; try{ gainXP(p,'mineiro',3); sfx('pick'); }catch(e){}
+  if(role==='guest') reqQ.push(['mn562','dig',Math.round(n*10)/10]); else dig561(n,p.name); const m=mn561(); return m?`Frente de escavação: ${Math.floor(m.prog)} de ${need561(m)} para o próximo andar.`:''; }
+function draw562(time){ const D=DG, p=me(); if(!D||!D.ci||!D.ci.mine561||!p) return; const tp=Math.round(tilePx()*1.1), s=tp/T, px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp);
+  ctx.save(); ctx.setTransform(DPR*s,0,0,DPR*s,DPR*ox,DPR*oy); D.obj.forEach((o,i)=>{ if(!D.seen[i]) return; const X=(i%D.w)*T, Y=((i/D.w)|0)*T;
+    if(o.k==='cart562'){ R(ctx,X+1,Y+13,14,1,'#5a4a3a'); R(ctx,X+2,Y+6,12,6,'#6a6a72'); R(ctx,X+2,Y+6,12,1,'#8a8a92'); R(ctx,X+4,Y+4,8,2,'#7a5a2a'); R(ctx,X+3,Y+12,3,3,'#2a2a30'); R(ctx,X+10,Y+12,3,3,'#2a2a30'); }
+    else if(o.k==='dig562'){ R(ctx,X+2,Y+3,12,10,'#2a221c'); for(let k=0;k<3;k++) R(ctx,X+3+k*4,Y+5+(k%2)*3,2,2,'#8a7a6a'); R(ctx,X+11,Y+2,1,10,'#7a5a2a'); R(ctx,X+9,Y+2,5,2,'#9a9aa2'); } }); ctx.restore(); }
+function html562(p){ const m=mn561(); let h='<div class="sec">Mina da vila</div>'; if(!m) return h+`<p class="hint">No Vila (era ${K561.era}) com ${K561.pop} moradores, a vila abre uma mina na serra mais perto.</p>`;
+  const M=miners561(), last=Object.entries(m.last||{}).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`).join(', ');
+  return h+`<div class="row"><div class="grow"><b>${m.dep} ${m.dep===1?'andar':'andares'}${m.dep>=K561.maxDep?' (o mais fundo)':''}</b><small>${m.dep<K561.maxDep?`Próximo andar: ${Math.floor(m.prog)} de ${need561(m)} de escavação, e ${K561.tab} tábuas de escora no armazém (tem ${S.stock.tabuas||0}). `:''}${M.length} ${M.length===1?'mineiro trabalha':'mineiros trabalham'} lá${last?`. Ontem trouxeram: ${last}`:''}. Na mina, a vagoneta do primeiro andar leva seu minério para o armazém e a frente de escavação fica no andar mais fundo.</small><div class="xpbar"><i style="width:${Math.min(100,m.prog/need561(m)*100)}%"></i></div></div></div>`; }
+(function(){ try{
+  const du0=dgUpdate; dgUpdate=function(p,dt){ try{ place562(DG); }catch(e){} return du0.apply(this,arguments); };
+  const dt0=dgTarget; dgTarget=function(p){ const r=dt0.apply(this,arguments); try{ const D=DG; if(D&&D.ci&&D.ci.mine561&&(!r||r.k!=='mon')){ for(const [dx,dy] of [[D.face[0],D.face[1]],[1,0],[-1,0],[0,1],[0,-1]]){ const x=D.px+dx, y=D.py+dy; const o=D.obj.get(y*D.w+x); if(o&&o.k==='cart562') return {k:'cart562',x,y,label:'Vagoneta: mandar o minério para o armazém'}; if(o&&o.k==='dig562') return {k:'dig562',x,y,label:'Cavar o próximo andar'}; } } }catch(e){} return r; };
+  const da0=dgAction; dgAction=function(p){ try{ const t=dgTarget(p); if(t&&t.k==='cart562'){ toast(cart562(p)); updateHUD(); return; } if(t&&t.k==='dig562'){ p.swing=.25; const w=hit562(p); if(w) floatText(w.split(':')[0],t.x,t.y-.4); return; } }catch(e){} return da0.apply(this,arguments); };
+  const dr0=dgRender; dgRender=function(time){ const r=dr0.apply(this,arguments); try{ draw562(time); }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html562(p); }catch(e){} return h; };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='mn562'){ const g=entOf(gid); if(!g||!opRate89(gid)) return; if(o[1]==='cart'&&o[2]&&typeof o[2]==='object') addStock562(o[2],g); else if(o[1]==='dig') dig561(Math.max(0,Math.min(4,+o[2]||0)),g.name); return; } return r0.apply(this,arguments); };
+  try{ VER214='562'; }catch(e){}
+  window.__vila.u562={K562,place562,cart562,addStock562,hit562,html562};
+}catch(e){ try{ console.warn('Parte 562',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
