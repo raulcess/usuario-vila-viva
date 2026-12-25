@@ -26206,6 +26206,42 @@ function faceAt622(p,x,y){ const dx=x-p.x, dy=y-p.y; if(!dx&&!dy) return; p.face
   window.__vila.u622={K622,line622,clear622,d622,ranged622,rangeOf622,aim622,okFoe622};
 }catch(e){ try{ console.warn('Parte 622',e); }catch(_){} } })();
 
+// ===== Parte 623: a aldeia vizinha com cara de vila — as cabanas passam a ser desenhadas como as casas da sua vila (telhado, porta, janela acesa à noite, fumaça) e os aldeões como os moradores (corpo, cabelo, pele e roupa do ofício: pescador, mineiro ou lavrador), cada um com o seu jeito =====
+// Pedido no teste: as aldeias perto da vila tinham casas e gente em blocos (retângulos) que não pareciam os moradores. A rotina dos aldeões (Parte 602) e o comércio (Parte 557) seguem iguais; só o desenho mudou.
+// Vale igual para quem hospeda e para convidados (o desenho é feito em cada aparelho). Se algum desenho falhar, volta o desenho antigo daquela peça.
+const P623=1;
+var K623={prof:{pesca:'pescador',mina:'mineiro',roca:'fazendeiro'}};
+var FK623=new Map();
+// pura: número estável a partir de um texto (para o aldeão ter sempre a mesma cara)
+function seed623(s){ let h=2166136261; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+// o aldeão como um morador de mentira, só para desenhar
+function folkEnt623(a,f){ const key=a.k+':'+a.x+':'+a.y+':'+f.k; let e=FK623.get(key); if(!e){ const s=seed623(key); const fem=(s&1)===1; const pr=K623.prof[a.k]||'coletor';
+    e={id:-(623000+(s%9000)),name:'Aldeão',fem,prof:PROF[pr]?pr:'coletor',hair:HAIR[(s>>>3)%HAIR.length],skin:SKIN[(s>>>7)%SKIN.length],hs:(s>>>11)%5,face:[0,1],x:0,y:0,fx:0,fy:0,moveP:1,state:'idle',equip:{},items:[],carry:{type:null,n:0},bag:{},swing:0,bowT:0,age:20+((s>>>13)%40),nb623:1};
+    if(FK623.size>200) FK623.clear(); FK623.set(key,e); }
+  const dx=f.x-f.fx, dy=f.y-f.fy; if(dx||dy) e.face=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
+  e.x=f.x; e.y=f.y; e.fx=f.fx; e.fy=f.fy; e.moveP=f.p; e.state=f.p<1?'walk':'idle'; return e; }
+// a cabana como uma casa da vila (prédio de mentira, fora da lista de prédios)
+function hutB623(a,x,y,i){ return {id:-(62300+i),type:'casa',x,y,w:2,h:2,done:true,prog:1,need:1,lvl:1,owner:'nb557',nb623:1}; }
+(function(){ try{
+  if(typeof draw557!=='function'||typeof huts557!=='function') throw new Error('precisa da Parte 557');
+  const old557=draw557;
+  draw557=function(c){ /* a gente anda com a rotina da Parte 602 (folk602 / folkTick602), desenhada pelo folk623 */ const a=nb557(); if(!a||!S.explored||!S.explored[idx(a.x,a.y)]) return; let failed=false;
+    try{ const huts=huts557(a); huts.forEach(([x,y],i)=>{ drawBldBody56(c,hutB623(a,x,y,i)); });
+      const t=performance.now()/1000, X=a.x*T, Y=a.y*T;
+      // fogueira, placa e nome (como antes)
+      R(c,X+3,Y+10,10,4,'#5a3a1e'); const f=Math.floor(t*8)%3; R(c,X+5,Y+4+f,6,6,'#e8742a'); R(c,X+6,Y+2+f,4,4,'#f0c040');
+      R(c,X-14,Y-2,2,14,'#5a3a1e'); R(c,X-22,Y-4,18,8,'#c8a878');
+      c.font='700 6px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=2; c.strokeStyle='rgba(0,0,0,.7)'; c.strokeText(a.n,X+8,Y-12); c.fillStyle='#f4e8cf'; c.fillText(a.n,X+8,Y-12);
+      folk623(c,a,t); }
+    catch(e){ failed=true; if(!draw557.w623){ draw557.w623=1; console.info('Parte 623: desenho antigo da aldeia',e&&e.message); } }
+    if(failed) return old557.apply(this,arguments); };
+  function folk623(c,a,t){ if(typeof folkTick602!=='function'){ return; } const now=performance.now(); const dt=Math.min(.1,FK602.lt?(now-FK602.lt)/1000:0); FK602.lt=now; const L=folkTick602(a,dt);
+    for(const f of L){ if(f.in) continue; const e=folkEnt623(a,f); const [ex,ey]=entPos(e);
+      try{ c.save(); c.translate(ex*T+8,ey*T+15); c.scale(PSCALE,PSCALE); c.translate(-8,-15); drawPers54(c,e,t); c.restore(); }
+      catch(x){ try{ c.restore(); }catch(_){} const px=ex*T+8, py=ey*T+8; R(c,px-2,py-6,4,4,e.skin); R(c,px-3,py-2,6,6,(PROF[e.prof]||{}).shirt||'#8a6a42'); } } }
+  window.__vila.u623={K623,seed623,folkEnt623,hutB623};
+}catch(e){ try{ console.warn('Parte 623',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
