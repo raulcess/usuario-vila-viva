@@ -24096,6 +24096,70 @@ function deliver554(b){ const z=bz553(b), x=x554(b), o=x.ord; if(!o) return 0; c
   window.__vila.u554={K554,x554,flv554,flvN554,name554,order554,deliver554};
 }catch(e){ try{ console.warn('Parte 554',e); }catch(_){} } })();
 
+// ===== Parte 555: pesquisa da vila — com a escola pronta, os professores estudam e os jogadores doam o que acham lá fora (pergaminhos, cacos, moedas antigas, estatuetas, fósseis, artefatos, meteoritos); cada descoberta muda a vila de verdade: roda d'água, ferramentas de aço, vidro nas janelas, lampião, bússola, remédios de ervas, imprensa, conservas, carroças de raio e arco de pedra =====
+// Antes os achados antigos só viravam relíquia ou moeda. Agora eles viram conhecimento. Quem hospeda soma os pontos; o convidado doa pelo anfitrião igual.
+const P555=1;
+var DISC555=[
+  {k:'roda',n:"Roda d'água",era:1,c:30,d:'As oficinas da vila trabalham 15% mais rápido.'},
+  {k:'aco',n:'Ferramentas de aço',era:1,c:40,d:'Os moradores coletam 15% mais rápido.'},
+  {k:'vidro',n:'Vidro nas janelas',era:2,c:50,d:'Casas claras e quentes: +3 de alegria.'},
+  {k:'lampiao',n:'Lampião',era:2,c:55,d:'Todo mundo enxerga mais longe nas cavernas.'},
+  {k:'bussola',n:'Bússola',era:2,c:60,d:'Quem anda pelo mapa descobre uma casa a mais em volta.'},
+  {k:'ervas',n:'Remédios de ervas',era:3,c:75,d:'Curandeiros curam 30% mais rápido e a vila fica +2 mais alegre.'},
+  {k:'imprensa',n:'Imprensa',era:3,c:90,d:'Toda experiência de ofício rende 10% a mais.'},
+  {k:'conserva',n:'Conservas',era:3,c:90,d:'A vila gasta 10% menos comida.'},
+  {k:'rodas',n:'Carroças de raio',era:4,c:110,d:'Todo mundo carrega 6 de peso a mais.'},
+  {k:'arco',n:'Arco de pedra',era:4,c:130,d:'Obras e reformas andam 20% mais rápido.'}];
+var PTS555={pergaminho:4,cacos:2,moeda_antiga:2,estatueta_antiga:6,artefato:15,meteorito:10,fossil:4,geodo:3,opala:5,aco_estelar:12,mapa_tesouro:3};
+var K555={prof:2,lib:2,giveMax:50};
+const CONV555=['carpinteiro','ferreiro','padeiro','oleiro','curtidor','chef'], GATH555=['lenhador','mineiro','pedreiro','coletor','pescador','fazendeiro'];
+function rs555(){ const r=S.rs555&&typeof S.rs555==='object'?S.rs555:(S.rs555={}); r.done=Array.isArray(r.done)?r.done.filter(k=>DISC555.some(d=>d.k===k)):[]; r.pts=r.pts&&typeof r.pts==='object'?r.pts:{}; r.bank=Math.max(0,+r.bank||0); if(r.cur&&!DISC555.some(d=>d.k===r.cur)) r.cur=null; r.who=r.who&&typeof r.who==='object'?r.who:{}; return r; }
+function clean555(o){ if(!o||typeof o!=='object') return null; const r={done:[],pts:{},bank:Math.max(0,Math.min(99999,+o.bank||0)),cur:null,who:{}}; if(Array.isArray(o.done)) r.done=o.done.filter(k=>DISC555.some(d=>d.k===k)).slice(0,40); if(o.pts&&typeof o.pts==='object') for(const k in o.pts) if(DISC555.some(d=>d.k===k)) r.pts[k]=Math.max(0,Math.min(99999,+o.pts[k]||0)); if(DISC555.some(d=>d.k===o.cur)) r.cur=o.cur;
+  if(o.who&&typeof o.who==='object'){ let n=0; for(const k in o.who){ if(!/^\d{1,7}$/.test(k)||++n>80) continue; r.who[k]=Math.max(0,Math.min(99999,+o.who[k]||0)); } } for(const k in o) if(/^x\d{3}$/.test(k)) r[k]=o[k]; return r; }
+const has555=k=>!!(S&&S.rs555&&Array.isArray(S.rs555.done)&&S.rs555.done.includes(k));
+const disc555=k=>DISC555.find(d=>d.k===k)||null;
+function avail555(){ const r=rs555(); return DISC555.filter(d=>!r.done.includes(d.k)&&(S.era|0)>=d.era); }
+const school555=()=>blds().some(b=>b.type==='escola'&&b.done&&!b.st);
+function cur555(){ const r=rs555(); if(r.cur&&avail555().some(d=>d.k===r.cur)) return disc555(r.cur); const a=avail555(); r.cur=a.length?a[0].k:null; return r.cur?disc555(r.cur):null; }
+// soma pontos na pesquisa da vez (o resto fica guardado para a próxima)
+function add555(n,who){ n=Math.max(0,+n||0); if(!n) return; const r=rs555(); if(who) r.who[who]=(r.who[who]||0)+n; let d=cur555(); if(!d||!school555()){ r.bank+=n; return; }
+  r.pts[d.k]=(r.pts[d.k]||0)+n+r.bank; r.bank=0;
+  while(d&&(r.pts[d.k]||0)>=d.c){ const over=r.pts[d.k]-d.c; delete r.pts[d.k]; r.done.push(d.k); r.cur=null; addLog(`Descoberta em ${S.name}: ${d.n}! ${d.d}`); try{ addMarco&&addMarco(`A vila descobriu: ${d.n}.`); }catch(e){} try{ computeJoy(); }catch(e){} d=cur555(); if(d) r.pts[d.k]=(r.pts[d.k]||0)+over; else r.bank+=over; } }
+function day555(){ if(role==='guest'||!S) return; if(!school555()) return; let n=0; S.ents.forEach(e=>{ if(e.prof==='professor'&&!isHurt(e)&&!e.sick) n+=K555.prof+lvlOf(e,'professor')/20; }); try{ const nb=(S.goH131||[]).filter(x=>x&&x.k==='biblioteca').length; if(nb) n+=K555.lib*nb*2; }catch(e){} n=Math.round(n*10)/10; if(n>0) add555(n,null); }
+// doação: tira da mochila e vira ponto
+function give555(p,k,q){ q=Math.max(0,Math.min(K555.giveMax,q|0)); if(!PTS555[k]||!q) return 'Isso não serve para a pesquisa.'; if((p.bag[k]|0)<q) return 'Você não tem tudo isso.'; p.bag[k]-=q; const n=PTS555[k]*q;
+  if(role==='guest'){ reqQ.push(['rs555','give',k,q]); } else add555(n,p.id); return null; }
+function pick555(p,k){ const can=role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id; if(!can) return 'Só quem hospeda, o prefeito ou um gestor escolhe a pesquisa.'; if(!avail555().some(d=>d.k===k)) return 'Essa pesquisa não está disponível.'; if(role==='guest'){ reqQ.push(['rs555','pick',k]); return null; } const r=rs555(); r.cur=k; return null; }
+function html555(p){ const r=rs555(), d=cur555(), sc=school555(); let h='<div class="sec">Pesquisa da vila</div>';
+  h+=`<p class="hint">${sc?'Os professores estudam todo dia. Achados que vocês trazem de fora viram pontos de pesquisa.':'Com a escola pronta a vila começa a pesquisar. Até lá, o que vocês doarem fica guardado.'}</p>`;
+  if(d){ const pt=Math.floor(r.pts[d.k]||0); h+=`<div class="row"><div class="grow"><b>Estudando: ${esc(d.n)}</b><small>${esc(d.d)} · ${pt} de ${d.c} pontos${r.bank?` (+${Math.floor(r.bank)} guardados)`:''}</small><div class="xpbar"><i style="width:${Math.min(100,pt/d.c*100)}%"></i></div></div></div>`; }
+  else h+=`<p class="hint">${avail555().length?'':'Nada para pesquisar agora. Novas descobertas abrem nas próximas eras.'}</p>`;
+  const can=p&&(role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id); const A=avail555().filter(x=>!d||x.k!==d.k);
+  if(A.length) h+=`<div class="row" style="flex-wrap:wrap;gap:6px"><small style="width:100%">Próximas: ${A.map(x=>esc(x.n)+` (${x.c})`).join(' · ')}</small>${can?A.map(x=>`<button class="small-btn ghost" data-b="rs555:pick:${x.k}">Estudar ${esc(x.n)}</button>`).join(''):''}</div>`;
+  if(p){ const G=Object.keys(PTS555).filter(k=>(p.bag[k]|0)>0&&LABEL[k]); if(G.length) h+=G.map(k=>`<div class="row"><div class="grow"><small>${esc(LABEL[k])}: ${p.bag[k]} com você · ${PTS555[k]} ${PTS555[k]===1?'ponto':'pontos'} cada</small></div><button class="small-btn ghost" data-b="rs555:give:${k}:1">Doar 1</button>${p.bag[k]>1?`<button class="small-btn ghost" data-b="rs555:give:${k}:${Math.min(K555.giveMax,p.bag[k])}">Doar todos</button>`:''}</div>`).join(''); }
+  if(r.done.length) h+=`<div class="row"><div class="grow"><b>Já descoberto (${r.done.length} de ${DISC555.length})</b><small>${r.done.map(k=>{ const x=disc555(k); return `${esc(x.n)}: ${esc(x.d)}`; }).join('<br>')}</small></div></div>`;
+  return h; }
+(function(){ try{
+  // efeitos das descobertas
+  const wt0=workTime; workTime=function(e,base,sk){ let v=wt0.apply(this,arguments); try{ const s=sk||(e&&e.prof); if(has555('roda')&&CONV555.includes(s)) v*=.85; if(has555('aco')&&GATH555.includes(s)) v*=.85; if(has555('ervas')&&s==='curandeiro') v*=.7; }catch(x){} return v; };
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(k==='light'&&has555('lampiao')) v+=.5; if(k==='carry'&&has555('rodas')) v+=6; }catch(x){} return v; };
+  const rv0=reveal; reveal=function(cx,cy,r){ try{ if(has555('bussola')&&r>0&&r<14) r+=1; }catch(x){} return rv0.call(this,cx,cy,r); };
+  const gx0=gainXP; gainXP=function(e,s,n){ try{ if(has555('imprensa')&&n>0) n*=1.1; }catch(x){} return gx0.call(this,e,s,n); };
+  try{ const fm0=foodMul53; foodMul53=function(){ const v=fm0.apply(this,arguments); try{ if(has555('conserva')) return v*.9; }catch(x){} return v; }; }catch(x){}
+  const wb0=workBld; workBld=function(b,n){ try{ if(has555('arco')) n*=1.2; }catch(x){} return wb0.call(this,b,n); };
+  const cj0=computeJoy; computeJoy=function(){ const r=cj0.apply(this,arguments); try{ if(Array.isArray(S.joyF)){ let ch=false; if(has555('vidro')){ S.joyF.push([3,'Janelas de vidro']); ch=true; } if(has555('ervas')){ S.joyF.push([2,'Remédios de ervas']); ch=true; } if(ch){ S.joyF.sort((a,b)=>b[0]-a[0]); S.joyT=Math.max(0,Math.min(100,45+S.joyF.reduce((a,x)=>a+x[0],0))); } } }catch(e){} return r; };
+  // dia a dia, painel e pedidos
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day555(); }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html555(p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='rs555'&&p){ let w=null; if(s[1]==='give') w=give555(p,s[2],s[3]|0); else if(s[1]==='pick') w=pick555(p,s[2]); if(w) toast(w); else if(s[1]==='give') toast('Doado para a pesquisa da vila. Obrigado!'); try{ updateHUD(); renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='rs555'){ const g=entOf(gid); if(!g||!opRate89(gid)) return; if(o[1]==='give'){ const k=String(o[2]), q=Math.max(0,Math.min(K555.giveMax,o[3]|0)); if(PTS555[k]&&q) add555(PTS555[k]*q,g.id); } else if(o[1]==='pick'){ if(permOf89(gid)>=2||S.mayor===g.id){ const k=String(o[2]); if(avail555().some(d=>d.k===k)) rs555().cur=k; } } return; } return r0.apply(this,arguments); };
+  if(!META.includes('rs555')) META.push('rs555');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.rs555) d.rs555=clean555(S.rs555); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.rs555=clean555(d&&d.rs555); } }catch(e){} return ok; };
+  try{ VER214='555'; }catch(e){}
+  window.__vila.u555={DISC555,PTS555,K555,rs555,clean555,has555,avail555,cur555,add555,day555,give555,pick555,html555,school555};
+}catch(e){ try{ console.warn('Parte 555',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
