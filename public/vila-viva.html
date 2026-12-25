@@ -23119,6 +23119,94 @@ function housePets526(b){ const L=S.ents.filter(e=>e.pet&&e.homeId===b.id); retu
   window.__vila.u526={D526,pets526,npc526,homes526,maxPets526,petName526,adopt526,day526,clean526,take526,near526,bark526,show526,drawDoor526,drawPups526,housePets526};
 }catch(e){ try{ console.warn('Parte 526',e); }catch(_){} } })();
 
+// ===== Parte 527: leis votadas — 12 leis, até 2 valendo ao mesmo tempo (3 a partir da Cidade), propostas por quem mora na vila e votadas por jogadores e moradores =====
+// Antes eram só 5 políticas, uma por vez, e só um prefeito que fosse jogador escolhia. As políticas continuam; as leis vêm por cima, com efeitos de verdade e um custo cada.
+const P527=1;
+var L527={pop:8,dur:90000,pw:3,cd:2};
+const LAWS527={
+  descanso:{n:'Dia de descanso',d:'A cada 7 dias os moradores folgam: trabalham 40% mais devagar nesse dia, mas a vila fica +5 mais alegre sempre.',ap:.6},
+  caca:{n:'Caça proibida na primavera',d:'Na primavera os caçadores da vila não caçam e nascem mais cervos. +3 de alegria na primavera.',ap:.55},
+  mutirao:{n:'Mutirão nas obras',d:'Obras e reformas andam 25% mais rápido, mas o cansaço da vila sobe todo dia.',ap:.5},
+  mestres:{n:'Aprender com os mestres',d:'Toda experiência de ofício rende 15% a mais, para moradores e jogadores. Os moradores trabalham 5% mais devagar.',ap:.55},
+  silencio:{n:'Silêncio à noite',d:'O cansaço da vila cai um pouco todo dia, mas taverna e coreto fecham cedo (−2 de alegria).',ap:.45},
+  mata:{n:'Mata protegida',d:'Os lenhadores da vila não cortam árvores a menos de 12 casas do centro. +3 de alegria.',ap:.5},
+  portas:{n:'Portas abertas',d:'Chega mais gente de fora para morar (quando há casa, comida e alegria), mas a vila estranha (−2 de alegria).',ap:.45},
+  celeiro:{n:'Celeiro em dia',d:'A comida do armazém estraga 40% menos. Custa 2 tábuas por dia do armazém.',ap:.6},
+  ruas:{n:'Ruas limpas',d:'+4 de alegria. Custa 2 pedras por dia do armazém.',ap:.6},
+  feira:{n:'Preço justo',d:'O mercado paga 10% a mais pela colheita e pelos produtos que você vende.',ap:.55},
+  idosos:{n:'Respeito aos mais velhos',d:'Quem tem 55 anos ou mais trabalha com calma (30% mais devagar) e a vila ganha +1 de alegria a cada 3 idosos (até +4).',ap:.5},
+  recolher:{n:'Toque de recolher',d:'À noite ninguém fica na rua, só os guardas. −1 de alegria.',ap:.35}
+};
+const TRL527={0:{mutirao:.2,descanso:-.15},1:{descanso:.3,mutirao:-.3},4:{descanso:.1,recolher:-.2,silencio:-.15},5:{silencio:.3},6:{portas:.15}};
+const slots527=era=>(era|0)>=5?3:2;
+const on527=k=>!!S&&Array.isArray(S.laws527)&&S.laws527.includes(k);
+function cleanLaws527(a){ return Array.isArray(a)?[...new Set(a.filter(k=>LAWS527[k]))].slice(0,3):[]; }
+function cleanVote527(v){ if(!v||typeof v!=='object'||!LAWS527[v.k]||(v.a!=='on'&&v.a!=='off')) return null; const o={k:v.k,a:v.a,by:String(v.by||'').slice(0,30),t0:+v.t0||0,end:+v.end||0,v:{}}; if(v.v&&typeof v.v==='object') for(const id in v.v) if(/^-?\d{1,9}$/.test(id)) o.v[id]=v.v[id]?1:0; return o; }
+function cleanCd527(c){ const o={}; if(c&&typeof c==='object') for(const k in c) if(LAWS527[k]) o[k]=c[k]|0; return o; }
+// voto de um morador: conta fixa por morador e lei, puxada pelo jeito dele
+function npcYes527(e,k){ const L=LAWS527[k]; if(!L) return false; let ap=L.ap+((TRL527[e.trait|0]||{})[k]||0); if(k==='idosos'&&(e.age|0)>=55) ap+=.35; if(k==='caca'&&e.prof==='cacador') ap-=.4; if(k==='mata'&&e.prof==='lenhador') ap-=.35; if(k==='mutirao'&&PROF[e.prof]&&PROF[e.prof].build) ap+=.15;
+  const h=((e.id*2654435761)^(k.length*40503+k.charCodeAt(0)*97+k.charCodeAt(1)*13))>>>0; return (h%1000)/1000<ap; }
+const players527=()=>S.ents.filter(e=>e.id===S.ctrl||remoteCtrl.has(e.id));
+function tally527(v){ let y=0,n=0,py=0,pn=0; const P=new Set(players527().map(e=>e.id));
+  S.ents.forEach(e=>{ if(PROF[e.prof]&&PROF[e.prof].child||P.has(e.id)) return; const yes=npcYes527(e,v.k)===(v.a==='on'); if(yes) y++; else n++; });
+  for(const id in v.v){ if(v.v[id]) py++; else pn++; }
+  return {y,n,py,pn,Y:y+py*L527.pw,N:n+pn*L527.pw,pend:[...P].filter(id=>!(String(id) in v.v)).length}; }
+function canPropose527(k,a){ if(!LAWS527[k]) return 'Lei desconhecida.'; if(pop()<L527.pop) return `A vila vota leis quando tiver ${L527.pop} moradores.`; if(S.vote527) return 'Já tem uma votação acontecendo.';
+  const L=cleanLaws527(S.laws527); if(a==='on'&&L.includes(k)) return 'Essa lei já vale.'; if(a==='off'&&!L.includes(k)) return 'Essa lei não está valendo.'; if(a==='on'&&L.length>=slots527(S.era)) return `Só ${slots527(S.era)} leis valem ao mesmo tempo. Proponha tirar uma antes.`;
+  const cd=cleanCd527(S.cd527)[k]; if(cd&&S.day-cd<L527.cd) return 'Essa lei foi votada há pouco. Espere uns dias.'; return ''; }
+function propose527(e,k,a){ const err=canPropose527(k,a); if(err) return err; S.vote527={k,a,by:e?e.name:'Alguém',t0:Date.now(),end:Date.now()+L527.dur,v:{}}; if(e) S.vote527.v[e.id]=1;
+  addLog(`${e?e.name:'Alguém'} propôs ${a==='on'?'a lei':'tirar a lei'} "${LAWS527[k].n}". A vila tem um minuto e meio para votar.`); return true; }
+function vote527(e,yes){ const v=S.vote527; if(!v||!e) return 'Não tem votação agora.'; if(!(e.id===S.ctrl||remoteCtrl.has(e.id))) return 'Só jogadores votam aqui.'; v.v[e.id]=yes?1:0; return true; }
+function close527(force){ const v=cleanVote527(S.vote527); if(!v){ S.vote527=null; return null; } const t=tally527(v); if(!force&&Date.now()<v.end&&t.pend>0) return null;
+  const pass=t.Y>t.N; S.vote527=null; S.cd527=Object.assign(cleanCd527(S.cd527),{[v.k]:S.day|0});
+  if(pass){ const L=cleanLaws527(S.laws527); if(v.a==='on'){ if(L.length<slots527(S.era)&&!L.includes(v.k)) L.push(v.k); } else { const i=L.indexOf(v.k); if(i>=0) L.splice(i,1); } S.laws527=L; }
+  addLog(`${pass?'Aprovado':'Recusado'}: ${v.a==='on'?'a lei':'tirar a lei'} "${LAWS527[v.k].n}" (${t.Y} a ${t.N}; moradores ${t.y} sim e ${t.n} não${t.py+t.pn?`, jogadores ${t.py} sim e ${t.pn} não`:''}).`); try{ toast(`${pass?'Lei aprovada':'Lei recusada'}: ${LAWS527[v.k].n}`); }catch(e){} return pass; }
+// efeitos
+function joy527(add){ if(!S) return; const L=cleanLaws527(S.laws527); if(!L.length) return; if(L.includes('descanso')) add(5,'Lei: dia de descanso'); if(L.includes('caca')&&S.season===0) add(3,'Lei: caça proibida na primavera'); if(L.includes('silencio')) add(-2,'Lei: silêncio à noite');
+  if(L.includes('mata')) add(3,'Lei: mata protegida'); if(L.includes('portas')) add(-2,'Lei: portas abertas'); if(L.includes('ruas')&&S.ru527===S.day) add(4,'Lei: ruas limpas'); if(L.includes('recolher')) add(-1,'Lei: toque de recolher');
+  if(L.includes('idosos')){ const o=S.ents.filter(e=>(e.age|0)>=55).length; const n=Math.min(4,Math.floor(o/3)); if(n) add(n,'Lei: respeito aos mais velhos'); } }
+function work527(e){ let m=1; if(on527('descanso')&&(S.day|0)%7===0) m*=1.4; if(on527('mestres')) m*=1.05; if(on527('idosos')&&e&&(e.age|0)>=55) m*=1.3; return m; }
+function day527(){ if(!S||role==='guest') return; const L=cleanLaws527(S.laws527); if(!L.length) return;
+  if(L.includes('mutirao')) S.tedio=(S.tedio||0)+1; if(L.includes('silencio')) S.tedio=Math.max(0,(S.tedio||0)-1);
+  if(L.includes('ruas')){ if((S.stock.pedra||0)>=2){ S.stock.pedra-=2; S.ru527=S.day; } }
+  if(L.includes('celeiro')){ if((S.stock.tabuas||0)>=2){ S.stock.tabuas-=2; S.ce527=S.day; } }
+  if(L.includes('caca')&&S.season===0){ try{ spawnDeer(); spawnDeer(); }catch(e){} }
+  if(L.includes('portas')&&pop()<cap()&&S.fed&&S.joy>=50&&Math.random()<.3){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2); if(e){ addLog(`${e.name} chegou à vila e vai trabalhar como ${profLabel(e).toLowerCase()}.`); } } }
+function lawsHTML527(p){ const L=cleanLaws527(S.laws527), v=cleanVote527(S.vote527), can=!!p&&(role!=='guest'||permOf89(p.id)>=1), sl=slots527(S.era);
+  let h=`<div class="sec">Leis da vila</div><p class="hint">Até ${sl} leis valem ao mesmo tempo${sl<3?' (3 a partir da Cidade)':''}. Quem mora na vila propõe; jogadores e moradores votam (o voto de um jogador vale por ${L527.pw}). A votação dura um minuto e meio ou acaba quando todos os jogadores votarem.</p>`;
+  if(pop()<L527.pop) return h+`<p class="hint">A vila começa a votar leis com ${L527.pop} moradores (agora são ${pop()}).</p>`;
+  if(v){ const t=tally527(v), me0=p&&(String(p.id) in v.v)?(v.v[p.id]?'sim':'não'):null, left=Math.max(0,Math.ceil((v.end-Date.now())/1000));
+    h+=`<div class="row" style="border-left:3px solid #f0c040"><div class="grow"><b>Votação: ${v.a==='on'?'aprovar':'tirar'} "${esc(LAWS527[v.k].n)}"</b><small>${esc(LAWS527[v.k].d)} Proposta por ${esc(v.by)}. Sim ${t.Y} · Não ${t.N} (moradores ${t.y} a ${t.n}). ${left} s.${me0?` Você votou ${me0}.`:''}</small></div>${p&&(p.id===S.ctrl||role==='guest')?`<button class="small-btn" data-b="lw527v:1">Sim</button> <button class="small-btn ghost" data-b="lw527v:0">Não</button>`:''}</div>`; }
+  h+=L.length?L.map(k=>`<div class="row"><div class="grow"><b>${esc(LAWS527[k].n)}</b><small>${esc(LAWS527[k].d)}</small></div><span class="tag">Vale</span>${can&&!v?` <button class="small-btn ghost" data-b="lw527p:${k}:off">Propor tirar</button>`:''}</div>`).join(''):'<p class="hint">Nenhuma lei valendo.</p>';
+  const rest=Object.keys(LAWS527).filter(k=>!L.includes(k)); h+='<div class="sec">Propor uma lei</div>'+rest.map(k=>{ const err=canPropose527(k,'on'); return `<div class="row"><div class="grow"><b>${esc(LAWS527[k].n)}</b><small>${esc(LAWS527[k].d)}</small></div>${can?`<button class="small-btn ghost" data-b="lw527p:${k}:on" ${err?'disabled title="'+esc(err)+'"':''}>Propor</button>`:''}</div>`; }).join('');
+  return h; }
+(function(){ try{
+  const w0=workTime; workTime=function(e){ return w0.apply(this,arguments)*work527(e); };
+  const wb=workBld; workBld=function(b,n){ if(on527('mutirao')) n*=1.25; return wb.call(this,b,n); };
+  const gx=gainXP; gainXP=function(e,s,n){ if(on527('mestres')) n*=1.15; return gx.call(this,e,s,n); };
+  const vt=validTarget; validTarget=function(x,y,types,e){ const r=vt.apply(this,arguments); if(r&&e&&e.prof==='lenhador'&&on527('mata')&&S.center&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)){ const o=S.obj[idx(x,y)]; if((o===O.TREE||o===O.PINE)&&Math.hypot(x-S.center.x,y-S.center.y)<12) return false; } return r; };
+  const cj=chooseJob; chooseJob=function(e){ try{ const P=PROF[e.prof]; if(P&&!P.child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)){
+      if(P.hunt&&on527('caca')&&S.season===0&&!(e.carry&&e.carry.n>0)){ wanderShort(e); return; }
+      if(on527('recolher')&&night51()&&e.prof!=='guarda'&&!(typeof partyOn==='function'&&partyOn())&&!(e.carry&&e.carry.n>0)){ if(goHome(e)) return; } } }catch(x){} return cj.apply(this,arguments); };
+  const sd=stockDaily62; stockDaily62=function(){ if(!on527('celeiro')||role==='guest') return sd.apply(this,arguments); const before={}; for(const k in SPOIL62) before[k]=S.stock[k]||0; const r=sd.apply(this,arguments);
+    if(S.ce527===S.day||S.ce527===S.day-1) for(const k in SPOIL62){ const lost=before[k]-(S.stock[k]||0); if(lost>0) S.stock[k]+=Math.floor(lost*.4); } return r; };
+  const pz=price126; price126=function(p,k){ const v=pz.apply(this,arguments); return on527('feira')&&v>0?Math.max(1,Math.round(v*1.1)):v; };
+  const j0=joy53; joy53=function(add){ const r=j0.apply(this,arguments); try{ joy527(add); }catch(e){} return r; };
+  const nd=newDay; newDay=function(){ const r=nd.apply(this,arguments); try{ day527(); }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=lawsHTML527(p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':');
+    if(s[0]==='lw527p'){ if(role==='guest'){ if(permOf89(p.id)<1){ toast('Visitantes não propõem leis.'); return; } reqQ.push(['lw527p',s[1],s[2]]); toast('Proposta enviada para quem hospeda a vila.'); return; } const r=propose527(p,s[1],s[2]); if(r!==true) toast(r); else { sfx('bells'); try{ renderSheet(); }catch(e){} } return; }
+    if(s[0]==='lw527v'){ if(role==='guest'){ reqQ.push(['lw527v',s[1]|0]); toast('Voto enviado.'); return; } const r=vote527(p,s[1]==='1'); if(r!==true) toast(r); else { close527(false); try{ renderSheet(); }catch(e){} } return; }
+    return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&(o[0]==='lw527p'||o[0]==='lw527v')){ const e=entOf(gid); if(!e||!opRate89(gid)) return; if(o[0]==='lw527p'){ if(permOf89(gid)>=1) propose527(e,String(o[1]),o[2]==='off'?'off':'on'); } else { vote527(e,!!o[1]); close527(false); } return; } return r0.apply(this,arguments); };
+  ['laws527','vote527','cd527'].forEach(k=>{ try{ if(!META.includes(k)) META.push(k); }catch(e){} });
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const L=cleanLaws527(S.laws527); if(L.length) d.laws527=L; const c=cleanCd527(S.cd527); if(Object.keys(c).length) d.cd527=c; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.laws527=cleanLaws527(d&&d.laws527); S.cd527=cleanCd527(d&&d.cd527); S.vote527=null; } }catch(e){} return ok; };
+  let vh=''; setInterval(()=>{ try{ if(!S) return; if(role!=='guest'&&S.vote527) close527(false); const j=JSON.stringify([S.laws527,S.vote527]); if(j!==vh){ vh=j; if(sheetOpen==='vila'&&tab==='governo') renderSheet(); } }catch(e){} },1000);
+  try{ VER214='527'; }catch(e){}
+  window.__vila.u527={L527,LAWS527,slots527,on527,cleanLaws527,cleanVote527,cleanCd527,npcYes527,tally527,canPropose527,propose527,vote527,close527,joy527,work527,day527,lawsHTML527};
+}catch(e){ try{ console.warn('Parte 527',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
