@@ -22666,6 +22666,62 @@ function emo515(c,k,x,y,h){ const s=Math.max(1,(h||14)/12); px515(c,'bal',x,y,12
   window.__vila.u515={slotKey515,PX515,px515,emo515};
 }catch(e){ try{ console.warn('Parte 515',e); }catch(_){} } })();
 
+// ===== Parte 516: variedades com cara própria — cada variedade de monstro ganhou um detalhe desenhado (cristais no golem de cristal, rachaduras de lava no de magma, pingentes no de gelo, brilho no slime dourado, bolhas no roxo, olhos vermelhos nos albinos, elmo no esqueleto guerreiro, faixas na cobra-coral...) e a cor da variedade agora sai certa também nos navegadores que não aplicam filtro de cor no desenho (como o Safari antigo do iPhone) =====
+(function(){ try{
+  // o navegador aplica filtro no canvas?
+  let FOK516=true; try{ const t=document.createElement('canvas').getContext('2d'); if(!t||!('filter' in t)) FOK516=false; else { t.filter='hue-rotate(10deg)'; FOK516=t.filter==='hue-rotate(10deg)'; } }catch(e){ FOK516=false; }
+  // pura: matriz de cor (3×3) equivalente ao texto do filtro (hue-rotate, saturate, brightness, sepia, grayscale)
+  function mat516(flt){ let M=[1,0,0,0,1,0,0,0,1]; const mul=(A,B)=>{ const R=[]; for(let i=0;i<3;i++) for(let j=0;j<3;j++){ let s=0; for(let k=0;k<3;k++) s+=A[i*3+k]*B[k*3+j]; R.push(s); } return R; };
+    String(flt||'').replace(/([a-z-]+)\(([-\d.]+)(deg)?\)/g,(m,fn,v)=>{ v=+v; let F=null;
+      if(fn==='hue-rotate'){ const a=v*Math.PI/180, c=Math.cos(a), s=Math.sin(a); F=[.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928,.213-c*.213+s*.143,.715+c*.285+s*.140,.072-c*.072-s*.283,.213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072]; }
+      else if(fn==='saturate') F=[.213+.787*v,.715-.715*v,.072-.072*v,.213-.213*v,.715+.285*v,.072-.072*v,.213-.213*v,.715-.715*v,.072+.928*v];
+      else if(fn==='brightness') F=[v,0,0,0,v,0,0,0,v];
+      else if(fn==='grayscale'){ const g=1-Math.min(1,v); F=[.2126+.7874*g,.7152-.7152*g,.0722-.0722*g,.2126-.2126*g,.7152+.2848*g,.0722-.0722*g,.2126-.2126*g,.7152-.7152*g,.0722+.9278*g]; }
+      else if(fn==='sepia'){ const g=1-Math.min(1,v); F=[.393+.607*g,.769-.769*g,.189-.189*g,.349-.349*g,.686+.314*g,.168-.168*g,.272-.272*g,.534-.534*g,.131+.869*g]; }
+      if(F) M=mul(F,M); return m; }); return M; }
+  // pura: aplica a matriz numa cor
+  function px516(M,r,g,b){ const cl=v=>v<0?0:v>255?255:Math.round(v); return [cl(M[0]*r+M[1]*g+M[2]*b),cl(M[3]*r+M[4]*g+M[5]*b),cl(M[6]*r+M[7]*g+M[8]*b)]; }
+  const MC516={};
+  if(!FOK516){ const f0=filt157; filt157=function(c,flt,X,Y,fn){ try{ if(!FC157){ FC157=document.createElement('canvas'); FC157.width=96; FC157.height=96; FX157=FC157.getContext('2d'); FX157.imageSmoothingEnabled=false; }
+        FX157.setTransform(1,0,0,1,0,0); FX157.clearRect(0,0,96,96); fn(FX157); const M=MC516[flt]||(MC516[flt]=mat516(flt)); const im=FX157.getImageData(8,8,80,80), d=im.data;
+        for(let i=0;i<d.length;i+=4){ if(!d[i+3]) continue; const q=px516(M,d[i],d[i+1],d[i+2]); d[i]=q[0]; d[i+1]=q[1]; d[i+2]=q[2]; } FX157.putImageData(im,8,8);
+        const sm=c.imageSmoothingEnabled; c.imageSmoothingEnabled=false; c.drawImage(FC157,X-32,Y-48); c.imageSmoothingEnabled=sm; }catch(e){ try{ f0.apply(this,arguments); }catch(_){} } }; }
+  // detalhes desenhados de cada variedade (na grade de 16 do bicho, virando junto com ele)
+  const DET516={
+    'slime:azul':(O,t)=>{ O(5,8,1,1,'#e8f6ff'); O(9,9,1,1,'#e8f6ff'); },
+    'slime:vermelho':(O,t)=>{ O(5,9,2,1,'#ffd0c0'); O(9,9,2,1,'#ffd0c0'); O(6,10,4,1,'#5a1010'); },
+    'slime:roxo':(O,t)=>{ const k=Math.floor(t*3)%3; O(4+k*2,5-k,1,1,'#e0b0ff'); O(9,4-(k%2),1,1,'#e0b0ff'); O(7,3-k,1,1,'#c080f0'); },
+    'slime:amarelo':(O,t)=>{ O(7,6,2,1,'#fff6b0'); },
+    'slime:dourado':(O,t)=>{ const k=Math.floor(t*4)%4; O(3+k*3,5,1,1,'#ffffff'); O(4+k*3,4,1,1,'#fff6b0'); O(6,4,4,1,'#e8c040'); O(7,3,2,1,'#e8c040'); },
+    'aranha:venenosa':(O)=>{ O(5,7,1,1,'#7aff5a'); O(7,9,1,1,'#7aff5a'); O(8,6,1,1,'#7aff5a'); },
+    'aranha:gigante':(O)=>{ O(4,5,1,1,'#3a2a2a'); O(6,4,1,1,'#3a2a2a'); O(8,5,1,1,'#3a2a2a'); },
+    'aranha:albina':(O)=>{ O(11,7,1,1,'#ff2020'); O(12,8,1,1,'#ff2020'); },
+    'esqueleto:guerreiro':(O)=>{ O(9,1,5,2,'#8a8f9a'); O(10,0,3,1,'#b0b6c0'); O(8,6,1,6,'#8a8f9a'); O(7,7,1,4,'#6a6f7a'); },
+    'esqueleto:sombrio':(O,t)=>{ O(11,3,1,1,Math.sin(t*5)>0?'#c070ff':'#8040c0'); O(13,3,1,1,'#8040c0'); },
+    'morcego:sangue':(O)=>{ O(7,6,1,1,'#ff2020'); O(9,6,1,1,'#ff2020'); },
+    'morcego:gelo':(O)=>{ O(3,7,1,2,'#e8f8ff'); O(12,7,1,2,'#e8f8ff'); O(8,9,1,1,'#ffffff'); },
+    'golem:gelo':(O)=>{ O(3,13,1,2,'#e8f8ff'); O(6,13,1,1,'#e8f8ff'); O(10,13,1,2,'#e8f8ff'); O(5,3,2,1,'#ffffff'); },
+    'golem:magma':(O,t)=>{ const c=Math.sin(t*4)>0?'#ffb030':'#ff6020'; O(5,6,1,3,c); O(6,8,2,1,c); O(10,5,1,2,c); O(9,9,1,2,c); },
+    'golem:cristal':(O,t)=>{ O(4,2,1,3,'#b0f0ff'); O(5,1,1,4,'#e0fcff'); O(9,2,1,3,'#b0f0ff'); O(10,1,1,2,'#e0fcff'); if(Math.floor(t*2)%2) O(5,1,1,1,'#ffffff'); },
+    'javali:bravo':(O)=>{ O(11,6,3,1,'#c8a080'); O(4,6,1,1,'#7a1a10'); O(6,5,1,1,'#7a1a10'); },
+    'urso:negro':(O)=>{ O(6,10,3,1,'#f0e8d0'); O(7,11,1,1,'#f0e8d0'); },
+    'cobra:coral':(O)=>{ O(3,10,1,3,'#f0f0e0'); O(6,10,1,3,'#101010'); O(9,10,1,3,'#f0f0e0'); },
+    'cobra:albina':(O)=>{ O(12,8,1,1,'#ff2020'); },
+    'onca:negra':(O)=>{ O(12,6,1,1,'#ffe040'); O(14,6,1,1,'#ffe040'); },
+    'zumbi:podre':(O,t)=>{ O(5,5,1,1,'#7a9a3a'); O(8,8,1,1,'#7a9a3a'); if(Math.floor(t*2)%2) O(6,2,1,1,'#2a2a2a'); },
+    'zumbi:corredor':(O)=>{ O(3,9,2,1,'#c8c0a0'); O(2,10,2,1,'#c8c0a0'); },
+    'escorpiao:negro':(O)=>{ O(12,4,1,1,'#ff3030'); },
+    'escorpiao:dourado':(O,t)=>{ O(6,7,1,1,'#fff6b0'); O(9,8,1,1,'#fff6b0'); if(Math.floor(t*3)%3===0) O(4,3,1,1,'#ffffff'); },
+    'ogro:pedra':(O)=>{ O(4,4,2,2,'#8b8d93'); O(10,8,2,2,'#8b8d93'); O(6,10,2,1,'#6a6c72'); },
+    'ogro:bravo':(O)=>{ O(10,3,1,1,'#ff3020'); O(12,3,1,1,'#ff3020'); O(9,1,1,2,'#e8e0c8'); O(13,1,1,2,'#e8e0c8'); },
+    'lobo_neve:cinza':(O)=>{ O(4,6,3,1,'#5a5e66'); },
+    'lobo_neve:branco':(O)=>{ O(12,5,1,1,'#60a0ff'); O(3,5,2,1,'#ffffff'); },
+    'jacare:albino':(O)=>{ O(11,7,1,1,'#ff2020'); }};
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ const r=dm0.apply(this,arguments); try{ if(a&&a.v){ const D=DET516[a.kind+':'+a.v]; if(D){ const t=performance.now()/1000; const O=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(X+(f>0?x:16-x-w),Y+y,w,h); }; D(O,t,m); } } }catch(e){} return r; };
+  try{ VER214='516'; }catch(e){}
+  window.__vila.u516={mat516,px516,DET516,get FOK(){ return FOK516; }};
+}catch(e){ try{ console.warn('Parte 516',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
