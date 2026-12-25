@@ -24847,6 +24847,30 @@ const free573=(dlg,ch)=>!dlg&&!ch;
   window.__vila.u573={free573};
 }catch(e){ try{ console.warn('Parte 573',e); }catch(_){} } })();
 
+// ===== Parte 574: o Guardião no Guia e depois da história — o Guia (H) abre com “O Guardião e as missões do novato” e os Primeiros passos falam dele; depois do final C da história (o Guardião voltou para ela), quem chega é recebido pela voz dele, um brilho mais fraco que sai do memorial; e quem entra como convidado faz a mesma trilha, com os pedidos indo para quem hospeda =====
+const P574=1;
+// pura: o Guardião ainda está na ilha? (final C: só a voz)
+const echo574=fin=>fin==='C';
+(function(){ try{
+  const U=window.__vila.u566; if(!U) throw new Error('precisa da Parte 566');
+  const fin=()=>{ try{ return typeof finOf423==='function'?finOf423():null; }catch(e){ return null; } };
+  const tt0=tutTick; tutTick=function(dt){ const r=tt0.apply(this,arguments); try{ U.G566.echo=echo574(fin()); }catch(e){} return r; };
+  // nome na caixa de fala depois do final C
+  if(typeof SPK404!=='undefined'){ const s0=SPK404.guardiao; SPK404.guardiao=function(){ if(echo574(fin())&&DLG404&&String(DLG404.id).startsWith('g566_')) return {name:'A voz do Guardião',ic:'🕯️'}; return s0?s0():{name:'O Guardião',ic:'✨'}; }; }
+  // fala de boas-vindas própria depois do final C
+  const ol0=ola566; const ola=function(p){ const L=ol0.apply(this,arguments); if(!echo574(fin())) return L; return [`Oi, ${p.name}. Eu já não moro aqui, mas a minha voz ficou no memorial para receber quem chega.`].concat(L.slice(2)); };
+  ola566=ola; U.ola566=ola;
+  // Guia (H)
+  const gh0=guiaHTML; guiaHTML=function(p){ let h=gh0.apply(this,arguments); try{ const f=fine(); const d=(t,body)=>`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">${t}</summary><div class="hint" style="padding:0 0 10px">${body}</div></details>`;
+      const T=p?U.tr566(p):null, on=p&&U.trOn566(p);
+      const box=d('O Guardião e as missões do novato',`O Guardião é o espírito da vila. Ele mora na fogueira (e no santuário, quando a vila constrói um) e recebe quem chega com cinco missões curtas, cada uma com um presente: <b>mochila</b>, <b>ferramentas</b>, <b>arma inicial</b> à escolha, <b>caverna com companhia</b> e <b>casa própria</b>, que dá o Chapéu do iniciante. Durante as missões ele segue você, mostra o caminho com uma seta amarela e dá dicas quando você trava.${on?` Agora: missão ${T.s}, <b>${esc((U.M566[T.s]||{}).t||'')}</b>.`:''} Para falar com ele, abra a fogueira ou o santuário.`);
+      const i=h.indexOf('<details'); h=i>=0?h.slice(0,i)+box+h.slice(i):h+box;
+      h=h.replace(/(<summary[^>]*>Primeiros passos<\/summary><div class="hint"[^>]*>)/,`$1Quem chega é recebido pelo Guardião, que leva você pelas primeiras missões. `); }catch(e){} return h; };
+  // ajuda do santuário fala da fogueira
+  if(typeof help170==='function'){ const hp0=help170; help170=function(){ return String(hp0.apply(this,arguments)).replace('Construa o <b>Santuário do Guardião</b>','Antes do santuário, o Guardião mora na fogueira e recebe quem chega. Construa o <b>Santuário do Guardião</b>'); }; }
+  window.__vila.u574={echo574};
+}catch(e){ try{ console.warn('Parte 574',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
