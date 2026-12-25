@@ -24557,6 +24557,28 @@ function html564(p){ const c=cr564(), mx=K564.max(S.era|0), can=p&&(role!=='gues
   window.__vila.u564={K564,cr564,clean564,dests564,route564,run564,day564,make564,pos564,html564};
 }catch(e){ try{ console.warn('Parte 564',e); }catch(_){} } })();
 
+// ===== Parte 565: sua carroça de mão — no Personagem você faz uma carroça de mão (20 madeiras, 8 tábuas e 2 barras); puxando ela, você carrega 40 de peso a mais e anda um pouco mais devagar; ela aparece atrás de você para todos; nas cavernas e dentro de casa ela fica do lado de fora =====
+const P565=1;
+var K565={cost:{madeira:20,tabuas:8,barras:2},carry:40,slow:1.2};
+const on565=e=>!!(e&&e.cart565&&e.cartOn565);
+const out565=e=>on565(e)&&!(e.id===S.ctrl&&(S.inside||DG));
+function make565(p){ if(p.cart565) return 'Você já tem uma carroça de mão.'; if(!has(p.bag,K565.cost)) return 'Falta material: '+Object.entries(K565.cost).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`).join(', ')+'.'; pay(p.bag,K565.cost); p.cart565=1; p.cartOn565=1; try{ addLog(`${p.name} fez uma carroça de mão.`); sfx('craft'); }catch(e){} return null; }
+function html565(p){ if(!p) return ''; let h='<div class="sec">Carroça de mão</div>'; if(!p.cart565) return h+`<div class="row"><div class="grow"><b>Fazer uma carroça de mão</b><small>Puxando ela você carrega ${K565.carry} de peso a mais e anda um pouco mais devagar. Custa ${Object.entries(K565.cost).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`).join(', ')}.</small></div><button class="small-btn" data-b="cart565:make"${has(p.bag,K565.cost)?'':' disabled'}>Fazer</button></div>`;
+  return h+`<div class="row"><div class="grow"><b>${p.cartOn565?'Puxando a carroça':'Carroça parada'}</b><small>${p.cartOn565?`+${K565.carry} de peso, passo um pouco mais lento. Nas cavernas e dentro de casa ela fica do lado de fora.`:'Solte as mãos para andar no passo normal.'}</small></div><button class="small-btn ghost" data-b="cart565:toggle">${p.cartOn565?'Soltar':'Puxar'}</button></div>`; }
+function draw565(c){ if(!S||!S.ents) return; for(const e of S.ents){ if(!on565(e)||e.inHome||e.state==='sleep') continue; if(e.id===S.ctrl&&(S.inside||DG||lobby)) continue; if(!S.explored[idx(e.x,e.y)]) continue; let ex=e.x, ey=e.y; try{ const q=entPos(e); ex=q[0]; ey=q[1]; }catch(x){}
+    const f=e.face||[0,1], X=(ex-f[0]*.85)*T, Y=(ey-f[1]*.85)*T+2; R(c,X+1,Y+11,14,2,'rgba(0,0,0,.22)'); R(c,X+2,Y+4,12,6,'#8a5a32'); R(c,X+2,Y+4,12,1,'#b8885a'); R(c,X+3,Y+9,3,3,'#2a1a10'); R(c,X+10,Y+9,3,3,'#2a1a10');
+    const hx=X+8+f[0]*6, hy=Y+6+f[1]*4; R(c,Math.min(X+8,hx),Math.min(Y+6,hy),Math.abs(hx-X-8)+1,Math.abs(hy-Y-6)+1,'#5a3a1e'); const w=bagWeight(e); if(w>10){ R(c,X+3,Y+2,4,2,'#a8a8b0'); R(c,X+7,Y+1,4,3,'#7a5a2a'); } } }
+(function(){ try{
+  ['cart565','cartOn565'].forEach(k=>{ if(!PFIELDS.includes(k)) PFIELDS.push(k); if(!OWN.includes(k)) OWN.push(k); });
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(k==='carry'&&out565(e)) v+=K565.carry; }catch(x){} return v; };
+  const pn0=pen158; pen158=function(p){ let v=pn0.apply(this,arguments); try{ if(out565(p)) v*=K565.slow; }catch(x){} return v; };
+  const f0=ficha111; ficha111=function(p){ let h=f0.apply(this,arguments); try{ h+=html565(p); }catch(x){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='cart565'&&p){ if(s[1]==='make'){ const w=make565(p); toast(w||'Carroça de mão pronta! Você já está puxando.'); } else if(s[1]==='toggle'&&p.cart565){ p.cartOn565=p.cartOn565?0:1; toast(p.cartOn565?'Puxando a carroça.':'Você soltou a carroça.'); } try{ updateHUD(); renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const d0=drawGraves; drawGraves=function(c){ try{ draw565(c); }catch(e){} return d0.apply(this,arguments); };
+  try{ VER214='565'; }catch(e){}
+  window.__vila.u565={K565,on565,out565,make565,html565};
+}catch(e){ try{ console.warn('Parte 565',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
