@@ -25317,6 +25317,53 @@ const fast587=a=>{ const M=MON[a.kind]; return (M.run||.3)<=.24||!!a.elite; };
   window.__vila.u610={fx610,sig610,html610,read610,tick610};
 }catch(e){ try{ console.warn('Parte 610',e); }catch(_){} } })();
 
+// ===== Parte 611: tela de desmaio — quando você cai, em vez de só um aviso, abre um cartão com quem te derrubou, o golpe mais forte, quanto cada coisa tirou nos últimos segundos, o que você perdeu, onde acordou e uma dica de como enfrentar aquele bicho =====
+// Vale no mundo e nas cavernas, para quem hospeda e para o convidado. As contas são puras (sum611, lost611, tip611, card611).
+(function(){ try{
+  const WIN611=12000; const LOG611=[];
+  const TIPX611={javali:'Avisa e investe em linha: saia da faixa e ele tropeça.',esqueleto:'Se defende de frente: use martelo, punhos ou o golpe carregado.',aranha:'Recua e cospe teia onde você está: não fique parado.',lobo_neve:'Os lobos cercam e mordem mais forte pelas costas: lute de costas para uma parede.',lobo:'Lobos mordem quem fica na rua à noite: lute com arma ou fique perto da fogueira.',saqueador:'Saqueadores roubam quem cai: deixe as coisas no armazém antes de sair.'};
+  // pura: junta os golpes da janela por quem bateu. L=[{t,dmg,name,kind,boss}]
+  function sum611(L,now){ const R={}, rec=L.filter(h=>now-h.t<=WIN611); let top=null;
+    rec.forEach(h=>{ const k=h.name||'Outra coisa'; const r=R[k]||(R[k]={name:k,kind:h.kind||'',dmg:0,n:0,boss:!!h.boss}); r.dmg+=h.dmg; r.n++; if(!top||h.dmg>top.dmg) top=h; });
+    const by=Object.values(R).sort((a,b)=>b.dmg-a.dmg).map(r=>Object.assign(r,{dmg:Math.round(r.dmg*10)/10}));
+    const last=rec[rec.length-1]||null; return {by,top,last,total:Math.round(rec.reduce((s,h)=>s+h.dmg,0)*10)/10}; }
+  // pura: o que saiu da mochila (antes − depois)
+  function lost611(b0,b1){ const out=[]; for(const k in b0){ const d=(b0[k]|0)-((b1&&b1[k])|0); if(d>0) out.push([k,d]); } return out.sort((a,b)=>b[1]-a[1]); }
+  // pura: dica para quem derrubou
+  function tip611(kind,T){ const k=String(kind||'').replace(/^ls_/,''); T=T||{}; if(T.t498&&T.t498[k]) return T.t498[k]; if(TIPX611[k]) return TIPX611[k]; if(T.t480&&T.t480[k]&&T.t480[k][0]) return 'Golpe dele: '+T.t480[k][0]+'.'; return ''; }
+  const fm611=v=>String(Math.round(v*10)/10).replace('.',',');
+  // pura: o cartão
+  function card611(o){ const S0=o.sum, by=S0.by.slice(0,3); const who=S0.last&&S0.last.name||by[0]&&by[0].name||'';
+    let h=`<div class="hd159"><b>Você desmaiou</b><button class="small-btn" data-x611="1">Entendi</button></div>`;
+    h+=who?`<p class="dz611w">Quem derrubou: <b>${o.esc(who)}</b>${S0.top?` · golpe mais forte: <b>${fm611(S0.top.dmg)}</b>${S0.top.name&&S0.top.name!==who?` (${o.esc(S0.top.name)})`:''}`:''}</p>`:'<p class="dz611w">Você caiu sem saber de onde veio.</p>';
+    if(by.length) h+=`<div class="dz611s">Nos últimos segundos</div>`+by.map(r=>`<div class="dz611r"><span>${o.esc(r.name)}${r.n>1?` <small>×${r.n}</small>`:''}</span><b>−${fm611(r.dmg)}</b></div>`).join('');
+    h+=`<div class="dz611s">Você perdeu</div><p class="dz611p">${o.lost.length?o.lost.slice(0,5).map(([k,n])=>`${n} ${o.esc(o.lab(k))}`).join(', ')+(o.lost.length>5?` e mais ${o.lost.length-5}`:''):'Nada. Sua mochila está como antes.'}</p>`;
+    h+=`<p class="dz611p">${o.cave?'O Guardião levou você da caverna até a fogueira.':'Você acordou perto da fogueira.'} Vai andar mais devagar por umas 2 horas.</p>`;
+    if(o.tip||o.weak) h+=`<div class="dz611t"><b>Dica</b>${o.tip?' '+o.esc(o.tip):''}${o.weak?` ${o.tip?'Ele':'Esse bicho'} sofre mais com ${o.esc(o.weak)}.`:''}</div>`;
+    return h; }
+  function nameOf611(src){ if(!src||typeof src!=='object') return {name:'',kind:'',boss:0}; let n='';
+    try{ if(src.kind&&(MON[src.kind]||src.boss||src.v||src.mboss)) n=monName(src); }catch(e){}
+    if(!n){ try{ n=(src.kind&&MON[src.kind]&&MON[src.kind].n)||src.n||src.name||''; }catch(e){} }
+    return {name:n,kind:src.kind||'',boss:src.boss?1:0}; }
+  function ctxName611(p,now){ try{ if((p.poisT||0)>now) return 'Veneno'; }catch(e){} try{ if(DG) return 'Perigo da caverna'; }catch(e){} return 'Chão, clima ou armadilha'; }
+  function show611(o){ try{ const old=document.getElementById('dz611'); if(old) old.remove(); const d=document.createElement('div'); d.id='dz611'; d.className='ov160 dz611'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Você desmaiou');
+    d.innerHTML=card611(Object.assign({esc:x=>{ try{ return esc(x); }catch(e){ return String(x); } },lab:k=>{ try{ return (LABEL[k]||k).toLowerCase(); }catch(e){ return k; } }},o));
+    d.addEventListener('click',ev=>{ if(ev.target.closest('[data-x611]')) d.remove(); }); document.body.appendChild(d); }catch(e){} }
+  const st=document.createElement('style'); st.id='css611'; st.textContent='.dz611{border-color:#c0503a}.dz611 .dz611w{margin:2px 0 6px}.dz611 .dz611s{margin-top:8px;font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.5px}.dz611 .dz611r{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.12)}.dz611 .dz611r b{color:#ff8a70}.dz611 .dz611p{margin:3px 0}.dz611 .dz611t{margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(240,192,64,.12);box-shadow:inset 0 0 0 1px rgba(240,192,64,.4)}';
+  document.head.appendChild(st);
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'){ const o=document.getElementById('dz611'); if(o) o.remove(); } });
+  const ah0=applyHit; applyHit=function(dmg,src){ let p=null, hp0=0, bag0=null, cave=false, now=0;
+    try{ p=me(); if(p){ now=performance.now(); hp0=hpOf(p); bag0=Object.assign({},p.bag||{}); cave=!!DG; const d=Math.max(0,typeof r155==='function'?r155(+dmg||0):(+dmg||0)); const nm=nameOf611(src); LOG611.push({t:now,dmg:d,name:nm.name||ctxName611(p,now),kind:nm.kind,boss:nm.boss}); while(LOG611.length>40||(LOG611.length&&now-LOG611[0].t>WIN611)) LOG611.shift(); } }catch(e){}
+    const r=ah0.apply(this,arguments);
+    try{ if(p&&bag0){ const d=Math.max(0,typeof r155==='function'?r155(+dmg||0):(+dmg||0)); if(hp0-d<=0&&hp0>0){ const sum=sum611(LOG611,now); const k=(sum.last&&sum.last.kind)||(sum.by[0]&&sum.by[0].kind)||'';
+      let weak=''; try{ weak=k&&window.__vila.u478?window.__vila.u478.weakName478(k)||'':''; }catch(e){}
+      let tip=''; try{ tip=tip611(k,{t498:window.__vila.u498&&window.__vila.u498.TIP498,t480:window.__vila.u480&&window.__vila.u480.TIPS480}); }catch(e){}
+      const o={sum,lost:lost611(bag0,p.bag),cave,tip,weak}; LOG611.length=0; setTimeout(()=>show611(o),cave?1500:700); } } }catch(e){}
+    return r; };
+  VER214='611'; VERD214='25/12/2026';
+  window.__vila.u611={sum611,lost611,tip611,card611,nameOf611,show611,LOG611,WIN611};
+}catch(e){ try{ console.warn('Parte 611',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
