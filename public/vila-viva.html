@@ -22491,6 +22491,47 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u510={FT510,DR510,fightOf510,bossOf510,motif510,beat510,state510,stinger510,victory510};
 }catch(e){ try{ console.warn('Parte 510',e); }catch(_){} } })();
 
+// ===== Parte 511: voz dos monstros — cada família de bicho tem voz própria (fera rosna, inseto chia, réptil sibila, morto-vivo geme, pedra range, gosma borbulha, ave grita, gente grita, bicho d'água borbulha grave, fogo ruge): um som quando fica bravo com você, ao levar golpe e ao morrer; o chefe ruge quando aparece e todo golpe avisado faz um som de aviso antes de sair =====
+(function(){ try{
+  const U=window.__vila.u458, U71=window.__vila.u471, U92=window.__vila.u492; if(!U) throw new Error('precisa da Parte 458');
+  const base=k=>String(k||'').replace(/^ls_/,'').replace(/^(x|p|d|v|r|lm)_/,'');
+  const FAM511={fera:/javali|urso|onca|lobo|lobisomem|yeti|mamute|porco_espinho|gamba|mapinguari|ogro|troll|foca/,inseto:/aranha|escorpiao|mosquitos|vespa|besouro|formig|mariposa|ninho|fungo|vagalume/,reptil:/cobra|jacare|sapo|salamandra|serpente|basilisco|boiuna|hidra|sanguessuga|lesma|verme|enguia/,morto:/esqueleto|zumbi|espectro|mumia|vampiro|catacumba|corpo_seco/,pedra:/golem|colosso|guardiao|tita|arvore_viva|cogumelo|mimico|rainha$|ferreiro$/,gosma:/slime/,ave:/morcego|coruja|aguia|grifo|fenix/,gente:/saqueador|ladrao|arqueiro|cultista|mercenario|mineiro|corina|tiburcio|pescador|cuca|saci|curupira|iara|farao/,agua:/caranguejo|polvo|tubarao|kraken|tentaculo|boto/,fogo:/dragao|brasa|boitata|mula|devorador|salamand/};
+  // pura: família pela espécie
+  function fam511(kind){ const b=base(kind); for(const f in FAM511) if(FAM511[f].test(b)) return f; return 'fera'; }
+  // pura: o "desenho" do som de cada família (frequência base, onda, filtro do ruído, ruído)
+  const VOX511={fera:{f:110,w:'sawtooth',nf:600,nq:1,n:.5,d:.32},inseto:{f:900,w:'square',nf:4500,nq:3,n:.6,d:.18},reptil:{f:300,w:'triangle',nf:5200,nq:.7,n:.9,d:.35},morto:{f:180,w:'triangle',nf:900,nq:2,n:.35,d:.5},pedra:{f:70,w:'sawtooth',nf:300,nq:.8,n:.8,d:.45},gosma:{f:220,w:'sine',nf:800,nq:4,n:.3,d:.25},ave:{f:1200,w:'triangle',nf:3000,nq:2,n:.2,d:.22},gente:{f:220,w:'sawtooth',nf:1200,nq:1.5,n:.3,d:.3},agua:{f:140,w:'sine',nf:500,nq:3,n:.5,d:.4},fogo:{f:90,w:'sawtooth',nf:1500,nq:.6,n:.9,d:.6}};
+  // pura: ajuste por momento e tamanho
+  function shape511(fam,ev,big){ const V=VOX511[fam]||VOX511.fera, m={alert:[1,1.25,1],hurt:[1.35,.8,.55],die:[.8,.45,1.4],roar:[.55,.35,2.6]}[ev]||[1,1,1]; const s=big?.7:1; return {f0:V.f*m[0]*s,f1:V.f*m[1]*s,w:V.w,nf:V.nf*s,nq:V.nq,n:V.n,d:V.d*m[2]*(big?1.3:1)}; }
+  const T511=new Map(); let lastAny=0;
+  function voice511(kind,ev,x,y,big){ try{ if(!SND.ctx||!sndVol()||document.hidden) return false; const now=performance.now(); if(now-lastAny<60) return false; const key=kind+ev; if(now-(T511.get(key)||0)<(ev==='hurt'?350:ev==='alert'?900:150)) return false; T511.set(key,now); lastAny=now;
+      let v=fxVol108(), pan=0; const p=me(); if(x!=null&&p&&!lobby){ const px=DG?DG.px:p.x, py=DG?DG.py:p.y, d=Math.hypot(x-px,y-py); v*=Math.max(0,1-d/(ev==='roar'?26:16)); pan=Math.max(-.8,Math.min(.8,(x-px)/10)); } if(v<=0) return false;
+      const fam=fam511(kind), S0=shape511(fam,ev,big), r=.9+Math.random()*.2;
+      tone(S0.w,S0.f0*r,S0.f1*r,S0.d,(fam==='inseto'?.05:.12)*v*(ev==='roar'?1.6:1),0,pan); if(S0.n>0) hiss('bandpass',S0.nf*r,S0.nq,S0.d*.9,.22*S0.n*v*(ev==='roar'?1.5:1),.01,pan);
+      if(fam==='gosma') for(let i=0;i<3;i++) tone('sine',300+Math.random()*500,150,.06,.07*v,i*.06,pan);
+      if(fam==='morto'&&ev!=='hurt') hiss('highpass',2500,1,.05,.15*v,S0.d*.5,pan);
+      if(ev==='roar') tone('sine',S0.f0*.5,S0.f1*.4,S0.d,.18*v,0,pan);
+      return true; }catch(e){ return false; } }
+  function tele511(x,y){ try{ if(!SND.ctx||!sndVol()||document.hidden) return; const now=performance.now(); if(now-(T511.get('tele')||0)<250) return; T511.set('tele',now); let v=fxVol108(); const p=me(); if(x!=null&&p){ const px=DG?DG.px:p.x, py=DG?DG.py:p.y; v*=Math.max(.25,1-Math.hypot(x-px,y-py)/14); } hiss('bandpass',700,2,.35,.12*v,0); tone('triangle',330,660,.3,.05*v,0); tone('sine',990,990,.06,.04*v,.28); }catch(e){} }
+  // bravo com você / chefe aparece (olha a cada 0,3 s)
+  let acc=0;
+  const st0=sndTick; sndTick=function(dt){ const r=st0.apply(this,arguments); try{ acc+=dt||0; if(acc<.3||!SND.ctx||!S||lobby) return r; acc=0; const p=me(); if(!p) return r; const now=performance.now();
+      const L=DG?DG.mon:(S.inside?[]:S.animals), px=DG?DG.px:p.x, py=DG?DG.py:p.y;
+      for(const a of L||[]){ if(!a||!(a.hp>0)) continue; const M=MON[a.kind]; if(!DG&&(!M||M.neutral)) continue; const d=Math.hypot(a.x-px,a.y-py), big=!!(a.boss||a.mboss||a.dragon);
+        if(big&&d<=12&&now-(a.rr511||0)>90000){ a.rr511=now; voice511(a.kind,'roar',a.x,a.y,true); continue; }
+        const angry=DG?d<=6:(a.angry>0||a.hunt); if(angry&&!a.al511&&d<=12){ a.al511=1; voice511(a.kind,'alert',a.x,a.y,big); } else if(!angry) a.al511=0; } }catch(e){} return r; };
+  // golpe que acerta e morte
+  U.POST458.push(c=>{ try{ const a=c.a; if(!a||c.wolf) return; if(!c.killed) voice511(a.kind,'hurt',a.x,a.y,!!(a.boss||a.mboss)); }catch(e){} });
+  const md0=monDie; monDie=function(a){ const r=md0.apply(this,arguments); try{ if(a) voice511(a.kind,'die',a.x,a.y,!!(a.boss||a.mboss||a.dragon)); }catch(e){} return r; };
+  const dk0=dgKill; dgKill=function(m){ const k=m&&m.kind, x=m&&m.x, y=m&&m.y, big=!!(m&&(m.boss||m.mboss)); const r=dk0.apply(this,arguments); try{ if(k) voice511(k,'die',x,y,big); }catch(e){} return r; };
+  // golpe avisado: som de aviso quando o chão marca o golpe
+  function hookPush(arr,xy){ if(!arr||arr.__p511) return; const p0=arr.push; arr.push=function(){ const r=p0.apply(this,arguments); try{ const q=arguments[0]||{}; const P=xy(q); tele511(P[0],P[1]); }catch(e){} return r; }; arr.__p511=1; }
+  try{ if(U71) hookPush(U71.TEL471,q=>[q.x!=null?q.x:(q.c&&q.c[0]&&q.c[0][0]),q.y!=null?q.y:(q.c&&q.c[0]&&q.c[0][1])]); }catch(e){}
+  try{ if(U92) hookPush(U92.TEL492,q=>[q.x!=null?q.x:q.cx,q.y!=null?q.y:q.cy]); }catch(e){}
+  let n152=0; const d0=dg152Tick; dg152Tick=function(p,dt){ try{ const D=DG, n=D&&D.tel152?D.tel152.length:0; if(n>n152){ const q=D.tel152[n-1]; tele511(q.cx!=null?q.cx:q.x,q.cy!=null?q.cy:q.y); } }catch(e){} const r=d0.apply(this,arguments); try{ n152=DG&&DG.tel152?DG.tel152.length:0; }catch(e){} return r; };
+  try{ VER214='511'; }catch(e){}
+  window.__vila.u511={fam511,shape511,voice511,tele511,VOX511};
+}catch(e){ try{ console.warn('Parte 511',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

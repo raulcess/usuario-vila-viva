@@ -1,0 +1,20 @@
+// Parte 511: voz dos monstros. Roda sem navegador. Uso: node test/voz-monstros-511.js [caminho/vila-viva.html]
+const fs=require('fs'), path=require('path'); const {load,ok,report}=require('./_prog'); const {fakeAudio}=require('./_audio');
+const FILE=process.argv[2]||path.join(__dirname,'..','public','vila-viva.html');
+const A=fakeAudio(); const ac=new A.C(); const U={POST458:[]}, T71=[], T92=[]; const tones=[];
+const C=load(['511'],{window:{__vila:{u458:U,u471:{TEL471:T71},u492:{TEL492:T92}}},SND:{ctx:ac},sndVol:()=>.5,fxVol108:()=>1,document:{hidden:false},tone:(...x)=>tones.push(x),hiss(){},sndTick(){},monDie(){},dgKill(){},dg152Tick(){},MON:{aranha:{},javali:{},ovelha:{neutral:1}}},FILE);
+const V=C.window.__vila.u511; ok('carregou',!!V);
+const F={javali:'fera',urso:'fera',aranha:'inseto',vespa:'inseto',cobra:'reptil',ls_sapo:'reptil',esqueleto:'morto',zumbi:'morto',golem:'pedra',x_guardiao:'pedra',slime:'gosma',morcego:'ave',grifo:'ave',ladrao:'gente',cuca:'gente',kraken:'agua',dragao:'fogo',boitata425:'fogo',bicho_novo:'fera'};
+ok('família certa para cada bicho',Object.keys(F).every(k=>V.fam511(k)===F[k]),Object.keys(F).filter(k=>V.fam511(k)!==F[k]).map(k=>k+':'+V.fam511(k)));
+ok('10 vozes diferentes',new Set(Object.values(V.VOX511).map(v=>v.f+v.w)).size===10);
+ok('rugido mais grave e longo que o alerta',V.shape511('fera','roar').f0<V.shape511('fera','alert').f0&&V.shape511('fera','roar').d>V.shape511('fera','alert').d);
+ok('chefe mais grave',V.shape511('fera','alert',true).f0<V.shape511('fera','alert',false).f0);
+const p={id:1,x:5,y:5}; C.__me=p; C.__now=1000;
+ok('voz toca perto',V.voice511('aranha','alert',6,5)&&tones.length>0);
+C.__now=1100; ok('não repete na hora',!V.voice511('aranha','alert',6,5));
+C.__now=3000; ok('longe demais fica mudo',!V.voice511('javali','alert',40,40));
+const n0=tones.length; C.__now=5000; U.POST458.forEach(f=>f({a:{kind:'javali',x:6,y:5},killed:false})); ok('golpe faz o bicho gemer',tones.length>n0);
+const n1=tones.length; C.__now=7000; T92.push({x:6,y:5}); ok('golpe avisado faz som de aviso',tones.length>n1&&T92.length===1);
+const n2=tones.length; C.__now=9000; T71.push({k:'faixa',c:[[6,5]]}); ok('aviso das Partes 471 também',tones.length>n2);
+ok('versão',C.VER214==='511');
+report('voz dos monstros 511');
