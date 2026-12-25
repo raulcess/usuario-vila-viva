@@ -24398,6 +24398,45 @@ function html560(p){ const n=Object.keys(marks560()).length; let h=`<div class="
   window.__vila.u560={K560,mark560,clean560,tick560,draw560,html560,mode:v=>{ if(v!=null) MK560=!!v; return MK560; }};
 }catch(e){ try{ console.warn('Parte 560',e); }catch(_){} } })();
 
+// ===== Parte 561: a mina da vila — no Vila (era 2) com 12 moradores a vila abre uma mina na serra mais perto; os mineiros e pedreiros cavam um andar novo de tempos em tempos (cada andar pede 10 tábuas de escora), trazem minério todo dia e, quanto mais fundo, mais carvão, ouro, cristal e mithril; você também desce: a mina tem tochas, quase nenhum bicho e veios ricos =====
+// Antes as cavernas eram só aventura, longe. Agora a vila tem a mina dela, que cresce para baixo e alimenta as oficinas. Quem hospeda cava; a mina é igual para todos.
+const P561=1;
+var K561={era:2,pop:12,maxDep:12,tab:10,need:[10,8],miners:4,mon:1,ore:.2};
+const mn561=()=>S&&S.mn561&&typeof S.mn561==='object'?S.mn561:null;
+function clean561(o){ if(!o||typeof o!=='object') return null; const r={x:o.x|0,y:o.y|0,dep:Math.max(1,Math.min(K561.maxDep,o.dep|0||1)),prog:Math.max(0,Math.min(9999,+o.prog||0)),d:Math.max(0,o.d|0),last:{}}; if(o.last&&typeof o.last==='object') for(const k in o.last){ if(/^[a-z_]{1,16}$/.test(k)) r.last[k]=Math.max(0,Math.min(999,o.last[k]|0)); } if(o.wt) r.wt=o.wt|0; for(const k in o) if(/^x\d{3}$/.test(k)) r[k]=o[k]; return r; }
+const need561=m=>K561.need[0]+K561.need[1]*(m.dep-1);
+const isMine561=(x,y)=>{ const m=mn561(); return !!m&&m.x===x&&m.y===y; };
+// borda de serra mais perto do centro, com chão livre embaixo
+function spot561(){ const c=S.center; let best=null, bd=1e9; for(let y=1;y<H-2;y++) for(let x=1;x<W-1;x++){ const i=idx(x,y); if(S.ground[i]!==G.MOUNT||(S.obj[i]!==O.NONE&&S.obj[i]!==O.ROCK)) continue; const sI=idx(x,y+1), g=S.ground[sI]; if(!(g>=G.SAND&&g<=G.PATH)||S.obj[sI]!==O.NONE||bldAt(x,y+1)) continue; const d=Math.hypot(x-c.x,y-c.y); if(d<6) continue; if(d<bd){ bd=d; best=[x,y]; } } return best; }
+function open561(){ if(role==='guest'||!S||S.praca||mn561()) return null; if((S.era|0)<K561.era||pop()<K561.pop) return null; const at=spot561(); if(!at) return null; const i=idx(at[0],at[1]); S.obj[i]=O.CAVE; S.amt[i]=0; try{ redrawArea(at[0]-1,at[1]-1,at[0]+1,at[1]+1); }catch(e){}
+  S.mn561={x:at[0],y:at[1],dep:1,prog:0,d:S.day|0,last:{}}; addLog(`A vila abriu a mina da vila na serra ${typeof dirName==='function'?dirName(at[0]-S.center.x,at[1]-S.center.y):'perto'}. Os mineiros já começaram a cavar.`); return S.mn561; }
+// quem cava: mineiros e pedreiros adultos, sem outro compromisso
+function miners561(){ return S.ents.filter(e=>(e.prof==='mineiro'||e.prof==='pedreiro')&&!PROF[e.prof].child&&!e.sick&&!isHurt(e)&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!(typeof cpOf550==='function'&&cpOf550(e))&&!(typeof empOf553==='function'&&empOf553(e))).slice(0,K561.miners); }
+function dig561(n,who){ const m=mn561(); if(!m||m.dep>=K561.maxDep) return false; m.prog+=Math.max(0,+n||0); const nd=need561(m); if(m.prog<nd) return false;
+  if((S.stock.tabuas||0)<K561.tab){ m.prog=nd; if(m.wt!==S.day){ m.wt=S.day|0; addLog(`A mina precisa de ${K561.tab} tábuas no armazém para escorar o andar ${m.dep+1}.`); } return false; }
+  S.stock.tabuas-=K561.tab; m.prog=0; m.dep++; addLog(`A mina da vila chegou ao andar ${m.dep}${who?`, com a ajuda de ${who}`:''}.${m.dep===3?' Já aparece carvão.':m.dep===5?' Já aparece ouro.':m.dep===8?' Já aparece cristal.':m.dep===11?' Já aparece mithril!':''}`); return true; }
+// o que cada mineiro traz por dia, pela fundura
+function yield561(dep,rnd){ const L={minerio:2,pedra:2}; if(dep>=3) L.carvao=1; if(dep>=5&&rnd()<.3) L.ouro=1; if(dep>=8&&rnd()<.2) L.cristal=1; if(dep>=11&&rnd()<.08) L.mithril=1; if(dep>=2&&rnd()<.3) L.cobre=1; if(dep>=2&&rnd()<.2) L.estanho=1; return L; }
+function day561(){ if(role==='guest'||!S) return; let m=mn561(); if(!m){ open561(); return; } const M=miners561(); const got={};
+  M.forEach(e=>{ const L=yield561(m.dep,Math.random); for(const k in L){ if(!(k in S.stock)&&!LABEL[k]) continue; S.stock[k]=(S.stock[k]||0)+L[k]; got[k]=(got[k]||0)+L[k]; } try{ gainXP(e,'mineiro',6); }catch(x){} });
+  m.last=got; dig561(M.reduce((a,e)=>a+1+lvlOf(e,'mineiro')/25,0),null); }
+// andar da mina: veios ricos, tochas e quase nenhum bicho
+const ORES561=d=>{ const L=[O.ORE,O.ORE,O.COAL,O.COPPER,O.TIN]; if(d>=5) L.push(O.GOLD,O.GOLD); if(d>=8) L.push(O.CRYSTAL,O.MARBLE); if(d>=11) L.push(O.MITHRIL); return L; };
+function enrich561(F,floor,rnd){ const w=F.w, h=F.h, I=(x,y)=>y*w+x; let n=0, tc=0;
+  for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){ if(F.t[I(x,y)]) continue; if(F.obj.has(I(x,y))) continue; if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>F.t[I(x+dx,y+dy)])) continue;
+    const r=rnd(); if(r<K561.ore){ const L=ORES561(floor); F.obj.set(I(x,y),{k:'ore',o:L[(rnd()*L.length)|0]}); n++; } else if(r<K561.ore+.05&&tc<10){ F.obj.set(I(x,y),{k:'torch'}); tc++; } }
+  F.mon=(F.mon||[]).filter(mo=>!mo.boss).slice(0,K561.mon); F.boss=null; return n; }
+(function(){ try{
+  const ci0=caveInfo; caveInfo=function(x,y){ const m=mn561(); if(m&&m.x===x&&m.y===y) return {x,y,t:Math.min(4,1+Math.floor((m.dep-1)/3)),n:'Mina da vila',floors:m.dep,key:'mina561_'+(S.seed||0),mine561:1}; return ci0.apply(this,arguments); };
+  const gn0=dgGen; dgGen=function(ci,floor){ const F=gn0.apply(this,arguments); try{ if(ci&&ci.mine561){ let s=((S.seed||1)*977+floor*131+(S.day|0)*7)|0; const rnd=()=>{ s=(s*1103515245+12345)&0x7fffffff; return s/0x7fffffff; }; enrich561(F,floor,rnd); } }catch(e){} return F; };
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day561(); }catch(e){} return r; };
+  if(!META.includes('mn561')) META.push('mn561');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const m=clean561(S.mn561); if(m) d.mn561=m; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.mn561=clean561(d&&d.mn561); } }catch(e){} return ok; };
+  try{ VER214='561'; }catch(e){}
+  window.__vila.u561={K561,clean561,need561,spot561,open561,miners561,dig561,yield561,day561,enrich561,ORES561};
+}catch(e){ try{ console.warn('Parte 561',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
