@@ -25810,6 +25810,26 @@ function alarm594(x,y,src){ const now=performance.now(); S.al594={x,y,until:now+
   try{ VER214='594'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 594',e); }catch(_){} } })();
 
+// ===== Parte 595: ver o perigo antes — o morador que vê um bicho bravo chegando avisa a vila ("Cuidado, bicho!"), os guardas vêm, e crianças, idosos e quem está ferido entram em casa na hora; os outros adultos só se afastam se o bicho chegar perto demais (antes ninguém reagia fora de um ataque à vila) =====
+// Vê a até 6 casas; conta só bicho que ataca sozinho ou que está bravo (javali manso não assusta). Um aviso por bicho a cada 20 s. Corajosos e guardas não fogem.
+const P595=1;
+var K595={see:6,close:3,every:.7,warnMs:20000,kidR:8,elder:55};
+function scary595(a){ const M=MON[a.kind]; return !!(M&&!M.neutral&&a.hp>0&&((M.aggro||0)>0||a.angry>0)&&!(a.fl500>performance.now())); }
+function weak595(e){ return !!(PROF[e.prof].child||(e.age|0)>=K595.elder||isHurt(e)||e.sick); }
+(function(){ try{
+  const U=window.__vila.u594; if(!U) throw new Error('precisa da Parte 594');
+  const s0=aiStep; aiStep=function(e,dt,night){ try{ if(role!=='guest'&&e&&e.moveP>=1&&e.state!=='sleep'&&!e.inHome&&!e.br594&&!e.gt594&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)){ e.sc595=(e.sc595||0)-dt;
+        if(e.sc595<=0){ e.sc595=K595.every; const now=performance.now(); let m=null,bd=K595.see+.5; for(const a of S.animals){ if(!scary595(a)) continue; const d=Math.hypot(a.x-e.x,a.y-e.y); if(d<bd){ bd=d; m=a; } }
+          if(m&&!(isGuard(e)&&e.prof!=='crianca')){ S.wn595=S.wn595||{};
+            if(!S.wn595[m.id]||now-S.wn595[m.id]>K595.warnMs){ S.wn595[m.id]=now; try{ npcSay(e,pick(['Cuidado, bicho!','Tem um bicho ali!','Olha o bicho! Crianças, para casa!'])); }catch(x){} U.alarm594(m.x,m.y,e.name);
+              for(const k of S.ents){ if(k===e||k.id===S.ctrl||remoteCtrl.has(k.id)||!weak595(k)||k.inHome||k.state==='sleep') continue; if(Math.hypot(k.x-e.x,k.y-e.y)>K595.kidR) continue; k.fl594={x:m.x,y:m.y,until:now+6000}; U.flee594(k,m.x,m.y); } }
+            const brave=U.brave594(e)||isGuard(e);
+            if(!brave&&(weak595(e)||bd<=K595.close)&&!(e.fl594&&e.fl594.until>now)){ e.fl594={x:m.x,y:m.y,until:now+(weak595(e)?6000:3000)}; U.flee594(e,m.x,m.y); if(e.path.length) return; } } } } }catch(x){}
+    return s0.apply(this,arguments); };
+  window.__vila.u595={K595,scary595,weak595};
+  try{ VER214='595'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 595',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
