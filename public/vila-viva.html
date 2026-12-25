@@ -25772,6 +25772,44 @@ function step593(a,tx,ty,spd){ const W2=(x,y)=>walk(x,y)&&!bldAt(x,y)&&!(animalG
   try{ VER214='593'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 593',e); }catch(_){} } })();
 
+// ===== Parte 594: moradores reagem quando são atacados — quem é mordido para o que estava fazendo, grita por socorro e corre para casa (ou para longe do bicho); os guardas e caçadores por perto ouvem e vêm ajudar; e os Corajosos pegam o que têm na mão e enfrentam o bicho por alguns segundos (antes o morador mordido continuava trabalhando até cair) =====
+// Socorro chama guardas e caçadores a até 22 casas por 15 s. O Corajoso luta por 8 s e foge se ficar com pouca vida. Crianças sempre correm.
+const P594=1;
+var K594={flee:6000,brave:8000,alarm:15000,callR:22,lowHp:.4};
+const brave594=e=>{ const T=traitOf(e); return !!(T&&T.n==='Corajoso'&&!PROF[e.prof].child&&!e.sick&&!isHurt(e)); };
+const npc594=t=>!!(t&&t.id!==S.ctrl&&!remoteCtrl.has(t.id)&&S.ents.includes(t));
+function flee594(e,fx,fy){ try{ release(e); }catch(x){} e.path=[]; e.job=null; e.state='idle'; e.timer=0;
+  if(goHome(e)) return true;
+  const r=bfs(e.x,e.y,(x,y)=>Math.hypot(x-fx,y-fy)>=7?{x,y}:null,900,(x,y)=>walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y)));
+  if(r){ setPath(e,r,{kind:'flee594'}); return true; } return false; }
+function alarm594(x,y,src){ const now=performance.now(); S.al594={x,y,until:now+K594.alarm,src:src||''}; let n=0;
+  for(const g of S.ents){ if(!npc594(g)||!isGuard(g)||g.br594) continue; if(Math.hypot(g.x-x,g.y-y)>K594.callR) continue; g.gt594={x,y,until:now+K594.alarm}; n++; } return n; }
+(function(){ try{
+  const b0=biteEnt; biteEnt=function(a,t){ const hp0=t&&t.hp; const r=b0.apply(this,arguments);
+    try{ if(role!=='guest'&&npc594(t)&&MON[a.kind]&&t.hp<hp0&&!isHurt(t)){ const now=performance.now();
+        if(brave594(t)&&hpOf(t)>K594.lowHp*hpMax(t)){ if(!t.br594||t.br594.until<now){ t.br594={mon:a.id,until:now+K594.brave}; try{ npcSay(t,pick(['Sai daqui, bicho!','Vem, que eu te enfrento!','Ninguém mexe com a nossa vila!'])); }catch(x){} } }
+        else if(!t.fl594||t.fl594.until<now){ t.br594=null; t.fl594={x:a.x,y:a.y,until:now+K594.flee}; flee594(t,a.x,a.y); try{ npcSay(t,pick(['Socorro!','Me ajudem!','Um bicho! Socorro!'])); }catch(x){} }
+        if(!S.al594||S.al594.until<now) alarm594(t.x,t.y,t.name); } }catch(e){}
+    return r; };
+  const s0=aiStep; aiStep=function(e,dt,night){ try{ if(role!=='guest'&&e&&e.moveP>=1){ const now=performance.now();
+        // Corajoso enfrenta o bicho (luta como guarda)
+        if(e.br594){ const m=S.animals.find(x=>x.id===e.br594.mon); if(e.br594.until<now||!m||isHurt(e)||Math.abs(m.x-e.x)+Math.abs(m.y-e.y)>6){ e.br594=null; }
+          else if(hpOf(e)<=K594.lowHp*hpMax(e)){ e.br594=null; e.fl594={x:m.x,y:m.y,until:now+K594.flee}; flee594(e,m.x,m.y); try{ npcSay(e,'Esse é forte demais!'); }catch(x){} }
+          else { e.path=[]; const d=Math.abs(m.x-e.x)+Math.abs(m.y-e.y); if(d===1){ faceTo(e,m.x,m.y); e.gcd=(e.gcd||0)-dt; if(e.gcd<=0){ e.gcd=1.3; e.swing=.25; const dmg=1+Math.floor(bonus(e,'dmg')/2); m.hp-=dmg; try{ floatText(`-${dmg}`,m.x,m.y); }catch(x){} if(m.hp<=0) monDie(m,e); } }
+            else { const rr=bfs(e.x,e.y,nbGoal((x,y)=>x===m.x&&y===m.y),300); if(rr&&rr.path.length){ const [nx,ny]=rr.path[0]; if(walk(nx,ny)&&!bldAt(nx,ny)) stepTo(e,nx,ny,.34); } } return; } }
+        // fugindo: não volta ao trabalho antes de passar o susto
+        if(e.fl594&&e.fl594.until>now&&!e.path.length&&e.state!=='sleep'){ const m=S.animals.find(x=>MON[x.kind]&&!MON[x.kind].neutral&&Math.abs(x.x-e.x)+Math.abs(x.y-e.y)<=5); if(m){ flee594(e,m.x,m.y); if(e.path.length) return; } e.state='idle'; e.timer=.6; return; }
+        if(e.fl594&&e.fl594.until<=now) e.fl594=null;
+        // guarda chamado vai até o lugar do grito
+        if(e.gt594){ if(e.gt594.until<now||!isGuard(e)) e.gt594=null; else { const G=e.gt594, m=S.animals.find(x=>MON[x.kind]&&!MON[x.kind].neutral&&Math.hypot(x.x-G.x,x.y-G.y)<=8);
+            if(!m){ e.gt594=null; } else if(Math.abs(m.x-e.x)+Math.abs(m.y-e.y)<=1){ guardStep(e,dt); return; }
+            else if(!e.path.length||!(e.job&&e.job.kind==='alarm594')){ try{ release(e); }catch(x){} const rr=bfs(e.x,e.y,nbGoal((x,y)=>x===m.x&&y===m.y),1500); if(rr){ setPath(e,rr,{kind:'alarm594'}); if(!e.cs594){ e.cs594=1; try{ npcSay(e,pick(['Já vou!','Aguenta aí!','Estou indo!'])); }catch(x){} } } else e.gt594=null; } } } else e.cs594=0;
+      } }catch(x){}
+    return s0.apply(this,arguments); };
+  window.__vila.u594={K594,brave594,flee594,alarm594};
+  try{ VER214='594'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 594',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
