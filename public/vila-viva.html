@@ -23519,6 +23519,32 @@ function set533(on,who){ if(on){ S.wl533off=0; addLog(`${who||'Alguém'} decidiu
   window.__vila.u533={conn533,K533,cleanWall533,ring533,canSeg533,rect533,gates533,want533,plan533,rebuild533,todo533,work533,tick533,siege533,stats533,html533,drawWall533,set533,wl:()=>WL533};
 }catch(e){ try{ console.warn('Parte 533',e); }catch(_){} } })();
 
+// ===== Parte 534: amanhecer sem travar — o redesenho que a virada do dia deixa na fila sai em pedaços pequenos: uma casa que mudou redesenha só o pedaço dela (antes, o bloco inteiro de 8×8 casas), e um bloco grande é desenhado em faixas de 2 linhas, respeitando 6 ms por quadro =====
+// Antes: cada mudança pequena (fazenda que cresceu, árvore que voltou, veio novo) virava um bloco de 64 casas, e cada bloco ia de uma vez, num quadro só; no amanhecer isso dava uns 25 quadros lentos seguidos.
+var Q534={keys:new Set(),ms:6,big:24};
+(function(){ try{
+  if(typeof rdQ91==='undefined'||typeof rdTile91!=='function') throw new Error('precisa da Parte 91');
+  // pura: o pedaço pequeno que vai para a fila (já com a borda de 1 casa que o redesenho precisa)
+  function rect534(x0,y0,x1,y1,W0,H0){ x0=Math.max(0,x0|0); y0=Math.max(0,y0|0); x1=Math.min(W0-1,x1|0); y1=Math.min(H0-1,y1|0); if(!(x0<=x1&&y0<=y1)) return null; return [x0,y0,x1,y1]; }
+  function small534(r){ return (r[2]-r[0]+1)*(r[3]-r[1]+1)<=Q534.big; }
+  // pura: divide um pedaço grande em faixa de cima (2 linhas) e o resto
+  function strip534(r,rows){ rows=rows||2; if(r[3]-r[1]+1<=rows) return [r,null]; return [[r[0],r[1],r[2],r[1]+rows-1],[r[0],r[1]+rows,r[2],r[3],2]]; }
+  function put534(x0,y0,x1,y1){ const r=rect534(x0,y0,x1,y1,W,H); if(!r) return; if(!small534(r)){ for(let y=(r[1]>>3)<<3;y<=r[3];y+=8) for(let x=(r[0]>>3)<<3;x<=r[2];x+=8) rdTile91(x,y); return; }
+    const k=r.join(','); if(Q534.keys.has(k)) return; Q534.keys.add(k); r.push(1); rdQ91.push(r); }
+  // a Parte 394 manda para a fila tudo o que passa de 8 ms; agora o pedaço pequeno vai como está
+  if(typeof rdPut394==='function') rdPut394=put534;
+  rdTick91=function(budget){ if(!rdQ91.length||!S) return 0; const k0=(typeof RDT394!=='undefined')?RDT394:false; try{ if(typeof RDT394!=='undefined') RDT394=true;
+      const t0=performance.now(), lim=Math.min(budget||Q534.ms,Q534.ms), cx=cam.x, cy=cam.y, d=r=>Math.abs((r[0]+r[2])/2-cx)+Math.abs((r[1]+r[3])/2-cy);
+      rdQ91.sort((a,b)=>d(a)-d(b)); let n=0;
+      while(rdQ91.length&&(n===0||performance.now()-t0<lim)){ const r=rdQ91.shift();
+        if(r[4]===1) Q534.keys.delete(r[0]+','+r[1]+','+r[2]+','+r[3]);
+        else if(r[4]!==2) rdSet91.delete(r[1]*W+r[0]); // bloco começou: uma mudança nova nele volta para a fila
+        const [a,b]=r[4]===1?[r,null]:strip534(r,2); redrawArea(a[0],a[1],a[2],a[3]); n++; if(b) rdQ91.unshift(b); }
+      return n; } finally{ if(typeof RDT394!=='undefined') RDT394=k0; } };
+  const da0=drawAll; drawAll=function(){ const r=da0.apply(this,arguments); try{ if(!rdQ91.length) Q534.keys.clear(); }catch(e){} return r; };
+  try{ VER214='534'; }catch(e){}
+  window.__vila.u534={Q534,rect534,small534,strip534,put534};
+}catch(e){ try{ console.warn('Parte 534',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
