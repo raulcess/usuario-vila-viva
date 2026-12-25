@@ -22532,6 +22532,49 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u511={fam511,shape511,voice511,tele511,VOX511};
 }catch(e){ try{ console.warn('Parte 511',e); }catch(_){} } })();
 
+// ===== Parte 512: ambiente com som em todo lugar — goteiras, eco e ronco distante nas cavernas; ondas e gaivotas nas ilhas e perto da água; vento no inverno, na ventania e nas montanhas; e passos que mudam com o chão (grama, terra, areia, neve, pedra, água e assoalho de casa) =====
+// Tudo usa o volume do ambiente (Configurações › Som); os passos usam o volume dos efeitos, bem baixinho.
+(function(){ try{
+  const L512={wave:null,wind:null}, ST512={x:null,y:null,k:null,drip:2,gull:6,rumb:9};
+  function loop512(type,f,q){ const c=SND.ctx, s=c.createBufferSource(), fl=c.createBiquadFilter(), g=c.createGain(); s.buffer=SND.noise; s.loop=true; fl.type=type; fl.frequency.value=f; fl.Q.value=q; g.gain.value=0; s.connect(fl); fl.connect(g); g.connect(SND.out); s.start(0,Math.random()); return {s,fl,g}; }
+  function set512(k,want,dt,make){ let L=L512[k]; if(want>.001&&!L){ L=L512[k]=make(); } if(!L) return; L.g.gain.value+=(want-L.g.gain.value)*Math.min(1,dt*1.2); if(want<=.001&&L.g.gain.value<.002){ try{ L.s.stop(); }catch(e){} L512[k]=null; } }
+  // pura: quanta água há perto (0 a 1), contando casas de água num quadrado
+  function water512(ground,W0,H0,x,y,r,WATER,DEEP){ let n=0,t=0; for(let yy=y-r;yy<=y+r;yy+=2) for(let xx=x-r;xx<=x+r;xx+=2){ if(xx<0||yy<0||xx>=W0||yy>=H0) continue; t++; const g=ground[yy*W0+xx]; if(g===WATER||g===DEEP) n++; } return t?n/t:0; }
+  // pura: que chão é este para o som do passo
+  function floor512(where,g,G0){ if(where==='casa') return 'madeira'; if(where==='caverna') return 'pedra'; if(where==='ilha') return 'areia'; if(g===G0.WATER||g===G0.DEEP) return 'agua'; if(g===G0.SAND) return 'areia'; if(g===G0.SNOW) return 'neve'; if(g===G0.PATH) return 'terra'; if(g===G0.MOUNT) return 'pedra'; return 'grama'; }
+  // pura: o vento sopra?
+  function windOf512(weather,season,g,G0){ let w=0; if(weather==='ventania'||weather==='nevasca') w=1; else if(weather==='tempestade') w=.7; else if(season===3) w=.45; if(g===G0.MOUNT||g===G0.SNOW) w=Math.max(w,.55); return w; }
+  function step512(k){ try{ if(!SND.ctx||!sndVol()||document.hidden) return; const v=fxVol108()*.55; if(v<=0) return; const r=.85+Math.random()*.3;
+      if(k==='grama') hiss('lowpass',900*r,.8,.06,.12*v,0); else if(k==='terra'){ hiss('bandpass',700*r,1.5,.04,.14*v,0); tone('sine',120*r,80,.04,.08*v,0); }
+      else if(k==='areia') hiss('highpass',2500*r,.6,.08,.07*v,0); else if(k==='neve'){ hiss('bandpass',1600*r,.8,.09,.13*v,0); hiss('highpass',4000*r,1,.04,.05*v,.03); }
+      else if(k==='pedra'){ tone('triangle',260*r,180,.03,.07*v,0); hiss('bandpass',2200*r,2,.03,.08*v,0); if(DG) tone('triangle',260*r,180,.03,.025*v,.11); }
+      else if(k==='agua'){ hiss('lowpass',1200*r,.8,.12,.12*v,0); tone('sine',420*r,200,.06,.04*v,0); } else if(k==='madeira'){ tone('sine',180*r,120,.05,.12*v,0); tone('triangle',520*r,400,.03,.04*v,0); } }catch(e){} }
+  function drip512(){ const v=wxVol(); if(v<=0) return; const f=900+Math.random()*900; tone('sine',f,f*.55,.09,.07*v,0,(Math.random()-.5)*1.4); tone('sine',f,f*.55,.09,.025*v,.22); tone('sine',f,f*.55,.09,.01*v,.44); }
+  function gull512(){ const v=wxVol(); if(v<=0) return; const b=1400+Math.random()*500, pan=(Math.random()-.5)*1.4; for(let i=0;i<2+(Math.random()*2|0);i++) tone('triangle',b,b*.75,.16,.04*v,i*.2,pan); }
+  function rumble512(){ const v=wxVol(); if(v<=0) return; tone('sine',55,38,1.6,.08*v,0); hiss('lowpass',200,.7,1.5,.1*v,0); }
+  const st0=sndTick; sndTick=function(dt){ const r=st0.apply(this,arguments); try{ if(!SND.ctx||!sndVol()||!S||document.hidden) return r; dt=dt||0; const p=me(), wx=wxVol();
+      const where=lobby||!p?null:S.inside?'casa':DG?(DG.isl?'ilha':'caverna'):'mundo';
+      const px=where==='casa'?S.inside.x:DG?DG.px:p&&p.x, py=where==='casa'?S.inside.y:DG?DG.py:p&&p.y;
+      let g=null; if(where==='mundo'&&inb(px,py)) g=S.ground[idx(px,py)];
+      // ondas
+      let wv=0; if(where==='ilha') wv=.8; else if(where==='mundo') wv=Math.min(1,water512(S.ground,W,H,px,py,7,G.WATER,G.DEEP)*2.2);
+      const sw=.6+.4*Math.sin(SND.ctx.currentTime*.55)*Math.sin(SND.ctx.currentTime*.17+1);
+      set512('wave',wv*.09*sw*wx,dt,()=>loop512('lowpass',520,.7));
+      // vento
+      const wd=where==='mundo'?windOf512(S.weather,S.season,g,G):where==='ilha'?.25:0;
+      set512('wind',wd*.07*wx*(.7+.3*Math.sin(SND.ctx.currentTime*.3)),dt,()=>loop512('bandpass',480,.9)); if(L512.wind) L512.wind.fl.frequency.value=380+220*Math.sin(SND.ctx.currentTime*.21);
+      // caverna: goteira e ronco; ilha: gaivotas
+      if(where==='caverna'){ ST512.drip-=dt; if(ST512.drip<=0){ ST512.drip=1.5+Math.random()*4; drip512(); } ST512.rumb-=dt; if(ST512.rumb<=0){ ST512.rumb=18+Math.random()*25; rumble512(); } }
+      if(where==='ilha'||(where==='mundo'&&wv>.35&&!(hour()>=20||hour()<5.5))){ ST512.gull-=dt; if(ST512.gull<=0){ ST512.gull=7+Math.random()*12; gull512(); } }
+      // passos
+      if(where&&px!=null){ if(ST512.k===where&&(px!==ST512.x||py!==ST512.y)) step512(floor512(where,g,G)); ST512.x=px; ST512.y=py; ST512.k=where; } else ST512.k=null;
+    }catch(e){} return r; };
+  // sem som do jogo: para os laços
+  const sv0=sndSetVol; sndSetVol=function(){ const r=sv0.apply(this,arguments); try{ if(!sndVol()) for(const k in L512){ if(L512[k]){ try{ L512[k].s.stop(); }catch(e){} L512[k]=null; } } }catch(e){} return r; };
+  try{ VER214='512'; }catch(e){}
+  window.__vila.u512={L512,ST512,water512,floor512,windOf512,step512};
+}catch(e){ try{ console.warn('Parte 512',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
