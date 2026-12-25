@@ -25001,6 +25001,36 @@ function door578(b,free){ if(!b) return null; const L=[[b.x,b.y+b.h],[b.x+1,b.y+
   window.__vila.u578={canHome578,door578,home578,K578};
 }catch(e){ try{ console.warn('Parte 578',e); }catch(_){} } })();
 
+// ===== Parte 579: funções do Guardião, parte 3 — o Guardião do Cajado defende a vila (a cada 2 segundos lança um raio de luz num monstro comum a até 9 casas dele: 2 de dano, mais com a força alta) e o Guardião Alado abençoa sua arma e suas ferramentas uma vez por dia (+1 de dano, +1 de madeira e +1 de pedra até o dia seguinte) =====
+const P579=1;
+var K579={r:9,cada:2,dano:2};
+// pura: dano do raio pela força (0 a 5)
+const bolt579=lv=>K579.dano+Math.floor((lv|0)/2);
+// pura: a bênção da arma vale hoje?
+const blessOn579=(rec,day)=>(rec|0)>0&&(rec|0)===(day|0);
+(function(){ try{
+  const U=window.__vila.u566, F=window.__vila.u575; if(!U||!F) throw new Error('precisa das Partes 566 e 575');
+  [PFIELDS,OWN,SV372].forEach(L=>{ if(!L.includes('ga579')) L.push('ga579'); });
+  const plain=a=>!!a&&a.hp>0&&!!MON[a.kind]&&!MON[a.kind].neutral&&!a.boss&&a.kind!=='boneco477';
+  const lv=()=>{ try{ const b=gdB170(); return b&&b.gd170?gdLv170(+b.gd170.xp||0):0; }catch(e){ return 0; } };
+  // raios (desenho local de quem hospeda)
+  const BOLT579=[]; let tB=0;
+  const tt0=tutTick; tutTick=function(dt){ const r=tt0.apply(this,arguments); try{ for(let i=BOLT579.length-1;i>=0;i--){ BOLT579[i].t-=dt; if(BOLT579[i].t<=0) BOLT579.splice(i,1); }
+      tB-=dt; if(tB>0||!S||lobby||role==='guest'||!F.can575(S.era,5)) return r; tB=K579.cada; const [hx,hy]=home566();
+      const a=(S.animals||[]).filter(a=>plain(a)&&Math.hypot(a.x-hx,a.y-hy)<=K579.r).sort((a,b)=>Math.hypot(a.x-hx,a.y-hy)-Math.hypot(b.x-hx,b.y-hy))[0]; if(!a) return r;
+      const d=bolt579(lv()); a.hp-=d; a.angry=Math.max(a.angry||0,3); BOLT579.push({x0:hx,y0:hy-.6,x1:a.x,y1:a.y,t:.35}); try{ floatText(`-${d}`,a.x,a.y-.3,{col:'255,240,160'}); }catch(e){} try{ sfx('zap',a.x,a.y); }catch(e){}
+      if(a.hp<=0){ try{ monDie(a,null); }catch(e){} } }catch(e){} return r; };
+  const dd0=drawDanger206; drawDanger206=function(c){ const r=dd0.apply(this,arguments); try{ if(BOLT579.length&&!S.inside&&!DG){ c.save(); for(const b of BOLT579){ c.globalAlpha=Math.min(1,b.t*3); c.strokeStyle='#fff6c0'; c.lineWidth=2; c.beginPath(); c.moveTo(b.x0*T+8,b.y0*T+8); c.lineTo(b.x1*T+8,b.y1*T+8); c.stroke(); c.strokeStyle='#f0c040'; c.lineWidth=1; c.stroke(); } c.restore(); } }catch(e){} return r; };
+  // Guardião Alado: bênção da arma e das ferramentas
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(e&&blessOn579(e.ga579,S.day)){ if(k==='dmg') v+=1; else if(k==='wood'||k==='stone') v+=1; } }catch(x){} return v; };
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-g579]'); if(!b) return; ev.stopPropagation(); const p=me(); if(!p||!F.can575(S.era,6)) return; if(blessOn579(p.ga579,S.day)){ toast('Sua arma já está abençoada hoje.'); return; } p.ga579=S.day|0; sfx('quest'); try{ burst63(p.x,p.y,['#d8f4ff','#ffffff','#7ab8f0'],12,2.6,{up:2}); }catch(e){} toast('O Guardião abençoou sua arma e suas ferramentas: +1 de dano, madeira e pedra até amanhã.'); try{ renderSheet(); }catch(e){} },true);
+  const row=p=>F.can575(S.era,6)?`<div class="row"><div class="grow"><b>Abençoar arma e ferramentas</b><small>${blessOn579(p.ga579,S.day)?'Abençoadas hoje: +1 de dano, madeira e pedra.':'Uma vez por dia: +1 de dano, madeira e pedra até amanhã.'}</small></div><button class="small-btn" data-g579="1"${blessOn579(p.ga579,S.day)?' disabled':''}>Pedir</button></div>`:'';
+  const add=(h,p)=>h.replace(/(<div class="sec">O Guardião<\/div>)/,`$1${row(p)}`);
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.type==='fogueira'&&!gdB170()) return add(h,p); }catch(e){} return h; };
+  const gh0=gdHTML170; gdHTML170=function(b,p){ const h=gh0.apply(this,arguments); try{ return add(h,p); }catch(e){ return h; } };
+  window.__vila.u579={bolt579,blessOn579,K579,BOLT579};
+}catch(e){ try{ console.warn('Parte 579',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
