@@ -4231,7 +4231,7 @@ function monStep(a,dt){ const M=MON[a.kind]; a.repath-=dt; a.bite=(a.bite||0)-dt
   if(a.raid61||(MON[a.kind]&&MON[a.kind].ls)){ raidStep61(a,dt); return; }
   if(a.dragon){ dragStep(a,dt); return; }
   const c=S.center, home=Math.hypot(a.x-a.hx,a.y-a.hy), r=a.angry>0?8:(M.aggro?Math.max(1,M.aggro+(a.boss?2:0)-(S.weather==='neblina'?2:0)):0);
-  let t=r?nearFoe(a,r):null; if(t&&(Math.hypot(t.x-c.x,t.y-c.y)<8||home>(M.terr||16))) t=null;
+  let t=r?nearFoe(a,r):null; const rv586_=typeof rv586==='function'&&rv586(a,t); if(t&&((!rv586_&&Math.hypot(t.x-c.x,t.y-c.y)<8)||home>(M.terr||16)+(rv586_?K586.leash:0))) t=null;
   if(t){ const d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y);
     if(M.rng&&d>1&&d<=M.rng&&clear62(a,t)){ faceTo2(a,t); if(a.bite<=0){ a.bite=M.bite; shoot62(a,t); } a.path=[]; return; }
     if(d===1){ faceTo2(a,t); if(a.bite<=0){ a.bite=a.boss?Math.max(.9,M.bite-.3):M.bite; biteEnt(a,t); } a.path=[]; return; }
@@ -25224,6 +25224,28 @@ function eyes585(c,X,Y,sad,k){ c.fillStyle='#1a2030'; const L=Math.round(X-1.6),
   const gh0=gdHTML170; gdHTML170=function(b,p){ const h=gh0.apply(this,arguments); try{ return add(h); }catch(e){ return h; } };
   window.__vila.u585={OPT585,JEITO585,clean585,rand585,sig585,open585,HEAD585};
 }catch(e){ try{ console.warn('Parte 585',e); }catch(_){} } })();
+
+// ===== Parte 586: fim da zona segura — quem bate num bicho de dentro da vila não fica protegido: o bicho revida e entra atrás de quem bateu por alguns segundos (antes ele ignorava qualquer alvo a menos de 8 casas da fogueira, e dava para matar de longe sem resposta) =====
+// Vale para o golpe e para a flecha (os dois passam por monHit). Ele vai atrás só de quem bateu, por 9 s, e pode ir até 12 casas além do território. Ainda cansa (Parte 249) e ainda foge com pouca vida (Parte 500).
+// Não muda bandidos, investida, dragão nem bichos neutros. Quem está dentro de casa continua a salvo.
+const P586=1;
+var K586={ms:9000,leash:12,town:8};
+function rv586(a,t){ const R=a&&a.rv586; if(!R||!t||t.id!==R.id) return false; return performance.now()<R.until; }
+function rvOk586(a){ const M=a&&MON[a.kind]; return !!(M&&!M.neutral&&!M.ls&&!a.band&&!a.raid61&&!a.dragon); }
+(function(){ try{
+  const h0=monHit; monHit=function(p,a,t){ try{ if(p&&a&&rvOk586(a)&&a.hp>0){ const c=S.center, inV=Math.hypot(p.x-c.x,p.y-c.y)<K586.town, now=performance.now(); const was=a.rv586&&now<a.rv586.until;
+      a.rv586={id:p.id,until:now+K586.ms};
+      if(inV&&!was) try{ floatText(pick(['vem atrás!','não vai ficar assim!','revida!']),a.x,a.y-.7,{col:'255,150,90'}); }catch(e){} } }catch(e){}
+    return h0.apply(this,arguments); };
+  // o alvo do revide vem antes do mais perto (respeita o "cansou" da Parte 249)
+  const n0=nearFoe; nearFoe=function(a,r){ try{ const R=a&&a.rv586; if(R&&performance.now()<R.until&&(typeof CALM249==='undefined'||CALM249!==a)&&rvOk586(a)){ const e=S.ents.find(x=>x.id===R.id);
+        const pl=e&&((e.id===S.ctrl&&!lobby&&!auto&&!S.inside&&!DG)||remoteCtrl.has(e.id)); if(pl&&!isHurt(e)&&!e.inHome&&Math.hypot(e.x-a.x,e.y-a.y)<=Math.max(r||0,8)+4) return e; } }catch(e){}
+    return n0.apply(this,arguments); };
+  // bicho que cansou ou morreu esquece o revide
+  const s0=monStep; monStep=function(a,dt){ const r=s0.apply(this,arguments); try{ if(a&&a.rv586&&(a.calm249>performance.now()||performance.now()>=a.rv586.until)) a.rv586=null; }catch(e){} return r; };
+  window.__vila.u586={K586,rv586,rvOk586};
+  try{ VER214='586'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 586',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
