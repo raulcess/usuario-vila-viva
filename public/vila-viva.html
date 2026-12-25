@@ -24871,6 +24871,37 @@ const echo574=fin=>fin==='C';
   window.__vila.u574={echo574};
 }catch(e){ try{ console.warn('Parte 574',e); }catch(_){} } })();
 
+// ===== Parte 575: o Guardião cresce com a vila — cada era da vila dá ao Guardião uma forma nova (Faísca, Brotinho, Lanterninha, Chama Viva, Manto de Aurora, Guardião do Cajado, Guardião Alado e Ancião da Ilha) e uma função nova; quando a vila muda de era, ele avisa o que aprendeu; a seção “O Guardião” mostra a forma, o que ele já faz e o que vem na próxima era =====
+// A força dele (Semente a Ancestral, Parte 170) continua vindo da alegria e das oferendas e decide as bênçãos; a forma vem da era. As funções novas estão nas Partes 577 a 580.
+const P575=1;
+var FORM575=[
+  {n:'Faísca',f:'Recebe quem chega e responde “o que eu faço agora?”'},
+  {n:'Brotinho',f:'Dá uma bênção por dia para a vila (precisa de força Broto)'},
+  {n:'Lanterninha',f:'Ilumina a praça à noite: bicho bravo não entra perto da fogueira'},
+  {n:'Chama Viva',f:'Avisa quando bichos bravos chegam perto da vila'},
+  {n:'Manto de Aurora',f:'Leva você para casa uma vez por dia e cura quem descansa na praça'},
+  {n:'Guardião do Cajado',f:'Defende a vila: lança luz nos monstros que chegam perto'},
+  {n:'Guardião Alado',f:'Abençoa sua arma e suas ferramentas uma vez por dia'},
+  {n:'Ancião da Ilha',f:'Desce com você numa caverna uma vez por dia: luz, cura e golpes de luz'}];
+// pura: forma pela era (0 a 7)
+const form575=era=>Math.max(0,Math.min(FORM575.length-1,era|0));
+// pura: o que ele já sabe fazer nesta era
+const can575=(era,k)=>form575(era)>=k;
+function html575(era){ const f=form575(era), F=FORM575[f], nx=FORM575[f+1]; let h=`<p class="hint">✨ Forma: <b>${esc(F.n)}</b> (era ${esc(ERAS[era|0]?ERAS[era|0].n:'')}).</p><ul class="g575l">`;
+  FORM575.forEach((x,i)=>{ if(i<=f) h+=`<li>✓ ${esc(x.f)}</li>`; }); h+='</ul>'; if(nx) h+=`<p class="hint">Na próxima era ele vira <b>${esc(nx.n)}</b>: ${esc(nx.f.charAt(0).toLowerCase()+nx.f.slice(1))}.</p>`; else h+='<p class="hint">Ele chegou à forma mais alta.</p>'; return h; }
+(function(){ try{
+  const U=window.__vila.u566; if(!U) throw new Error('precisa da Parte 566');
+  const st=document.createElement('style'); st.textContent='.g575l{margin:2px 0 8px;padding-left:4px;list-style:none;font-size:13px}.g575l li{margin:2px 0}'; document.head.appendChild(st);
+  // a vila mudou de era: quem hospeda escreve no diário; cada aparelho mostra a fala
+  const ce0=checkEra; checkEra=function(){ const e0=S.era|0; const r=ce0.apply(this,arguments); try{ const e1=S.era|0; if(e1>e0&&role!=='guest'){ const F=FORM575[form575(e1)]; addLog(`O Guardião cresceu com a vila: agora é ${F.n}.`); try{ addMarco(`Guardião virou ${F.n}`); }catch(x){} } }catch(e){} return r; };
+  let E575=null;
+  const tt0=tutTick; tutTick=function(dt){ const r=tt0.apply(this,arguments); try{ if(S&&!lobby){ const e=S.era|0; if(E575==null) E575=e; else if(e>E575){ E575=e; const F=FORM575[form575(e)]; U.G566.say=`Virei ${F.n}!`; U.G566.sayT=6; setTimeout(()=>{ try{ toast(`O Guardião virou ${F.n}: ${F.f.charAt(0).toLowerCase()+F.f.slice(1)}.`); }catch(x){} },2500); } else if(e<E575) E575=e; } }catch(e){} return r; };
+  // na conversa com o Guardião
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.type==='fogueira'&&!gdB170()) return h.replace(/(<div class="sec">O Guardião<\/div>)/,`$1${html575(S.era)}`); }catch(e){} return h; };
+  const gh0=gdHTML170; gdHTML170=function(b,p){ const h=gh0.apply(this,arguments); try{ return h.replace(/(<div class="sec">O Guardião<\/div>)/,`$1${html575(S.era)}`); }catch(e){ return h; } };
+  window.__vila.u575={FORM575,form575,can575,html575};
+}catch(e){ try{ console.warn('Parte 575',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
