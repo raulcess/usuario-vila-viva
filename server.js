@@ -4,7 +4,7 @@
    - /ws: sala em tempo real (retransmite mensagens e presença) e banco simples (o mundo salvo).
    O jogo continua com um jogador "anfitrião" (o mais antigo conectado) que simula o mundo; o servidor
    guarda o mundo no disco, então a vila continua existindo quando todos saem. */
-const http=require('http'), fs=require('fs'), path=require('path'), crypto=require('crypto'), {WebSocketServer}=require('ws');
+const http=require('http'), fs=require('fs'), path=require('path'), crypto=require('crypto'), zlib=require('zlib'), {WebSocketServer}=require('ws');
 const createAccounts=require('./accounts');
 const PORT=+process.env.PORT||3000;
 const DATA=process.env.DATA_DIR||path.join(__dirname,'data');
@@ -19,11 +19,20 @@ console.error=(...a)=>{ try{ HEALTH.nErr++; HEALTH.errs.push({t:Date.now(),m:a.m
 process.on('unhandledRejection',e=>console.error('promessa sem tratamento',e&&e.message||e));
 process.on('uncaughtException',e=>console.error('erro não tratado',e&&e.stack||e));
 const shimSrc=fs.readFileSync(path.join(__dirname,'report.js'),'utf8').replace('__REL__',String(process.env.RENDER_GIT_COMMIT||'dev').slice(0,7))+'\n'+fs.readFileSync(path.join(__dirname,'shim.js'),'utf8');
-let htmlCache={m:0,body:null};
+let htmlCache={m:0,body:null,etag:'',gz:null,br:null};
 function gameHtml(){ const st=fs.statSync(GAME); if(!htmlCache.body||st.mtimeMs!==htmlCache.m){ let h=fs.readFileSync(GAME,'utf8');
     if(!/<!doctype/i.test(h)) h='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><script>'+shimSrc+'</script></head><body>'+h+'</body></html>';
     else h=h.replace(/<head[^>]*>/i,m=>m+'<script>'+shimSrc+'</script>');
-    htmlCache={m:st.mtimeMs,body:h}; } return htmlCache.body; }
+    htmlCache={m:st.mtimeMs,body:h,etag:'"'+crypto.createHash('sha1').update(h).digest('hex').slice(0,16)+'"',gz:null,br:null}; } return htmlCache.body; }
+// Parte 507: o jogo vai comprimido (brotli ou gzip, feito uma vez) e com ETag; quem já tem a versão atual recebe 304 e não baixa de novo
+function gameEnc(acc){ gameHtml(); const C=htmlCache; acc=String(acc||'');
+  if(/\bbr\b/.test(acc)){ if(!C.br) C.br=zlib.brotliCompressSync(Buffer.from(C.body),{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9,[zlib.constants.BROTLI_PARAM_SIZE_HINT]:C.body.length}}); return ['br',C.br]; }
+  if(/\bgzip\b/.test(acc)){ if(!C.gz) C.gz=zlib.gzipSync(Buffer.from(C.body),{level:9}); return ['gzip',C.gz]; }
+  return [null,C.body]; }
+function sendGame(req,res){ const b=gameHtml(), tag=htmlCache.etag; const hd={'content-type':'text/html; charset=utf-8','cache-control':'no-cache','etag':tag,'vary':'Accept-Encoding'};
+  const inm=String(req.headers['if-none-match']||''); if(inm&&inm.split(/\s*,\s*/).includes(tag)){ res.writeHead(304,{etag:tag,'cache-control':'no-cache','vary':'Accept-Encoding'}); return res.end(); }
+  let enc=null, body=b; try{ [enc,body]=gameEnc(req.headers['accept-encoding']); }catch(e){ enc=null; body=b; } if(enc) hd['content-encoding']=enc;
+  res.writeHead(200,hd); return res.end(req.method==='HEAD'?undefined:body); }
 
 // ---- salas ----
 const rooms=new Map(); // nome -> {name, peers:Map, docs:Map, dirty:Set, timer}
@@ -351,7 +360,7 @@ function modCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; const now=Date.n
 const STATUS_HTML='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vila Viva · saúde</title><style>body{font:15px system-ui;background:#1b2418;color:#eaf0dc;margin:0;padding:16px;max-width:760px;margin:auto}h1{font-size:20px}.b{padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:600}.ok{background:#2f5d2a}.ruim{background:#7a2a22}.c{background:#26321f;border-radius:10px;padding:10px 14px;margin:8px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:3px 6px;font-size:13px}pre{white-space:pre-wrap;font-size:12px}input{padding:6px;border-radius:6px;border:0}button{padding:6px 12px;border-radius:6px;border:0;background:#c9a24a}</style></head><body><h1>Vila Viva · saúde do servidor</h1><div id=s class=b>carregando…</div><div id=d></div><div class=c><b>Erros recentes</b> (precisa da chave de administrador)<br><input id=k type=password placeholder=chave> <button onclick=er()>ver</button><pre id=e></pre></div><script>function t(s){if(s==null)return"—";if(s<90)return s+" s";if(s<5400)return Math.round(s/60)+" min";return Math.round(s/3600)+" h"}async function ld(){try{const j=await(await fetch("/api/status")).json();const b=document.getElementById("s");b.className="b "+(j.ok?"ok":"ruim");b.textContent=j.ok?"Tudo certo":"Atenção: "+j.alertas.join(" ");let h="<div class=c>No ar há "+t(j.onlineHa)+" · jogadores "+j.jogadores+"/"+j.maxJogadores+" · memória "+j.memoriaMB+" MB · erros (10 min) "+j.errosUltimos10min+" · Redis "+(j.remoto?"ligado":"desligado")+"</div><div class=c><table><tr><th>Sala<th>Jogando<th>Pop.<th>Salvo (redis)<th>Backup<th>Falhas</tr>";for(const n in j.salas){const r=j.salas[n];h+="<tr><td>"+n.replace(/[<&]/g,"")+"<td>"+r.jogadores+"<td>"+(r.populacao==null?"—":r.populacao)+"<td>"+t(r.salvoRemotoHa)+"<td>"+t(r.backupHa)+"<td>"+(r.falhasRemoto+r.falhasLocal)}document.getElementById("d").innerHTML=h+"</table></div>"}catch(x){document.getElementById("s").className="b ruim";document.getElementById("s").textContent="Servidor não respondeu."}}async function er(){const r=await fetch("/api/admin/saude",{headers:{"x-admin-key":document.getElementById("k").value}});const j=await r.json();document.getElementById("e").textContent=r.ok?(j.erros.length?j.erros.map(e=>"há "+t(e.haS)+": "+e.msg).join("\\n"):"Nenhum erro registrado."):(j.err||"Chave inválida.")}ld();setInterval(ld,10000)</script></body></html>';
 const srv=http.createServer((req,res)=>{ const u=req.url.split('?')[0];
   try{
-    if(u==='/'||u==='/index.html'||u==='/vila-viva.html'){ const b=gameHtml(); res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}); return res.end(b); }
+    if(u==='/'||u==='/index.html'||u==='/vila-viva.html') return sendGame(req,res);
     if(u.startsWith('/v/')&&req.method==='GET'){ const n=slug(decodeURIComponent(u.slice(3))); res.writeHead(302,{location:'/?sala='+encodeURIComponent(n),'cache-control':'no-store'}); return res.end(); }
     if(u.startsWith('/live/')&&req.method==='GET'){ res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}); return res.end(LIVE_HTML(slug(decodeURIComponent(u.slice(6)))).replace('</title>','</title>')); }
     if(u==='/health'){ res.writeHead(200,{'content-type':'text/plain'}); return res.end('ok'); }
@@ -405,5 +414,6 @@ async function onConn(ws,req,early,col){
 setInterval(()=>{ wss.clients.forEach(ws=>{ if(ws.isAlive===false) return; }); rooms.forEach(r=>r.peers.forEach(pe=>{ if(!pe.alive){ try{ pe.ws.terminate(); }catch(e){} return; } pe.alive=false; try{ pe.ws.ping(); }catch(e){} })); },20000);
 for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>lrT?(clearTimeout(lrT),lrT=null,kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{})):null).then(()=>Promise.all([...rooms.values()].filter(r=>r.ownT).map(ownFlush))).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
 setInterval(()=>{ flushAll().catch(()=>{}); },60000);
+if(require.main===module) setTimeout(()=>{ try{ gameEnc('br'); gameEnc('gzip'); }catch(e){} },1500); // Parte 507: comprime antes do primeiro visitante
 if(require.main===module) srv.listen(PORT,()=>console.log('Vila Viva em http://localhost:'+PORT+' (dados em '+DATA+(REMOTE?', espelhado no armazenamento remoto':'')+')'));
 module.exports={srv,flushAll,rooms};

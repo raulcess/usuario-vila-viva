@@ -4336,6 +4336,8 @@ function tag66(txt,x,y,tp,col,player,title){ ctx.textAlign='center';
   ctx.fillStyle='rgba(16,26,22,.9)'; ctx.fillRect(x-w/2,top,w,fs+5); ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.strokeRect(x-w/2+.75,top+.75,w-1.5,fs+3.5);
   ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x-w/2+fs*.5+3,top+(fs+5)/2,fs*.2,0,6.2832); ctx.fill(); ctx.fillText(txt,x+fs*.35,top+fs);
   if(title){ ctx.save(); ctx.font=`italic 600 ${Math.max(10,tp*.24)|0}px "Nunito Sans", system-ui, sans-serif`; ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(title,x,top+fs+17); ctx.fillStyle='#e9dcb8'; ctx.fillText(title,x,top+fs+17); ctx.restore(); } }
+// Parte 507: quanto o clima anda neste quadro (1 = um quadro de 60 Hz)
+var WXT507=null; function wxStep507(time){ const L=WXT507; WXT507=time; if(L==null||!(time>L)) return 1; return Math.min(3,(time-L)*60); }
 function drawWeather(time,tp,ox,oy){ const k=S.weather, inside=!!S.inside, dk=darkness();
   // aurora
   if(S.aurora===S.day&&dk>.3&&!inside){ ctx.save(); ctx.globalCompositeOperation='lighter'; for(let b=0;b<3;b++){ ctx.beginPath(); const yb=VH*(.08+b*.07); ctx.moveTo(0,yb); for(let x=0;x<=VW;x+=20) ctx.lineTo(x,yb+Math.sin(x/120+time*.4+b*2)*22+Math.sin(x/47+time*.9)*6); ctx.lineTo(VW,0); ctx.lineTo(0,0); ctx.closePath();
@@ -4346,11 +4348,12 @@ function drawWeather(time,tp,ox,oy){ const k=S.weather, inside=!!S.inside, dk=da
   const want=Math.round(cfg[0]*q*Math.min(1,VW*VH/650000)); while(wxP.length<want) wxP.push({x:Math.random()*VW,y:Math.random()*VH,v:.5+Math.random()*.5,c:Math.random()}); if(wxP.length>want) wxP.length=want;
   const md=cfg[1], n=wxP.length;
   if(n){
+    const F=wxStep507(time); // Parte 507: anda pelo tempo, não pelo quadro (igual em tela de 60, 120 ou 144 Hz)
     for(let i=0;i<n;i++){ const d=wxP[i];
-      if(md==='rain'){ d.y+=d.v*(k==='tempestade'?18:14); d.x-=d.v*(k==='tempestade'?6:3); }
-      else if(md==='snow'){ if(k==='nevasca'){ d.y+=d.v*3.5; d.x+=d.v*6; } else { d.y+=d.v*1.2; d.x+=Math.sin(time+d.v*9)*.4; } }
-      else if(md==='hail') d.y+=d.v*16;
-      else if(md==='leaf'){ d.x+=d.v*9+2; d.y+=Math.sin(time*3+d.c*9)*1.2+.3; }
+      if(md==='rain'){ d.y+=F*d.v*(k==='tempestade'?18:14); d.x-=F*d.v*(k==='tempestade'?6:3); }
+      else if(md==='snow'){ if(k==='nevasca'){ d.y+=F*d.v*3.5; d.x+=F*d.v*6; } else { d.y+=F*d.v*1.2; d.x+=F*Math.sin(time+d.v*9)*.4; } }
+      else if(md==='hail') d.y+=F*d.v*16;
+      else if(md==='leaf'){ d.x+=F*(d.v*9+2); d.y+=F*(Math.sin(time*3+d.c*9)*1.2+.3); }
       if(d.y>VH){ d.y=-8; d.x=Math.random()*VW; } if(d.x>VW+10) d.x-=VW+20; if(d.x<-10) d.x+=VW+20; }
     // tudo de uma cor num único traçado: bem mais barato que um fillRect por gota
     const batch=(col,fn)=>{ ctx.fillStyle=col; ctx.beginPath(); for(let i=0;i<n;i++) fn(wxP[i],i); ctx.fill(); };
@@ -22381,6 +22384,13 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   try{ VER214='506'; }catch(e){}
   window.__vila.u506={KEYS:['step','deny','build','quest','achieve','buy','treasure','craft','magic']};
 }catch(e){ try{ console.warn('Parte 506',e); }catch(_){} } })();
+
+// ===== Parte 507: site mais leve — o servidor manda o jogo comprimido (cerca de 1 MB em vez de 3,6 MB) e com ETag, então quem já tem a versão atual não baixa de novo; chuva, neve, granizo e folhas andam pelo tempo, na mesma velocidade em telas de 60, 120 ou 144 Hz =====
+(function(){ try{
+  if(typeof wxStep507!=='function') throw new Error('falta wxStep507');
+  try{ VER214='507'; }catch(e){}
+  window.__vila.u507={wxStep507};
+}catch(e){ try{ console.warn('Parte 507',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
