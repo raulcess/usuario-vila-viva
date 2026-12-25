@@ -24828,6 +24828,25 @@ const short572=t=>{ const s=String(t||''); const m=s.match(/^.*?[.!?](?=\s|$)/);
   window.__vila.u572={hint572,short572,html572,K572};
 }catch(e){ try{ console.warn('Parte 572',e); }catch(_){} } })();
 
+// ===== Parte 573: uma coisa de cada vez para quem está chegando — durante a trilha do Guardião, a faixa de capítulo concluído espera a fala do Guardião acabar, a aba Jornada abre com a missão atual no alto, as dicas de prédio novo esperam a caixa de fala fechar e o aviso de “Novidades” só aparece depois da trilha =====
+const P573=1;
+// pura: pode mostrar algo agora? (sem caixa de fala nem escolha aberta)
+const free573=(dlg,ch)=>!dlg&&!ch;
+(function(){ try{
+  const U=window.__vila.u566; if(!U) throw new Error('precisa da Parte 566');
+  const busy=()=>{ const c=$('ch566'); return !free573(DLG404,c&&!c.hidden); };
+  const later=(f,ms)=>{ let n=0; const go=()=>{ if(busy()&&n++<40){ setTimeout(go,ms||1500); return; } try{ f(); }catch(e){} }; go(); };
+  // faixa de capítulo concluído
+  const cb0=capBanner390; capBanner390=function(i,p){ const a=arguments, th=this; if(p&&U.trOn566(p)&&busy()){ later(()=>cb0.apply(th,a)); return; } return cb0.apply(this,arguments); };
+  // dicas de prédio novo (Parte 41)
+  if(typeof toast==='function'){ const t0=toast; toast=function(m){ try{ const p=me(); if(p&&U.trOn566(p)&&busy()&&typeof m==='string'&&/^(Pedreira|Herbário|Canteiro de obras|Forja|Serraria|Padaria|Olaria|Curtume):/.test(m)){ const a=arguments, th=this; later(()=>t0.apply(th,a)); return; } }catch(e){} return t0.apply(this,arguments); }; }
+  // a aba Jornada começa pela missão do Guardião
+  const jr0=jrHTML370; jrHTML370=function(p){ const h=jr0.apply(this,arguments); try{ if(p&&U.trOn566(p)){ const T=U.tr566(p), M=U.M566[T.s]; if(M){ const pr=U.trProg566(p); return `<div class="cap390"><small>Missão ${T.s} de ${U.trEnd566()-1} do Guardião</small><b>${esc(M.t)}</b><p>${esc(pr&&pr.txt||'')}</p><button type="button" class="small-btn" data-g572="dica">Ouvir a dica</button></div>`+h; } } }catch(e){} return h; };
+  // o resumo de chegada não fala de “Novidades” enquanto a trilha dura
+  const dl0=disc108Left; disc108Left=function(){ try{ const p=me(); if(p&&U.trOn566(p)) return []; }catch(e){} return dl0.apply(this,arguments); };
+  window.__vila.u573={free573};
+}catch(e){ try{ console.warn('Parte 573',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
