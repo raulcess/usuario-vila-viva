@@ -25121,6 +25121,21 @@ function places583(has){ return PL583.filter(([k])=>has(k)); }
   window.__vila.u583={places583,html583,PL583};
 }catch(e){ try{ console.warn('Parte 583',e); }catch(_){} } })();
 
+// ===== Parte 584: o Guia mostra no mapa — os tópicos do Guia que falam de um lugar (Primeiros passos, Profissões e estações, Missões e dinheiro, Caravanas e comércio, Guardião da vila, Horta e animais, Profissões de serviço, Perigos) ganham um botão “Mostrar onde fica”, que põe a seta amarela no lugar mais perto; e a aba Jornada não repete a missão do Guardião em dois cartões =====
+const P584=1;
+var TOP584={'Primeiros passos':[['armazem','fogueira'],'o armazém'],'Profissões e estações':[['salao'],'o Salão das Profissões'],'Missões e dinheiro':[['guilda','mercado'],'a guilda'],'Caravanas e comércio':[['mercado'],'o mercado'],'Guardião da vila':[['mon_guardiao','fogueira'],'o Guardião'],'O Guardião e as missões do novato':[['mon_guardiao','fogueira'],'o Guardião'],'Horta e animais':[['horta','fazenda'],'a horta'],'Profissões de serviço':[['enfermaria','taverna','escola'],'os serviços'],'Perigos':[['quartel','torre'],'o posto da guarda']};
+// pura: põe o botão no fim do corpo de cada tópico que tem lugar (só se o lugar existe)
+function addBtns584(h,has){ return h.replace(/<summary([^>]*)>([^<]+)<\/summary><div class="hint"([^>]*)>([\s\S]*?)<\/div><\/details>/g,(m,a,t,b,body)=>{ const X=TOP584[t]; if(!X||!X[0].some(has)) return m; return `<summary${a}>${t}</summary><div class="hint"${b}>${body}<br><button type="button" class="small-btn ghost" data-mo584="${esc(t)}" style="margin-top:6px">Mostrar onde fica</button></div></details>`; }); }
+(function(){ try{
+  const A=window.__vila.u581; if(!A) throw new Error('precisa da Parte 581');
+  const has=k=>blds().some(b=>b.done&&b.type===k);
+  const gu0=guiaHTML; guiaHTML=function(p){ const h=gu0.apply(this,arguments); try{ return addBtns584(h,has); }catch(e){ return h; } };
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-mo584]'); if(!b) return; ev.stopPropagation(); const X=TOP584[b.dataset.mo584]; if(!X) return; closeSheet(); const types=X[0].filter(has); if(!A.pinB581(types,X[1])) toast('A vila ainda não tem esse lugar.'); },true);
+  // Jornada: o “O que fazer agora” já mostra a missão do Guardião; tira o cartão repetido da Parte 573
+  const jr0=jrHTML370; jrHTML370=function(p){ const h=jr0.apply(this,arguments); try{ return h.replace(/<div class="cap390"><small>Missão \d+ de \d+ do Guardião<\/small>[\s\S]*?<\/button><\/div>/,''); }catch(e){ return h; } };
+  window.__vila.u584={addBtns584,TOP584};
+}catch(e){ try{ console.warn('Parte 584',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
