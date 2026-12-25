@@ -23,7 +23,7 @@
     try{ ws=(proto?new WebSocket(url,proto):new WebSocket(url)); }catch(e){ return retry(); }
     ws.onopen=function(){ open=true; tries=0; send({t:'pres',p:myPres}); };
     ws.onmessage=function(ev){ var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
-      if(m.t==='welcome'){ netBar(false); isAdmin=!!m.admin; if(m.self) SELF=m.self; if(m.nick) NICK=m.nick; LINK=m.link|0; if(m.own) OWN440=m.own; var back=lostAt&&Date.now()-lostAt>10000; lostAt=0; if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); ready_cbs.splice(0).forEach(function(f){ f(true); }); }
+      if(m.t==='welcome'){ netBar(false); isAdmin=!!m.admin; if(m.self) SELF=m.self; if(m.nick) NICK=m.nick; LINK=m.link|0; if(m.own) OWN440=m.own; var lostMs=lostAt?Date.now()-lostAt:0, back=lostMs>10000; lostAt=0; if(lostMs&&welcomed&&typeof window.__vvResync==='function'){ applyList(m.peers||[]); try{ window.__vvResync(lostMs); }catch(e){ if(back){ location.reload(); return; } } return; } if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); ready_cbs.splice(0).forEach(function(f){ f(true); }); }
       else if(m.t==='join'){ var rec=mk(m); peers.set(m.peer,rec); fire({joined:[rec],left:[],updated:[]}); }
       else if(m.t==='leave'){ var r=peers.get(m.peer); if(r){ peers.delete(m.peer); fire({joined:[],left:[r],updated:[]}); } }
       else if(m.t==='pres'){ var q=peers.get(m.peer); if(q){ q.presence=m.p||{}; if(!notify){ notify=setTimeout(function(){ notify=0; fire({joined:[],left:[],updated:[]}); },250); } } }

@@ -23570,6 +23570,31 @@ var QV535={acc:0,n:0,t:0,good:0,last:0,lite:{next:0,back:60000,at:0},dpr:{next:0
   try{ VER214='535'; }catch(e){}
   window.__vila.u535={QV535,can535,back535,win535};
 }catch(e){ try{ console.warn('Parte 535',e); }catch(_){} } })();
+// ===== Parte 536: voltar sem recarregar — quando a internet cai e volta, a vila se atualiza sem recarregar a página: quem é convidado pede a vila de novo a quem hospeda, e quem hospedava confere se outro jogador gravou a vila enquanto estava fora antes de seguir hospedando =====
+// Antes: queda de mais de 10 s recarregava a página inteira (tela de carregando de novo); queda curta não pedia nada, e o que mudou na vila enquanto isso podia ficar faltando para o convidado.
+var RS536={rev:0,on:false,at:0,got:0,to:0};
+(function(){ try{
+  const LONG=10000, WAIT=2600, GIVEUP=20000;
+  // pura: a vila do servidor é mais nova que a última gravada por mim?
+  function newer536(srvRev,myRev){ return +srvRev>0&&+srvRev>(+myRev||0); }
+  const sw0=saveWorldDb; saveWorldDb=async function(){ const r=await sw0.apply(this,arguments); try{ if(r) RS536.rev=r; }catch(e){} return r; };
+  const lw0=loadWorldDb; loadWorldDb=async function(){ const ok=await lw0.apply(this,arguments); try{ if(ok){ RS536.got=Date.now(); RS536.rev=Math.max(RS536.rev,(typeof loadedAt71!=='undefined'&&+loadedAt71)||0); } }catch(e){} return ok; };
+  async function resync536(ms){ if(!NET||lobby&&!S) return; const R=RS536; if(R.on) return; R.on=true; R.at=Date.now(); const long=ms>LONG, wasHost=role==='host';
+    try{ if(long) toast('A conexão voltou. Atualizando a vila…'); }catch(e){}
+    try{
+      if(wasHost&&long){ role='solo'; presJ=''; try{ presTick(); }catch(e){} // não se anuncia como quem hospeda até conferir
+        let d=null; try{ d=await readWorldDb(); }catch(e){}
+        if(d&&newer536(d.rev,R.rev)) await loadWorldDb(); }
+      await new Promise(r=>setTimeout(r,WAIT)); // espera as presenças chegarem
+      try{ elect(); }catch(e){}
+      if(role==='guest'){ netStatus='Recebendo a vila de quem hospeda…'; hudCache=''; netEmit('need',{}); const t0=R.at;
+        clearTimeout(R.to); R.to=setTimeout(()=>{ try{ if(role==='guest'&&R.got<t0) location.reload(); }catch(e){} },GIVEUP); }
+      else if(role==='host'){ saveWorldDb(true); }
+    } finally{ R.on=false; hudCache=''; } }
+  window.__vvResync=ms=>{ resync536(+ms||0); };
+  try{ VER214='536'; }catch(e){}
+  window.__vila.u536={RS536,newer536,resync536};
+}catch(e){ try{ console.warn('Parte 536',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
