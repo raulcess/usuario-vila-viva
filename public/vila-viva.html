@@ -23913,6 +23913,52 @@ function watch551(){ if(!CUR551) return; if(DG===CUR551.dg) return; const r=CUR5
   window.__vila.u551={K551,okDg551,mate551,mk551,start551,end551,back551,away551,tick551,block551,line551,hit551,stepTo551,watch551,cur:()=>CUR551};
 }catch(e){ try{ console.warn('Parte 551',e); }catch(_){} } })();
 
+// ===== Parte 552: o jeito de cada companheiro — o morador que vai junto sobe de nível e ganha jeitos do ofício (guarda segura mais e grita para os bichos recuarem, curandeiro cura mais e tira veneno, caçador atira mais longe e em dobro, mineiro acha gema), lembra das aventuras com você e fala delas; a ficha do Personagem mostra seus companheiros =====
+const P552=1;
+// jeitos por ofício: [nível, texto]
+var JT552={guarda:[[3,'Segura metade dos golpes que vêm para você'],[6,'Grita e faz os bichos do lado ficarem tontos'],[10,'Muito mais vida']],
+  curandeiro:[[3,'Cura mais'],[6,'Tira o veneno quando cura'],[10,'Cura com mais frequência']],
+  cacador:[[3,'Atira mais longe'],[6,'Às vezes atira duas vezes'],[10,'Acerta golpes críticos']],
+  mineiro:[[3,'Tira minério mais rápido'],[6,'Tira mais minério'],[10,'Às vezes acha uma gema']],
+  outro:[[3,'Bate mais forte'],[6,'Bate mais forte ainda'],[10,'Golpe de mestre']]};
+const fam552=p=>/mineiro|pedreiro|ferreiro/.test(p)?'mineiro':JT552[p]?p:'outro';
+const has552=(c,lv)=>(c.lv|0)>=lv;
+function perks552(prof,lv){ return (JT552[fam552(prof)]||[]).map(([l,t])=>({l,t,on:lv>=l})); }
+(function(){ try{
+  // ficha do companheiro na caverna com os jeitos
+  const mk0=mk551; mk551=function(e,r){ const c=mk0.apply(this,arguments); try{ const f=fam552(c.prof), L=c.lv;
+      if(f==='guarda'&&L>=10){ c.max=Math.round(c.max*1.5); c.hp=c.max; }
+      if(f==='outro'){ c.dmg+=(L>=3?1:0)+(L>=6?1:0)+(L>=10?1:0); }
+      if(f==='cacador'){ c.rng=L>=3?4:3; c.dbl=L>=6?1:0; c.crit=L>=10?.2:0; }
+      if(f==='curandeiro'){ c.heal=L>=3?.4:.3; c.cure=L>=6?1:0; c.hcd=L>=10?12:18; }
+      if(f==='mineiro'){ c.wcd=L>=3?3:4; c.plus=L>=6?1:0; c.gem=L>=10?.12:0; }
+    }catch(x){} return c; };
+  const tk0=tick551; tick551=function(p,dt){ const D=DG; const c=D&&D.cp551; if(!c||c.hp<=0) return tk0.apply(this,arguments); const sv={s:K551.shoot,w:K551.workCd,h:K551.heal,hc:K551.healCd}, hc0=c.hc, wc0=c.wc, bag0=p&&p.bag?Object.assign({},p.bag):null;
+    if(c.rng) K551.shoot=c.rng; if(c.wcd) K551.workCd=c.wcd; if(c.heal) K551.heal=c.heal; if(c.hcd) K551.healCd=c.hcd;
+    try{ return tk0.apply(this,arguments); } finally { K551.shoot=sv.s; K551.workCd=sv.w; K551.heal=sv.h; K551.healCd=sv.hc;
+      try{ if(DG&&c.hp>0){
+        if(c.cure&&c.hc>hc0&&p) p.poisT=0;
+        if(c.wc>wc0&&bag0){ if(c.plus){ const k=Object.keys(p.bag).find(k=>(p.bag[k]|0)>(bag0[k]|0)&&k!=='ervas'); if(k) dgGive(p,{[k]:1}); } if(c.gem&&Math.random()<c.gem){ dgGive(p,{gema:1}); floatText('Gema!',c.x,c.y-.6,{col:'140,220,255'}); } }
+        // grito do guarda
+        c.gr552=(c.gr552||0)-dt; if(fam552(c.prof)==='guarda'&&has552(c,6)&&c.gr552<=0){ const near=D.mon.filter(m=>!m.boss&&(Math.abs(m.x-D.px)+Math.abs(m.y-D.py)<=1||Math.abs(m.x-c.x)+Math.abs(m.y-c.y)<=1)); if(near.length>=2){ c.gr552=20; const t=performance.now()+1600; near.forEach(m=>{ m.st273=t; }); floatText('Para trás!',c.x,c.y-.7,{col:'255,230,150',big:1}); try{ sfx('crit'); }catch(e){} } }
+      } }catch(e){} } };
+  const bl0=block551; block551=function(d){ const c=DG&&DG.cp551; const sv=K551.block; if(c&&fam552(c.prof)==='guarda'&&has552(c,3)) K551.block=.5; try{ return bl0.apply(this,arguments); } finally { K551.block=sv; } };
+  const ht0=hit551; hit551=function(c,m,p,far){ let crit=false; const d0=c.dmg; if(c.crit&&Math.random()<c.crit){ crit=true; c.dmg=d0*2; } try{ ht0.apply(this,arguments); } finally { c.dmg=d0; } try{ if(crit) floatText('Crítico!',m.x,m.y-.6,{col:'255,210,80'}); if(far&&c.dbl&&DG&&DG.mon.includes(m)&&Math.random()<.5) ht0.call(this,c,m,p,true); }catch(e){} };
+  // fala das aventuras quando desce de novo
+  const st0=start551; start551=function(p){ const r0=st0.apply(this,arguments); try{ const c=DG&&DG.cp551; if(c&&!c.said552){ c.said552=1; const R=S.cp550[c.id], h=R&&R.h||[], last=h[h.length-1]; if(last&&last.n){ const t=last.f?`Lembra ${last.n}? Dessa vez eu não caio.`:last.b?`Depois daquele chefe ${last.n}, isso aqui é fácil.`:`Igual ${last.n}: fica perto de mim.`; floatText(t,c.x,c.y-.7,{col:'200,230,255'}); } } }catch(e){} return r0; };
+  // ficha do morador: jeitos e aventuras
+  const h0=html550; html550=function(p,e){ let h=h0.apply(this,arguments); try{ const R=e&&S.cp550&&S.cp550[e.id]; if(!R) return h; const lv=lv550(R.xp), P=perks552(e.prof,lv), nx=P.find(x=>!x.on);
+      h+=`<div class="row"><div class="grow"><b>Jeito de ${esc(e.name)} como companheiro (nível ${lv})</b><small>${P.map(x=>`${x.on?'✓':'·'} ${x.t} (nível ${x.l})`).join('<br>')}${nx?`<br>Próximo jeito no nível ${nx.l}.`:''}</small></div></div>`;
+      if(R.h&&R.h.length) h+=`<div class="row"><div class="grow"><b>Aventuras juntos</b><small>${R.h.slice().reverse().map(x=>`Dia ${x.d}: ${esc(x.n||'fora da vila')} · ${x.k} ${x.k===1?'bicho':'bichos'}${x.b?' · venceram um chefe':''}${x.f?' · caiu e voltou ferido':''}`).join('<br>')}</small></div></div>`; }catch(x){} return h; };
+  // ficha do Personagem: seus companheiros
+  const f0=ficha111; ficha111=function(p){ let h=f0.apply(this,arguments); try{ if(!p||!S.cp550) return h; const L=Object.keys(S.cp550).map(k=>[entOf(+k),S.cp550[k]]).filter(([e,r])=>e&&r.p===p.id&&(r.on||r.adv)); if(!L.length) return h;
+      h+='<div class="sec">Seus companheiros</div>'+L.map(([e,r])=>`<div class="row"><div class="grow"><b>${esc(e.name)} · ${esc(profLabel(e))}${r.on?' · está com você':''}</b><small>Nível ${lv550(r.xp)} · ${r.adv} ${r.adv===1?'aventura':'aventuras'} · ${r.k} bichos derrubados.</small></div><button class="small-btn ghost" data-pid100="${e.id}">Ver</button></div>`).join(''); }catch(x){} return h; };
+  // anuncia quando o companheiro sobe de nível
+  const LA552=new Map(); setInterval(()=>{ try{ if(!S||!S.cp550||role==='guest') return; for(const k in S.cp550){ const r=S.cp550[k], lv=lv550(r.xp), was=LA552.get(k); LA552.set(k,lv); if(was&&lv>was){ const e=entOf(+k), p=entOf(r.p); if(!e) continue; const P=perks552(e.prof,lv).filter(x=>x.l===lv); addLog(`${e.name} agora é companheir${e.fem?'a':'o'} de nível ${lv}${p?' de '+p.name:''}.${P.length?' Aprendeu: '+P[0].t.toLowerCase()+'.':''}`); } } }catch(e){} },3000);
+  try{ VER214='552'; }catch(e){}
+  window.__vila.u552={JT552,fam552,perks552,LA552:()=>LA552};
+}catch(e){ try{ console.warn('Parte 552',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
