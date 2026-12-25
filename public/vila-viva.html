@@ -22912,6 +22912,45 @@ function runAs520(g,fn){ if(!g||role!=='host'||AS520) return fn(); const sv={ctr
   window.__vila.u522={tq522,HQ522,under522};
 }catch(e){ try{ console.warn('Parte 522',e); }catch(_){} } })();
 
+// ===== Parte 523: o convidado vê as curas e o chefe que levanta — a vida que o monstro recupera em quem hospeda (fases, cura, vampiro, ossos que se juntam) agora aparece para o convidado; o Cavaleiro Ossudo que levanta não dá o prêmio duas vezes a quem joga como convidado; o elite que derruba o convidado também ganha apelido e fica marcado; e quem hospeda só aceita a morte de um monstro que estava perto do convidado =====
+// Antes: o convidado só recebia vida que caía (nunca a que subia), matava o Cavaleiro Ossudo duas vezes (com prêmio duas vezes), o elite marcado só nascia de quem hospeda e qualquer pedido de "matei" era aceito de longe.
+(function(){ try{
+  const Q=window.__vila.u521; if(!Q) throw new Error('precisa da Parte 521');
+  const now=()=>performance.now();
+  // pura: a vida que veio de quem hospeda deve subir na tela do convidado?
+  function heal523(local,host,lastLocal,t){ return host>local&&(t-(lastLocal||0))>1500; }
+  // pura: a morte pedida pelo convidado vale? (perto dele)
+  function near523(a,g,r){ return !!a&&!!g&&Math.abs(a.x-g.x)+Math.abs(a.y-g.y)<=(r||14); }
+  function rvBoss523(a){ return !!a&&a.boss&&a.kind==='esqueleto'; }
+  // convidado: marca quando ele mesmo tirou vida (para não voltar a vida antiga por cima)
+  try{ window.__vila.u458.POST458.push(c=>{ if(role==='guest'&&!c.dg&&c.a) c.a.lh523=now(); }); }catch(e){}
+  // quem hospeda: chefe que já levantou e o nível do elite marcado vão no pacote
+  const ss0=sendSt; sendSt=function(){ const em0=netEmit; let first=true;
+    netEmit=function(topic,msg){ try{ if(topic==='st'&&msg&&first){ first=false; const rv=[], nm={}; let n=0; for(const a of S.animals){ if(rvBoss523(a)&&a.rv481) rv.push(a.id); if(a.nem497&&a.nem497.n>0&&n<10){ nm[a.id]=a.nem497.n|0; n++; } } if(rv.length) msg.rv523=rv.slice(0,8); if(n) msg.nm523=nm; } }catch(e){} return em0.apply(this,arguments); };
+    try{ return ss0.apply(this,arguments); } finally { netEmit=em0; } };
+  // convidado: recebe vida que sobe, chefe que levantou, nível do marcado
+  const os0=onSt; onSt=function(m){ let pre=null; try{ if(role==='guest'&&m&&m.peer===NET.hostPeer&&typeof sh!=='undefined'&&sh&&sh.ani){ const t=now(); for(const a of S.animals){ const s=sh.ani.get(a.id); if(s!=null&&a.hp<s) a.lh523=t; } pre=1; } }catch(e){}
+    const r=os0.apply(this,arguments);
+    try{ if(!pre) return r; const d=m.data||{}, t=now();
+      if(Array.isArray(d.a)) for(const row of d.a){ const [id,,,,hp]=row; const a=S.animals.find(o=>o.id===id); if(!a||a.kind==='ovelha'||!(MON[a.kind]||a.kind==='lobo')) continue; if(heal523(a.hp,+hp,a.lh523,t)){ a.hp=+hp; sh.ani.set(id,+hp); } }
+      if(Array.isArray(d.rv523)) d.rv523.forEach(id=>{ const a=S.animals.find(o=>o.id===id); if(a) a.rv481=1; });
+      if(d.nm523&&typeof d.nm523==='object') for(const a of S.animals){ const n=d.nm523[a.id]; if(n&&a.nem497) a.nem497.n=Math.max(1,Math.min(3,n|0)); } }catch(e){} return r; };
+  // convidado: o Cavaleiro Ossudo levanta também na tela dele (sem prêmio na primeira queda)
+  const md0=monDie; monDie=function(a,killer){ try{ if(role==='guest'&&rvBoss523(a)&&!a.rv481&&!DG&&S.animals.includes(a)){ a.rv481=1; a.hp=Math.round((monMax(a)||20)*.4); a.lh523=0; try{ sh.ani.set(a.id,a.hp); }catch(e){} Q.q521(['rv',a.id]); try{ floatText('Os ossos se juntam de novo!',a.x,a.y-1,{col:'240,232,210',big:1}); burst63(a.x,a.y,['#f4ecd8','#c8c0b0'],12,3); }catch(e){} return; } }catch(e){} return md0.apply(this,arguments); };
+  // convidado: o elite que derrubou ele vira marcado em quem hospeda
+  const ah0=applyHit; applyHit=function(dmg,src){ const p=me(); const h0=p?p.hurt:null; const r=ah0.apply(this,arguments); try{ if(role==='guest'&&p&&src&&src.r520&&src.id&&src.elite&&!DG&&p.hurt!==h0&&p.hurt>S.t) Q.q521(['mk',src.id|0]); }catch(e){} return r; };
+  // quem hospeda: aplica os pedidos e confere as mortes
+  function apply523(gid,op){ if(!Array.isArray(op)) return false; const g=S.ents.find(e=>e.id===gid); if(!g) return false; const a=S.animals.find(o=>o.id===op[1]); if(!a||!near523(a,g,12)) return false;
+    if(op[0]==='rv'){ if(!rvBoss523(a)||a.rv481) return false; monDie(a,g); return !!a.rv481; }
+    if(op[0]==='mk'){ const N=window.__vila.u497; if(!N||!a.elite||a.boss||a.mboss||!MON[a.kind]) return false; if(typeof runAs520==='function') runAs520(g,()=>N.mark497(a)); else N.mark497(a); return true; }
+    return false; }
+  const og0=onGuestDiff; onGuestDiff=function(m){ try{ const d=m&&m.data; if(role==='host'&&d){ let gid=null; remoteCtrl.forEach((pe,eid)=>{ if(pe===m.peer) gid=eid; }); const g=gid!=null?S.ents.find(e=>e.id===gid):null;
+        if(Array.isArray(d.cb521)&&gid!=null) d.cb521.slice(0,24).forEach(op=>{ try{ if(op&&(op[0]==='rv'||op[0]==='mk')) apply523(gid,op); }catch(e){} });
+        if(Array.isArray(d.k)) d.k=d.k.filter(id=>{ const a=S.animals.find(o=>o.id===id); if(!a) return true; if(!g) return false; return near523(a,g,14); }); } }catch(e){} return og0.apply(this,arguments); };
+  try{ VER214='523'; }catch(e){}
+  window.__vila.u523={heal523,near523,rvBoss523,apply523};
+}catch(e){ try{ console.warn('Parte 523',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
