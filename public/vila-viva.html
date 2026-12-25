@@ -25136,6 +25136,95 @@ function addBtns584(h,has){ return h.replace(/<summary([^>]*)>([^<]+)<\/summary>
   window.__vila.u584={addBtns584,TOP584};
 }catch(e){ try{ console.warn('Parte 584',e); }catch(_){} } })();
 
+// ===== Parte 585: o Guardião de cada vila é único — ao criar a vila, a última etapa da entrada tem “Personalizar o Guardião (opcional)”, uma janela com prévia animada para escolher nome, cor da luz, olhos, enfeite, rastro e jeito (ou sortear); quem hospeda pode mudar depois na seção dele, na fogueira ou no santuário; a escolha fica nos dados da vila e todo mundo vê o mesmo Guardião =====
+// A forma continua vindo da era (Parte 575). Sem escolha, ele fica como antes (cores da forma, olhos de bolinha, faíscas).
+const P585=1;
+var OPT585={
+  c:[['','Da forma'],['ouro','Dourado',['#fff1b0','#f0b840','#fff4c0']],['verde','Verde',['#d8ffb8','#6fcf48','#efffd0']],['azul','Azul',['#d0e8ff','#5a9ef0','#ffffff']],['lilas','Lilás',['#ecd8ff','#a070e8','#fff0ff']],['rosa','Rosa',['#ffd8ec','#f07ab8','#fff0f8']],['laranja','Laranja',['#ffe0b8','#f08a30','#fff0d8']],['vermelho','Vermelho',['#ffd0c8','#e04a3a','#ffe8e0']],['ciano','Ciano',['#d0fff8','#30c8c0','#f0fffc']],['branco','Branco',['#ffffff','#e8e8f0','#ffffff']],['prata','Prata',['#e8ecf4','#9aa4b8','#ffffff']]],
+  o:[['bola','Bolinhas'],['feliz','Felizes'],['sono','Sonolentos'],['estrela','Estrelas'],['grande','Grandes']],
+  e:[['','Nenhum'],['folha','Folhinha'],['flor','Florzinha'],['palha','Chapéu de palha'],['laco','Laço'],['chifre','Chifrinhos'],['coroa','Coroa']],
+  r:[['faisca','Faíscas'],['petala','Pétalas'],['bolha','Bolhas'],['estrela','Estrelinhas'],['nota','Notas'],['folha','Folhas']],
+  j:[['brinc','Brincalhão'],['sabio','Sábio'],['timido','Tímido'],['valente','Valente']]};
+var JEITO585={brinc:['Ê-ê! Chegou gente nova!','Corre, que a vida é curta e a vila é grande!'],sabio:['Seja bem-vindo. A ilha esperava por você.','Vá com calma: quem cuida da vila cuida de si.'],timido:['Ah… oi. Eu… eu sou daqui.','Se precisar, eu… eu fico por perto.'],valente:['Bem-vindo, valente! Aqui ninguém luta sozinho.','Coragem! Estou de olho em tudo.']};
+// pura: limpa a escolha (vem do save e da rede)
+function clean585(o){ if(!o||typeof o!=='object') return null; const pick=(k,v)=>OPT585[k].some(x=>x[0]===v)?v:OPT585[k][0][0]; const n=String(o.n||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+  return {n,c:pick('c',o.c),o:pick('o',o.o),e:pick('e',o.e),r:pick('r',o.r),j:pick('j',o.j),set:o.set?1:0}; }
+// pura: sorteia (rnd entre 0 e 1)
+function rand585(rnd){ const R=rnd||Math.random, P=k=>OPT585[k][1+Math.floor(R()*(OPT585[k].length-1))]||OPT585[k][0]; const N=['Lumi','Brasa','Fagulha','Tico','Nina','Orvalho','Vagalume','Pipo','Aurora','Zéfiro','Iara','Cauã'];
+  return {n:N[Math.floor(R()*N.length)],c:P('c')[0],o:OPT585.o[Math.floor(R()*OPT585.o.length)][0],e:OPT585.e[Math.floor(R()*OPT585.e.length)][0],r:OPT585.r[Math.floor(R()*OPT585.r.length)][0],j:OPT585.j[Math.floor(R()*OPT585.j.length)][0],set:1}; }
+const sig585=g=>g?[g.c,g.o,g.e,g.r].join('.'):'';
+function gd585(){ return (typeof S!=='undefined'&&S&&S.gd585)||null; }
+const name585=g=>g&&g.n?g.n:'';
+// cabeça de cada forma (para olhos e enfeite): [dy, raio]
+const HEAD585=[[0,3],[0,3.6],[-3,3],[-2.4,3.2],[-3.4,3],[-6,3.2],[-6,3.2],[-8,4]];
+function acc585(c,X,Y,r,k,t){ c.save();
+  if(k==='folha'){ c.fillStyle='#4c9a2c'; c.fillRect(X-.5,Y-r-2.4,1,2.4); c.fillStyle='#7fd050'; c.beginPath(); c.ellipse(X+1.6,Y-r-2.6,1.8,.9,.5,0,7); c.fill(); }
+  else if(k==='flor'){ const fx=X+r*.7, fy=Y-r*.8; c.fillStyle='#ff9ad0'; for(let i=0;i<5;i++){ const a=i*1.256; c.beginPath(); c.arc(fx+Math.cos(a)*1.2,fy+Math.sin(a)*1.2,.9,0,7); c.fill(); } c.fillStyle='#ffe060'; c.beginPath(); c.arc(fx,fy,.8,0,7); c.fill(); }
+  else if(k==='palha'){ c.fillStyle='#e8d080'; c.fillRect(X-r-1.6,Y-r+.2,(r+1.6)*2,1.2); c.fillStyle='#d8b860'; c.fillRect(X-r*.7,Y-r-1.6,r*1.4,2); c.fillStyle='#c0443a'; c.fillRect(X-r*.7,Y-r-.2,r*1.4,.6); }
+  else if(k==='laco'){ c.fillStyle='#e0406a'; c.beginPath(); c.moveTo(X,Y-r); c.lineTo(X-2.6,Y-r-1.6); c.lineTo(X-2.6,Y-r+1.2); c.closePath(); c.fill(); c.beginPath(); c.moveTo(X,Y-r); c.lineTo(X+2.6,Y-r-1.6); c.lineTo(X+2.6,Y-r+1.2); c.closePath(); c.fill(); c.fillStyle='#ff80a0'; c.fillRect(X-.6,Y-r-.6,1.2,1.2); }
+  else if(k==='chifre'){ c.fillStyle='#f4ecd0'; for(const s of [-1,1]){ c.beginPath(); c.moveTo(X+s*r*.5,Y-r*.7); c.lineTo(X+s*r*.95,Y-r-2.2); c.lineTo(X+s*r*.15,Y-r*.85); c.closePath(); c.fill(); } }
+  else if(k==='coroa'){ c.fillStyle='#f0c040'; c.fillRect(X-r*.8,Y-r-1,r*1.6,1.2); for(const dx of [-r*.8,0,r*.8-1]){ c.beginPath(); c.moveTo(X+dx,Y-r-1); c.lineTo(X+dx+.5,Y-r-2.8); c.lineTo(X+dx+1,Y-r-1); c.closePath(); c.fill(); } c.fillStyle='#e04a6a'; c.fillRect(X-.5,Y-r-.8,1,.8); }
+  c.restore(); }
+function trail585(c,X,Y,k,t,col){ if(!k||k==='faisca') return; c.save(); for(let i=0;i<4;i++){ const ph=(t*.7+i*.25)%1, x=X+Math.sin(t*1.3+i*2.1)*7, y=Y+4-ph*12; c.globalAlpha=(1-ph)*.85;
+    if(k==='petala'){ c.fillStyle=i%2?'#ffb0d8':'#ffd0e8'; c.beginPath(); c.ellipse(x,y,1.3,.7,t+i,0,7); c.fill(); }
+    else if(k==='bolha'){ c.strokeStyle='#d8f4ff'; c.lineWidth=.6; c.beginPath(); c.arc(x,y,1+ph*.8,0,7); c.stroke(); }
+    else if(k==='estrela'){ c.fillStyle=col||'#fff0a0'; c.fillRect(x-.5,y-1.5,1,3); c.fillRect(x-1.5,y-.5,3,1); }
+    else if(k==='nota'){ c.fillStyle=col||'#ffffff'; c.fillRect(x,y-2.5,.6,2.5); c.beginPath(); c.ellipse(x-.5,y,1,.7,0,0,7); c.fill(); }
+    else if(k==='folha'){ c.fillStyle=i%2?'#7fd050':'#4c9a2c'; c.beginPath(); c.ellipse(x,y,1.4,.6,t*2+i,0,7); c.fill(); } } c.restore(); }
+function eyes585(c,X,Y,sad,k){ c.fillStyle='#1a2030'; const L=Math.round(X-1.6), R=Math.round(X+.9), y=Math.round(Y-.4);
+  if(sad||k==='bola'||!k) return eyes585.base(c,X,Y,sad);
+  if(k==='feliz'){ c.fillRect(L,y,1,1); c.fillRect(L-1,y+1,1,1); c.fillRect(L+1,y+1,1,1); c.fillRect(R,y,1,1); c.fillRect(R-1,y+1,1,1); c.fillRect(R+1,y+1,1,1); }
+  else if(k==='sono'){ c.fillRect(L-.5,y+.6,2,.8); c.fillRect(R-.5,y+.6,2,.8); }
+  else if(k==='estrela'){ c.fillStyle='#ffe060'; for(const ex of [L,R]){ c.fillRect(ex-.5,y-.5,1,2.4); c.fillRect(ex-1.2,y+.2,2.4,1); } }
+  else if(k==='grande'){ c.fillRect(L-.5,y-.8,2,2.6); c.fillRect(R-.5,y-.8,2,2.6); c.fillStyle='#ffffff'; c.fillRect(L,y-.6,.8,.8); c.fillRect(R,y-.6,.8,.8); } }
+(function(){ try{
+  const D=window.__vila.u576, U=window.__vila.u566; if(!D||!U) throw new Error('precisa das Partes 566 e 576');
+  // dados da vila
+  if(!META.includes('gd585')) META.push('gd585');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const g=clean585(S.gd585); if(g) d.gd585=g; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok){ const d=JSON.parse(raw); S.gd585=clean585(d&&d.gd585); POR576={}; } }catch(e){} return ok; };
+  // desenho com a escolha da vila
+  eyes585.base=eyes576; let EYE=null; eyes576=function(c,X,Y,sad){ return eyes585(c,X,Y,sad,EYE); };
+  const df0=drawForm576; drawForm576=function(c,X,Y,t,f,lv,sad){ const g=arguments[7]!==undefined?arguments[7]:gd585(); if(!g) { EYE=null; return df0.apply(this,arguments); } f=Math.max(0,Math.min(7,f|0));
+    const C=OPT585.c.find(x=>x[0]===g.c), old=PAL576[f]; if(C&&C[2]) PAL576[f]=C[2]; EYE=g.o; let r;
+    try{ trail585(c,X,Y,g.r,t,C&&C[2]?C[2][0]:null); r=df0.call(this,c,X,Y,t,f,lv,sad); const H=HEAD585[f]; if(g.e) acc585(c,X,Y+H[0],H[1],g.e,t); } finally{ PAL576[f]=old; EYE=null; } return r; };
+  const pt0=portrait576; portrait576=function(f){ const k=f+'|'+sig585(gd585()); if(POR576[k]) return POR576[k]; const v=pt0.call(this,f); delete POR576[f]; POR576[k]=v; return v; };
+  // nome e jeito
+  if(typeof SPK404!=='undefined'){ const s0=SPK404.guardiao; SPK404.guardiao=function(){ const r=s0?s0():{name:'O Guardião',ic:'✨'}; const n=name585(gd585()); if(n&&r&&r.name) return Object.assign({},r,{name:r.name==='O Guardião'?`${n}, o Guardião`:`${r.name} (${n})`}); return r; }; }
+  const ch0=choice566; choice566=function(title){ const a=[].slice.call(arguments); const n=name585(gd585()); if(n&&a[0]==='O Guardião') a[0]=`${n}, o Guardião`; return ch0.apply(this,a); };
+  const ol0=ola566; ola566=function(p){ const L=ol0.apply(this,arguments).slice(); const g=gd585(); if(!g) return L; const n=name585(g); for(let i=0;i<L.length;i++){ if(n) L[i]=String(L[i]).replace(/^Eu sou o Guardião de /,`Eu sou ${n}, o Guardião de `); } const J=JEITO585[g.j]; if(J) L.splice(1,0,J[0]); return L; };
+  U.ola566=ola566;
+  const fi0=fin566; fin566=function(){ const L=fi0.apply(this,arguments).slice(); const g=gd585(), J=g&&JEITO585[g.j]; if(J) L.push(J[1]); return L; };
+  // a janela de escolha (prévia animada)
+  let ED=null, raf=0;
+  const canEdit=()=>role!=='guest'&&!(online()&&NET&&NET.canEdit===false);
+  function row(k,lab){ return `<div class="field"><label>${lab}</label><div class="gd585o">${OPT585[k].map(([v,n,P])=>`<button type="button" class="tab${k==='c'&&P?' sw585':''}" data-gd585="${k}:${v}" aria-selected="${ED[k]===v}"${k==='c'&&P?` style="--sw:${P[1]}"`:''}>${esc(n)}</button>`).join('')}</div></div>`; }
+  function draw(){ const o=$('gd585'); if(!o||o.hidden){ raf=0; return; } const cv=o.querySelector('canvas'); if(cv){ const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); c.fillStyle='#26301f'; c.fillRect(0,0,cv.width,cv.height); c.imageSmoothingEnabled=false; c.scale(4,4); const f=window.__vila.u575?window.__vila.u575.form575(S.era):0; drawForm576(c,20,f>=5?26:22,performance.now()/1000,f,3,false,Object.assign({set:1},ED)); } raf=requestAnimationFrame(draw); }
+  function render(){ let o=$('gd585'); if(!o){ o=document.createElement('div'); o.id='gd585'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Personalizar o Guardião'); document.body.appendChild(o);
+      o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-gd585]'); if(!b) return; ev.stopPropagation(); const [k,v]=b.dataset.gd585.split(':');
+        if(k==='ok'){ const g=clean585(Object.assign({},ED,{n:($('gd585n')||{}).value||ED.n,set:1})); S.gd585=g; POR576={}; o.hidden=true; ED=null; try{ addLog(`A vila conheceu o seu Guardião${g.n?`: ${g.n}`:''}.`); }catch(e){} try{ save(); }catch(e){} try{ if(typeof renderEntry==='function'&&lobby) renderEntry(); else renderSheet(); }catch(e){} toast(`Guardião ${g.n?`“${g.n}” `:''}salvo.`); return; }
+        if(k==='x'){ o.hidden=true; ED=null; return; }
+        ED.n=($('gd585n')||{}).value||ED.n;
+        if(k==='sorte'){ const nn=ED.n; ED=rand585(); if(nn&&!/^\s*$/.test(nn)&&b.dataset.keep) ED.n=nn; }
+        else if(k==='pad'){ ED={n:'',c:'',o:'bola',e:'',r:'faisca',j:'brinc',set:1}; }
+        else if(OPT585[k]) ED[k]=v; render(); }); }
+    o.innerHTML=`<div class="gd585c"><h2>Personalizar o Guardião</h2><p class="hint">Opcional. É o espírito que recebe quem chega à sua vila. A forma muda com a era; o resto é seu.</p><div class="gd585t"><canvas width="160" height="160" aria-hidden="true"></canvas><div class="field" style="flex:1"><label for="gd585n">Nome</label><input id="gd585n" maxlength="16" placeholder="Guardião" value="${esc(ED.n||'')}"><div class="gd585o" style="margin-top:6px"><button type="button" class="small-btn ghost" data-gd585="sorte:1">Sortear tudo</button><button type="button" class="small-btn ghost" data-gd585="pad:1">Voltar ao padrão</button></div></div></div>
+      ${row('c','Cor da luz')}${row('o','Olhos')}${row('e','Enfeite')}${row('r','Rastro')}${row('j','Jeito (muda as falas)')}<div class="nav326"><button type="button" class="small-btn ghost" data-gd585="x:1">Cancelar</button><button type="button" class="small-btn" data-gd585="ok:1">Salvar o Guardião</button></div></div>`;
+    o.hidden=false; if(!raf) raf=requestAnimationFrame(draw)||1; draw(); }
+  function open585(){ if(!canEdit()){ toast('Só quem hospeda a vila muda o Guardião.'); return; } ED=Object.assign({n:'',c:'',o:'bola',e:'',r:'faisca',j:'brinc'},clean585(S.gd585)||{}); render(); }
+  const st=document.createElement('style'); st.textContent=`#gd585{position:fixed;inset:0;z-index:80;background:rgba(10,8,14,.6);display:flex;align-items:center;justify-content:center}#gd585[hidden]{display:none}.gd585c{width:min(96vw,560px);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2a1404;border:2px solid #6a4a2a;border-radius:4px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.gd585c h2{margin:0 0 4px;font-family:var(--f-pixel);font-size:22px}.gd585t{display:flex;gap:12px;align-items:flex-start;margin:6px 0}.gd585t canvas{width:120px;height:120px;image-rendering:pixelated;border:2px solid #6a4a2a;border-radius:4px;flex:0 0 auto}.gd585o{display:flex;flex-wrap:wrap;gap:4px}.gd585o .tab{padding:5px 8px}.sw585::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sw);margin-right:4px;border:1px solid #2a1404;vertical-align:-1px}#gd585n{width:100%}`; document.head.appendChild(st);
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-gd585open]'); if(!b) return; ev.stopPropagation(); ev.preventDefault(); open585(); },true);
+  // na criação da vila: campo opcional na última etapa da entrada
+  const f0=final326; final326=function(b){ const h=f0.apply(this,arguments); try{ if(!canEdit()||(S.day|0)>3) return h; const g=clean585(S.gd585); const sum=g&&g.set?`${g.n?`“${esc(g.n)}” · `:''}${esc((OPT585.c.find(x=>x[0]===g.c)||['',''])[1])}, olhos ${esc((OPT585.o.find(x=>x[0]===g.o)||['',''])[1].toLowerCase())}, ${esc((OPT585.j.find(x=>x[0]===g.j)||['',''])[1].toLowerCase())}`:'Do jeito padrão.';
+      const fld=`<div class="field"><label>Guardião da vila (opcional)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="small-btn ghost" data-gd585open="1">${g&&g.set?'Mudar o Guardião':'Personalizar o Guardião'}</button><small>${sum}</small></div></div>`;
+      return h.replace('<p class="hint" style="margin:0">',fld+'<p class="hint" style="margin:0">').replace('<label>Dicas para começar</label>','<label>Missões do Guardião para começar</label>'); }catch(e){ return h; } };
+  // depois: na seção do Guardião, para quem hospeda
+  const add=h=>canEdit()?h.replace(/(<div class="sec">O Guardião<\/div>)/,`$1<div class="row"><div class="grow"><b>Personalizar o Guardião</b><small>Nome, cor, olhos, enfeite, rastro e jeito. Só quem hospeda muda.</small></div><button class="small-btn ghost" data-gd585open="1">Mudar</button></div>`):h;
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.type==='fogueira'&&!gdB170()) return add(h); }catch(e){} return h; };
+  const gh0=gdHTML170; gdHTML170=function(b,p){ const h=gh0.apply(this,arguments); try{ return add(h); }catch(e){ return h; } };
+  window.__vila.u585={OPT585,JEITO585,clean585,rand585,sig585,open585,HEAD585};
+}catch(e){ try{ console.warn('Parte 585',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
