@@ -24948,6 +24948,34 @@ function portrait576(f){ if(POR576[f]) return POR576[f]; try{ const cv=document.
   window.__vila.u576={drawForm576,drawG575,portrait576,glowR576,PAL576};
 }catch(e){ try{ console.warn('Parte 576',e); }catch(_){} } })();
 
+// ===== Parte 577: funções do Guardião, parte 1 — “O que eu faço agora?” na conversa com ele (desde a Faísca: aponta a próxima coisa útil); a Lanterninha ilumina a praça à noite (bicho bravo comum não entra a menos de 7 casas da fogueira ou do santuário, menos nas noites de ataque e chefes); a Chama Viva avisa quando bichos bravos chegam perto da vila e de que lado =====
+const P577=1;
+var K577={praca:7,aviso:15,avisoCd:90};
+// pura: lado de onde vem (a partir do centro)
+function side577(dx,dy){ if(Math.abs(dx)<2&&Math.abs(dy)<2) return 'no centro'; const a=Math.atan2(dy,dx)*180/Math.PI; if(a>=-45&&a<45) return 'a leste'; if(a>=45&&a<135) return 'ao sul'; if(a>=-135&&a<-45) return 'ao norte'; return 'a oeste'; }
+// pura: um passo que afasta do ponto (cx,cy), entre as casas livres
+function away577(ax,ay,cx,cy,free){ let best=null,bd=Math.hypot(ax-cx,ay-cy); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){ const x=ax+dx,y=ay+dy; if(!free(x,y)) continue; const d=Math.hypot(x-cx,y-cy); if(d>bd){ bd=d; best=[x,y]; } } return best; }
+// pura: texto do “o que eu faço agora?”
+function now577(trail,goal,night){ if(trail) return trail; if(goal&&goal.t) return `Que tal isto: ${String(goal.t).replace(/<[^>]*>/g,'')}${goal.sub?`, ${String(goal.sub).replace(/<[^>]*>/g,'')}`:''}.`; return night?'De noite, o melhor é ficar perto da fogueira ou ir dormir.':'Junte madeira, pedra ou comida e doe no armazém: a vila sempre precisa.'; }
+(function(){ try{
+  const U=window.__vila.u566, F=window.__vila.u575; if(!U||!F) throw new Error('precisa das Partes 566 e 575');
+  const plain=a=>!!a&&a.hp>0&&!!MON[a.kind]&&!MON[a.kind].neutral&&!a.boss&&!a.band&&!a.raid61&&!MON[a.kind].ls&&!MON[a.kind].mini208&&a.kind!=='boneco477';
+  // o que eu faço agora?
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-g577]'); if(!b) return; ev.stopPropagation(); const p=me(); if(!p) return; let tr=null; try{ if(U.trOn566(p)){ const T=U.tr566(p), M=U.M566[T.s]; if(M) tr=M.dica?M.dica(p,T):M.ini; } }catch(e){} let g=null; try{ g=goalPick(p); if(g&&g.g144==='tr566') g=null; if(!g) g=goal144(p); }catch(e){} closeSheet(); U.talk566('agora',[now577(tr,g,night66())]); },true);
+  const add=h=>h.replace(/(<div class="sec">O Guardião<\/div>)/,`$1<div class="row"><div class="grow"><b>O que eu faço agora?</b><small>Ele aponta a próxima coisa útil.</small></div><button class="small-btn" data-g577="1">Perguntar</button></div>`);
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.type==='fogueira'&&!gdB170()) return add(h); }catch(e){} return h; };
+  const gh0=gdHTML170; gdHTML170=function(b,p){ const h=gh0.apply(this,arguments); try{ return add(h); }catch(e){ return h; } };
+  // Lanterninha: a praça iluminada à noite (quem hospeda move os bichos)
+  const free=(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y));
+  const ms0=monStep; monStep=function(a,dt){ try{ if(role!=='guest'&&F.can575(S.era,2)&&night66()&&plain(a)&&!(a.moveP<1)){ const [hx,hy]=home566(); if(Math.hypot(a.x-hx,a.y-hy)<K577.praca){ a.cd=(a.cd||0)-dt; if(a.cd>0) return; const s=away577(a.x,a.y,hx,hy,free); a.cd=.5; a.tgt=null; if(s){ try{ if(animalGrid.get(idx(a.x,a.y))===a) animalGrid.delete(idx(a.x,a.y)); }catch(e){} moveAnimal(a,s[0],s[1],MON[a.kind].spd||1); try{ animalGrid.set(idx(a.x,a.y),a); }catch(e){} } return; } } }catch(e){} return ms0.apply(this,arguments); };
+  // Chama Viva: avisa quem está na vila quando bicho bravo chega perto
+  let tA=0, lastA=-1e9; const seen=new Set();
+  const tt0=tutTick; tutTick=function(dt){ const r=tt0.apply(this,arguments); try{ tA-=dt; if(tA>0||!S||lobby||!F.can575(S.era,3)) return r; tA=3; const p=me(); if(!p||DG||S.inside) return r; const c=S.center; if(Math.hypot(p.x-c.x,p.y-c.y)>24) return r;
+      const L=(S.animals||[]).filter(a=>plain(a)&&Math.hypot(a.x-c.x,a.y-c.y)<K577.aviso); const fresh=L.filter(a=>!seen.has(a.id)); L.forEach(a=>seen.add(a.id)); if(seen.size>400) seen.clear();
+      const now=performance.now()/1000; if(fresh.length&&now-lastA>K577.avisoCd){ lastA=now; const a=fresh[0], n=fresh.length, nm=(MON[a.kind]&&MON[a.kind].n||'bicho').toLowerCase(); const txt=`O Guardião avisa: ${n>1?`${n} bichos bravos`:nm} perto da vila, ${side577(a.x-c.x,a.y-c.y)}.`; try{ toast(txt); }catch(e){} U.G566.say='Cuidado!'; U.G566.sayT=3; } }catch(e){} return r; };
+  window.__vila.u577={side577,away577,now577,K577};
+}catch(e){ try{ console.warn('Parte 577',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
