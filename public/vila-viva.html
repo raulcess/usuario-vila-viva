@@ -24579,6 +24579,95 @@ function draw565(c){ if(!S||!S.ents) return; for(const e of S.ents){ if(!on565(e
   window.__vila.u565={K565,on565,out565,make565,html565};
 }catch(e){ try{ console.warn('Parte 565',e); }catch(_){} } })();
 
+// ===== Parte 566: o Guardião recebe quem chega — o espírito da vila mora na fogueira desde o dia 1 (no santuário, quando ele existir); quando um personagem novo entra pela primeira vez, ele sai da fogueira, voa até a pessoa e dá as boas-vindas numa caixa de fala; depois abre a trilha do novato (as missões vêm nas Partes 567 a 571) e segue a pessoa por perto; o guia antigo do vizinho não aparece mais =====
+// Tudo da trilha fica no personagem (p.tr566) e vale igual para quem hospeda e para convidados: cada aparelho desenha o próprio Guardião indo até o próprio jogador. Quem já jogava antes desta parte não recebe a trilha.
+const P566=1;
+var K566={spd:4.2,keep:2.1,near:1.7,far:34};
+var M566=[null]; // missões da trilha: índice 1 a 5 (Partes 567 a 571); 0 é a chegada
+var G566={x:null,y:null,mode:'casa',say:null,sayT:0,pid:0,ola:false,dlg:null,arrow:null,tA:0};
+// pura: limpa o que vem do save ou da rede
+function trClean566(o){ const r={s:0,c:{},ch:'',d:0,old:0,pul:0,ok:{}}; if(!o||typeof o!=='object') return r; r.s=Math.max(0,Math.min(99,o.s|0)); r.d=Math.max(0,o.d|0); r.old=o.old?1:0; r.pul=o.pul?1:0; r.ch=/^[a-z_]{1,16}$/.test(String(o.ch||''))?String(o.ch):'';
+  if(o.c&&typeof o.c==='object'){ let n=0; for(const k in o.c){ if(!/^[a-z0-9_]{1,14}$/.test(k)||++n>24) continue; r.c[k]=Math.max(0,Math.min(9999999,+o.c[k]||0)); } }
+  if(o.ok&&typeof o.ok==='object'){ for(const k in o.ok){ if(/^[a-z0-9_]{1,14}$/.test(k)) r.ok[k]=1; } } return r; }
+// pura: esse personagem já jogava antes da trilha existir?
+function played566(p,capN){ if(!p) return false; let sk=0; try{ for(const k in (p.sk||{})) sk+=+p.sk[k]||0; }catch(e){} return sk>=20||(+p.fame||0)>=8||(capN|0)>=1||((p.items||[]).length>=4); }
+function trEnd566(){ return M566.length; }
+function trOn566(p){ const T=p&&p.tr566; return !!T&&!T.old&&!T.pul&&T.s<trEnd566(); }
+function tr566(p){ if(!p) return null; if(p.tr566&&typeof p.tr566==='object'&&p.tr566.ok566) return p.tr566;
+  let T=p.tr566?trClean566(p.tr566):null;
+  if(!T){ T=trClean566(null); T.old=1; T.s=99; T.d=S.day|0; } // só quem chega de fora (bornNew) recebe a trilha; quem já existia não
+  else if(!T.old&&T.s===0&&!T.pul){ let n=0; try{ n=cap390(p).n|0; }catch(e){} if(played566(p,n)&&(S.day|0)-(T.d|0)>3){ T.old=1; T.s=99; } }
+  Object.defineProperty(T,'ok566',{value:1,enumerable:false}); p.tr566=T; return T; }
+// pura: anda em linha reta (é um espírito: voa por cima de tudo)
+function fly566(x,y,tx,ty,step){ const dx=tx-x, dy=ty-y, d=Math.hypot(dx,dy); if(d<=step||d<1e-6) return [tx,ty,true]; return [x+dx/d*step,y+dy/d*step,false]; }
+// casa do Guardião: o santuário, ou a fogueira, ou o centro
+function home566(){ try{ const b=typeof gdB170==='function'?gdB170():null; if(b) return [b.x+1,b.y+.4,b]; }catch(e){} const f=blds().find(b=>b.type==='fogueira'); if(f) return [f.x+1.1,f.y-.2,null]; return [S.center?S.center.x:0,S.center?S.center.y:0,null]; }
+function mis566(T){ return T&&T.s>=1?M566[T.s]||null:null; }
+// conta para a missão atual (as missões dizem quais chaves contam)
+function trAdd566(p,k,n){ const T=p&&p.tr566; if(!T||!trOn566(p)) return false; const M=mis566(T); if(!M||!M.keys||!M.keys.includes(k)) return false; T.c[k]=Math.min(9999,(T.c[k]||0)+(n==null?1:n)); return true; }
+function trProg566(p){ const T=tr566(p), M=mis566(T); if(!M) return null; try{ return M.prog(p,T); }catch(e){ return null; } }
+function sayG566(txt,sec){ G566.say=String(txt||'').slice(0,90); G566.sayT=sec||4.5; }
+// a caixa de fala da Parte 404 com falas avulsas do Guardião
+function talk566(k,lines,cb){ try{ SC404['g566_'+k]={t:'O Guardião',l:lines.map(x=>Array.isArray(x)?x:['guardiao',x])}; if(DLG404&&!String(DLG404.id).startsWith('g566_')){ setTimeout(()=>talk566(k,lines,cb),1500); return true; } const ok=dlgOpen404('g566_'+k); if(ok) G566.dlg={id:'g566_'+k,cb:cb||null}; else if(cb) cb(); return ok; }catch(e){ if(cb) try{ cb(); }catch(x){} return false; } }
+// escolha com botões (boas-vindas e arma inicial)
+function choice566(title,txt,opts,cb){ let o=$('ch566'); if(!o){ o=document.createElement('div'); o.id='ch566'; o.setAttribute('role','dialog'); document.body.appendChild(o);
+    o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-ch566]'); if(!b) return; ev.stopPropagation(); const f=o.__cb; o.hidden=true; o.__cb=null; try{ if(f) f(b.dataset.ch566); }catch(e){} }); }
+  o.__cb=cb; o.innerHTML=`<div class="dl404p"><span class="dl404i" aria-hidden="true">✨</span></div><div class="dl404t"><b>${esc(title)}</b><p>${esc(txt)}</p><div class="ch566b">${opts.map(([k,l,s])=>`<button type="button" class="small-btn" data-ch566="${esc(k)}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div></div>`; o.hidden=false; return o; }
+// fim de uma missão: fala, prêmio e a próxima
+function next566(p){ const T=tr566(p); const M=mis566(T); if(!M) return; const k=M.k; let got='';
+  try{ got=M.reward(p,T)||''; }catch(e){ console.warn('Parte 566 prêmio',e); }
+  T.ok[k]=1; T.s++; T.c={}; sfx('quest'); try{ addLog(`${p.name} cumpriu a missão do Guardião: ${M.t}.`); }catch(e){}
+  const N=mis566(T); const L=[].concat(M.fim||[]); if(got) L.push(['narr',`Você ganhou: ${got}.`]);
+  if(N) L.push(N.ini||`Agora: ${N.t}.`); else { L.push(...fin566()); done566(p); }
+  talk566('m_'+k,L,()=>{ try{ if(N&&N.start) N.start(p,T); }catch(e){ console.warn('Parte 566 início',e); } }); try{ updateHUD(); }catch(e){} }
+function fin566(){ return ['Pronto. Agora você é de casa.','Quando quiser conversar, venha me ver na fogueira. Eu cresço junto com a vila.']; }
+function done566(p){ try{ localStorage.setItem(TUT_KEY,'1'); }catch(e){} try{ if(typeof AJ542!=='undefined') savePref(); }catch(e){} }
+function ola566(p){ const T=tr566(p); return [`Oi, ${p.name}! Que bom que você chegou.`,`Eu sou o Guardião de ${S.name}. Moro aqui na fogueira e cuido de todo mundo.`,'Aqui cada um junta madeira, pedra e comida e doa ao armazém. É assim que a vila ganha casas, comida e oficinas.','A vila segue mesmo quando você para: seu personagem cuida da rotina sozinho.','Vou te ajudar nos primeiros passos. São poucas missões, e cada uma dá um presente.']; }
+(function(){ try{
+  [PFIELDS,OWN,SV372].forEach(L=>{ if(!L.includes('tr566')) L.push('tr566'); });
+  // quem chega de fora pela entrada da vila começa a trilha
+  const bn0=bornNew; bornNew=function(o){ let tut; try{ const src=o||born; tut=src&&src.tut326; }catch(x){} const e=bn0.apply(this,arguments); try{ if(e){ e.tr566=trClean566({s:0,d:S.day|0}); if(tut===0) e.tr566.pul=1; } G566.ola=false; }catch(x){} return e; };
+  const st=document.createElement('style'); st.textContent=`#ch566{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:62;width:min(94vw,560px);display:flex;gap:12px;align-items:flex-start;background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:2px solid #8a6a3a;border-radius:6px;padding:12px 14px;box-shadow:0 6px 22px rgba(0,0,0,.45)}#ch566[hidden]{display:none}#ch566 p{margin:4px 0 8px}.ch566b{display:flex;flex-wrap:wrap;gap:6px}.ch566b button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.ch566b small{opacity:.75;font-weight:400}`; document.head.appendChild(st);
+  // o guia antigo do vizinho não começa mais; "Rever dicas" chama o Guardião
+  const tm0=tutMaybeStart; tutMaybeStart=function(force){ try{ const p=me(); if(!p||lobby||auto) return; if(force){ G566.ola=false; const T=tr566(p); if(T.old||T.pul||T.s>=trEnd566()) talk566('rever',ola566(p).concat(['Se quiser, refaço as missões com você: fale comigo no santuário ou na fogueira.'])); else G566.ola=false; return; } return; }catch(e){ return tm0.apply(this,arguments); } };
+  // o Guardião do santuário não aparece em dobro quando está fora com alguém
+  if(typeof gdSpirit170==='function'){ const gs0=gdSpirit170; gdSpirit170=function(){ if(G566.mode!=='casa') return; return gs0.apply(this,arguments); }; }
+  // cada quadro: anda, segue, fala
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ tick566(dt); }catch(e){ if(!tick566.w){ tick566.w=1; console.warn('Parte 566',e); } } };
+  function tick566(dt){ const p=me(); if(!p||lobby||!S||!S.ents){ return; } if(G566.pid!==p.id){ G566.pid=p.id; G566.ola=false; G566.mode='casa'; G566.x=null; }
+    const [hx,hy]=home566(); if(G566.x==null){ G566.x=hx; G566.y=hy; }
+    if(G566.sayT>0){ G566.sayT-=dt; if(G566.sayT<=0) G566.say=null; }
+    if(G566.dlg&&!DLG404){ const f=G566.dlg.cb; G566.dlg=null; if(f) try{ f(); }catch(e){} }
+    const T=tr566(p); const away=S.inside||DG||auto; const on=!T.old&&!T.pul&&T.s<trEnd566();
+    let tx=hx, ty=hy, mode='casa';
+    if(on&&!away){ const [px,py]=entPos(p); const d=Math.hypot(px-G566.x,py-G566.y);
+      if(T.s===0&&!G566.ola){ mode='vem'; tx=px; ty=py; if(d<=K566.near&&!DLG404){ G566.ola=true; faceTo(p,Math.round(G566.x),Math.round(G566.y)); talk566('ola',ola566(p),()=>{ choice566('O Guardião','Vamos começar pela primeira missão?',[['sim','Vamos!','O Guardião vai junto e dá as dicas'],['pular','Já sei jogar','Dispensa as missões e os presentes']],c=>{ const T2=tr566(p); if(c==='pular'){ T2.pul=1; done566(p); talk566('pulou',['Tudo bem! Se mudar de ideia, fale comigo na fogueira.']); return; } T2.s=1; T2.c={}; const M=mis566(T2); if(M) talk566('m1',[M.ini||M.t],()=>{ try{ if(M.start) M.start(p,T2); }catch(e){} }); else done566(p); }); }); } }
+      else if(T.s>=1){ mode='junto'; if(d>K566.far){ G566.x=px-1; G566.y=py-1; } const side=(p.face&&p.face[0]>0)?-1:1; tx=px+side*1.6; ty=py-1.1; }
+      else { mode='vem'; tx=px; ty=py; } }
+    if(!on&&G566.mode!=='casa'&&Math.hypot(hx-G566.x,hy-G566.y)<.3) mode='casa'; else if(!on&&G566.mode!=='casa') mode='volta';
+    const sp=(mode==='junto'?Math.max(1.5,Math.hypot(tx-G566.x,ty-G566.y)*1.6):K566.spd)*dt;
+    if(!(mode==='junto'&&Math.hypot(tx-G566.x,ty-G566.y)<.35)){ const r=fly566(G566.x,G566.y,tx,ty,sp); G566.x=r[0]; G566.y=r[1]; }
+    G566.mode=mode;
+    // alvo da missão: uma seta pulando em cima
+    G566.tA-=dt; if(G566.tA<=0){ G566.tA=.8; G566.arrow=null; const M=on&&T.s>=1?mis566(T):null; if(M&&M.arrow&&!away){ try{ G566.arrow=M.arrow(p,T)||null; }catch(e){} } }
+    // missão cumprida: o Guardião chama
+    if(on&&T.s>=1&&!DLG404&&!away){ const M=mis566(T); const pr=trProg566(p); if(M&&pr&&pr.v>=pr.n&&!G566.dlg&&!($('ch566')&&!$('ch566').hidden)) next566(p); } }
+  // desenho no mundo
+  function draw566(c){ if(!S||S.inside||DG||G566.x==null) return; const p=me(); if(!p) return; if(G566.mode==='casa'&&typeof gdB170==='function'&&gdB170()) return; const t=performance.now()/1000;
+    const X=G566.x*T+8, Y=G566.y*T+4+Math.sin(t*2.2)*2, r=3.4; c.save(); if(G566.echo) c.globalAlpha=.55;
+    try{ if(typeof drawG575==='function'&&drawG575(c,X,Y,t)) {} else spirit566(c,X,Y,r,t); }catch(e){ spirit566(c,X,Y,r,t); }
+    if(G566.say){ c.save(); c.font='700 7px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=2.5; c.strokeStyle='rgba(20,30,40,.85)'; c.fillStyle='#fff6c8'; c.strokeText(G566.say,X,Y-12); c.fillText(G566.say,X,Y-12); c.restore(); }
+    const a=G566.arrow; if(a&&Number.isFinite(a.x)){ const bx=(a.x+.5)*T, by=a.y*T-5-Math.abs(Math.sin(t*4))*4; c.save(); c.fillStyle='#ffe58a'; c.strokeStyle='#2a1a0a'; c.lineWidth=1.5; c.beginPath(); c.moveTo(bx-5,by-7); c.lineTo(bx+5,by-7); c.lineTo(bx,by); c.closePath(); c.fill(); c.stroke(); c.restore(); } c.restore(); }
+  function spirit566(c,X,Y,r,t){ c.save(); const g=c.createRadialGradient(X,Y,0,X,Y,r*3.2); g.addColorStop(0,'#fff1b0aa'); g.addColorStop(1,'#f0a03000'); c.fillStyle=g; c.beginPath(); c.arc(X,Y,r*3.2,0,7); c.fill();
+    c.fillStyle='#f0b840'; c.beginPath(); c.arc(X,Y,r,0,7); c.fill(); c.fillStyle='#fff4c0'; c.beginPath(); c.arc(X-r*.3,Y-r*.3,r*.55,0,7); c.fill(); c.fillStyle='#2a1a10'; c.fillRect(Math.round(X-1.6),Math.round(Y-.5),1,2); c.fillRect(Math.round(X+1),Math.round(Y-.5),1,2);
+    for(let k=0;k<3;k++){ const ph=(t*.8+k*.33)%1; c.globalAlpha=(1-ph)*.8; c.fillStyle='#ffe080'; c.fillRect(Math.round(X+Math.cos(k*2.1+t)*(r+2)),Math.round(Y-ph*9),1,1); } c.restore(); }
+  const dd0=drawDanger206; drawDanger206=function(c){ const r=dd0.apply(this,arguments); try{ draw566(c); }catch(e){} return r; };
+  // o cartão do topo mostra a missão
+  const gp0=goalPick; goalPick=function(p){ try{ if(p&&!CAD.pin&&trOn566(p)){ const T=tr566(p), M=mis566(T); if(T.s===0) return {g144:'tr566',t:'O Guardião quer falar com você',sub:'Ele está vindo da fogueira'}; if(M){ const pr=trProg566(p); return {g144:'tr566',t:`Guardião: ${M.t}`,sub:pr?`${Math.min(pr.v,pr.n)} de ${pr.n}${pr.txt?` · ${pr.txt}`:''} · missão ${T.s} de ${trEnd566()-1}`:''}; } } }catch(e){} return gp0.apply(this,arguments); };
+  $('goalChip').addEventListener('click',ev=>{ if(goalCur&&goalCur.g144==='tr566'){ ev.stopImmediatePropagation(); const p=me(); const T=tr566(p), M=mis566(T); if(M) talk566('dica',[M.ini||M.t].concat(M.dica?[M.dica(p,T)]:[])); } },true);
+  window.__vila.u566={K566,M566,G566,trClean566,played566,tr566,trOn566,trAdd566,trProg566,fly566,home566,next566,talk566,choice566,ola566,trEnd566};
+}catch(e){ try{ console.warn('Parte 566',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
