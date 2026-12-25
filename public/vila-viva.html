@@ -25640,6 +25640,26 @@ function plain590(m){ return !m.boss&&!m.lua&&m.kind!=='dragao'&&!m.st273; }
   window.__vila.u617={map617,apply617,sec617,css617,hook617,CB617,get hooked(){ return hooked; }};
 }catch(e){ try{ console.warn('Parte 617',e); }catch(_){} } })();
 
+// ===== Parte 591: atiradores guardam distância — arqueiro bandido, cultista, sapo e polvo não mordem mais quando você cola neles: dão passos para trás para voltar a atirar, e quando a linha está bloqueada eles andam de lado até ver você (antes vinham até colar e mordiam) =====
+// Recuam no máximo a cada meio segundo e só para onde dá para atirar; se ficam encurralados, aí sim se defendem de perto. Não entram na vila para fugir.
+const P591=1;
+var K591={every:.45,spdX:.9};
+function spot591(a,t,M,want){ const c=S.center; let best=null,bs=-1e9; const d0=Math.abs(t.x-a.x)+Math.abs(t.y-a.y);
+  for(const [dx,dy] of NB8.concat([])){ const x=a.x+dx,y=a.y+dy; if(Math.abs(dx)+Math.abs(dy)>1) continue; if(!walk(x,y)||bldAt(x,y)||animalGrid.get(idx(x,y))||(x===t.x&&y===t.y)) continue; if(Math.hypot(x-c.x,y-c.y)<9) continue;
+    const d=Math.abs(t.x-x)+Math.abs(t.y-y); if(d>M.rng) continue; const cl=clear62({x,y},t);
+    let s=(cl?10:0)+(want==='back'?(d-d0)*4:0)-(want==='side'?Math.abs(d-d0)*2:0); if(want==='back'&&d<=d0) continue; if(want==='side'&&!cl) continue; if(s>bs){ bs=s; best=[x,y]; } }
+  return best; }
+(function(){ try{
+  const s0=monStep; monStep=function(a,dt){ try{ const M=a&&MON[a.kind]; if(role!=='guest'&&M&&M.rng&&!a.boss&&!a.band&&!a.raid61&&!a.dragon){ const now=performance.now(); const t=(a.tgt!=null&&S.ents.find(e=>e.id===a.tgt))||(a.wu246&&S.ents.find(e=>e.id===a.wu246.t))||nearFoe(a,3);
+        if(t&&!isHurt(t)&&(a.kt591||0)<=now){ const d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y); let sp=null;
+          if(d<=2) sp=spot591(a,t,M,'back'); else if(d<=M.rng&&!clear62(a,t)) sp=spot591(a,t,M,'side');
+          if(sp){ a.kt591=now+K591.every*1000; a.wu246=null; a.tgt=t.id; faceTo2(a,t); moveAnimal(a,sp[0],sp[1],(M.spd||.4)*K591.spdX); a.path=[]; if(d<=2&&!a.bk591){ a.bk591=1; try{ floatText(pick(['para trás!','longe!']),a.x,a.y-.6,{col:'230,220,200'}); }catch(e){} } return; }
+          if(d>2) a.bk591=0; } } }catch(e){}
+    return s0.apply(this,arguments); };
+  window.__vila.u591={K591,spot591};
+  try{ VER214='591'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 591',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
