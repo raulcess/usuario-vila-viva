@@ -22069,6 +22069,53 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u496={MAT496,REF496,mat496,n496,cost496,lvOf496,clean496,cur496,lv496,refHTML496,put496};
 }catch(e){ try{ console.warn('Parte 496',e); }catch(_){} } })();
 
+// ===== Parte 497: elite marcada — o monstro elite que derruba você no mundo ganha um apelido ("Garra-Velha, Urso elite"), fica um pouco mais forte, não some e aparece no mapa com uma caveira; se ele te derrubar de novo fica mais forte ainda (até 3 vezes); quem vence leva moedas, gemas, material de elite e um registro no diário =====
+// Até 3 marcados de cada vez. Vai no save da vila. Só no mundo aberto (nas cavernas os andares mudam).
+(function(){ try{
+  const R=window.__vila.u493, M6=window.__vila.u496; if(!R) throw new Error('precisa da Parte 493');
+  const NICK497=['Garra-Velha','Dente-Torto','Olho-de-Brasa','Cicatriz','Rabo-Cortado','Pé-de-Ferro','Sombra','Trovão','Ronco','Quebra-Osso','Cara-Rachada','Uivo-Longo','Casco-Duro','Fome-Negra','Lua-Torta','Pelo-Cinza'];
+  const MAX497=3;
+  // pura: apelido de um bicho
+  function nick497(kind,id){ return NICK497[R.hash493('nem|'+kind+'|'+id)%NICK497.length]; }
+  // pura: o quanto o marcado cresce a cada vez (vida, dano)
+  function grow497(n){ return [1.25,1.15]; }
+  // pura: prêmio por vencer um marcado n vezes
+  function prize497(n){ n=Math.max(1,Math.min(3,n|0)); return {moedas:30+15*n,gema:1+n}; }
+  // pura: limpa a lista do save
+  function clean497(L){ const o=[]; if(!Array.isArray(L)) return o; for(const r of L){ if(o.length>=MAX497) break; if(!r||typeof r!=='object'||!MON[r.k]||typeof r.nick!=='string') continue; o.push({id:r.id|0,k:r.k,nick:String(r.nick).slice(0,24),tr:R.TR493[r.tr]?r.tr:null,x:r.x|0,y:r.y|0,n:Math.max(1,Math.min(3,r.n|0)),d:r.d|0}); } return o; }
+  function list497(){ return S.nem497=S.nem497||[]; }
+  function live497(rec){ return S.animals.find(a=>a.nem497&&a.nem497.id===rec.id); }
+  function apply497(a,rec,times){ for(let i=0;i<times;i++){ const [h,d]=grow497(i+1); scale61(a,h,d); } a.elite=1; a.tr493=rec.tr||R.trait493(a); a.nem497=rec; }
+  function mark497(a){ if(!a||!MON[a.kind]||!a.elite||a.boss||a.mboss||DG) return; const L=list497(); let rec=a.nem497;
+    if(rec){ if(rec.n>=3) return; rec.n++; const [h,d]=grow497(rec.n); scale61(a,h,d); a.hp=monMax(a); addLog(`${monName(a)} te derrubou de novo e ficou mais forte.`); toast(`${rec.nick} ficou mais forte (marca ${rec.n} de 3).`); return; }
+    rec={id:(S.nemSeq497=(S.nemSeq497||0)+1),k:a.kind,nick:nick497(a.kind,a.id),tr:R.trait493(a),x:a.x,y:a.y,n:1,d:S.day|0}; a.nem497=rec; const [h,d]=grow497(1); scale61(a,h,d); a.hp=monMax(a);
+    L.push(rec); while(L.length>MAX497){ const old=L.shift(); const b=live497(old); if(b) b.nem497=null; }
+    addLog(`${monName(a)} te derrubou e agora tem nome. Ele está ${dirName(a.x-S.center.x,a.y-S.center.y)} da vila (veja no mapa).`); setTimeout(()=>{ try{ toast(`${rec.nick} te derrubou. Ele está marcado no mapa: volte para a revanche.`); }catch(e){} },1200); }
+  // nome
+  const mn0=monName; monName=function(a){ const n=mn0.apply(this,arguments); try{ if(a&&a.nem497) return a.nem497.nick+', '+n; }catch(e){} return n; };
+  // quem te derrubou?
+  const ah0=applyHit; applyHit=function(dmg,src){ const p=me(); const h0=p?p.hurt:null; const r=ah0.apply(this,arguments); try{ if(p&&src&&src.elite&&!src.boss&&!src.mboss&&MON[src.kind]&&!DG&&role!=='guest'&&p.hurt!==h0&&p.hurt>S.t) mark497(src); }catch(e){} return r; };
+  // não some: volta para o lugar dele se sumir; o lugar acompanha o bicho
+  function keep497(){ if(!S||lobby||role==='guest'||DG) return; const p=me(); for(const rec of list497()){ const a=live497(rec); if(a){ rec.x=a.x; rec.y=a.y; continue; }
+      if(p&&Math.hypot(p.x-rec.x,p.y-rec.y)<12) continue; if(!inb(rec.x,rec.y)||!walk(rec.x,rec.y)||bldAt(rec.x,rec.y)||animalGrid.get(idx(rec.x,rec.y))) continue;
+      const b=mkAnimal(rec.k,rec.x,rec.y); b.hx=rec.x; b.hy=rec.y; b.mode='wild'; try{ tough61(b); }catch(e){} apply497(b,rec,rec.n); b.hp=monMax(b); S.animals.push(b); try{ animalGrid.set(idx(b.x,b.y),b); }catch(e){} } }
+  setInterval(()=>{ try{ keep497(); }catch(e){} },5000);
+  // vencer
+  const md0=monDie; monDie=function(a,killer){ const rec=a&&a.nem497; const r=md0.apply(this,arguments); try{ if(rec){ S.nem497=list497().filter(x=>x.id!==rec.id); if(killer&&killer.id===S.ctrl){ const P=prize497(rec.n); if(M6){ const k=M6.mat496(rec.k); P[k]=3; } for(const k in P) killer.bag[k]=(killer.bag[k]||0)+P[k]; killer.fame=(killer.fame||0)+5*rec.n;
+          addLog(`${killer.name} venceu ${rec.nick} (${MON[rec.k].n.toLowerCase()} marcado) e se vingou.`); toast(`Revanche! ${rec.nick} caiu: +${P.moedas} moedas, +${P.gema} gemas${M6?' e material de elite':''}.`); try{ cnt('marcados'); sfx('level'); }catch(e){} }
+        else addLog(`${rec.nick} (${MON[rec.k].n.toLowerCase()} marcado) foi derrotado.`); } }catch(e){} return r; };
+  // caveira sobre a cabeça
+  const SK497=['.aaa.','a.a.a','aaaaa','.a.a.'];
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ dm0.apply(this,arguments); try{ if(a&&a.nem497){ c.save(); c.fillStyle='rgba(0,0,0,.6)'; c.fillRect(X+1,Y-7,7,6); SK497.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='a'){ c.fillStyle='#f0e8e0'; c.fillRect(X+2+x,Y-6+y,1,1); } })); c.restore(); } }catch(e){} };
+  // mapa
+  const mi0=mitems289; mitems289=function(list,caves){ const out=mi0.apply(this,arguments); try{ for(const rec of list497()){ const a=live497(rec); const x=a?a.x:rec.x, y=a?a.y:rec.y; if(S.explored&&!S.explored[y*W+x]) continue; out.unshift({x,y,w:1,h:1,ic:'💀',n:rec.nick,pr:3,type:'elite497',d:`${MON[rec.k].n} elite marcado (${rec.n} de 3). Te derrubou: vença para a revanche.`,tiles:[[x,y]]}); } }catch(e){} return out; };
+  // save
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.nem497&&S.nem497.length){ d.nem497=clean497(S.nem497); d.nemSeq497=S.nemSeq497|0; } }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.nem497=clean497(d&&d.nem497); S.nemSeq497=Math.max(S.nem497.reduce((m,r)=>Math.max(m,r.id),0),(d&&d.nemSeq497)|0); } }catch(e){} return ok; };
+  try{ VER214='497'; }catch(e){}
+  window.__vila.u497={NICK497,nick497,grow497,prize497,clean497,mark497,keep497,live497,list497};
+}catch(e){ try{ console.warn('Parte 497',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
