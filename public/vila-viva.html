@@ -25992,6 +25992,56 @@ function foeOf600(e){ let w=null,bd=99; for(const a of S.animals){ if(a.kind!=='
   try{ VER214='600'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 600',e); }catch(_){} } })();
 
+// ===== Parte 601: conversa que continua — os moradores entendem mais coisas no chat: "onde fica a taverna?" (respondem a direção e a distância), perguntas sobre outro morador pelo nome, "o que você está fazendo?", "você está com fome/cansado?", "viu algum bicho?", "o que eu faço?", família, obrigado e desculpa; às vezes perguntam de volta e entendem o seu "sim" ou "não" em seguida; e guardam o que você conta de você ("eu gosto de pescar", "meu nome é…") para lembrar depois =====
+// Lembranças ficam salvas com a vila (até 4 por morador para cada pessoa). Quando nada se encaixa, a resposta de antes continua valendo.
+const P601=1;
+var K601={ask:.3,likes:4,qMs:60000};
+const nrm601=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function mem601(e,p){ S.cv601=S.cv601&&typeof S.cv601==='object'?S.cv601:{}; const k=e.id+':'+p.id; return S.cv601[k]||(S.cv601[k]={l:[],q:null,qt:0}); }
+function clean601(o){ if(!o||typeof o!=='object') return null; const r={}; let n=0; for(const k in o){ if(n++>400) break; if(!/^\d+:\d+$/.test(k)) continue; const v=o[k]||{}; r[k]={l:(Array.isArray(v.l)?v.l:[]).slice(-K601.likes).map(x=>String(x).slice(0,40)),nm:v.nm?String(v.nm).slice(0,24):undefined,q:null,qt:0}; } return r; }
+function place601(t){ const T=nrm601(t); for(const k in BD){ const n=nrm601(BD[k].n||''); const w=n.split(/\s+/).filter(x=>x.length>=4&&!/^(da|do|dos|das)$/.test(x)); if(!w.length) continue; if(w.some(x=>T.includes(x))){ const L=blds().filter(b=>b.type===k&&b.done); if(L.length) return {k,n:BD[k].n,b:L[0]}; return {k,n:BD[k].n,b:null}; } } return null; }
+function who601(t,e){ const T=nrm601(t); let best=null; for(const o of S.ents){ if(o===e) continue; const n=nrm601(o.name).split(' ')[0]; if(n.length>=3&&new RegExp('\\b'+n+'\\b').test(T)) { best=o; break; } } return best; }
+function doing601(o){ return o.sick?'está doente, descansando':o.state==='sleep'?'está dormindo':o.state==='work'?'está trabalhando':o.job&&o.job.kind==='return'?'está levando coisas ao armazém':o.job&&o.job.kind==='home'?'está indo para casa':o.job&&o.job.kind==='eat598'?'foi comer':o.br594?'está enfrentando um bicho':o.fl594&&o.fl594.until>performance.now()?'está fugindo de um bicho':'está por aí'; }
+function ask601(e,p,c){ const Q=[['need','E você, está precisando de alguma coisa?'],['hunt','Você vai caçar hoje?'],['show','Quer que eu te diga onde fica a taverna?'],['like','E você, gosta de morar aqui?']]; const q=pick(Q); c.q=q[0]; c.qt=performance.now(); return q[1]; }
+function talk601(txt,p,e){ const t=nrm601(txt), c=mem601(e,p), now=performance.now(), pn=c.nm||p.name;
+  // resposta a uma pergunta que o morador fez
+  if(c.q&&now-c.qt<K601.qMs){ const yes=/\b(sim|claro|quero|aham|uhum|vou|gosto|isso|pode|bora|com certeza)\b/.test(t), no=/\b(nao|nem|nunca|negativo|agora nao)\b/.test(t);
+    if(yes||no){ const q=c.q; c.q=null;
+      if(q==='need') return yes?pick(['Fala com o pessoal do mercado, ou doa no armazém que a vila se vira.','Se for comida, a taverna costuma ter.']):pick(['Que bom! Qualquer coisa, é só chamar.','Melhor assim.']);
+      if(q==='hunt') return yes?pick(['Cuidado com os ursos lá pro norte. Boa caçada!','Traz carne que a gente agradece!']):pick(['Melhor mesmo, hoje tá cheio de bicho.','Descansa, então.']);
+      if(q==='show'){ const tv=blds().find(b=>b.type==='taverna'&&b.done); if(!yes) return 'Tá bom, depois você me pergunta.'; return tv?`Fica ${dirName(tv.x-e.x,tv.y-e.y)} daqui, umas ${Math.round(Math.hypot(tv.x-e.x,tv.y-e.y))} casas.`:'Ih, a gente ainda não tem taverna…'; }
+      if(q==='like') return yes?pick(['Eu também! Aqui é tranquilo.','Que bom ouvir isso.']):pick(['Poxa… o que falta pra você gostar?','Dá tempo de melhorar, vai.']); } }
+  // o que a pessoa conta de si
+  let m=t.match(/\bmeu nome (?:e|eh) ([a-z]{2,20})/); if(m){ c.nm=m[1][0].toUpperCase()+m[1].slice(1); return `Prazer, ${c.nm}! Vou lembrar.`; }
+  m=t.match(/\beu (?:gosto|adoro|amo) (?:de |do |da |muito de )?([a-z ]{3,30})/); if(m){ const v=m[1].trim().split(' ').slice(0,3).join(' '); c.l=c.l.filter(x=>x!==v); c.l.push(v); c.l=c.l.slice(-K601.likes); try{ relAdd(e,p,1); }catch(x){} return pick([`Sério? Eu também curto ${v}!`,`Vou lembrar que você gosta de ${v}.`,`${v[0].toUpperCase()+v.slice(1)}, é? Legal!`]); }
+  if(/\b(lembra|sabe) (?:de mim|o que eu gosto|do que eu gosto)\b/.test(t)) return c.l.length?`Claro! Você gosta de ${c.l.join(', ')}.`:(c.nm?`Lembro, ${c.nm}!`:'Hmm, você ainda não me contou muita coisa.');
+  if(/\bobrigad/.test(t)){ try{ relAdd(e,p,.5); }catch(x){} return pick(['De nada!','Imagina!',`Sempre que precisar, ${pn}.`]); }
+  if(/\b(desculp|foi mal|perdao)\b/.test(t)) return pick(['Tudo bem, passou.','Tá desculpado.','Deixa pra lá.']);
+  if(/\b(gosto de voce|voce e legal|te adoro|voce e demais)\b/.test(t)){ try{ relAdd(e,p,1); }catch(x){} return pick(['Ah, para… mas obrigado!','Você também!','Assim eu fico sem graça.']); }
+  // onde fica
+  if(/\bonde (?:fica|e|eh|tem|esta)\b/.test(t)){ const o=who601(txt,e); if(o) return `${o.name} ${doing601(o)}, ${dirName(o.x-e.x,o.y-e.y)} daqui.`; const P=place601(txt); if(P){ if(!P.b) return `A gente ainda não tem ${P.n.toLowerCase()}.`; const b=P.b, d=Math.round(Math.hypot(b.x-e.x,b.y-e.y)); return d<=3?`É bem aqui do lado!`:`${P.n} fica ${dirName(b.x-e.x,b.y-e.y)} daqui, umas ${d} casas.`; } }
+  // outro morador
+  const o=who601(txt,e); if(o){ const r=relOf(e,o); const op=r>=40?'é das pessoas que eu mais gosto':r>=15?'é gente boa':r<=-15?'a gente não se dá muito bem':'eu conheço pouco'; const fam=e.partner===o.id?(o.fem?'minha companheira':'meu companheiro'):o.parN&&o.parN===e.name?(o.fem?'minha filha':'meu filho'):'';
+    return `${o.name}${fam?', '+fam+',':''} é ${profLabel(o).toLowerCase()} e agora ${doing601(o)}. ${op[0].toUpperCase()+op.slice(1)}.`; }
+  if(/\b(o que|oque) (?:voce|vc) (?:esta|ta|tah) fazendo\b/.test(t)) return `Agora eu ${doing601(e).replace(/^está /,'estou ').replace(/^foi /,'fui ')}.`;
+  if(/\b(?:voce|vc) (?:esta|ta) com fome\b/.test(t)&&e.fo598!=null) return e.fo598<45?pick(['Um pouco… daqui a pouco vou comer.','Muita! Nem almocei direito.']):'Não, comi faz pouco.';
+  if(/\b(?:voce|vc) (?:esta|ta) cansad/.test(t)&&e.en598!=null) return e.en598<35?pick(['Estou morto de cansaço.','Bastante, preciso dormir.']):'Que nada, estou inteiro.';
+  if(/\b(bicho|monstro|perigo|urso|lobo|esqueleto)\b/.test(t)){ const W=S.wn595||{}; let last=null,lt=0; for(const k in W) if(W[k]>lt){ lt=W[k]; last=S.animals.find(a=>String(a.id)===k); } if(last&&now-lt<120000) return `Vi ${monArt(last)} ${dirName(last.x-e.x,last.y-e.y)} daqui faz pouco. Cuidado!`; return pick(['Por aqui está calmo hoje.','Não vi nada, mas de noite é bom ficar perto da fogueira.']); }
+  if(/\b(o que eu faco|me da uma dica|dica|o que fazer)\b/.test(t)){ try{ const g=goalPick(p); if(g&&g.t) return `Se eu fosse você: ${String(g.t).replace(/<[^>]*>/g,'').slice(0,120)}`; }catch(x){} return 'Ajuda a vila doando no armazém, que sempre falta alguma coisa.'; }
+  if(/\b(familia|filho|filha|esposa|marido|namorad)\b/.test(t)){ const pt=e.partner&&S.ents.find(x=>x.id===e.partner); const kids=S.ents.filter(x=>x.parN===e.name); return pt?`Sou ${pt.wed?(e.fem?'casada':'casado'):'namorando'} com ${pt.name}${kids.length?` e tenho ${kids.length===1?'um filho, '+kids[0].name:kids.length+' filhos'}`:''}.`:pick(['Ainda não tenho família por aqui.','Por enquanto sou só eu.']); }
+  return null; }
+(function(){ try{
+  const r0=replyTo; replyTo=function(txt,p,e){ let r=null; try{ if(p&&e) r=talk601(txt,p,e); }catch(x){} if(r==null) r=r0.apply(this,arguments);
+    try{ if(r&&p&&e&&!/\?$/.test(r)&&Math.random()<K601.ask){ const c=mem601(e,p); if(!c.q||performance.now()-c.qt>K601.qMs) r=r+' '+ask601(e,p,c); } }catch(x){} return r; };
+  // lembra do que você gosta nas falas soltas
+  const l0=npcLine163; npcLine163=function(e){ try{ const p=me(); if(p&&e&&Math.random()<.12){ const c=S.cv601&&S.cv601[e.id+':'+p.id]; if(c&&c.l&&c.l.length) return pick([`Ei, ${c.nm||p.name}! Lembrei que você gosta de ${pick(c.l)}.`,`Pensei em você outro dia, por causa de ${pick(c.l)}.`]); } }catch(x){} return l0.apply(this,arguments); };
+  if(!META.includes('cv601')) META.push('cv601');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const a=clean601(S.cv601); if(a) d.cv601=a; }catch(e){} return d; };
+  const lf0=loadFrom; loadFrom=function(raw){ const ok=lf0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.cv601=clean601(d&&d.cv601)||{}; } }catch(e){} return ok; };
+  window.__vila.u601={K601,talk601,place601,who601,clean601,mem601};
+  try{ VER214='601'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 601',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
