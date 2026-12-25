@@ -25860,6 +25860,28 @@ function smooth596(sx,sy,P){ if(!Array.isArray(P)||P.length<2) return P; const o
   try{ VER214='596'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 596',e); }catch(_){} } })();
 
+// ===== Parte 597: cada um com seu relógio — os moradores não vão mais todos para a cama às 20h nem acordam todos às 5h30: há quem acorde cedo e quem fique acordado até tarde, conforme o jeito de cada um, a idade e se passou a noite em claro (antes a vila inteira apagava e acordava no mesmo instante) =====
+// Madrugadores dormem ~19h e acordam ~4h30; notívagos dormem ~22h30 e acordam ~7h; os outros perto das 20h e 5h30, com uns minutos de diferença. Idosos e crianças dormem mais cedo; Preguiçoso acorda mais tarde, Trabalhador mais cedo.
+// Quem ficou de vigia ou na festa acorda 1h30 mais tarde no dia seguinte. Guardas de vigia seguem a escala da noite. O horário aparece na ficha do morador (Vila › Moradores).
+const P597=1;
+var K597={nightOwl:[22.5,7],early:[19,4.5],normal:[20,5.5],late:1.5};
+function hash597(n){ n=(n|0)*2654435761>>>0; return (n%1000)/1000; }
+function clock597(e){ const r=hash597(e.id), T=traitOf(e)||{}; let [sl,wk]=r<.25?K597.early:r>.75?K597.nightOwl:K597.normal; const j=(hash597(e.id*7+3)-.5)*.8; sl+=j; wk+=j*.6;
+  if(PROF[e.prof]&&PROF[e.prof].child){ sl=Math.min(sl,19.5); wk=Math.max(wk,6.5); } else if((e.age|0)>=55){ sl=Math.min(sl,19.2); wk=Math.min(wk,5); }
+  if(T.n==='Preguiçoso') wk+=1; if(T.n==='Trabalhador') wk-=.5; if(e.aw597!=null&&S.t-e.aw597>=0&&S.t-e.aw597<.4) wk+=K597.late;
+  return [Math.round(sl*4)/4, Math.round(wk*4)/4]; }
+function night597(e,h){ const [sl,wk]=clock597(e); return sl>=24?(h>=sl-24&&h<wk):(h>=sl||h<wk); }
+const hh597=v=>{ v=((v%24)+24)%24; const H=Math.floor(v), M=Math.round((v-H)*60); return M?`${H}h${String(M).padStart(2,'0')}`:`${H}h`; };
+(function(){ try{
+  const s0=aiStep; aiStep=function(e,dt,night){ let n=night; try{ if(e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!(typeof onWatch51==='function'&&night&&onWatch51(e))&&!(isGuard(e)&&e.prof==='guarda'&&night)){ const h=hour(); n=night597(e,h);
+        // passou a noite acordado (festa, vigia): acorda mais tarde amanhã
+        if(night&&e.state!=='sleep'&&h>=1&&h<4) e.aw597=S.t; } }catch(x){}
+    return s0.call(this,e,dt,n); };
+  const f0=famHTML; famHTML=function(e){ let h=f0.apply(this,arguments); try{ if(e&&!(e.id===S.ctrl)){ const [sl,wk]=clock597(e), r=hash597(e.id); const tipo=r<.25?'acorda cedo':r>.75?'fica acordado até tarde':'tem horário comum'; h=`<p class="hint">Costuma dormir às ${hh597(sl)} e acordar às ${hh597(wk)} (${tipo}).</p>`+h; } }catch(x){} return h; };
+  window.__vila.u597={K597,clock597,night597};
+  try{ VER214='597'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 597',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
