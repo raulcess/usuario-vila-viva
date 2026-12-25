@@ -25364,6 +25364,39 @@ const fast587=a=>{ const M=MON[a.kind]; return (M.run||.3)<=.24||!!a.elite; };
   window.__vila.u611={sum611,lost611,tip611,card611,nameOf611,show611,LOG611,WIN611};
 }catch(e){ try{ console.warn('Parte 611',e); }catch(_){} } })();
 
+// ===== Parte 612: comparar de verdade — a comparação com o que você usa passa a contar o bloqueio do escudo, a velocidade das luvas, as resistências (veneno, fogo, frio, lentidão), a troca de tipo de arma e o peso da armadura; e aparece também ao criar na ferraria, alfaiataria e demais oficinas, e ao comprar no mercado =====
+// Antes ela só existia na Mochila e ignorava tudo o que entrou com o combate novo (Partes 458 a 469).
+(function(){ try{
+  const RN612={res_veneno:'veneno',res_fogo:'fogo',res_frio:'frio',res_lento:'lentidão'};
+  const PN612={leve:'leve',media:'média',pesada:'pesada'};
+  const idOf612=(()=>{ const M=new WeakMap(); return it=>{ if(!it||typeof it!=='object') return null; if(M.has(it)) return M.get(it); let id=null; for(const k in ITEMS) if(ITEMS[k]===it){ id=k; break; } if(!id){ try{ for(const k of Object.getOwnPropertyNames(ITEMS)) if(ITEMS[k]===it){ id=k; break; } }catch(e){} } M.set(it,id); return id; }; })();
+  // pura: diferenças novas entre dois itens. R = {res: {res_x:[ids]}, cat:(id)=>cat, peso:(def)=>'leve'|'media'|'pesada'}
+  function extra612(nw,cur,nid,cid,R){ const a=(nw&&nw.b)||{}, b=(cur&&cur.b)||{}, out=[]; R=R||{};
+    const pct=v=>Math.round(Math.abs(v)*100)+'%';
+    const bl=(+a.blk462||0)-(+b.blk462||0); if(bl) out.push({k:'blk',d:bl,txt:`${bl>0?'+':'−'}${pct(bl)} de bloqueio`});
+    const as=(+a.aspd||0)-(+b.aspd||0); if(as) out.push({k:'aspd',d:as,txt:`golpe ${pct(as)} mais ${as>0?'rápido':'lento'}`});
+    const res=R.res||{}; for(const r in res){ const L=res[r]||[], x=L.includes(nid)?1:0, y=L.includes(cid)?1:0; if(x!==y) out.push({k:r,d:x-y,txt:`${x>y?'protege de':'deixa de proteger de'} ${RN612[r]||r}`}); }
+    return out; }
+  // pura: mudanças de jeito (não são melhor nem pior): tipo de arma e peso da armadura
+  function kind612(nw,cur,nid,cid,R){ R=R||{}; const out=[]; const sl=nw&&nw.slot;
+    if(sl==='arma'&&R.cat&&R.CAT){ const x=R.cat(nid), y=R.cat(cid); if(x&&y&&x!==y&&R.CAT[x]) out.push(`vira ${R.CAT[x].n.toLowerCase()}: ${R.CAT[x].d}`); }
+    if(sl==='roupa'&&R.peso){ const x=R.peso(nw&&nw.b&&nw.b.def), y=R.peso(cur&&cur.b&&cur.b.def); if(x!==y) out.push(`armadura ${PN612[x]||x}${x==='pesada'?' (esquiva gasta mais fôlego)':x==='leve'?' (esquiva mais barata)':''}`); }
+    return out; }
+  function R612(){ const R={}; try{ R.res=window.__vila.u469.RES469; }catch(e){} try{ R.cat=window.__vila.u458.catOf458; R.CAT=window.__vila.u458.CAT458; }catch(e){} try{ R.peso=window.__vila.u468.peso468; }catch(e){} return R; }
+  const c0=cmp292; cmp292=function(nw,cur){ const out=c0.apply(this,arguments); try{ return out.concat(extra612(nw,cur,idOf612(nw),idOf612(cur),R612())); }catch(e){ return out; } };
+  const h0=cmpHTML292; cmpHTML292=function(k,curK){ let h=h0.apply(this,arguments); try{ const it=ITEMS[k], cur=curK&&ITEMS[curK]; if(it&&cur){ const K=kind612(it,cur,k,curK,R612()); if(K.length){ const add=K.map(t=>`<span class="eq612">◆ ${esc(t)}</span>`).join(' ');
+      if(/Igual ao que você usa/.test(h)) h=`<small class="cmp292">Comparado com ${esc(cur.n)}: ${add}</small>`; else h=h.replace(/<\/small>\s*$/,' '+add+'</small>'); } } }catch(e){} return h; };
+  // pura: põe a comparação logo depois da linha de bônus de cada item, achando a linha pelo nome
+  function inject612(h,list,mk,after,before){ let pos=0; for(const [k,name] of list){ const tag=`<b>${name}</b>`; const i=h.indexOf(tag,pos); if(i<0) continue; const j=h.indexOf(after,i); if(j<0) continue; const c=mk(k); if(!c){ pos=j; continue; } const at=before?j:j+after.length; h=h.slice(0,at)+c+h.slice(at); pos=at+c.length; } return h; }
+  function cmpFor612(p,k){ const it=ITEMS[k]; if(!it||!it.slot||!p||!p.equip) return ''; const cur=p.equip[it.slot]; if(!cur||!ITEMS[cur]) return ''; if(cur===k) return '<small class="cmp292">Você está usando.</small>'; return cmpHTML292(k,cur); }
+  const cr0=craftHTML; craftHTML=function(at,p,b){ const h=cr0.apply(this,arguments); try{ const L=Object.keys(ITEMS).filter(k=>ITEMS[k].at===at&&ITEMS[k].slot).map(k=>[k,ITEMS[k].n]); return inject612(h,L,k=>cmpFor612(p,k),'</small>'); }catch(e){ return h; } };
+  if(typeof merc124==='function'){ const m0=merc124; merc124=function(p,tb){ const h=m0.apply(this,arguments); try{ const L=Object.keys(ITEMS).filter(k=>ITEMS[k].slot&&h.indexOf(`buyitem:${k}"`)>=0).map(k=>[k,esc(ITEMS[k].n)]); return inject612(h,L,k=>cmpFor612(p,k),'<div class="bot">',true); }catch(e){ return h; } }; }
+  const st=document.createElement('style'); st.id='css612'; st.textContent='.cmp292 .eq612{color:#9cc8f0;font-weight:700;display:inline-block;margin-right:6px}.card124 .cmp292{font-size:11px}';
+  document.head.appendChild(st);
+  VER214='612'; VERD214='25/12/2026';
+  window.__vila.u612={extra612,kind612,inject612,cmpFor612,idOf612,R612};
+}catch(e){ try{ console.warn('Parte 612',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
