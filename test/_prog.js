@@ -8,7 +8,8 @@ function load(parts,extra,file){ const FILE=file||path.join(__dirname,'..','publ
     PROF:{lenhador:{m:'Lenhador',f:'Lenhadora'},mineiro:{m:'Mineiro',f:'Mineira'},pedreiro:{m:'Pedreiro'},coletor:{m:'Coletor'},pescador:{m:'Pescador'},ferreiro:{m:'Ferreiro'}},
     S:{day:5,era:0,ctrl:1,ents:[],stock:{},obj:[],seed:1}, renderSheet(){}, snapshot:()=>({ents:[]}), goal144:()=>null, $:()=>null, esc:x=>String(x), toast:m=>toasts.push(m), addLog:m=>logs.push(m), sfx(){}, me:()=>ctx.__me, __me:null,
     gainXP:(e,s,n)=>{ e.sk=e.sk||{}; e.sk[s]=(e.sk[s]||0)+n; ctx.__xp.push([s,n]); }, __xp:[], auto:false, DG:null, role:'solo', lobby:false, sheetOpen:null, tab:null }, extra||{});
-  vm.createContext(ctx); vm.runInContext(parts.map(n=>block(html,n)).join('\n'),ctx); ctx.html=html; ctx.__toasts=toasts; ctx.__logs=logs; return ctx; }
+  vm.createContext(ctx); { const m=html.match(/function def508\(d,def\)\{[^\n]*/); if(m&&ctx.def508===undefined) vm.runInContext(m[0],ctx); } // Parte 508: conta da defesa usada por várias partes
+  vm.runInContext(parts.map(n=>block(html,n)).join('\n'),ctx); ctx.html=html; ctx.__toasts=toasts; ctx.__logs=logs; return ctx; }
 let n=0,t=0; const ok=(m,v,x)=>{ t++; if(v) n++; console.log((v?'OK ':'FALHOU ')+m+(v?'':' '+JSON.stringify(x))); };
 function report(nm){ console.log(`${nm}: ${n}/${t}`); if(n!==t) process.exitCode=1; }
 module.exports={load,block,ok,report};

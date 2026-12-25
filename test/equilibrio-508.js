@@ -1,0 +1,22 @@
+// Parte 508: equilíbrio do combate. Roda sem navegador. Uso: node test/equilibrio-508.js [caminho/vila-viva.html]
+const fs=require('fs'), path=require('path'), vm=require('vm'); const {load,ok,report}=require('./_prog');
+const FILE=process.argv[2]||path.join(__dirname,'..','public','vila-viva.html'); const h=fs.readFileSync(FILE,'utf8');
+const U={PRE458:[],CTX:null}, U60={FINAL460:1.6,CB460:{n:3}}, U66={LV466:[0,20,60,130,240]};
+const C=load(['508'],{window:{__vila:{u458:U,u460:U60,u466:U66}},RANGED59:null,r155:x=>Math.round(x*10)/10,help177:()=>'a<br>Na forja dá para b',def508:null,playerDmg0:p=>{ const c=U.CTX; return c&&c.p===p?8*c.m:8; }},FILE);
+vm.runInContext(h.match(/function def508\(d,def\)\{[^\n]*/)[0],C);
+const F=C.window.__vila.u508; ok('parte carregou',!!F&&F.CAP508===4);
+ok('defesa 0 não muda o golpe',C.def508(4,0)===4);
+ok('defesa tira uma parte',Math.abs(C.def508(4,8)-2)<1e-9);
+ok('equipamento completo não deixa imune (troll 4,8 com defesa 16)',C.def508(4.8,16)>=1.5,C.def508(4.8,16));
+ok('teto de 75%',Math.abs(C.def508(10,1000)-2.5)<1e-9);
+ok('golpe fraquinho ainda tira um pouco',C.def508(.3,20)===.25);
+const c={heavy461:true,final460:true,k:2.5*1.6,n460:3}; U.PRE458.forEach(f=>f(c)); ok('carregado não vira final junto',!c.final460&&Math.abs(c.k-2.5)<1e-9&&c.n460===null&&U60.CB460.n===0);
+const c2={final460:true,k:1.6}; U.PRE458.forEach(f=>f(c2)); ok('golpe final normal continua',c2.final460&&c2.k===1.6);
+const p={id:1}; U.CTX={p,m:6}; const v=C.playerDmg0(p); ok('dano somado para em 4×',v===32&&U.CTX.cap508===1,v); ok('a conta não troca quem bate',U.CTX.p===p);
+U.CTX={p,m:2}; ok('abaixo do teto fica igual',C.playerDmg0(p)===16);
+U.CTX=null; ok('fora de golpe nada muda',C.playerDmg0(p)===8);
+ok('maestria mais longa',U66.LV466.join()==='0,100,350,800,1600');
+ok('ajuda explica a defesa',/defesa/.test(C.help177()));
+ok('todas as contas de defesa usam a nova',!/bonus\([a-z],'def'\)\*\.[34]/.test(h)&&(h.match(/def508\(/g)||[]).length>=10);
+ok('versão',C.VER214==='508');
+report('equilíbrio 508');

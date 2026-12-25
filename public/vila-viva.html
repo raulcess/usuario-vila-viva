@@ -3513,10 +3513,12 @@ function playerDmg(p){ return r155(playerDmg0(p)); }
 function playerDmg0(p){ if(RANGED59) return RANGED59.dmg; return 1+bonus(p,'dmg')+Math.floor(lvlOf(p,'cacador')/(p.prof==='cacador'?12:25)); }
 function nearPerson(a,r){ let best=null,bd=r; for(const e of S.ents){ if(e.state==='sleep'||isHurt(e)||e.inHome) continue; if(e.id===S.ctrl&&(S.inside||DG)&&!auto) continue; const d=Math.hypot(e.x-a.x,e.y-a.y); if(d<bd){ bd=d; best=e; } } return best; }
 let hitQ=[], lastBiteLog=0;
-function biteEnt(a,t){ varBite(a,t); if(a.kind==='ladrao') thief62(a,t); let dmg=Math.max(.5,(MON[a.kind]?monDmg(a):a.alpha?2:1)-bonus(t,'def')*.4); a.face=Math.sign(t.x-a.x)||a.face;
+function biteEnt(a,t){ varBite(a,t); if(a.kind==='ladrao') thief62(a,t); let dmg=def508((MON[a.kind]?monDmg(a):a.alpha?2:1),bonus(t,'def')); a.face=Math.sign(t.x-a.x)||a.face;
   if(t.id===S.ctrl&&!lobby) applyHit(dmg,a);
   else if(remoteCtrl.has(t.id)) hitQ.push([t.id,Math.round(dmg*10)/10]);
   else { dmg=r155(dmg); t.hp=hpOf(t)-dmg; floatText(`-${dmg}`,t.x,t.y); if(t.hp<=0){ if(npcFall(t,'ataque de '+(MON[a.kind]?monName(a).toLowerCase():'lobo'))){ a.mode='flee'; a.path=[]; a.repath=0; return; } t.hp=3; t.hurt=S.t+4/24; release(t); t.path=[]; t.job=null; t.state='idle'; t.timer=.2; if(S.t-lastBiteLog>.05){ lastBiteLog=S.t; addLog(MON[a.kind]?`${t.name} foi ferido por ${monArt(a)} e foi para casa se recuperar.`:`${t.name} foi mordido por um lobo e foi para casa se recuperar.`); } a.mode='flee'; a.path=[]; a.repath=0; } } }
+// Parte 508: a defesa tira uma parte do golpe (até 75%), em vez de um valor fixo que deixava quase imune com equipamento completo
+function def508(d,def){ d=+d||0; def=Math.max(0,+def||0); const k=Math.min(.75,def/(def+8)); return Math.max(.25,Math.round(d*(1-k)*100)/100); }
 function applyHit(dmg,src){ const p=me(); if(!p) return; dmg=r155(dmg); sfx('hurt'); p.hp=hpOf(p)-dmg; floatText(`-${dmg}`,p.x,p.y,{col:'255,110,90',big:dmg>=2}); shake63(Math.min(8,2+dmg*1.6),.24); burst63(p.x,p.y,['#d33','#8a1f1f','#f0b0a0'],7,3.2); const app=$('app'); app.classList.remove('hurtfx'); void app.offsetWidth; app.classList.add('hurtfx');
   if(!wolfWarned){ wolfWarned=true; toast('Lobos mordem quem fica na rua à noite. Lute com uma arma ou fique perto da fogueira.'); }
   const inCave=p.hp<=0&&DG; if(inCave) dgFaint(p);
@@ -4442,13 +4444,13 @@ function dgUpdate(p,dt){ const D=DG; if(p.buffT>0) p.buffT-=dt; dgMonsters(p,dt)
   const dd=input.dir||navDir66(); if(dd){ const [dx,dy]=DIRV[dd]; D.face=[dx,dy]; p.face=[dx,dy]; const nx=D.px+dx, ny=D.py+dy;
     if(dgWalk(nx,ny)&&!dgMonAt(nx,ny)){ const heavy=bagWeight(p)>carryCap(p); D.spd=.27/(1+bonus(p,'speed')+(p.buffT>0?.25:0)+Math.min(30,lvlOf(p,'explorador'))/100*(p.prof==='explorador'?1.5:.6))*pen158(p,false,heavy)*(p.sick||isHurt(p)?1.3:1);
       D.fx=D.px; D.fy=D.py; D.px=nx; D.py=ny; D.moveP=0; dgReveal(); footstep(0,0);
-      const o=D.obj.get(dgI(nx,ny)); if(o&&o.k==='trap'){ o.k='trapx'; const dmg=Math.max(.5,1+DG.ci.t*.25-bonus(p,'def')*.3); floatText('Armadilha!',nx,ny-.4); applyHit(Math.round(dmg*10)/10); } } }
+      const o=D.obj.get(dgI(nx,ny)); if(o&&o.k==='trap'){ o.k='trapx'; const dmg=def508(1+DG.ci.t*.25,bonus(p,'def')); floatText('Armadilha!',nx,ny-.4); applyHit(Math.round(dmg*10)/10); } } }
   if(input.act){ input.actT-=dt; if(input.actT<=0){ doAction(); input.actT=.33; } } }
 function dgMonsters(p,dt){ const D=DG;
   try{ dg152Tick(p,dt); if(!DG) return; }catch(e){}
   for(const m of D.mon){ if(m.st273&&performance.now()<m.st273&&m.moveP>=1) continue; if(m.boss){ try{ boss152(m,p,dt); if(!DG) return; }catch(e){} } if(m.moveP<1){ m.moveP=Math.min(1,m.moveP+dt/m.speed); continue; } m.cd-=dt; m.bite-=dt; if(m.angry>0) m.angry-=dt; if(m.kind==='dragao') dragDG(m,p,dt);
     const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py), see=(m.boss?9:6)+(m.angry>0?4:0);
-    if(d===1&&D.moveP>=1){ if(D.px!==m.x) m.face=Math.sign(D.px-m.x); if(m.bite<=0){ m.bite=m.boss?1.2:1.35; varBite(m,p); const dmg=Math.max(.5,m.dmg-bonus(p,'def')*.4); applyHit(Math.round(dmg*10)/10); if(!DG) return; } continue; }
+    if(d===1&&D.moveP>=1){ if(D.px!==m.x) m.face=Math.sign(D.px-m.x); if(m.bite<=0){ m.bite=m.boss?1.2:1.35; varBite(m,p); const dmg=def508(m.dmg,bonus(p,'def')); applyHit(Math.round(dmg*10)/10); if(!DG) return; } continue; }
     if(m.cd>0) continue;
     let opts=DIRS.filter(([dx,dy])=>dgWalk(m.x+dx,m.y+dy)&&!dgMonAt(m.x+dx,m.y+dy)&&!(m.x+dx===D.px&&m.y+dy===D.py));
     if(d<=see&&!(m.kind==='morcego'&&Math.random()<.35)){ opts=opts.filter(([dx,dy])=>Math.abs(m.x+dx-D.px)+Math.abs(m.y+dy-D.py)<d); m.cd=0; } else m.cd=.8+Math.random()*1.8;
@@ -6703,7 +6705,7 @@ function drawFlames(c,time){ const now=performance.now();
     for(let k=0;k<16;k++){ const u=(k/16+t*.7)%1, x=lerp(f.x0,f.x1,u)+Math.sin(k*3+time*20)*.22*u, y=lerp(f.y0,f.y1,u)+Math.cos(k*2+time*18)*.2*u-Math.sin(u*Math.PI)*.35, s=2+u*5;
       c.globalAlpha=Math.max(.15,1-t*.7); c.fillStyle=k%3===0?'#ffd34a':k%3===1?'#ff8a2a':'#e8402a'; c.fillRect(x*T-s/2,y*T-s/2,s,s); } c.globalAlpha=1; } }
 // ---------- invasão ----------
-function dragHurt(t,dmg){ dmg=Math.round(Math.max(.5,dmg-bonus(t,'def')*.4)*10)/10;
+function dragHurt(t,dmg){ dmg=Math.round(def508(dmg,bonus(t,'def'))*10)/10;
   if(t.id===S.ctrl&&!lobby){ if(S.inside||DG) return; applyHit(dmg); } else if(remoteCtrl.has(t.id)) hitQ.push([t.id,dmg]);
   else { dmg=r155(dmg); t.hp=hpOf(t)-dmg; floatText(`-${dmg}`,t.x,t.y); if(t.hp<=0){ if(npcFall(t,'queimado pelo dragão')) return; t.hp=3; t.hurt=S.t+4/24; release(t); t.path=[]; t.job=null; t.state='idle'; t.timer=.2; addLog(`${t.name} foi queimado pelo dragão e foi para casa se recuperar.`); } } }
 function dragStart(ang0){ if(!isSim()||(S.drag&&S.drag.ph!=='done')) return false; ckpt89('ataque do dragão'); const ang=typeof ang0==='number'?ang0:Math.random()*6.283;
@@ -6751,7 +6753,7 @@ function dragRelic(p,kind){ if(kind!=='dragao'||!p) return; cnt('dragoes'); firs
 // ---------- no covil (masmorra) ----------
 function dragDG(m,p,dt){ const D=DG; m.fl=(m.fl==null?3.5:m.fl)-dt; const rage=m.hp<m.max*.5; if(rage&&m.bite>1) m.bite=1; if(m.fl>0||!dgLit(m.x,m.y)) return;
   const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py); if(d<2||d>5) return; m.fl=rage?3.2:4.8; FLAMES.push({x0:m.x+.5,y0:m.y+.3,x1:D.px+.5,y1:D.py+.5,t0:performance.now()}); floatText('Sopro de fogo!',m.x,m.y-.9); sfx('hurt');
-  const dmg=Math.max(.5,1.8*(m.dmg/BOSS.dragao.dmg)-bonus(p,'def')*.4); applyHit(Math.round(dmg*10)/10); if(DG&&Math.random()<.5) p.poisT=Math.max(p.poisT||0,3); }
+  const dmg=def508(1.8*(m.dmg/BOSS.dragao.dmg),bonus(p,'def')); applyHit(Math.round(dmg*10)/10); if(DG&&Math.random()<.5) p.poisT=Math.max(p.poisT||0,3); }
 // ---------- tempo e aviso ----------
 setInterval(()=>{ try{ if(!S||lobby||!isSim()||!S.drag) return; const d=S.drag; if(d.ph==='warn'&&S.t>=d.arrive) dragSpawn(); else if(d.ph==='on'&&!S.animals.some(a=>a.dragon)) d.ph='done'; }catch(e){} },1000);
 (function(){ let ov=null,hd=null; setInterval(()=>{ try{ if(!S||lobby) return;
@@ -11216,7 +11218,7 @@ function dgLead185(p,dt,L){ const D=DG; try{ dg152Tick(p,dt); if(!DG) return; }c
   const T=[{x:D.px,y:D.py,me:1},...L.map(q=>({x:q.x,y:q.y}))];
   for(const m of D.mon){ if(m.st273&&performance.now()<m.st273&&m.moveP>=1) continue; if(m.boss){ try{ boss152(m,p,dt); if(!DG) return; }catch(e){} } if(m.moveP<1){ m.moveP=Math.min(1,m.moveP+dt/m.speed); continue; } m.cd-=dt; m.bite-=dt; if(m.angry>0) m.angry-=dt; if(m.kind==='dragao') try{ dragDG(m,p,dt); }catch(e){}
     let tg=T[0], d=1e9; for(const t of T){ const dd=Math.abs(m.x-t.x)+Math.abs(m.y-t.y); if(dd<d){ d=dd; tg=t; } } const see=(m.boss?9:6)+(m.angry>0?4:0);
-    if(d===1){ if(tg.x!==m.x) m.face=Math.sign(tg.x-m.x); if(tg.me&&D.moveP>=1&&m.bite<=0){ m.bite=m.boss?1.2:1.35; varBite(m,p); const dmg=Math.max(.5,m.dmg-bonus(p,'def')*.4); applyHit(Math.round(dmg*10)/10); if(!DG) return; } continue; }
+    if(d===1){ if(tg.x!==m.x) m.face=Math.sign(tg.x-m.x); if(tg.me&&D.moveP>=1&&m.bite<=0){ m.bite=m.boss?1.2:1.35; varBite(m,p); const dmg=def508(m.dmg,bonus(p,'def')); applyHit(Math.round(dmg*10)/10); if(!DG) return; } continue; }
     if(m.cd>0||m.boss) continue;
     const occ=(x,y)=>T.some(t=>t.x===x&&t.y===y); let opts=DIRS.filter(([dx,dy])=>dgWalk(m.x+dx,m.y+dy)&&!dgMonAt(m.x+dx,m.y+dy)&&!occ(m.x+dx,m.y+dy));
     if(d<=see&&!(m.kind==='morcego'&&Math.random()<.35)){ opts=opts.filter(([dx,dy])=>Math.abs(m.x+dx-tg.x)+Math.abs(m.y+dy-tg.y)<d); m.cd=0; } else m.cd=.8+Math.random()*1.8;
@@ -11225,7 +11227,7 @@ function dgLead185(p,dt,L){ const D=DG; try{ dg152Tick(p,dt); if(!DG) return; }c
 function dgFollow185(p,dt){ const D=DG; try{ dg152Tick(p,dt); if(!DG) return; }catch(e){}
   for(const m of D.mon){ if(m.moveP<1) m.moveP=Math.min(1,m.moveP+dt/m.speed); m.bite-=dt; if(m.angry>0) m.angry-=dt;
     if(m.mini){ if(m.moveP>=1){ m.cd-=dt; } }
-    if(m.st273&&performance.now()<m.st273) continue; const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py); if(d===1&&D.moveP>=1&&m.moveP>=1){ if(D.px!==m.x) m.face=Math.sign(D.px-m.x); if(m.bite<=0){ m.bite=m.boss?1.2:1.35; try{ varBite(m,p); }catch(e){} const dmg=Math.max(.5,m.dmg-bonus(p,'def')*.4); applyHit(Math.round(dmg*10)/10); if(!DG) return; } } }
+    if(m.st273&&performance.now()<m.st273) continue; const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py); if(d===1&&D.moveP>=1&&m.moveP>=1){ if(D.px!==m.x) m.face=Math.sign(D.px-m.x); if(m.bite<=0){ m.bite=m.boss?1.2:1.35; try{ varBite(m,p); }catch(e){} const dmg=def508(m.dmg,bonus(p,'def')); applyHit(Math.round(dmg*10)/10); if(!DG) return; } } }
   if(performance.now()-MP185.last>4000) return 'stale'; }
 function onMp185(d){ const D=DG; if(!D||!Array.isArray(d.m)) return; const g=grp185(); if(!g||g.lead) return; MP185.last=performance.now();
   for(const r of d.m.slice(0,80)){ if(!Array.isArray(r)) continue; const m=D.mon.find(x=>!x.mini&&x.id===(r[0]|0)); if(!m) continue; const x=r[1]|0, y=r[2]|0; if(x<0||y<0||x>=D.w||y>=D.h) continue; m.face=r[3]?1:-1;
@@ -20681,7 +20683,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   // pura: o lobo está nas costas de quem ele morde?
   function behind471(px,py,fx,fy,ax,ay){ if(!fx&&!fy) return false; return (ax-px)*fx+(ay-py)*fy<0; }
   function freeW471(x,y){ return inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y)); }
-  function hurtMe471(a,t,mul){ if(!t||t.id!==S.ctrl||lobby) return; const dmg=Math.max(.5,monDmg(a)*mul-bonus(t,'def')*.4); applyHit(Math.round(dmg*10)/10,a); }
+  function hurtMe471(a,t,mul){ if(!t||t.id!==S.ctrl||lobby) return; const dmg=def508(monDmg(a)*mul,bonus(t,'def')); applyHit(Math.round(dmg*10)/10,a); }
   function pack471(t){ return S.animals.filter(b=>b.kind==='lobo_neve'&&b.hp>0&&Math.abs(b.x-t.x)+Math.abs(b.y-t.y)<=4); }
   const ms0=monStep; monStep=function(a,dt){ try{ if(common471(a)&&S&&!lobby&&role!=='guest'){ const k=base471(a.kind), now=performance.now(), p0=me(), p=p0&&Math.hypot(p0.x-S.center.x,p0.y-S.center.y)>=8&&!S.inside?p0:null;
         // javali: investida
@@ -21874,7 +21876,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   function dodging492(){ try{ return performance.now()<DG240.inv; }catch(e){ return false; } }
   function hurt492(a,mul,dg){ const p=me(); if(!p||lobby) return false; if(dodging492()){ try{ floatText('esquivou!',dg?DG.px:p.x,(dg?DG.py:p.y)-.9,{col:'200,230,255',sm:1}); }catch(e){} return false; }
     let base=1; try{ base=dg?(+a.dmg||1):monDmg(a); }catch(e){}
-    const dmg=Math.max(.5,base*(mul||1)-bonus(p,'def')*.4); applyHit(Math.round(dmg*10)/10,a); return true; }
+    const dmg=def508(base*(mul||1),bonus(p,'def')); applyHit(Math.round(dmg*10)/10,a); return true; }
   function free492(x,y,dg){ if(dg){ if(!DG) return false; return dgWalk(x,y)&&!dgMonAt(x,y)&&!(x===DG.px&&y===DG.py); } const p=me(); return inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y))&&!(p&&p.x===x&&p.y===y); }
   function move492(a,x,y,spd,dg){ if(dg){ a.fx=a.x; a.fy=a.y; if(x!==a.x) a.face=Math.sign(x-a.x); a.x=x; a.y=y; a.moveP=0; if(spd) a.speed=spd; return; }
     const i0=idx(a.x,a.y); moveAnimal(a,x,y,spd||a.speed||.3); try{ if(animalGrid.get(i0)===a) animalGrid.delete(i0); animalGrid.set(idx(a.x,a.y),a); }catch(e){} }
@@ -22350,7 +22352,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   function fight503(pd,mul,cd,hp,md,bite,php){ const pdps=Math.max(.05,pd*mul/Math.max(.2,cd)), mdps=Math.max(.05,md/Math.max(.3,bite)); return {ttk:hp/pdps,ttd:php/mdps}; }
   function danger503(a,p,dg){ if(!a||!p||!MON[a.kind]||MON[a.kind].neutral) return null; const cat=U.wcat458(p), C=cat&&U.CAT458[cat];
     let pd=1; try{ pd=playerDmg0(p); }catch(e){} const mul=(C?C.mul:1)*U.weak458(a.kind,C?C.tipo:'impacto'); const cd=(p.equip&&p.equip.arma?U.cd458(cat,0):900)/1000;
-    let md=1; try{ md=dg?(+a.dmg||1):monDmg(a); }catch(e){} let def=0; try{ def=bonus(p,'def')||0; }catch(e){} md=Math.max(.5,md-def*.4); const bite=(a.boss?1.2:(MON[a.kind].bite||1.3));
+    let md=1; try{ md=dg?(+a.dmg||1):monDmg(a); }catch(e){} let def=0; try{ def=bonus(p,'def')||0; }catch(e){} md=def508(md,def); const bite=(a.boss?1.2:(MON[a.kind].bite||1.3));
     let php=10; try{ php=hpOf(p); }catch(e){} const F=fight503(pd,mul,cd,a.hp||1,md,bite,php); return lvl503(F.ttk,F.ttd); }
   let LAST503=null;
   function tag503(t,a,dg){ const p=me(); const lv=danger503(a,p,dg); if(lv==null) return; LAST503={a,lv,t:performance.now()}; if(!t.f503){ t.label+=' · '+LV503[lv][0]; t.f503=1; } }
@@ -22391,6 +22393,23 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   try{ VER214='507'; }catch(e){}
   window.__vila.u507={wxStep507};
 }catch(e){ try{ console.warn('Parte 507',e); }catch(_){} } })();
+
+// ===== Parte 508: equilíbrio do combate — o golpe carregado não conta mais como golpe final (os dois juntos davam 4×), o dano somado de todos os bônus para em 4× o dano da arma, a defesa tira uma parte do golpe (até 75%) em vez de um valor fixo, e a maestria de arma demora mais para chegar ao nível 5 =====
+(function(){ try{
+  const U=window.__vila.u458, U60=window.__vila.u460, U66=window.__vila.u466; if(!U||!U60||!U66) throw new Error('precisa das Partes 458, 460 e 466');
+  const CAP508=4;
+  // pura: limita o multiplicador total
+  function cap508(v,raw){ if(!(raw>0)||!(v>0)) return v; return v>raw*CAP508?raw*CAP508:v; }
+  // carregado + final: fica só o carregado e a sequência recomeça
+  U.PRE458.push(c=>{ if(c.heavy461&&c.final460){ c.k/=U60.FINAL460; c.final460=false; c.n460=null; try{ U60.CB460.n=0; }catch(e){} } });
+  // teto do dano somado (a arma, a fraqueza, o carregado, o final, a maestria, os reforços...)
+  const pd0=playerDmg0; playerDmg0=function(p){ const v=pd0.apply(this,arguments); try{ const c=U.CTX; if(!c||RANGED59||p!==c.p) return v; c.p=null; let raw; try{ raw=pd0.apply(this,arguments); } finally { c.p=p; } const r=cap508(v,raw); if(r<v){ c.base=r155(r); c.cap508=1; } return r; }catch(e){ return v; } };
+  // maestria mais longa: 1 ponto por golpe, 3 por bicho vencido
+  const OLD=U66.LV466.slice(), NEW=[0,100,350,800,1600]; for(let i=0;i<NEW.length;i++) U66.LV466[i]=NEW[i];
+  try{ const h0=help177; help177=function(){ const s=h0.apply(this,arguments); return typeof s==='string'?s.replace('<br>Na forja dá para','<br>A <b>defesa</b> tira uma parte de cada golpe que você leva, até 75%. Golpe carregado e golpe final não se somam.<br>Na forja dá para'):s; }; }catch(e){}
+  try{ VER214='508'; }catch(e){}
+  window.__vila.u508={CAP508,cap508,OLD,NEW,def508};
+}catch(e){ try{ console.warn('Parte 508',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
