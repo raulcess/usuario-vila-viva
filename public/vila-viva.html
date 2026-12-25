@@ -25734,6 +25734,44 @@ function hpR592(e){ let mx=10; try{ mx=hpMax(e); }catch(x){} return (e.hp||0)/Ma
   try{ VER214='592'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 592',e); }catch(_){} } })();
 
+// ===== Parte 593: fuga esperta e mundo vivo — bicho que foge com pouca vida corre para perto de outro da mesma espécie (ou para a toca) e volta com ajuda, em vez de ficar tremendo numa quina; bicho que apanha de um guarda revida nele; urso, onça e lobos caçam cervos quando não há ninguém por perto (e os cervos fogem deles); e de noite os bichos têm medo de chegar perto da fogueira e das torres =====
+// Ajuda: quem foge chama um parente saudável a até 14 casas, que vem bravo atrás de quem bateu. Guarda: o bicho fica bravo com aquele guarda por 8 s e pode entrar na vila atrás dele.
+// Medo: não pisam a até 3 casas de uma fogueira nem a até 4 de uma torre pronta de noite, a não ser que estejam revidando. Ataques à vila, bandos, chefes e dragão não mudam.
+const P593=1;
+var K593={help:14,helpR:2,guardMs:8000,prey:['urso','onca','lobo_neve','urso_polar'],preyR:7,fed:60000,fire:3,tower:4};
+var MS593=null;
+function plain593(a){ const M=a&&MON[a.kind]; return !!(M&&!M.neutral&&!M.ls&&!a.boss&&!a.band&&!a.raid61&&!a.dragon); }
+function night593(){ const h=hour(); return h>=19||h<6; }
+function scary593(x,y){ if(!night593()) return ''; for(const b of blds()){ if(!b.done) continue; if(b.type==='fogueira'&&Math.hypot(b.x+(b.w||1)/2-.5-x,b.y+(b.h||1)/2-.5-y)<=K593.fire) return 'fogo'; if(b.type==='torre'&&Math.hypot(b.x-x,b.y-y)<=K593.tower) return 'torre'; } return ''; }
+function step593(a,tx,ty,spd){ const W2=(x,y)=>walk(x,y)&&!bldAt(x,y)&&!(animalGrid.get(idx(x,y))&&animalGrid.get(idx(x,y))!==a); const rr=bfs(a.x,a.y,(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)<=1?{x,y}:null,500,W2); if(!rr||!rr.path.length) return false; const [nx,ny]=rr.path[0]; if(animalGrid.get(idx(nx,ny))) return false; animalGrid.delete(idx(a.x,a.y)); moveAnimal(a,nx,ny,spd); animalGrid.set(idx(a.x,a.y),a); return true; }
+(function(){ try{
+  // guarda que bate vira alvo
+  const g0=guardStep; guardStep=function(e,dt){ const before=new Map(); try{ for(const a of S.animals) if(MON[a.kind]&&Math.abs(a.x-e.x)+Math.abs(a.y-e.y)<=2) before.set(a,a.hp); }catch(x){}
+    const r=g0.apply(this,arguments); try{ const now=performance.now(); before.forEach((hp,a)=>{ if(a.hp<hp&&a.hp>0&&plain593(a)){ a.gd593={id:e.id,until:now+K593.guardMs}; a.rv586={id:e.id,until:now+K593.guardMs}; a.angry=Math.max(a.angry||0,6); } }); }catch(x){} return r; };
+  const n0=nearFoe; nearFoe=function(a,r){ try{ const G=a&&a.gd593; if(G&&performance.now()<G.until){ const e=S.ents.find(x=>x.id===G.id); if(e&&!isHurt(e)&&!e.inHome&&Math.hypot(e.x-a.x,e.y-a.y)<=Math.max(r||0,8)) return e; } }catch(x){} return n0.apply(this,arguments); };
+  // medo de fogueira e torre de noite
+  const mv0=moveAnimal; moveAnimal=function(a,nx,ny,speed){ try{ if(MS593===a&&plain593(a)&&!(a.rv586&&performance.now()<a.rv586.until)){ const s=scary593(nx,ny); if(s&&!scary593(a.x,a.y)){ a.path=[]; a.cd=Math.max(a.cd||0,.6); const now=performance.now(); if(!a.fr593||now-a.fr593>10000){ a.fr593=now; try{ floatText(s==='fogo'?'medo do fogo':'medo da torre',a.x,a.y-.6,{col:'255,220,150'}); }catch(e){} } return; } } }catch(e){} return mv0.apply(this,arguments); };
+  // cervo foge de predador
+  const d0=deerStep; deerStep=function(a,dt,p){ try{ if(role!=='guest'&&a.moveP>=1){ const pr=S.animals.find(b=>K593.prey.includes(b.kind)&&Math.abs(b.x-a.x)+Math.abs(b.y-a.y)<=4); if(pr){ let best=null,bd=Math.hypot(a.x-pr.x,a.y-pr.y); for(const [dx,dy] of DIRS){ const x=a.x+dx,y=a.y+dy; if(!walk(x,y)||bldAt(x,y)||animalGrid.get(idx(x,y))) continue; const d=Math.hypot(x-pr.x,y-pr.y); if(d>bd){ bd=d; best=[x,y]; } } if(best){ animalGrid.delete(idx(a.x,a.y)); mv0(a,best[0],best[1],.42); animalGrid.set(idx(a.x,a.y),a); return; } } } }catch(e){} return d0.apply(this,arguments); };
+  const s0=monStep; monStep=function(a,dt){ if(role==='guest'||!a||!plain593(a)) { MS593=a; try{ return s0.apply(this,arguments); }finally{ MS593=null; } }
+    const now=performance.now(), M=MON[a.kind];
+    try{ // fuga para perto de um parente (no lugar do passo da Parte 500)
+      if(a.fl500&&now<a.fl500){ const pal=S.animals.find(b=>b!==a&&b.kind===a.kind&&!b.fl500&&b.hp>monMax(b)*.5&&Math.hypot(b.x-a.x,b.y-a.y)<=K593.help);
+        const foe=S.ents.find(e=>e.id===((a.mem589&&a.mem589.id)||a.tgt)); let tx=null,ty=null;
+        if(pal){ tx=pal.x; ty=pal.y; } else if(a.hx!=null&&foe&&Math.hypot(a.hx-foe.x,a.hy-foe.y)>Math.hypot(a.x-foe.x,a.y-foe.y)+2){ tx=a.hx; ty=a.hy; }
+        if(pal&&Math.abs(pal.x-a.x)+Math.abs(pal.y-a.y)<=K593.helpR&&!a.hl593){ a.hl593=1; const foe=(a.mem589&&a.mem589.id)||a.tgt; if(foe!=null){ pal.angry=6; pal.rv586={id:foe,until:now+9000}; pal.mem589={id:foe,until:now+120000}; } try{ floatText('chamou ajuda!',a.x,a.y-.7,{col:'255,170,120'}); }catch(e){} }
+        if(tx!=null){ if(Math.abs(tx-a.x)+Math.abs(ty-a.y)<=1||step593(a,tx,ty,(M.run||.3)*.85)){ a.bite=Math.max(a.bite||0,.3); return; } } }
+      else if(a.hl593&&!a.fl500) a.hl593=0;
+      // caça de cervo
+      if(K593.prey.includes(a.kind)&&!(a.angry>0)&&a.tgt==null&&!(a.fed593>now)){ let d=a.prey593!=null&&S.animals.find(b=>b.id===a.prey593&&b.kind==='cervo');
+        if(!d&&(a.ps593||0)<now){ a.ps593=now+1000; d=S.animals.find(b=>b.kind==='cervo'&&Math.abs(b.x-a.x)+Math.abs(b.y-a.y)<=K593.preyR); if(d) a.prey593=d.id; }
+        if(d&&!nearFoe(a,Math.max(3,M.aggro||0))){ if(Math.abs(d.x-a.x)+Math.abs(d.y-a.y)<=1){ killAnimal(d); a.prey593=null; a.fed593=now+K593.fed; faceTo2(a,d); try{ floatText('caçou um cervo',a.x,a.y-.7,{col:'230,200,160'}); }catch(e){} return; }
+          if(Math.hypot(d.x-a.x,d.y-a.y)>K593.preyR+4){ a.prey593=null; } else if(step593(a,d.x,d.y,M.run||.3)) return; } else if(!d) a.prey593=null; } }catch(e){}
+    MS593=a; try{ return s0.apply(this,arguments); }finally{ MS593=null; } };
+  window.__vila.u593={K593,scary593,plain593};
+  try{ VER214='593'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 593',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
