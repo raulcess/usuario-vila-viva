@@ -3363,7 +3363,7 @@ function guestTick(dt){
 }
 function onSt(m){ if(role!=='guest'||m.peer!==NET.hostPeer) return; const d=m.data||{};
   if(typeof d.t==='number') S.t=d.t;
-  if(Array.isArray(d.hit)) d.hit.forEach(([id,n])=>{ if(id===S.ctrl&&!lobby&&n>0&&n<20) applyHit(+n); }); // Parte 519: golpe de elite pode passar de 5
+  if(Array.isArray(d.hit)) d.hit.forEach(([id,n,hx,hy,hk,he,hi])=>{ if(id===S.ctrl&&!lobby&&n>0&&n<20) applyHit(+n,hx!=null&&hy!=null?{x:+hx,y:+hy,kind:typeof hk==='string'?hk:null,elite:he?1:0,id:hi|0,r520:1}:undefined); }); // Partes 519-520: golpe forte e com origem (defender/aparar)
   if(Array.isArray(d.e)) for(const r of d.e){ const e=S.ents.find(o=>o.id===r[0]); if(!e||remoteCtrl.has(e.id)||(e.id===S.ctrl&&!auto)) continue;
     setPos(e,r[1]|0,r[2]|0,.36); e.state=r[3]===1?'sleep':r[3]===2?'work':'idle'; e.swing=r[4]?.2:0; e.face=FACES[r[5]]||[0,1]; e.carry=r[6]?{type:RES[r[6]-1],n:1}:{type:null,n:0}; }
   if(Array.isArray(d.a)){ const now=performance.now(), seen=new Set();
@@ -3515,7 +3515,7 @@ function nearPerson(a,r){ let best=null,bd=r; for(const e of S.ents){ if(e.state
 let hitQ=[], lastBiteLog=0;
 function biteEnt(a,t){ varBite(a,t); if(a.kind==='ladrao') thief62(a,t); let dmg=def508((MON[a.kind]?monDmg(a):a.alpha?2:1),bonus(t,'def')); a.face=Math.sign(t.x-a.x)||a.face;
   if(t.id===S.ctrl&&!lobby) applyHit(dmg,a);
-  else if(remoteCtrl.has(t.id)) hitQ.push([t.id,Math.round(dmg*10)/10]);
+  else if(remoteCtrl.has(t.id)) hitQ.push([t.id,Math.round(dmg*10)/10,a.x,a.y,a.kind,a.elite?1:0,a.id||0]); // Parte 520: com a origem
   else { dmg=r155(dmg); t.hp=hpOf(t)-dmg; floatText(`-${dmg}`,t.x,t.y); if(t.hp<=0){ if(npcFall(t,'ataque de '+(MON[a.kind]?monName(a).toLowerCase():'lobo'))){ a.mode='flee'; a.path=[]; a.repath=0; return; } t.hp=3; t.hurt=S.t+4/24; release(t); t.path=[]; t.job=null; t.state='idle'; t.timer=.2; if(S.t-lastBiteLog>.05){ lastBiteLog=S.t; addLog(MON[a.kind]?`${t.name} foi ferido por ${monArt(a)} e foi para casa se recuperar.`:`${t.name} foi mordido por um lobo e foi para casa se recuperar.`); } a.mode='flee'; a.path=[]; a.repath=0; } } }
 // Parte 508: a defesa tira uma parte do golpe (até 75%), em vez de um valor fixo que deixava quase imune com equipamento completo
 function def508(d,def){ d=+d||0; def=Math.max(0,+def||0); const k=Math.min(.75,def/(def+8)); return Math.max(.25,Math.round(d*(1-k)*100)/100); }
@@ -22800,7 +22800,7 @@ function draw518(c,a,X,Y,m,f,D,k){ const t=performance.now()/1000; let fi=m?1:0;
   T.push=function(q){ try{ if(q&&!q.dg&&!q.r519&&role==='host'&&online()){ const ms=Math.max(0,Math.round((q.at||0)-performance.now())); TQ519.push({ti:(q.tiles||[]).slice(0,30),ri:q.ring||null,rr:q.rr||0,co:q.col||'240,60,40',ms}); if(TQ519.length>24) TQ519.shift();
         const d0=q.done; q.done=function(hit){ try{ hurtGuests519(q); }catch(e){} if(d0) return d0.apply(this,arguments); }; } }catch(e){} return p0.apply(this,arguments); };
   function hurtGuests519(q){ if(role!=='host') return 0; const src=q.src; if(src&&!U92.alive492(src,false)&&!q.keep) return 0; let n=0;
-    for(const e of S.ents){ if(!remoteCtrl.has(e.id)) continue; if(!U92.inTiles492(q.tiles,e.x,e.y)) continue; let base=1; try{ base=src?monDmg(src):1; }catch(x){} const d=def508(base*1.2,bonus(e,'def')); hitQ.push([e.id,Math.round(Math.min(19,d)*10)/10]); n++; } return n; }
+    for(const e of S.ents){ if(!remoteCtrl.has(e.id)) continue; if(!U92.inTiles492(q.tiles,e.x,e.y)) continue; if(q.hit&&window.__vila.u520h){ try{ window.__vila.u520h(q,e); }catch(x){} n++; continue; } let base=1; try{ base=src?monDmg(src):1; }catch(x){} const d=def508(base*1.2,bonus(e,'def')); hitQ.push([e.id,Math.round(Math.min(19,d)*10)/10]); n++; } return n; }
   // convidado: recebe marcas e avisos
   const os0=onSt; onSt=function(m){ const r=os0.apply(this,arguments); try{ if(role!=='guest'||m.peer!==NET.hostPeer) return r; const d=m.data||{};
       if(d.fl519&&typeof d.fl519==='object'){ const F=d.fl519; for(const a of S.animals){ const f=F[a.id]; if(f!=null) apply519(a,f); else if(a.elite||a.ld499||a.g519f){ if(d.d) continue; apply519(a,''); } if(f) a.g519f=1; } }
@@ -22808,6 +22808,41 @@ function draw518(c,a,X,Y,m,f,D,k){ const t=performance.now()/1000; let fi=m?1:0;
   try{ VER214='519'; }catch(e){}
   window.__vila.u519={flags519,apply519,TQ519,hurtGuests519};
 }catch(e){ try{ console.warn('Parte 519',e); }catch(_){} } })();
+
+// ===== Parte 520: monstros lutam contra qualquer jogador — no mundo, cada monstro escolhe o jogador mais perto (quem hospeda ou convidado) e todo o jeito de lutar dele (investida, teia, bote, golpe avisado de elite, medo da tocha...) passa a valer contra o convidado; veneno, lentidão e empurrão chegam ao convidado, e o golpe que ele leva diz de onde veio, então defender e aparar funcionam para ele também =====
+// Como funciona: quem hospeda roda o passo do monstro "no lugar" do convidado mais perto (troca por um instante quem é o jogador local), e tudo o que acertaria o jogador local vira mensagem para o convidado.
+var AS520=null; const FXQ520=[];
+// roda fn como se o jogador local fosse o convidado g (só em quem hospeda); devolve o que fn devolver
+function runAs520(g,fn){ if(!g||role!=='host'||AS520) return fn(); const sv={ctrl:S.ctrl,lobby,auto,inside:S.inside,toast,applyHit,poisT:g.poisT||0,slowT:g.slowT||0,x:g.x,y:g.y}; AS520=g;
+  S.ctrl=g.id; lobby=false; auto=false; S.inside=null; toast=function(){};
+  applyHit=function(d,src){ d=+d||0; if(d<=0) return; const s=src&&typeof src==='object'?src:null; hitQ.push([g.id,Math.round(Math.min(19,d)*10)/10,s&&s.x!=null?s.x:null,s&&s.y!=null?s.y:null,s&&s.kind||null,s&&s.elite?1:0,s&&s.id||0]); };
+  try{ return fn(); } finally { S.ctrl=sv.ctrl; lobby=sv.lobby; auto=sv.auto; S.inside=sv.inside; toast=sv.toast; applyHit=sv.applyHit; AS520=null; const now=performance.now();
+    try{ if((g.poisT||0)>sv.poisT&&g.poisT>now) FXQ520.push([g.id,'p',Math.round(g.poisT-now)]); if((g.slowT||0)>sv.slowT&&g.slowT>now) FXQ520.push([g.id,'s',Math.round(g.slowT-now)]); if(g.x!==sv.x||g.y!==sv.y) FXQ520.push([g.id,'k',0,g.x,g.y]); if(FXQ520.length>60) FXQ520.splice(0,FXQ520.length-60); }catch(e){} } }
+(function(){ try{
+  // pura: o jogador mais perto do monstro (lista de {id,x,y}), até r casas
+  function near520(a,L,r){ let b=null,bd=r; for(const q of L){ const d=Math.hypot(q.x-a.x,q.y-a.y); if(d<bd){ bd=d; b=q; } } return b; }
+  // convidados que estão no mundo (fora de caverna e de casa), pelo que eles mesmos avisam
+  function guests520(){ const out=[]; try{ const P=NET&&NET.room?NET.room.peers():[]; const ok=new Set(); for(const pe of P){ const pr=pe&&pe.presence; if(pr&&pr.c&&!pr.dg&&!pr.in520) ok.add(pr.c); }
+      for(const e of S.ents){ if(remoteCtrl.has(e.id)&&ok.has(e.id)&&e.state!=='sleep') out.push(e); } }catch(e){} return out; }
+  // o passo de cada monstro do mundo: se o jogador mais perto é um convidado, o passo roda no lugar dele
+  const ms0=monStep; monStep=function(a,dt){ if(role!=='host'||AS520||!a||!MON[a.kind]||MON[a.kind].neutral||a.dummy477) return ms0.apply(this,arguments);
+    let G=null; try{ const L=guests520(); if(L.length){ const p=me(); const cand=L.slice(); if(p&&!lobby&&!S.inside&&!DG) cand.push(p); const n=near520(a,cand,16); if(n&&n.id!==S.ctrl) G=n; } }catch(e){}
+    if(!G) return ms0.apply(this,arguments); a.tg520=G.id; const self=this, args=arguments; return runAs520(G,()=>ms0.apply(self,args)); };
+  // golpe avisado que acerta convidado nas casas: roda o golpe no lugar dele (mesmo dano, veneno e empurrão do golpe)
+  window.__vila.u520h=function(q,e){ return runAs520(e,()=>{ if(q.hit) q.hit(e); }); };
+  // manda efeitos junto das posições
+  const em0=netEmit; netEmit=function(topic,msg){ try{ if(topic==='st'&&msg&&FXQ520.length&&role==='host'&&!msg.fx520) msg.fx520=FXQ520.splice(0,30); }catch(e){} return em0.apply(this,arguments); };
+  // convidado: recebe veneno, lentidão e empurrão
+  const os0=onSt; onSt=function(m){ const r=os0.apply(this,arguments); try{ if(role!=='guest'||m.peer!==NET.hostPeer) return r; const d=m.data||{}; const p=me(); if(!p||lobby||!Array.isArray(d.fx520)) return r; const now=performance.now();
+      for(const f of d.fx520){ if(!Array.isArray(f)||f[0]!==S.ctrl) continue; const ms=Math.max(0,Math.min(12000,+f[2]||0));
+        if(f[1]==='p'){ const was=(p.poisT||0)>now; p.poisT=now+ms; if(!was) try{ toast('Envenenado! Um antídoto cura; senão o veneno passa logo.'); }catch(e){} }
+        else if(f[1]==='s'){ let k=1; try{ const L=window.__vila.u469; if(L&&L.left469&&L.lv469) k=L.left469(L.lv469(p,'res_lento')); }catch(e){} if(k>0) p.slowT=Math.max(p.slowT||0,now+ms*k); }
+        else if(f[1]==='k'){ const x=f[3]|0, y=f[4]|0; if(!DG&&!S.inside&&inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&Math.abs(x-p.x)+Math.abs(y-p.y)<=3){ setPos(p,x,y,.2); p.fx=p.x; p.fy=p.y; } } } }catch(e){} return r; };
+  // cada jogador avisa quando está dentro de casa (para os monstros não mirarem nele lá dentro)
+  try{ const p0=pres410; pres410=function(pr,p){ const r=p0.apply(this,arguments); try{ if(pr&&S&&S.inside) pr.in520=1; }catch(e){} return r; }; }catch(e){}
+  try{ VER214='520'; }catch(e){}
+  window.__vila.u520={near520,guests520,runAs520,FXQ520};
+}catch(e){ try{ console.warn('Parte 520',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
