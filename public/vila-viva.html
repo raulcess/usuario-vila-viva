@@ -24513,6 +24513,50 @@ function draw563(c){ if(!S||!S.blds) return; const m=cover563(), t=performance.n
   window.__vila.u563={K563,ag563,clean563,sources563,wet563,cover563,need563,dirty563,homeWet563,stats563,esg563,autoWell563,day563,html563};
 }catch(e){ try{ console.warn('Parte 563',e); }catch(_){} } })();
 
+// ===== Parte 564: carroças da vila — no Governo a vila faz carroças (pago pelo armazém, mais carroças a cada era); cada uma faz uma rota por dia, indo de manhã e voltando à tarde pelas ruas: à mina (traz mais minério), à aldeia vizinha (troca as sobras pelo que eles fazem e aproxima as duas), ao cais (traz peixe, e peixe grande para cada posto nas ilhas); a carroça aparece andando no mapa para todos =====
+const P564=1;
+var K564={cost:{madeira:30,tabuas:16,barras:3},max:e=>1+Math.floor(e/2),mine:.25,fish:6,post:.25,trade:10,keep:30};
+function cr564(){ const o=S.cr564&&typeof S.cr564==='object'?S.cr564:(S.cr564={}); o.n=Math.max(0,Math.min(6,o.n|0)); o.rt=Array.isArray(o.rt)?o.rt:[]; return o; }
+function clean564(o){ if(!o||typeof o!=='object') return null; const r={n:Math.max(0,Math.min(6,o.n|0)),rt:[],last:Array.isArray(o.last)?o.last.slice(0,6).map(x=>String(x).replace(/[<>&"]/g,'').slice(0,120)):[]}; if(Array.isArray(o.rt)) o.rt.slice(0,6).forEach(t=>{ if(!t||typeof t!=='object'||!Array.isArray(t.p)) return; r.rt.push({to:String(t.to||'').slice(0,10),p:t.p.filter(i=>Number.isInteger(i)&&i>=0&&i<N).slice(0,240),c:String(t.c||'').slice(0,12)}); }); return r; }
+// destinos possíveis hoje, do mais útil para o menos
+function dests564(){ const L=[]; try{ const m=typeof mn561==='function'&&mn561(); if(m) L.push({to:'mina',x:m.x,y:m.y+1}); }catch(e){} try{ const a=typeof nb557==='function'&&nb557(); if(a&&a.rel>-30) L.push({to:'aldeia',x:a.x+1,y:a.y+1}); }catch(e){}
+  const cais=blds().find(b=>b.type==='cais'&&b.done); if(cais) L.push({to:'cais',x:cais.x,y:cais.y}); const dep=blds().find(b=>b.type==='deposito'&&b.done); if(dep) L.push({to:'dep',x:dep.x,y:dep.y}); return L; }
+function home564(){ const a=blds().find(b=>b.type==='armazem'&&b.done)||blds().find(b=>b.type==='fogueira'); return a?[a.x,a.y]:[S.center.x,S.center.y]; }
+function route564(d){ const [hx,hy]=home564(); const r=bfs(hx,hy,nbGoal((x,y)=>Math.abs(x-d.x)<=1&&Math.abs(y-d.y)<=1),12000); if(!r) return null; const P=[idx(hx,hy)].concat(r.path.map(([x,y])=>idx(x,y))); if(P.length>240){ const k=Math.ceil(P.length/240); return P.filter((_,i)=>i%k===0); } return P; }
+// o que cada rota rende no fim do dia
+function run564(t){ const out={}; const add=(k,n)=>{ if(n>0){ S.stock[k]=(S.stock[k]||0)+n; out[k]=(out[k]||0)+n; } };
+  if(t.to==='mina'){ const m=typeof mn561==='function'&&mn561(); if(m&&m.last) for(const k in m.last) add(k,Math.ceil(m.last[k]*K564.mine)); }
+  else if(t.to==='cais'){ add('peixe',K564.fish); try{ const A=typeof arq176==='function'&&arq176(); if(A&&A.po) add('peixe_grande',Object.keys(A.po).length); }catch(e){} }
+  else if(t.to==='aldeia'){ const a=typeof nb557==='function'&&nb557(); if(a&&a.rel>-30){ const D=NB557[a.k]; let val=0; for(const k of D.want){ const sur=Math.max(0,(S.stock[k]||0)-K564.keep); const q=Math.min(K564.trade,sur); if(q>0){ S.stock[k]-=q; val+=q*(VALUE[k]||1); out['-'+k]=q; } if(val>=K564.trade*2) break; }
+      if(val>0){ for(const k of D.spec){ if(val<=0) break; const v=VALUE[k]||1, q=Math.min(a.st[k]|0,Math.floor(val*1.1/v)); if(q>0){ a.st[k]-=q; add(k,q); val-=q*v; } } a.rel=Math.min(100,a.rel+2); } } }
+  return out; }
+function day564(){ if(role==='guest'||!S) return; const c=cr564(); const last=[];
+  c.rt.forEach(t=>{ const o=run564(t), got=Object.entries(o).filter(([k])=>k[0]!=='-').map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`), gave=Object.entries(o).filter(([k])=>k[0]==='-').map(([k,n])=>`${n} ${(LABEL[k.slice(1)]||k).toLowerCase()}`); const nm=t.to==='mina'?'da mina':t.to==='aldeia'?'da aldeia':t.to==='cais'?'do cais':'do depósito'; if(got.length||gave.length) last.push(`Carroça ${nm}: ${gave.length?'levou '+gave.join(', ')+' e ':''}trouxe ${got.join(', ')||'nada'}.`); });
+  if(last.length) addLog(last.join(' ')); c.last=last;
+  const D=dests564(); c.rt=[]; for(let i=0;i<c.n&&D.length;i++){ const d=D[i%D.length]; const p=route564(d); if(p) c.rt.push({to:d.to,p,c:['#8a5a32','#6a4a2a','#9a6a3a'][i%3]}); } }
+function make564(who){ const c=cr564(); if(c.n>=K564.max(S.era|0)) return `Por enquanto a vila comporta ${K564.max(S.era|0)} ${K564.max(S.era|0)===1?'carroça':'carroças'}. Mais na próxima era.`; if(!has(S.stock,K564.cost)) return 'O armazém não tem: '+Object.entries(K564.cost).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`).join(', ')+'.';
+  pay(S.stock,K564.cost); c.n++; addLog(`${who||'A vila'} mandou fazer uma carroça. Agora são ${c.n}.`); const D=dests564(); if(D.length){ const d=D[(c.n-1)%D.length], p=route564(d); if(p) c.rt.push({to:d.to,p,c:'#8a5a32'}); } return null; }
+// posição da carroça na rota pela hora: ida de manhã, volta à tarde, parada à noite
+function pos564(t){ const P=t.p; if(!P||P.length<2) return null; const h=hour(); let f; if(h<6||h>=18) f=0; else if(h<12) f=(h-6)/6; else f=1-(h-12)/6; const k=f*(P.length-1), i=Math.floor(k), j=Math.min(P.length-1,i+1), a=k-i; const xi=P[i]%W, yi=(P[i]/W)|0, xj=P[j]%W, yj=(P[j]/W)|0; return {x:xi+(xj-xi)*a,y:yi+(yj-yi)*a,dx:Math.sign(xj-xi)||1,go:h>=6&&h<12,full:h>=12&&h<18}; }
+function draw564(c){ const C2=S&&S.cr564; if(!C2||!Array.isArray(C2.rt)) return; const t0=performance.now()/1000; C2.rt.forEach((t,n)=>{ const q=pos564(t); if(!q||!S.explored[idx(Math.round(q.x),Math.round(q.y))]) return; const X=q.x*T, Y=q.y*T, f=q.dx<0?-1:1, bob=(q.go||q.full)?Math.round(Math.sin(t0*8+n)):0;
+    const RR=(x,y,w,h,col)=>R(c,f>0?X+x:X+16-x-w,Y+y,w,h,col);
+    RR(-2,13,20,3,'rgba(0,0,0,.22)'); RR(9,4+bob,7,6,'#7a4a2a'); RR(14,2+bob,3,4,'#7a4a2a'); RR(15,3+bob,1,1,'#1a1a1a'); RR(10,10,1,3,'#3a2416'); RR(14,10,1,3,'#3a2416'); RR(8,5+bob,1,2,'#c8a878');
+    RR(-1,4,9,6,t.c||'#8a5a32'); RR(-1,4,9,1,'#b8885a'); if(q.full){ RR(0,2,3,2,'#a8a8b0'); RR(3,1,3,3,'#d8b040'); RR(5,2,2,2,'#5ab0d0'); } RR(0,9,3,3,'#2a1a10'); RR(5,9,3,3,'#2a1a10'); RR(1,10,1,1,'#8a8a8a'); RR(6,10,1,1,'#8a8a8a'); }); }
+function html564(p){ const c=cr564(), mx=K564.max(S.era|0), can=p&&(role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id), D=dests564(); let h='<div class="sec">Carroças da vila</div>';
+  h+=`<div class="row"><div class="grow"><b>${c.n} de ${mx} ${mx===1?'carroça':'carroças'}</b><small>Cada carroça faz uma rota por dia: vai de manhã e volta à tarde. ${D.length?'Rotas de hoje: '+D.slice(0,Math.max(1,c.n)).map(d=>d.to==='mina'?'mina (mais minério)':d.to==='aldeia'?'aldeia vizinha (troca as sobras)':d.to==='cais'?'cais (peixe e postos)':'depósito').join(', ')+'.':'Ainda não há para onde ir: mina, aldeia vizinha, cais ou depósito.'} Custa ao armazém: ${Object.entries(K564.cost).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`).join(', ')}.${c.last&&c.last.length?'<br>Ontem: '+c.last.map(esc).join(' '):''}</small></div>${can&&c.n<mx?'<button class="small-btn ghost" data-b="cr564:make">Fazer carroça</button>':''}</div>`; return h; }
+(function(){ try{
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day564(); }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html564(p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ if(String(a)==='cr564:make'&&p){ const can=role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id; if(!can){ toast('Só quem hospeda, o prefeito ou um gestor manda fazer carroça.'); return; } if(role==='guest'){ reqQ.push(['cr564','make']); toast('Pedido enviado para quem hospeda a vila.'); return; } const w=make564(p.name); if(w) toast(w); try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='cr564'){ const g=entOf(gid); if(g&&opRate89(gid)&&(permOf89(gid)>=2||S.mayor===g.id)) make564(g.name); return; } return r0.apply(this,arguments); };
+  const d0=drawGraves; drawGraves=function(c){ try{ draw564(c); }catch(e){} return d0.apply(this,arguments); };
+  if(!META.includes('cr564')) META.push('cr564');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const c=clean564(S.cr564); if(c) d.cr564=c; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.cr564=clean564(d&&d.cr564); } }catch(e){} return ok; };
+  try{ VER214='564'; }catch(e){}
+  window.__vila.u564={K564,cr564,clean564,dests564,route564,run564,day564,make564,pos564,html564};
+}catch(e){ try{ console.warn('Parte 564',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
