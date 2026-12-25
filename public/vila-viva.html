@@ -25103,6 +25103,24 @@ const more582=n=>Math.max(0,(n|0)-1);
   window.__vila.u582={more582};
 }catch(e){ try{ console.warn('Parte 582',e); }catch(_){} } })();
 
+// ===== Parte 583: “Onde fica?” no Guia — o Guia (H) ganha no alto uma fileira de botões com os lugares que a vila já tem (fogueira, armazém, mercado, oficinas, guilda, posto da guarda, santuário, cais, sua casa e a caverna mais perto); tocar num deles fecha o Guia e põe a seta amarela em cima do lugar =====
+const P583=1;
+var PL583=[['fogueira','Fogueira'],['armazem','Armazém'],['mercado','Mercado'],['salao','Salão das Profissões'],['ferraria','Ferraria'],['serraria','Serraria'],['padaria','Padaria'],['guilda','Guilda'],['quartel','Posto da Guarda'],['mon_guardiao','Santuário do Guardião'],['cais','Cais'],['taverna','Taverna'],['prefeitura','Prefeitura'],['enfermaria','Enfermaria']];
+// pura: quais lugares mostrar (só os que existem e estão prontos)
+function places583(has){ return PL583.filter(([k])=>has(k)); }
+(function(){ try{
+  const A=window.__vila.u581, N=window.__vila.u567; if(!A) throw new Error('precisa da Parte 581');
+  const has=k=>blds().some(b=>b.done&&b.type===k);
+  function html583(p){ const L=places583(has); let h=`<div class="sec" style="margin-top:0">Onde fica?</div><div class="of583">`+L.map(([k,n])=>`<button type="button" class="small-btn ghost" data-of583="${k}">${esc((BD[k]&&BD[k].n)||n)}</button>`).join(''); if(p&&myHouse(p)) h+='<button type="button" class="small-btn ghost" data-of583="minhacasa">Sua casa</button>'; h+='<button type="button" class="small-btn ghost" data-of583="caverna">Caverna mais perto</button></div>'; return h; }
+  const st=document.createElement('style'); st.textContent='.of583{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}'; document.head.appendChild(st);
+  const gu0=guiaHTML; guiaHTML=function(p){ const h=gu0.apply(this,arguments); try{ return html583(p)+h; }catch(e){ return h; } };
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-of583]'); if(!b) return; ev.stopPropagation(); const p=me(); if(!p) return; const k=b.dataset.of583; closeSheet();
+    if(k==='minhacasa'){ const c=myHouse(p); if(c) A.pin581(c.x,c.y,'sua casa'); return; }
+    if(k==='caverna'){ const c=N?N.near567(p.x,p.y,(x,y)=>S.obj[idx(x,y)]===O.CAVE&&(!S.explored||S.explored[idx(x,y)]),60):null; if(c) A.pin581(c.x,c.y,'caverna mais perto'); else toast('Você ainda não viu nenhuma caverna. Elas ficam nas pedras, longe do centro.'); return; }
+    const n=(BD[k]&&BD[k].n)||k; if(!A.pinB581([k],n)) toast(`A vila ainda não tem ${n.toLowerCase()}.`); },true);
+  window.__vila.u583={places583,html583,PL583};
+}catch(e){ try{ console.warn('Parte 583',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
