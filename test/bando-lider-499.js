@@ -1,0 +1,20 @@
+// Parte 499: bando com líder. Roda sem navegador. Uso: node test/bando-lider-499.js [caminho/vila-viva.html]
+const {ok,report}=require('./_prog'); const {mk}=require('./_monstros492');
+const C=mk(['499'],{},process.argv[2]); const L=C.window.__vila.u499; const p={id:1,x:50,y:50,face:[1,0],equip:{arma:'espada'},bag:{},hp:50}; C.__me=p; C.S.ctrl=1;
+ok('grupo pelo tipo, ataque e acampamento',L.key499({kind:'javali'})==='javali'&&L.key499({kind:'javali',raid61:1})==='raid'&&L.key499({kind:'javali',camp:3})==='camp3'&&L.key499({kind:'javali',boss:1})===null);
+ok('líder: elite primeiro, depois mais vida',L.pick499([{id:1,hp:9},{id:2,hp:5,elite:1},{id:3,hp:12}]).id===2&&L.pick499([{id:1,hp:9},{id:3,hp:12}]).id===3);
+ok('fugir para a casa mais longe',JSON.stringify(L.flee499(5,5,4,5,()=>true))==='[6,5]');
+const J=[1,2,3].map(i=>({id:10+i,kind:'javali',x:20+i,y:5,hp:4+i})); J.forEach(a=>C.S.animals.push(a)); const solo={id:20,kind:'javali',x:40,y:40,hp:4}; C.S.animals.push(solo);
+L.scan499(); const ld=J.find(a=>a.ld499); ok('3 iguais juntos ganham líder',ld&&ld.id===13&&J.filter(a=>a.fol499===13).length===2);
+ok('líder fica mais forte',Math.abs(ld.vh-1.3)<1e-9&&Math.abs(ld.vd-1.1)<1e-9);
+ok('bicho sozinho não tem bando',!solo.ld499&&!solo.fol499);
+ok('nome do líder',C.monName(ld)==='Javali (líder)');
+C.__hits.length=0; C.biteEnt(J[0],p); ok('seguidor perto do líder morde 20% mais forte',Math.abs(C.__hits[0][1]-1.2)<1e-9&&!J[0].vd||Math.abs(J[0].vd-1)<1e-9,C.__hits);
+C.__now=1000; C.monDie(ld,p); ok('líder caiu: o bando foge',J[0].fl499>1000&&J[1].fl499>1000&&C.__fl.includes('o bando fugiu!'));
+const x0=J[0].x; C.__stepped.length=0; C.monStep(J[0],.1); ok('fugindo não ataca e se afasta',!C.__stepped.length&&Math.hypot(J[0].x-p.x,J[0].y-p.y)>Math.hypot(x0-p.x,5-p.y)-1e-9);
+C.__now=8000; C.monStep(J[0],.1); ok('depois volta ao normal',!J[0].fl499&&C.__stepped.length===1);
+const R=[1,2,3].map(i=>({id:30+i,kind:i===1?'urso':'javali',x:60+i,y:5,hp:9,raid61:1})); R.forEach(a=>C.S.animals.push(a)); L.scan499(); const rl=R.find(a=>a.ld499); ok('ataque à vila tem líder',!!rl);
+C.__now=9000; C.monDie(rl,p); const f=R.find(a=>a!==rl); C.__now=16000; C.monStep(f,.1); ok('sem líder, os do ataque vão embora',!C.S.animals.includes(f));
+const cap={id:40,kind:'saqueador',x:80,y:5,hp:20,camp:7,mboss:1}, mem={id:41,kind:'saqueador',x:81,y:5,hp:9,camp:7}; C.MON.saqueador={n:'Saqueador',hp:6,dmg:1}; C.S.animals.push(cap,mem); L.scan499(); ok('no acampamento o líder é o capitão',cap.ld499&&mem.fol499===40);
+ok('versão',C.VER214==='499');
+report('bando com líder 499');

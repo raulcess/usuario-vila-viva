@@ -22171,6 +22171,41 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u498={TIP498,KIND498,front498,behind498,inLine498,common498,try498,pre498,away498,push498};
 }catch(e){ try{ console.warn('Parte 498',e); }catch(_){} } })();
 
+// ===== Parte 499: bando com líder — quando 3 ou mais monstros iguais andam juntos (ou um ataque à vila chega), um deles vira o líder: fica maior, mais forte, leva uma bandeirinha vermelha e os outros perto dele mordem 20% mais forte; quando o líder cai, o resto foge por alguns segundos (os do ataque à vila vão embora) =====
+// Num acampamento de bandidos o líder é o capitão. Só no mundo aberto.
+(function(){ try{
+  const B=window.__vila.u492; if(!B) throw new Error('precisa da Parte 492');
+  const R499=4, AURA499=6, FLEE499=6000;
+  // pura: de que grupo é o bicho
+  function key499(a){ if(!a||!MON[a.kind]) return null; if(a.raid61) return 'raid'; if(a.camp) return 'camp'+a.camp; if(a.band||a.boss||a.dragon||a.mboss||a.dummy477||a.nem497||MON[a.kind].neutral||MON[a.kind].ls) return null; return a.kind; }
+  // pura: quem vira líder (elite primeiro, depois quem tem mais vida)
+  function pick499(L){ return L.slice().sort((a,b)=>(b.elite?1:0)-(a.elite?1:0)||(b.hp||0)-(a.hp||0)||(a.id||0)-(b.id||0))[0]; }
+  // pura: casa vizinha mais longe de (fx,fy)
+  function flee499(ax,ay,fx,fy,free){ let best=null, bd=Math.hypot(ax-fx,ay-fy); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=ax+dx, y=ay+dy; if(!free(x,y)) continue; const d=Math.hypot(x-fx,y-fy); if(d>bd){ bd=d; best=[x,y]; } } return best; }
+  function lead499(a){ return S.animals.find(b=>b.id===a.fol499&&b.ld499); }
+  function scan499(){ if(!S||lobby||role==='guest'||DG) return; const L=S.animals.filter(a=>key499(a)&&a.hp>0);
+    for(const a of S.animals){ if(a.fol499&&!lead499(a)) a.fol499=0; }
+    for(const a of L){ if(a.ld499||a.fol499) continue; const k=key499(a);
+      if(k.startsWith('camp')){ const cap=S.animals.find(b=>b.camp===a.camp&&b.mboss&&b.hp>0); if(cap){ cap.ld499=1; a.fol499=cap.id; } continue; }
+      const near=L.filter(b=>key499(b)===k&&!b.fol499&&Math.abs(b.x-a.x)+Math.abs(b.y-a.y)<=(k==='raid'?1e9:R499)); if(near.length<3) continue;
+      const ld=pick499(near); ld.ld499=1; if(!ld.elite) scale61(ld,1.3,1.1); near.forEach(b=>{ if(b!==ld) b.fol499=ld.id; }); } }
+  setInterval(()=>{ try{ scan499(); }catch(e){} },1000);
+  // seguidores perto do líder mordem 20% mais forte
+  const be0=biteEnt; biteEnt=function(a,t){ let up=false; try{ if(a&&a.fol499){ const ld=lead499(a); if(ld&&Math.hypot(ld.x-a.x,ld.y-a.y)<=AURA499){ a.vd=(a.vd||1)*1.2; up=true; } } }catch(e){} try{ return be0.apply(this,arguments); } finally{ if(up) a.vd/=1.2; } };
+  // líder caiu: o bando foge
+  function scatter499(ld){ const now=performance.now(); let n=0; for(const b of S.animals){ if(b.fol499!==ld.id) continue; b.fol499=0; if(Math.hypot(b.x-ld.x,b.y-ld.y)>10) continue; b.fl499=now+FLEE499; b.fx499=ld.x; b.fy499=ld.y; b.angry=0; b.path=[]; n++; }
+    if(n){ try{ floatText('o bando fugiu!',ld.x,ld.y-1.2,{col:'255,230,120',big:1}); if(SND.ctx&&sndVol()) tone('triangle',520,260,.3,.1*fxVol108()); }catch(e){} } return n; }
+  const md0=monDie; monDie=function(a,killer){ const ld=a&&a.ld499?{id:a.id,x:a.x,y:a.y}:null; const r=md0.apply(this,arguments); try{ if(ld&&role!=='guest') scatter499(ld); }catch(e){} return r; };
+  const ms0=monStep; monStep=function(a,dt){ try{ if(a&&a.fl499){ const now=performance.now(); if(now<a.fl499){ a.bite=Math.max(a.bite||0,.3); const p=me(); const fx=p?p.x:a.fx499, fy=p?p.y:a.fy499; const sp=flee499(a.x,a.y,fx,fy,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y))); if(sp) B.move492(a,sp[0],sp[1],(MON[a.kind].run||.3)*.9,false); return; }
+        a.fl499=0; if(a.raid61){ killAnimal(a); return; } } }catch(e){} return ms0.apply(this,arguments); };
+  // bandeirinha do líder
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ dm0.apply(this,arguments); try{ if(a&&a.ld499&&!a.boss){ const t=performance.now()/300; c.save(); c.fillStyle='#5a3a20'; c.fillRect(X+3,Y-6,1,6); c.fillStyle='#d83a3a'; c.fillRect(X+4,Y-6+Math.sin(t)*.4,3,2); c.fillStyle='#ffd040'; c.fillRect(X+5,Y-6+Math.sin(t)*.4,1,1); c.restore(); } else if(a&&a.fl499&&performance.now()<a.fl499){ c.save(); c.fillStyle='#bfe0ff'; c.fillRect(X+12,Y+1,1,2); c.fillRect(X+14,Y,1,2); c.restore(); } }catch(e){} };
+  // nome
+  const mn0=monName; monName=function(a){ const n=mn0.apply(this,arguments); try{ if(a&&a.ld499&&!a.mboss&&!a.boss) return n+' (líder)'; }catch(e){} return n; };
+  try{ VER214='499'; }catch(e){}
+  window.__vila.u499={key499,pick499,flee499,scan499,scatter499,lead499};
+}catch(e){ try{ console.warn('Parte 499',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
