@@ -25521,6 +25521,27 @@ function goal588(a,t){ return (x,y)=>{ if(Math.abs(x-t.x)+Math.abs(y-t.y)!==1) r
   window.__vila.u615={opt615,at615,zone615,apply615,sec615,get zone(){ return zone; }};
 }catch(e){ try{ console.warn('Parte 615',e); }catch(_){} } })();
 
+// ===== Parte 589: curar e lembrar — bicho ferido que ficou em paz volta para a toca e recupera vida aos poucos (antes bater, fugir e voltar sempre funcionava), e lembra por 2 minutos de quem bateu nele: se essa pessoa chegar perto de novo, até os bichos mansos (javali) ficam bravos e vêm =====
+// Cura: 6 s depois do último golpe e sem alvo; perto da toca recupera 8% da vida por segundo, longe 3%. Mostra um "+" verde de vez em quando. Chefes não se curam assim.
+// Memória: guardada no bicho (some se ele morrer); vale para quem bateu, de perto ou de flecha.
+const P589=1;
+var K589={calm:6000,home:3,near:.08,far:.03,mem:120000,memR:6};
+(function(){ try{
+  const h0=monHit; monHit=function(p,a,t){ try{ if(p&&a&&MON[a.kind]){ const now=performance.now(); a.lh589=now; a.mem589={id:p.id,until:now+K589.mem}; } }catch(e){} return h0.apply(this,arguments); };
+  const s0=monStep; monStep=function(a,dt){ try{ if(role!=='guest'&&a&&MON[a.kind]&&!a.band&&!a.raid61&&!a.dragon&&!MON[a.kind].ls){ const now=performance.now();
+        // lembra de quem bateu: chega perto, ele fica bravo de novo
+        const R=a.mem589; if(R&&now<R.until&&!(a.angry>0)&&!(a.calm249>now)&&!(a.gu588>now)){ const e=S.ents.find(x=>x.id===R.id);
+          const pl=e&&((e.id===S.ctrl&&!lobby&&!auto&&!S.inside&&!DG)||remoteCtrl.has(e.id));
+          if(pl&&!isHurt(e)&&Math.hypot(e.x-a.x,e.y-a.y)<=K589.memR&&Math.hypot(e.x-S.center.x,e.y-S.center.y)>=8){ a.angry=4; a.rv586=a.rv586||null; try{ floatText('lembra de você!',a.x,a.y-.6,{col:'255,190,110'}); }catch(x){} } }
+        else if(R&&now>=R.until) a.mem589=null;
+        // cura em paz
+        const mx=monMax(a); if(!a.boss&&a.hp>0&&a.hp<mx&&a.tgt==null&&!(a.angry>0)&&now-(a.lh589||0)>K589.calm){ const home=Math.hypot(a.x-(a.hx??a.x),a.y-(a.hy??a.y));
+          a.hp=Math.min(mx,a.hp+mx*(home<=K589.home?K589.near:K589.far)*dt); if(!a.hf589||now-a.hf589>1800){ a.hf589=now; try{ floatText('+',a.x,a.y-.5,{col:'120,230,120'}); }catch(x){} } } } }catch(e){}
+    return s0.apply(this,arguments); };
+  window.__vila.u589={K589};
+  try{ VER214='589'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 589',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

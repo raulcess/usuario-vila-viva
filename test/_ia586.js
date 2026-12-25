@@ -1,5 +1,5 @@
 // Ajuda dos testes de IA (586+): abre o jogo no jsdom com relógio falso e um eval por dentro.
-// Uso: require('./_h')(arquivo,(E,ok,step,w)=>{...})  step(seg) roda o jogo de verdade (stepFrame) em quadros de 50 ms.
+// Uso: require('./_ia586')(arquivo,(E,ok,step,w)=>{...})  step(seg) roda o jogo de verdade (stepFrame) em quadros de 50 ms.
 const path=require('path'); const {JSDOM,VirtualConsole}=(()=>{ try{ return require('jsdom'); }catch(e){ return require(path.join('/tmp/smoke/node_modules','jsdom')); } })(); const fs=require('fs');
 module.exports=function(file,run){ let html=fs.readFileSync(file,'utf8'); { const m='// ===== Parte 284: save que falhava'; const i=html.indexOf(m); html=html.slice(0,i)+'window.__vila.E=function(__s){ return eval(__s); };\n'+html.slice(i); } const warns=[], errs=[];
 const vc=new VirtualConsole(); vc.on('warn',(...a)=>warns.push(a.map(x=>x&&x.stack||String(x)).join(' '))); vc.on('error',(...a)=>errs.push(a.map(x=>x&&x.stack||String(x)).join(' '))); vc.on('jsdomError',e=>errs.push(String(e&&e.stack||e)));
