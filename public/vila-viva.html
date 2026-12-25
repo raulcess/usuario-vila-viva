@@ -25542,6 +25542,45 @@ var K589={calm:6000,home:3,near:.08,far:.03,mem:120000,memR:6};
   try{ VER214='589'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 589',e); }catch(_){} } })();
 
+// ===== Parte 616: barra rápida pelo item — na Mochila, cada ferramenta, arma, comida e prato que pode ir para a barra ganha um botão com o número da tecla (“Tecla” nas linhas, # no canto das comidas); tocar abre os números de 1 a 9 para escolher onde ele fica, sem procurar na lista de Mochila › Barra rápida =====
+// Se o item já está em outro número, ele muda de lugar. “Tirar” tira da barra.
+(function(){ try{
+  // pura: põe s no número i (0 a 8), tirando de onde estava. L = lista de 9 (null ou {t,k})
+  function put616(L,i,s){ const o=L.slice(0,9); while(o.length<9) o.push(null); for(let j=0;j<9;j++) if(o[j]&&s&&o[j].t===s.t&&o[j].k===s.k) o[j]=null; if(i>=0&&i<9) o[i]=s?{t:s.t,k:s.k}:null; return o; }
+  // pura: em que número está (ou -1)
+  function where616(L,s){ for(let j=0;j<9;j++){ const x=L[j]; if(x&&s&&x.t===s.t&&x.k===s.k) return j; } return -1; }
+  // pura: o que pode ir para a barra, pelo nome que aparece na linha
+  function cand616(p,I,N){ const M=new Map(); const add=(n,s)=>{ if(n&&!M.has(n)) M.set(n,s); };
+    (p.items||[]).forEach(k=>{ if(I.ITEMS[k]) add(I.ITEMS[k].n,{t:'i',k}); });
+    Object.keys(I.NUT62||{}).forEach(k=>{ if((p.bag&&p.bag[k])>0) add((I.LABEL&&I.LABEL[k])||k,{t:'f',k}); });
+    Object.keys(p.dish||{}).forEach(k=>{ if(I.DISH&&I.DISH[k]&&p.dish[k]>0) add(I.DISH[k].n,{t:'d',k}); });
+    return M; }
+  function lab616(L,s){ const j=where616(L,s); return j>=0?`Tecla ${j+1}`:'Tecla'; }
+  function chooser616(L,s,p){ let h='<div class="ch616" role="group" aria-label="Escolha o número">'; for(let j=0;j<9;j++){ const x=L[j]; let nm=''; try{ const inf=x&&hbInfo160(p,x); nm=inf?inf.n:''; }catch(e){}
+      const me616=x&&x.t===s.t&&x.k===s.k; h+=`<button type="button" class="small-btn${x?' busy':''}${me616?' on':''}" data-p616="${j}" title="${nm?esc(nm):'vazio'}">${j+1}</button>`; }
+    if(where616(L,s)>=0) h+='<button type="button" class="small-btn ghost" data-p616="-1">Tirar</button>'; return h+'</div>'; }
+  function deco616(){ const p=me(), body=$('sheetBody'); if(!p||!body) return; const L=hbGet160();
+    const M=cand616(p,{ITEMS,NUT62:typeof NUT62!=='undefined'?NUT62:{},LABEL,DISH:typeof DISH!=='undefined'?DISH:{}});
+    body.querySelectorAll('.row').forEach(r=>{ if(r.querySelector('[data-k616]')||r.closest('.hbg160')) return; const b=r.querySelector('.grow > b, b'); if(!b) return; const s=M.get(b.textContent.trim()); if(!s) return;
+      const bt=document.createElement('button'); bt.type='button'; bt.className='small-btn ghost k616'; bt.dataset.k616=s.t+':'+s.k; bt.textContent=lab616(L,s); bt.title='Escolher o número da barra rápida'; r.appendChild(bt); });
+    body.querySelectorAll('.tile111').forEach(t=>{ if(t.querySelector('[data-k616]')) return; const sm=t.querySelector('small'); const s=M.get(((sm&&sm.textContent)||String(t.getAttribute('title')||'').split(' · ')[0]).trim()); if(!s||s.t!=='f') return; const j=where616(L,s);
+      const bt=document.createElement('button'); bt.type='button'; bt.className='k616 t616'; bt.dataset.k616=s.t+':'+s.k; bt.textContent=j>=0?String(j+1):'#'; bt.title='Escolher o número da barra rápida'; bt.setAttribute('aria-label','Barra rápida: '+((sm&&sm.textContent)||'')); t.appendChild(bt); }); }
+  document.addEventListener('click',ev=>{ const t=ev.target&&ev.target.closest&&ev.target.closest('[data-k616],[data-p616]'); if(!t) return; ev.stopPropagation(); ev.preventDefault(); const p=me(); if(!p) return;
+    if(t.dataset.k616){ const v=t.dataset.k616, c=v.indexOf(':'), s={t:v.slice(0,c),k:v.slice(c+1)}; const old=t.parentNode.querySelector('.ch616'); if(old){ old.remove(); return; }
+      const tile=t.classList.contains('t616')?t.parentNode:null; if(tile){ const o2=document.querySelector('.ch616'); if(o2){ const same=o2.dataset.s616===v; o2.remove(); if(same) return; } }
+      const w=document.createElement('div'); w.innerHTML=chooser616(hbGet160(),s,p); const ch=w.firstChild; ch.dataset.s616=v;
+      if(tile){ let nm=''; try{ nm=(hbInfo160(p,s)||{}).n||''; }catch(e){} ch.insertAdjacentHTML('afterbegin',`<small style="flex-basis:100%">Tecla para ${esc(nm)}:</small>`); const box=tile.parentNode; box.parentNode.insertBefore(ch,box.nextSibling); } else t.parentNode.appendChild(ch); return; }
+    const ch=t.closest('.ch616'); if(!ch) return; const v=ch.dataset.s616, c=v.indexOf(':'), s={t:v.slice(0,c),k:v.slice(c+1)}, i=+t.dataset.p616;
+    const L=i<0?put616(hbGet160(),-1,s):put616(hbGet160(),i,s); PREF.hb160=L; try{ savePref(); }catch(e){} try{ hbRender160(); }catch(e){}
+    let nm=''; try{ const inf=hbInfo160(p,s); nm=inf?inf.n:''; }catch(e){} try{ toast(i<0?`${nm} saiu da barra rápida.`:`Na tecla ${i+1}: ${nm}.`); }catch(e){}
+    const row=ch.parentNode; ch.remove(); const k=row&&row.querySelector('[data-k616]'); if(k&&!k.classList.contains('t616')) k.textContent=lab616(L,s); try{ document.querySelectorAll('.t616').forEach(b=>{ const vv=b.dataset.k616, cc=vv.indexOf(':'), j=where616(L,{t:vv.slice(0,cc),k:vv.slice(cc+1)}); b.textContent=j>=0?String(j+1):'#'; }); }catch(e){} },true);
+  const r0=renderSheet; renderSheet=function(){ const r=r0.apply(this,arguments); try{ if(sheetOpen==='mochila') deco616(); }catch(e){} return r; };
+  const st=document.createElement('style'); st.id='css616'; st.textContent='.k616{margin-left:6px;flex:none;font-size:12px!important;padding:4px 8px!important}.ch616{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ch616 .small-btn{min-width:34px;padding:6px 0!important}.ch616 .busy{opacity:.8;box-shadow:inset 0 -3px 0 rgba(240,192,64,.6)}.ch616 .on{outline:2px solid #f0c040}.sheet .row:has(.ch616){flex-wrap:wrap}.tile111{position:relative}.t616{position:absolute;right:2px;top:2px;min-width:18px;height:18px;padding:0 3px;border-radius:5px;border:1px solid #8a6a3a;background:#2a1c10;color:#f0d8a8;font:700 11px/16px system-ui,sans-serif;cursor:pointer}';
+  document.head.appendChild(st);
+  VER214='616'; VERD214='25/12/2026';
+  window.__vila.u616={put616,where616,cand616,lab616,chooser616,deco616};
+}catch(e){ try{ console.warn('Parte 616',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
