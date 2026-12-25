@@ -24468,6 +24468,51 @@ function html562(p){ const m=mn561(); let h='<div class="sec">Mina da vila</div>
   window.__vila.u562={K562,place562,cart562,addStock562,hit562,html562};
 }catch(e){ try{ console.warn('Parte 562',e); }catch(_){} } })();
 
+// ===== Parte 563: água e saúde da cidade — cada casa precisa de água perto (poço, chafariz, rio, lago ou canal); casa sem água adoece mais; a vila abre poços onde falta; com a cidade crescendo ela precisa de esgoto (a vila constrói em duas etapas, pago pelo armazém), senão a sujeira traz doença; com água em todas as casas e esgoto em dia a vila fica mais alegre e quem está doente melhora antes; o Governo mostra tudo e as casas sem água ganham uma gota vermelha =====
+const P563=1;
+var K563={well:8,fountain:12,water:3,esg:[[0,20],[1,40],[2,999]],esgCost:[{pedra:60,tijolo:30},{pedra:120,tijolo:60,pedra_lapidada:20}],sick:.02,dirty:2,auto:2};
+function ag563(){ const o=S.ag563&&typeof S.ag563==='object'?S.ag563:(S.ag563={}); o.esg=Math.max(0,Math.min(2,o.esg|0)); return o; }
+function clean563(o){ if(!o||typeof o!=='object') return null; return {esg:Math.max(0,Math.min(2,o.esg|0)),d:Math.max(0,o.d|0),sk:Math.max(0,Math.min(999,o.sk|0))}; }
+const houses563=()=>blds().filter(b=>b.type==='casa'&&b.done&&!b.st);
+// fontes de água: poço (com Arco de pedra vira aqueduto e alcança mais), chafariz e água do chão
+function sources563(){ const L=[]; const far=(typeof has555==='function'&&has555('arco'))?1.5:1; blds().forEach(b=>{ if(!b.done||b.st) return; if(b.type==='poco') L.push([b.x,b.y,K563.well*far]); if(b.type==='mon_chafariz') L.push([b.x+(b.w>>1),b.y+(b.h>>1),K563.fountain*far]); }); return L; }
+function wet563(b,src){ const cx=b.x+b.w/2-.5, cy=b.y+b.h/2-.5; for(const [x,y,r] of src) if(Math.hypot(x-cx,y-cy)<=r) return true; for(let y=b.y-K563.water;y<b.y+b.h+K563.water;y++) for(let x=b.x-K563.water;x<b.x+b.w+K563.water;x++){ if(inb(x,y)&&S.ground[idx(x,y)]===G.WATER) return true; } return false; }
+let WC563={k:'',m:new Map()};
+function cover563(){ const H2=houses563(), src=sources563(); const key=H2.length+':'+src.map(s=>s.join(',')).join(';')+':'+(S.day|0); if(WC563.k===key) return WC563.m; const m=new Map(); H2.forEach(b=>m.set(b.id,wet563(b,src))); WC563={k:key,m}; return m; }
+const need563=()=>{ const p=pop(); return p>K563.esg[1][1]?2:p>K563.esg[0][1]?1:0; };
+const dirty563=()=>ag563().esg<need563();
+function homeWet563(e){ if(e.homeId==null) return true; const m=cover563(); return m.has(e.homeId)?m.get(e.homeId):true; }
+function stats563(){ const m=cover563(); let w=0,n=0; m.forEach(v=>{ n++; if(v) w++; }); return {w,n,dry:n-w}; }
+// esgoto: a vila paga e constrói (quem hospeda, prefeito ou gestor)
+function esg563(who){ const a=ag563(); if(a.esg>=2) return 'O esgoto da vila já está completo.'; const c=K563.esgCost[a.esg]; if(!has(S.stock,c)) return 'O armazém não tem o material: '+Object.entries(c).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`).join(', ')+'.'; pay(S.stock,c); a.esg++; addLog(`${who?who+' mandou fazer':'A vila fez'} ${a.esg===1?'a rede de esgoto':'a segunda etapa do esgoto'}. A cidade fica mais limpa.`); try{ computeJoy(); }catch(e){} return null; }
+// poço onde falta água (a vila decide sozinha, pago pelo armazém)
+function autoWell563(){ if(role==='guest') return null; const m=cover563(), dry=houses563().filter(b=>m.get(b.id)===false); if(dry.length<K563.auto) return null; if(blds().some(b=>b.type==='poco'&&!b.done)) return null; const c=BD.poco.cost||{madeira:4,pedra:12}; if(!has(S.stock,c)) return null;
+  const b0=dry[0]; for(let r=2;r<=5;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=b0.x+dx, y=b0.y+dy; if(fits(x,y,1,1,true)){ pay(S.stock,c); const w=addBld('poco',x,y,false,'vila'); addLog(`Casas sem água: a vila começou um poço perto da casa ${b0.ownN?'de '+b0.ownN:'mais seca'}.`); return w; } } return null; }
+function day563(){ if(role==='guest'||!S) return; const a=ag563(), dirty=dirty563(); let n=0;
+  S.ents.forEach(e=>{ if(PROF[e.prof].child||e.sick||e.id===S.ctrl||remoteCtrl.has(e.id)) return; const dry=!homeWet563(e); const ch=(dry?K563.sick:0)+(dirty?K563.sick*K563.dirty/2:0); if(ch>0&&Math.random()<ch){ e.sick=S.day+3; try{ release(e); }catch(x){} e.path=[]; e.job=null; e.state='idle'; n++; } });
+  if(n) addLog(`${n} ${n===1?'morador adoeceu':'moradores adoeceram'} por falta de água limpa${dirty?' e por causa da sujeira':''}.`); a.sk=n;
+  // com tudo em dia, quem está doente melhora antes
+  const st=stats563(); if(!dirty&&st.dry===0) S.ents.forEach(e=>{ if(e.sick&&e.sick>S.day) e.sick--; });
+  autoWell563(); }
+function html563(p){ const a=ag563(), st=stats563(), nd=need563(), can=p&&(role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id); let h='<div class="sec">Água e saúde</div>';
+  h+=`<div class="row"><div class="grow"><b>Água: ${st.w} de ${st.n} casas</b><small>Casa com água perto: poço (${K563.well} casas${typeof has555==='function'&&has555('arco')?', mais com o aqueduto':''}), chafariz, rio, lago ou canal. Casa sem água adoece mais. ${st.dry>=K563.auto?'A vila vai abrir um poço onde falta.':''}</small><div class="xpbar"><i style="width:${st.n?st.w/st.n*100:100}%"></i></div></div></div>`;
+  h+=`<div class="row"><div class="grow"><b>Esgoto: ${a.esg===0?'nenhum':a.esg===1?'rede de esgoto':'esgoto completo'}</b><small>${nd===0?`Com mais de ${K563.esg[0][1]} moradores a cidade vai precisar de esgoto.`:a.esg>=nd?'Em dia com o tamanho da cidade.':`A cidade cresceu e a sujeira traz doença. ${K563.esgCost[a.esg]?'Custa ao armazém: '+Object.entries(K563.esgCost[a.esg]).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`).join(', ')+'.':''}`}</small></div>${can&&a.esg<2?`<button class="small-btn ghost" data-b="ag563:esg">Fazer esgoto</button>`:''}</div>`;
+  if(a.sk) h+=`<p class="hint">Ontem ${a.sk} ${a.sk===1?'pessoa adoeceu':'pessoas adoeceram'} por falta de água ou por sujeira.</p>`; return h; }
+function draw563(c){ if(!S||!S.blds) return; const m=cover563(), t=performance.now()/1000; houses563().forEach(b=>{ if(m.get(b.id)!==false||!S.explored[idx(b.x,b.y)]) return; const X=(b.x+b.w/2)*T-3, Y=b.y*T-14+Math.sin(t*3+b.id)*1.5; R(c,X+2,Y,2,2,'#e05a40'); R(c,X+1,Y+2,4,2,'#e05a40'); R(c,X,Y+4,6,3,'#e05a40'); R(c,X+1,Y+7,4,1,'#b03a2a'); R(c,X+1,Y+4,1,1,'#ffb0a0'); }); }
+(function(){ try{
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day563(); }catch(e){} return r; };
+  const cj0=computeJoy; computeJoy=function(){ const r=cj0.apply(this,arguments); try{ if(Array.isArray(S.joyF)&&houses563().length){ const st=stats563(), F=[]; if(st.dry===0) F.push([4,'Água em todas as casas']); else F.push([-Math.min(8,st.dry),'Casas sem água']); if(ag563().esg>0) F.push([2,'Esgoto']); if(dirty563()) F.push([-4,'Sujeira na cidade']); S.joyF.push(...F); S.joyF.sort((a,b)=>b[0]-a[0]); S.joyT=Math.max(0,Math.min(100,45+S.joyF.reduce((a,x)=>a+x[0],0))); } }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html563(p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ if(String(a)==='ag563:esg'&&p){ const can=role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id; if(!can){ toast('Só quem hospeda, o prefeito ou um gestor decide o esgoto.'); return; } if(role==='guest'){ reqQ.push(['ag563','esg']); toast('Pedido enviado para quem hospeda a vila.'); return; } const w=esg563(p.name); if(w) toast(w); try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='ag563'){ const g=entOf(gid); if(g&&opRate89(gid)&&(permOf89(gid)>=2||S.mayor===g.id)) esg563(g.name); return; } return r0.apply(this,arguments); };
+  const d0=drawGraves; drawGraves=function(c){ try{ draw563(c); }catch(e){} return d0.apply(this,arguments); };
+  if(!META.includes('ag563')) META.push('ag563');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const a=clean563(S.ag563); if(a) d.ag563=a; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.ag563=clean563(d&&d.ag563); } }catch(e){} return ok; };
+  try{ VER214='563'; }catch(e){}
+  window.__vila.u563={K563,ag563,clean563,sources563,wet563,cover563,need563,dirty563,homeWet563,stats563,esg563,autoWell563,day563,html563};
+}catch(e){ try{ console.warn('Parte 563',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
