@@ -25431,6 +25431,31 @@ function goal588(a,t){ return (x,y)=>{ if(Math.abs(x-t.x)+Math.abs(y-t.y)!==1) r
   try{ VER214='588'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 588',e); }catch(_){} } })();
 
+// ===== Parte 613: Voltar do celular fecha o menu — no celular, o botão (ou gesto) de Voltar fecha o painel, o mapa, o chat ou a janela que estiver aberta, em vez de sair do jogo; com nada aberto, pede para apertar de novo para sair =====
+// Funciona com o jeito que o navegador tem de guardar páginas: o jogo guarda uma "página" própria depois do primeiro toque e devolve quando você aperta Voltar.
+(function(){ try{
+  const OV613='.ov160,#menu144,#cfg86,.o74,#jr71,#vg277,#lsp186,#fvd184,#arq176,#jn171,#cal159,#th160,#dz611,[role="dialog"]';
+  // pura: o que fazer quando Voltar chega. o={open, now, last} → 'fechar' | 'avisar' | 'sair'
+  function what613(o){ if(o.open) return 'fechar'; return (o.last&&o.now-o.last<2000)?'sair':'avisar'; }
+  function vis613(el){ try{ if(!el||!el.isConnected||el.hidden) return false; const cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'; }catch(e){ return !!el; } }
+  function open613(){ try{ if(sheetOpen||chatOpen||placing||MG) return true; }catch(e){} try{ if(!$('mapwrap').hidden) return true; }catch(e){} try{ if(typeof cmOn66!=='undefined'&&cmOn66) return true; }catch(e){} try{ if(typeof DM136!=='undefined'&&DM136) return true; }catch(e){}
+    try{ for(const el of document.querySelectorAll(OV613)) if(vis613(el)) return true; }catch(e){} return false; }
+  function close613(){ try{ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true})); }catch(e){}
+    // o que o Esc não fechar, fecha aqui (como o botão B do controle na Parte 159)
+    try{ if(sheetOpen) closeSheet(); }catch(e){} try{ const m=document.getElementById('menu144'); if(m) m.remove(); }catch(e){} try{ if(!$('mapwrap').hidden) $('mapwrap').hidden=true; }catch(e){} try{ if(chatOpen) closeChat(); }catch(e){} try{ if(placing) endPlacing(); }catch(e){}
+    try{ for(const el of document.querySelectorAll('.ov160,#dz611,#th160,#cal159')) el.remove(); }catch(e){} }
+  const ST613={armed:false,last:0,leaving:false};
+  function arm613(){ if(ST613.armed||ST613.leaving) return; try{ history.pushState({v613:1},''); ST613.armed=true; }catch(e){} }
+  function onPop613(){ if(ST613.leaving||!ST613.armed) return; ST613.armed=false; const now=Date.now(); const w=what613({open:open613(),now,last:ST613.last});
+    if(w==='sair'){ ST613.leaving=true; try{ history.back(); }catch(e){} return; }
+    if(w==='fechar') close613(); else { ST613.last=now; try{ toast('Aperte Voltar de novo para sair do jogo.'); }catch(e){} }
+    arm613(); }
+  let coarse=false; try{ coarse=matchMedia('(pointer:coarse)').matches; }catch(e){}
+  if(coarse){ addEventListener('popstate',onPop613); addEventListener('pointerdown',()=>arm613(),{passive:true}); }
+  VER214='613'; VERD214='25/12/2026';
+  window.__vila.u613={what613,open613,close613,onPop613,arm613,ST613,get coarse(){ return coarse; }};
+}catch(e){ try{ console.warn('Parte 613',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
