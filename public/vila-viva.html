@@ -24692,6 +24692,29 @@ function bagProg567(bag){ const f=Math.min(3,(bag&&bag.fibra)|0), g=Math.min(2,(
   window.__vila.u567={near567,def567,bagProg567};
 }catch(e){ try{ console.warn('Parte 567',e); }catch(_){} } })();
 
+// ===== Parte 568: missão 2 do Guardião, as ferramentas — corte 5 madeiras, quebre 5 pedras e doe tudo na fogueira ou no armazém; com o que a vila ganhou, o Guardião entrega um machado e uma picareta de pedra (quem já tem ganha moedas) e explica a habilidade da família =====
+const P568=1;
+// pura: progresso da doação (o que já doou nesta missão e o que tem na mochila para doar)
+function toolProg568(c,bag){ const m=Math.min(5,(c&&c.dmad)|0), s=Math.min(5,(c&&c.dped)|0); return {v:m+s,n:10,txt:`doou ${m}/5 madeiras e ${s}/5 pedras`,m,s,bm:(bag&&bag.madeira)|0,bs:(bag&&bag.pedra)|0}; }
+(function(){ try{
+  const U=window.__vila.u566, N=window.__vila.u567; if(!U||!N) throw new Error('precisa das Partes 566 e 567');
+  U.M566[2]={k:'ferramentas',t:'Ajude a vila e ganhe ferramentas',keys:['dmad','dped'],
+    ini:`Segunda missão: a vila vive do que a gente junta. Corte 5 madeiras e quebre 5 pedras, e depois ${fine()?'aperte G':'toque em Doar'} perto da fogueira ou do armazém. Eu faço ferramentas de pedra para você.`,
+    prog:(p,T)=>toolProg568(T.c,p.bag),
+    arrow:(p,T)=>{ const g=toolProg568(T.c,p.bag); const ok=(x,y)=>!S.explored||S.explored[idx(x,y)];
+      if(g.bm>=5-g.m&&g.bs>=5-g.s){ const b=blds().filter(b=>b.done&&(b.type==='fogueira'||b.type==='armazem')).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]; return b?{x:b.x,y:b.y}:null; }
+      const want=g.bm<5-g.m?WOODN:new Set([O.ROCK]); return N.near567(p.x,p.y,(x,y)=>want.has(S.obj[idx(x,y)])&&!NODE_REQ[S.obj[idx(x,y)]]&&ok(x,y)); },
+    dica:(p,T)=>{ const g=toolProg568(T.c,p.bag); if(g.bm>=5-g.m&&g.bs>=5-g.s) return `Você já tem o bastante. Vá até a fogueira ou o armazém e ${fine()?'aperte G':'toque em Doar'}.`; return 'Sem ferramenta o corte é devagar, mas dá. A seta mostra a próxima árvore ou pedra.'; },
+    fim:['É isso: o que você doa vira casa, comida e oficina para todo mundo.','Tome um machado e uma picareta de pedra. Com eles tudo vai mais rápido.'],
+    start:p=>{ try{ const I=skInfo256(p,0); if(I) setTimeout(()=>{ try{ U.talk566('fam',[`Sua família tem uma habilidade: ${I.n}. ${I.desc}.`,`${fine()?'Aperte Q para usar':'Toque no botão 1 da barra de habilidades'}. Ela recarrega sozinha.`]); }catch(e){} },6000); }catch(e){} },
+    reward:p=>{ const got=[]; for(const k of ['machado_pedra','picareta_pedra']){ if(!ITEMS[k]) continue; if(!p.items.includes(k)){ giveItem(p,k); got.push(ITEMS[k].n.toLowerCase()); } } if(!got.length){ p.bag.moedas=(p.bag.moedas|0)+8; return '8 moedas (você já tinha as ferramentas)'; } return got.join(' e '); }};
+  // a doação conta madeira e pedra que saíram da mochila (o botão Doar guarda a função antiga, então a conta vem pelo cnt('doar'))
+  const BAG568={m:0,s:0};
+  const tt0=tutTick; tutTick=function(dt){ const r=tt0.apply(this,arguments); try{ const p=me(); if(p&&p.bag){ BAG568.m=p.bag.madeira|0; BAG568.s=p.bag.pedra|0; } }catch(e){} return r; };
+  const c0=cnt; cnt=function(k,n){ const r=c0.apply(this,arguments); try{ if(k==='doar'){ const p=me(); if(p&&U.trOn566(p)){ const dm=BAG568.m-(p.bag.madeira|0), ds=BAG568.s-(p.bag.pedra|0); if(dm>0) U.trAdd566(p,'dmad',dm); if(ds>0) U.trAdd566(p,'dped',ds); BAG568.m=p.bag.madeira|0; BAG568.s=p.bag.pedra|0; } } }catch(e){} return r; };
+  window.__vila.u568={toolProg568};
+}catch(e){ try{ console.warn('Parte 568',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
