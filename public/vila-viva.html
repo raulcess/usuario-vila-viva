@@ -21363,6 +21363,71 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u484={SIG484,ring484,cross484,facing484,behind484,step484,splits484,sig484,run484};
 }catch(e){ console.warn('Parte 484',e) } })();
 
+// ===== Parte 485: três fases nos chefes das expedições e das regiões — com 2/3 e 1/3 da vida, o chefe ruge, para um instante e muda de luta: o Guardião de Pedra chama sentinelas e depois faz cair avalanche; a Rainha do Ninho cobre o chão de teia e depois de veneno; o Ferreiro de Cinzas arremessa martelos em cruz e depois espalha brasas; a Hidra ganha uma segunda cabeça que morde junto e depois cospe veneno em três direções; o Rei de Areia levanta múmias e depois chama uma tempestade de areia que fecha a visão; o Titã de Magma abre poças de lava e depois faz o vulcão chover pedras =====
+// As fases somam aos golpes e truques que eles já tinham (pilares, ovos, fornalhas). A barra de vida mostra a fase.
+(function(){ try{
+  const U80=window.__vila.u480;
+  const PH485={x_guardiao:['sentinelas','avalanche'],x_rainha:['teiao','veneno'],x_ferreiro:['martelos','brasas'],r_hidra:['cabeca','triplo'],r_farao:['mumias','areia'],r_tita:['lava','erupcao']};
+  const SAY485={x_guardiao:['As pedras do templo acordam!','O teto do templo vai desabar!'],x_rainha:['A teia cobre o chão inteiro!','O ninho escorre veneno!'],x_ferreiro:['Martelos voando em cruz!','Brasas espalhadas pelo chão!'],r_hidra:['Nasceu outra cabeça!','Três cabeças cospem veneno!'],r_farao:['Os mortos do deserto levantam!','A tempestade de areia fecha tudo!'],r_tita:['A lava sobe pelas rachaduras!','O vulcão vai chover pedras!']};
+  const TIP485={x_guardiao:['fase 2: chama sentinelas de pedra','fase 3: avalanche do teto'],x_rainha:['fase 2: teia no chão em volta','fase 3: poças de veneno'],x_ferreiro:['fase 2: martelos em cruz','fase 3: brasas no chão'],r_hidra:['fase 2: segunda cabeça morde junto','fase 3: veneno em três direções'],r_farao:['fase 2: levanta múmias','fase 3: tempestade de areia que fecha a visão'],r_tita:['fase 2: poças de lava','fase 3: chuva de pedras do vulcão']};
+  try{ if(U80) for(const k in TIP485) TIP485[k].forEach(t=>U80.addTip480(k,t)); }catch(e){}
+  // pura: fase pela vida (1, 2 ou 3)
+  function phase485(hp,max){ return !(max>0)?1:hp<=max/3?3:hp<=max*2/3?2:1; }
+  // pura: golpe da fase (na 3 alterna o da 2 e o da 3)
+  function move485(k,ph,n){ const L=PH485[k]; if(!L||ph<2) return null; return ph===2?L[0]:((n|0)%2?L[0]:L[1]); }
+  // pura: três faixas a partir do chefe (para o alvo e para os lados)
+  function tri485(mx,my,tx,ty,len,ok){ const dx=tx-mx, dy=ty-my; const d=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx)||1,0]:[0,Math.sign(dy)||1]; const out=[]; for(const v of [d,[d[1],d[0]],[-d[1],-d[0]]]) for(let i=1;i<=len;i++){ const x=mx+v[0]*i, y=my+v[1]*i; if(!ok(x,y)) break; out.push([x,y]); } return out; }
+  // pura: linha e coluna que passam pelo alvo
+  function plus485(tx,ty,r,ok){ const c=[[tx,ty]]; for(let i=1;i<=r;i++) for(const [x,y] of [[tx+i,ty],[tx-i,ty],[tx,ty+i],[tx,ty-i]]) if(ok(x,y)) c.push([x,y]); return c; }
+  function near485(D,cx,cy,n,r){ const c=[]; for(let t=0;t<60&&c.length<n;t++){ const x=cx+Math.round((Math.random()*2-1)*r), y=cy+Math.round((Math.random()*2-1)*r); if(dgWalk(x,y)&&!c.some(q=>q[0]===x&&q[1]===y)) c.push([x,y]); } return c; }
+  function tel485(D,m,cells,t,dmg,k){ D.tel152=(D.tel152||[]).concat(cells.filter(([x,y])=>dgWalk(x,y)).map(([x,y])=>({x,y,t,t0:t,dmg,k,cx:m.x,cy:m.y}))); }
+  function hz485(D,cells,k,ms,dmg){ const now=performance.now(); D.hz485=(D.hz485||[]).filter(h=>h.e>now&&!cells.some(q=>q[0]===h.x&&q[1]===h.y)).concat(cells.filter(([x,y])=>dgWalk(x,y)).map(([x,y])=>({x,y,k,e:now+ms,dmg}))).slice(-40); }
+  let ID485=8000;
+  function sum485(D,m,kind,n){ const M=MON[kind]; if(!M) return 0; let c=0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1]]){ if(c>=n||D.mon.filter(o=>o.sum152).length>=5) break; const x=m.x+dx, y=m.y+dy; if(!dgWalk(x,y)||D.mon.some(o=>o.x===x&&o.y===y)||(x===D.px&&y===D.py)) continue; const hp=Math.max(2,Math.round((M.hp||4)*.7)); D.mon.push({id:ID485++,kind,sum152:1,x,y,fx:x,fy:y,moveP:1,speed:M.run*1.15,face:1,hp,max:hp,dmg:(M.dmg||1)*.8,cd:0,bite:1,angry:6}); c++; try{ burst63(x,y,['#c8b8a0','#8a7a6a'],8,2,{up:1}); }catch(e){} } return c; }
+  function do485(m,D,k){ const ok=(x,y)=>dgWalk(x,y);
+    if(k==='sentinelas'){ return sum485(D,m,'golem',2)>0; }
+    if(k==='mumias'){ return sum485(D,m,'d_mumia',2)>0; }
+    if(k==='avalanche'||k==='erupcao'){ tel485(D,m,near485(D,D.px,D.py,8,3).concat([[D.px,D.py]]),1.3,m.dmg*1.2,'chuva'); return true; }
+    if(k==='teiao'){ const c=near485(D,D.px,D.py,7,2); tel485(D,m,c,1,m.dmg*.5,'area'); m.pend485={k,t:1,c}; return true; }
+    if(k==='veneno'){ const c=near485(D,D.px,D.py,5,2); tel485(D,m,c,1,m.dmg*.5,'area'); m.pend485={k,t:1,c}; return true; }
+    if(k==='martelos'){ tel485(D,m,plus485(D.px,D.py,4,ok),1.1,m.dmg*1.2,'investida'); return true; }
+    if(k==='brasas'){ const c=near485(D,D.px,D.py,6,2); tel485(D,m,c,1,m.dmg*.6,'area'); m.pend485={k,t:1,c}; return true; }
+    if(k==='lava'){ const c=near485(D,D.px,D.py,4,2); tel485(D,m,c,1.1,m.dmg*.6,'area'); m.pend485={k,t:1.1,c}; return true; }
+    if(k==='triplo'){ const c=tri485(m.x,m.y,D.px,D.py,5,ok); tel485(D,m,c,1,m.dmg*1.1,'investida'); m.pend485={k:'triplo',t:1,c}; return true; }
+    if(k==='cabeca'){ m.hd485=1; return false; }
+    if(k==='areia'){ D.sand485=performance.now()+7000; m.sd485=1; return true; }
+    return false; }
+  function start485(m,D,ph){ m.ph485=ph; const S0=SAY485[m.kind]; m.st273=performance.now()+1200; m.pend485=null;
+    try{ floatText(`Fase ${ph}!`,m.x,m.y-1.3,{col:'255,200,120',big:1}); toast(`${(BOSS[m.kind]&&BOSS[m.kind].n)||'O chefe'} — fase ${ph}: ${S0?S0[ph-2]:''}`); shake63(5,.4); sfx('hurt'); burst63(m.x,m.y,['#ffd24a','#ffffff','#c0392b'],18,4,{up:1.4}); }catch(e){}
+    if(m.kind==='r_hidra') m.hd485=1; m.pk485=1.4; }
+  const b0=boss152; boss152=function(m,p,dt){ const D=DG; if(!D||!m||!PH485[m.kind]) return b0.apply(this,arguments); const ph=phase485(m.hp,m.max);
+    if(ph>(m.ph485||1)){ start485(m,D,ph); return; } if(m.pend485) return;
+    if((m.ph485||1)>=2){ m.pk485=(m.pk485==null?3:m.pk485)-dt; if(m.pk485<=0){ const k=move485(m.kind,m.ph485,m.n485); m.n485=(m.n485|0)+1; m.pk485=(m.ph485===3?5.5:7)+Math.random()*1.5; if(k&&do485(m,D,k)){ floatText('!',m.x,m.y-.7); return; } } }
+    return b0.apply(this,arguments); };
+  const t0=dg152Tick; dg152Tick=function(p,dt){ const r=t0.apply(this,arguments); try{ const D=DG; if(!D) return r; const now=performance.now();
+    for(const m of D.mon){ if(!PH485[m.kind]) continue; const P=m.pend485; if(P){ P.t-=dt; if(P.t<=0){ m.pend485=null;
+          if(P.k==='teiao'){ hz485(D,P.c,'teia',7000,0); } else if(P.k==='veneno'){ hz485(D,P.c,'veneno',8000,.4); } else if(P.k==='brasas'){ hz485(D,P.c,'brasa',6000,.5); } else if(P.k==='lava'){ hz485(D,P.c,'lava',8000,.7); } else if(P.k==='triplo'){ hz485(D,P.c.filter((q,i)=>i%2===0),'veneno',5000,.4); } } }
+      if(m.hd485&&Math.abs(m.x-D.px)+Math.abs(m.y-D.py)===1&&!(m.st273>now)){ m.bt485=(m.bt485==null?1.6:m.bt485)-dt; if(m.bt485<=0){ m.bt485=1.6; applyHit(Math.max(.5,Math.round(m.dmg*.6*10)/10)); if(!DG) return r; floatText('segunda cabeça!',D.px,D.py-.8,{col:'150,230,110'}); } } }
+    if(D.hz485&&D.hz485.length){ D.hz485=D.hz485.filter(h=>h.e>now); D.hzT485=(D.hzT485||0)-dt; const h=D.hz485.find(q=>q.x===D.px&&q.y===D.py);
+      if(h){ if(h.k==='teia') D.slow152=Math.max(D.slow152||0,1); else if(D.hzT485<=0){ D.hzT485=.8; applyHit(h.dmg); if(!DG) return r; floatText(h.k==='lava'?'Queimou na lava!':h.k==='brasa'?'Queimou!':'veneno!',D.px,D.py-.8,{col:h.k==='veneno'?'140,230,120':'255,150,70'}); } } }
+    if(D.sand485&&now>D.sand485) D.sand485=0;
+    if(D.sand485){ D.sdT485=(D.sdT485||0)-dt; if(D.sdT485<=0){ D.sdT485=1.2; const b=D.mon.find(o=>o.sd485); if(b) tel485(D,b,near485(D,D.px,D.py,2,2),1.1,b.dmg*.8,'chuva'); } } }catch(e){} return r; };
+  // barra mostra a fase
+  setInterval(()=>{ try{ if(!DG) return; const o=document.getElementById('bb454'); if(!o) return; const B=window.__vila.u454&&window.__vila.u454.BB454; if(!B||B.sp!=='dg') return; const m=DG.mon.find(x=>x.id===B.id); if(!m||!PH485[m.kind]) return; const ph=m.ph485||1; const b=o.querySelector('b'); if(b&&!/Fase/.test(b.textContent)) b.insertAdjacentHTML('beforeend',` <span style="font-weight:700;font-size:11px;color:#ffd080">· Fase ${ph}/3</span>`); }catch(e){} },300);
+  // desenho das poças e da tempestade
+  function draw485(time){ const D=DG, p=me(); if(!D||!p) return; const has=D.hz485&&D.hz485.length; if(!has&&!D.sand485) return; const tp=Math.round(tilePx()*1.1); const px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp), now=performance.now();
+    ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0);
+    for(const h of (D.hz485||[])){ const X=h.x*tp+ox, Y=h.y*tp+oy, al=Math.min(1,(h.e-now)/600); ctx.globalAlpha=al;
+      if(h.k==='teia'){ ctx.strokeStyle='rgba(240,240,245,.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X+3,Y+3); ctx.lineTo(X+tp-3,Y+tp-3); ctx.moveTo(X+tp-3,Y+3); ctx.lineTo(X+3,Y+tp-3); ctx.moveTo(X+tp/2,Y+2); ctx.lineTo(X+tp/2,Y+tp-2); ctx.stroke(); ctx.beginPath(); ctx.arc(X+tp/2,Y+tp/2,tp*.28,0,6.283); ctx.stroke(); }
+      else { const C=h.k==='veneno'?['rgba(90,200,70,.5)','rgba(190,255,150,.9)']:h.k==='lava'?['rgba(240,90,20,.65)','rgba(255,220,90,.95)']:['rgba(200,70,20,.45)','rgba(255,170,60,.95)']; ctx.fillStyle=C[0]; ctx.beginPath(); ctx.ellipse(X+tp/2,Y+tp*.55,tp*.44,tp*.3,0,0,6.283); ctx.fill(); const b=(now/280+h.x*.3)%1; ctx.fillStyle=C[1]; ctx.fillRect(X+tp*.35,Y+tp*(.6-b*.35),2,2); ctx.fillRect(X+tp*.6,Y+tp*(.55-((b+.5)%1)*.3),2,2); } }
+    ctx.globalAlpha=1;
+    if(D.sand485){ const g=ctx.createRadialGradient(VW/2,VH/2,tp*1.2,VW/2,VH/2,tp*3.4); g.addColorStop(0,'rgba(200,160,90,0)'); g.addColorStop(1,'rgba(190,150,80,.88)'); ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH); ctx.fillStyle='rgba(230,200,140,.5)'; for(let i=0;i<30;i++){ const x=((i*97+now*.4)%VW), y=((i*53+now*.07*(i%3+1))%VH); ctx.fillRect(x,y,3,1); } }
+    ctx.restore(); }
+  try{ const _r=dgRender; dgRender=function(time){ _r(time); try{ draw485(time); }catch(e){} }; }catch(e){}
+  VER214='485';
+  window.__vila.u485={PH485,phase485,move485,tri485,plus485,do485,start485,draw485};
+}catch(e){ console.warn('Parte 485',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
