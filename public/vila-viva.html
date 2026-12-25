@@ -22241,6 +22241,60 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u500={FERA500,NOITE500,scared500,light500,plain500,fear500};
 }catch(e){ try{ console.warn('Parte 500',e); }catch(_){} } })();
 
+// ===== Parte 501: variedades com jeito próprio — antes as variedades só mudavam de cor e de força: agora o slime dourado foge espalhando moedas, o slime roxo deixa poça de veneno ao cair, o slime amarelo dá choque, a aranha gigante prende com teia grossa, a aranha albina, o esqueleto sombrio e a onça-negra quase somem no escuro, o esqueleto guerreiro defende também dos lados, o golem de magma deixa chão quente e o de gelo chão gelado, e o javali bravo investe duas vezes =====
+// E variedades novas: zumbi podre (veneno) e corredor (rápido), escorpião negro e dourado (foge com moedas), ogro de pedra (corte entra pouco) e bravo (porretada mais seguida), lobo cinzento e lobo branco (some na neve).
+(function(){ try{
+  const B=window.__vila.u492, U=window.__vila.u458; if(!B||!U) throw new Error('precisa das Partes 458 e 492');
+  const NEW501={zumbi:[['podre','Zumbi podre',30,{hp:1.1,dmg:1,f:'hue-rotate(60deg) saturate(1.6)',fx:'poison'}],['corredor','Zumbi corredor',20,{hp:.8,dmg:1.1,f:'brightness(1.25) sepia(.3)'}]],
+    escorpiao:[['negro','Escorpião negro',25,{hp:1.4,dmg:1.3,f:'brightness(.45)',loot:{veneno:1}}],['dourado','Escorpião dourado',8,{hp:1.2,dmg:1,f:'sepia(1) saturate(3) brightness(1.3)',loot:{moedas:15}}]],
+    ogro:[['pedra','Ogro de pedra',25,{hp:1.5,dmg:1.1,f:'grayscale(.8) brightness(.9)'}],['bravo','Ogro bravo',20,{hp:1.1,dmg:1.4,f:'hue-rotate(-30deg) saturate(1.8)'}]],
+    lobo_neve:[['cinza','Lobo cinzento',30,{hp:1.2,dmg:1.1,f:'grayscale(1) brightness(.8)'}],['branco','Lobo branco',15,{hp:1.1,dmg:1,f:'brightness(1.5) saturate(.3)'}]]};
+  for(const k in NEW501){ if(MON[k]&&!VAR[k]) VAR[k]=NEW501[k]; }
+  const JEITO501={'slime:dourado':'foge espalhando moedas','escorpiao:dourado':'foge espalhando moedas','slime:roxo':'deixa poça de veneno ao cair','slime:amarelo':'a mordida dá choque e deixa lento','aranha:gigante':'teia grossa: a mordida prende','aranha:albina':'quase some no escuro',
+    'esqueleto:sombrio':'quase some no escuro','onca:negra':'quase some no escuro','lobo_neve:branco':'quase some na neve','esqueleto:guerreiro':'defende de frente e dos lados','golem:magma':'deixa chão quente por onde passa','golem:gelo':'deixa chão gelado por onde passa',
+    'javali:bravo':'investe duas vezes seguidas','zumbi:corredor':'corre','ogro:pedra':'corte entra pouco: use martelo','ogro:bravo':'porretada mais seguida'};
+  // pura: jeito de uma variedade
+  function jeito501(kind,v){ return JEITO501[String(kind).replace(/^ls_/,'')+':'+v]||null; }
+  // pura: some no escuro? (perto ou bravo aparece)
+  function camo501(kind,v,dark,winter,dist,angry){ const j=jeito501(kind,v); if(!j||dist<=1||angry>0) return false; if(/some no escuro/.test(j)) return !!dark; if(/some na neve/.test(j)) return !!winter; return false; }
+  const HZ501=[];
+  function vkey(a){ return a&&a.v?String(a.kind).replace(/^ls_/,'')+':'+a.v:null; }
+  // moedas e fuga
+  U.POST458.push(c=>{ const a=c.a, k=vkey(a); if(c.sec||c.killed||!a||(k!=='slime:dourado'&&k!=='escorpiao:dourado')) return; const now=performance.now(); if((a.gd501||0)>now) return; a.gd501=now+1500; const n=1+(Math.random()<.5?1:0); c.p.bag.moedas=(c.p.bag.moedas||0)+n; try{ floatText(`+${n} moedas`,a.x,a.y-1,{col:'255,214,80',sm:1}); }catch(e){} if(!a.elite&&!a.mboss) a.fl500=now+2500; });
+  // guerreiro defende dos lados
+  U.MUL458.push(c=>{ const a=c.a; if(vkey(a)!=='esqueleto:guerreiro'||c.guard471||!c.cat) return 1; const C=U.CAT458[c.cat]; if(C&&C.tipo==='impacto') return 1; if(c.heavy461||c.final460) return 1; const py=c.dg&&DG?DG.py:c.p.y; if(py===a.y) return 1; c.g501=1; return .6; });
+  U.POST458.push(c=>{ if(c.g501&&!c.sec) try{ floatText('defendeu!',c.a.x,c.a.y-1,{col:'210,210,220',sm:1}); }catch(e){} });
+  // ogro de pedra
+  U.MUL458.push(c=>{ if(vkey(c.a)!=='ogro:pedra') return 1; const C=c.cat&&U.CAT458[c.cat]; return C&&C.tipo==='corte'?.75:C&&C.tipo==='impacto'?1.3:1; });
+  // choque e teia grossa na mordida
+  const vb0=varBite; varBite=function(m,t){ const r=vb0.apply(this,arguments); try{ const k=vkey(m); if(!t||!S||t.id!==S.ctrl||lobby||!k) return r; const dg=B.inDG492(m);
+      if(k==='slime:amarelo'||k==='aranha:gigante'){ let f=1; try{ const R=window.__vila.u469; if(R) f=R.left469(R.lv469(t,'res_lento')); }catch(e){} if(f>0){ t.slowT=Math.max(t.slowT||0,performance.now()+(k==='slime:amarelo'?800:1200)*f); floatText(k==='slime:amarelo'?'choque!':'preso na teia!',dg?DG.px:t.x,(dg?DG.py:t.y)-.9,{col:k==='slime:amarelo'?'255,240,120':'240,240,250',sm:1}); } } }catch(e){} return r; };
+  // poça de veneno do slime roxo
+  function puddle501(x,y,dg){ HZ501.push({k:'veneno',x,y,dg,until:performance.now()+5000,t:0}); }
+  const md0=monDie; monDie=function(a,k){ const pv=vkey(a)==='slime:roxo'?[a.x,a.y]:null; const r=md0.apply(this,arguments); try{ if(pv) puddle501(pv[0],pv[1],false); }catch(e){} return r; };
+  const dk0=dgKill; dgKill=function(m,p){ const pv=vkey(m)==='slime:roxo'?[m.x,m.y]:null; const r=dk0.apply(this,arguments); try{ if(pv&&DG) puddle501(pv[0],pv[1],true); }catch(e){} return r; };
+  // chão quente e gelado por onde o golem passa
+  function trail501(a,dg){ const k=vkey(a); if(k!=='golem:magma'&&k!=='golem:gelo') return; const now=performance.now(); if((a.tr501||0)>now) return; if(a.lx501===a.x&&a.ly501===a.y) return; a.tr501=now+1200; if(a.lx501!=null) HZ501.push({k:k==='golem:magma'?'fogo':'gelo',x:a.lx501,y:a.ly501,dg,until:now+4000,t:0}); a.lx501=a.x; a.ly501=a.y; if(HZ501.length>40) HZ501.shift(); }
+  setInterval(()=>{ try{ if(!S||!HZ501.length) return; const now=performance.now(), dg=!!DG; const t=B.target492(dg);
+      for(let i=HZ501.length-1;i>=0;i--){ const h=HZ501[i]; if(now>h.until||h.dg!==dg){ HZ501.splice(i,1); continue; } if(!t||t.x!==h.x||t.y!==h.y||now<h.t) continue; h.t=now+800; const p=me(); if(!p) continue;
+        if(h.k==='fogo'){ applyHit(.5); floatText('chão quente!',t.x,t.y-.9,{col:'255,140,60',sm:1}); } else if(h.k==='gelo'){ p.slowT=Math.max(p.slowT||0,now+1000); floatText('escorregou!',t.x,t.y-.9,{col:'170,220,255',sm:1}); } else { try{ varBite({kind:'aranha',v:'venenosa',hp:1,max:1},p); }catch(e){} } } }catch(e){} },250);
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ const r=dp0.apply(this,arguments); try{ if(!HZ501.length) return r; const now=performance.now(), dg=!!DG; c.save(); for(const h of HZ501){ if(h.dg!==dg) continue; const left=Math.max(0,Math.min(1,(h.until-now)/1500)); c.fillStyle=h.k==='fogo'?`rgba(255,110,40,${.35*left})`:h.k==='gelo'?`rgba(170,220,255,${.4*left})`:`rgba(120,220,90,${.35*left})`; c.fillRect(h.x*tp+ox+2,h.y*tp+oy+2,tp-4,tp-4); } c.restore(); }catch(e){} return r; };
+  // javali bravo investe duas vezes; zumbi corredor corre; ogro bravo bate mais seguido
+  const ms0=monStep; monStep=function(a,dt){ const k=vkey(a); if(!k||lobby||role==='guest') return ms0.apply(this,arguments); try{ trail501(a,false); }catch(e){}
+    const cd0=a.cd471, c8=a.cd498; let r; if(k==='zumbi:corredor'){ r=ms0.call(this,a,dt*1.4); if(a.moveP===0) a.speed=(a.speed||.4)/1.4; } else r=ms0.apply(this,arguments);
+    try{ const now=performance.now(); if(k==='javali:bravo'&&a.cd471!==cd0&&a.cd471>now+3000){ if(!a.b501){ a.cd471=now+900; a.b501=1; } else a.b501=0; }
+      if(k==='ogro:bravo'&&a.cd498!==c8&&a.cd498>now+3000) a.cd498-=3000; }catch(e){} return r; };
+  const dm1=dgMonsters; dgMonsters=function(p,dt){ try{ if(DG) for(const m of DG.mon) if(m.v) trail501(m,true); }catch(e){} return dm1.apply(this,arguments); };
+  // quase some no escuro
+  function dark501(){ if(DG) return true; try{ return darkness()>.3; }catch(e){ return false; } }
+  const dw0=drawMon; drawMon=function(c,a,X,Y,m,f){ let s=false; try{ if(a&&a.v&&!a.boss){ const t=B.target492(B.inDG492(a)); const dist=t?Math.abs(t.x-a.x)+Math.abs(t.y-a.y):9; if(camo501(a.kind,a.v,dark501(),S&&S.season===3,dist,a.angry)){ s=true; c.save(); c.globalAlpha*=.3; } } }catch(e){}
+    try{ dw0.apply(this,arguments); } finally{ if(s) try{ c.restore(); }catch(e){} } };
+  // bestiário: o jeito de cada variedade que você já viu
+  try{ const t0=tips225; tips225=function(k,m){ const r=t0.apply(this,arguments); try{ const L=VAR[k]; if(L&&Array.isArray(r)){ const J=L.map(v=>{ const j=jeito501(k,v[0]); return j?`${v[1]}: ${j}`:null; }).filter(Boolean); if(J.length) r.splice(Math.max(0,r.length-1),0,'Variedades: '+J.join('; ')+'.'); } }catch(e){} return r; }; }catch(e){}
+  try{ VER214='501'; }catch(e){}
+  window.__vila.u501={NEW501,JEITO501,jeito501,camo501,HZ501,trail501,puddle501};
+}catch(e){ try{ console.warn('Parte 501',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
