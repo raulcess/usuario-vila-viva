@@ -25031,6 +25031,33 @@ const blessOn579=(rec,day)=>(rec|0)>0&&(rec|0)===(day|0);
   window.__vila.u579={bolt579,blessOn579,K579,BOLT579};
 }catch(e){ try{ console.warn('Parte 579',e); }catch(_){} } })();
 
+// ===== Parte 580: funções do Guardião, parte 4 — o Ancião da Ilha desce com você numa caverna uma vez por dia (peça na seção dele antes de descer): enquanto você está lá dentro naquele dia, a luz alcança mais longe, você recupera 1 de vida a cada 15 segundos e a cada 4 segundos ele acerta um golpe de luz no monstro mais perto; o Guia ganha a lista de formas e funções do Guardião =====
+const P580=1;
+var K580={luz:1.5,cura:15,golpe:4,alcance:3,dano:2};
+// pura: o Ancião está com você agora?
+const with580=(rec,day,inCave)=>!!inCave&&(rec|0)>0&&(rec|0)===(day|0);
+(function(){ try{
+  const U=window.__vila.u566, F=window.__vila.u575; if(!U||!F) throw new Error('precisa das Partes 566 e 575');
+  [PFIELDS,OWN,SV372].forEach(L=>{ if(!L.includes('cv580')) L.push('cv580'); });
+  const on=p=>!!p&&F.can575(S.era,7)&&with580(p.cv580,S.day,!!DG);
+  const lr0=dgLightR; dgLightR=function(p){ const r=lr0.apply(this,arguments); try{ if(on(p)) return r+K580.luz; }catch(e){} return r; };
+  let tC=0,tG=0,said=false;
+  const tt0=tutTick; tutTick=function(dt){ const r=tt0.apply(this,arguments); try{ const p=me(); if(!on(p)){ said=false; return r; } if(!said){ said=true; toast('O Ancião da Ilha desceu com você: luz, cura e golpes de luz.'); }
+      tC+=dt; if(tC>=K580.cura){ tC=0; const m=hpMax(p), h=hpOf(p); if(h<m){ p.hp=Math.min(m,h+1); try{ floatText('+1 ♥',DG.px,DG.py-.6,{col:'255,240,200'}); }catch(e){} } }
+      tG+=dt; if(tG>=K580.golpe){ tG=0; const D=DG; const m=(D.mon||[]).filter(m=>m&&m.hp>0&&Math.hypot(m.x-D.px,m.y-D.py)<=K580.alcance).sort((a,b)=>Math.hypot(a.x-D.px,a.y-D.py)-Math.hypot(b.x-D.px,b.y-D.py))[0];
+        if(m){ m.hp-=K580.dano; try{ floatText(`Luz! -${K580.dano}`,m.x,m.y-.3,{col:'255,240,160'}); burst63(m.x,m.y,['#ffffff','#ffe070'],8,2.4,{up:1}); }catch(e){} if(m.hp<=0){ try{ dgKill(m,p); }catch(e){} } } } }catch(e){} return r; };
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-g580]'); if(!b) return; ev.stopPropagation(); const p=me(); if(!p||!F.can575(S.era,7)) return; if((p.cv580|0)===(S.day|0)){ toast('Ele já vai descer com você hoje.'); return; } p.cv580=S.day|0; sfx('quest'); toast('Combinado: hoje o Ancião desce com você na próxima caverna.'); try{ renderSheet(); }catch(e){} },true);
+  const row=p=>F.can575(S.era,7)?`<div class="row"><div class="grow"><b>Descer comigo na caverna</b><small>${(p.cv580|0)===(S.day|0)?'Combinado para hoje.':'Uma vez por dia: luz, cura e golpes de luz lá dentro.'}</small></div><button class="small-btn" data-g580="1"${(p.cv580|0)===(S.day|0)?' disabled':''}>Pedir</button></div>`:'';
+  const add=(h,p)=>h.replace(/(<div class="sec">O Guardião<\/div>)/,`$1${row(p)}`);
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.type==='fogueira'&&!gdB170()) return add(h,p); }catch(e){} return h; };
+  const gh0=gdHTML170; gdHTML170=function(b,p){ const h=gh0.apply(this,arguments); try{ return add(h,p); }catch(e){ return h; } };
+  // Guia: formas e funções
+  const gu0=guiaHTML; guiaHTML=function(p){ let h=gu0.apply(this,arguments); try{ const f=F.form575(S.era); const body=F.FORM575.map((x,i)=>`${i<=f?'✓':'·'} <b>${esc(x.n)}</b> (era ${esc(ERAS[i]?ERAS[i].n:'')}): ${esc(x.f.charAt(0).toLowerCase()+x.f.slice(1))}.`).join('<br>');
+      const box=`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">O Guardião cresce com a vila</summary><div class="hint" style="padding:0 0 10px">A cada era da vila ele ganha uma forma e uma função nova. A força dele (Semente a Ancestral) vem da alegria da vila e das oferendas e decide as bênçãos.<br>${body}</div></details>`;
+      const i=h.indexOf('<summary style="font-weight:800;cursor:pointer;padding:9px 0">O Guardião e as missões do novato</summary>'); if(i>=0){ const j=h.indexOf('</details>',i)+10; h=h.slice(0,j)+box+h.slice(j); } else h+=box; }catch(e){} return h; };
+  window.__vila.u580={with580,K580};
+}catch(e){ try{ console.warn('Parte 580',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
