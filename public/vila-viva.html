@@ -23436,6 +23436,89 @@ function drawFl532(c){ (S.graves||[]).forEach(g=>{ if(!(g.fl>=S.day-M532.flower)
   window.__vila.u532={M532,cleanCem532,plots532,inCem532,okRect532,find532,arrange532,ensure532,freePlot532,kin532,rel532,visit532,flower532,drawCem532,drawFl532};
 }catch(e){ try{ console.warn('Parte 532',e); }catch(_){} } })();
 
+// ===== Parte 533: muralha e portões — a partir do Vilarejo a vila ergue uma paliçada em volta (depois muro de pedra), com portões que fecham à noite; monstros quebram trechos e os moradores consertam =====
+// Antes nada cercava a vila: a defesa era só torre, guarda e as peças da Lua de Sangue. Gente e jogadores passam pelos portões a qualquer hora; à noite os portões fecham para os bichos.
+const P533=1;
+var K533={era:3,pop:20,margin:6,grow:3,near:2,hp:{p:6,m:14},cost:{p:{madeira:2},m:{pedra:3}},jobs:3,every:4,dmg:1};
+let WL533=null, WLK533='', MON533=false;
+function cleanWall533(w){ if(!w||typeof w!=='object'||!Array.isArray(w.r)||w.r.length!==4) return null; const r=w.r.map(v=>v|0); if(r[2]-r[0]<6||r[3]-r[1]<6) return null; const o={r,t:w.t==='m'?'m':'p',s:{},g:[]};
+  if(w.s&&typeof w.s==='object') for(const k in w.s){ if(!/^\d{1,6}$/.test(k)||+k>=N) continue; const v=w.s[k]; if(Array.isArray(v)) o.s[k]=[Math.max(0,Math.min(20,v[0]|0)),v[1]==='m'?'m':'p']; }
+  if(Array.isArray(w.g)) o.g=w.g.filter(i=>Number.isInteger(i)&&i>=0&&i<N).slice(0,24); return o; }
+const ring533=r=>{ const L=[]; for(let x=r[0];x<=r[2];x++){ L.push([x,r[1]]); L.push([x,r[3]]); } for(let y=r[1]+1;y<r[3];y++){ L.push([r[0],y]); L.push([r[2],y]); } return L; };
+// trecho onde dá para erguer muro (terra livre, sem prédio, sem água nem pedra)
+function canSeg533(x,y){ if(!inb(x,y)) return false; const i=idx(x,y), g=S.ground[i]; if(g<G.SAND||g>G.PATH) return false; const o=S.obj[i]; if(o!==O.NONE&&o!==O.FLOWER&&o!==O.STUMP) return false; if(bldAt(x,y)) return false; if(S.dec136&&S.dec136[i]) return false; if(typeof graveAt==='function'&&graveAt(x,y)) return false; return true; }
+// retângulo em volta dos prédios da vila (pura sobre a lista)
+function rect533(L,m){ const B=L.filter(b=>b.done&&b.type!=='poste'&&(!S.center||Math.hypot(b.x-S.center.x,b.y-S.center.y)<34)); if(!B.length) return null; let x0=1e9,y0=1e9,x1=-1,y1=-1; B.forEach(b=>{ x0=Math.min(x0,b.x); y0=Math.min(y0,b.y); x1=Math.max(x1,b.x+b.w-1); y1=Math.max(y1,b.y+b.h-1); });
+  return [Math.max(1,x0-m),Math.max(1,y0-m-1),Math.min(W-2,x1+m),Math.min(H-2,y1+m)]; }
+function gates533(r){ const G2=new Set(), mx=Math.round((r[0]+r[2])/2), my=Math.round((r[1]+r[3])/2); [[mx,r[1]],[mx,r[3]],[r[0],my],[r[2],my]].forEach(([x,y])=>G2.add(idx(x,y)));
+  ring533(r).forEach(([x,y])=>{ if(inb(x,y)&&S.ground[idx(x,y)]===G.PATH) G2.add(idx(x,y)); }); return [...G2].slice(0,24); }
+function want533(){ return !!S&&!S.praca&&!S.wl533off&&(S.era|0)>=K533.era&&pop()>=K533.pop; }
+// planeja ou aumenta (tira o que ficou dentro, devolve metade do material)
+function plan533(){ if(!S||role==='guest') return null; if(!want533()) return cleanWall533(S.wl533); let w=cleanWall533(S.wl533); const L=blds(); const need=rect533(L,K533.margin); if(!need) return w;
+  if(w){ const r=w.r, inside=L.filter(b=>b.done&&b.type!=='poste').every(b=>b.x>=r[0]+K533.near&&b.y>=r[1]+K533.near&&b.x+b.w-1<=r[2]-K533.near&&b.y+b.h-1<=r[3]-K533.near||Math.hypot(b.x-S.center.x,b.y-S.center.y)>=34); if(inside){ if((S.era|0)>=4&&w.t==='p'){ w.t='m'; S.wl533=w; addLog('A vila decidiu trocar a paliçada por muro de pedra, trecho por trecho.'); } return w; } }
+  const nr=[Math.min(need[0],w?w.r[0]:1e9),Math.min(need[1],w?w.r[1]:1e9),Math.max(need[2],w?w.r[2]:-1),Math.max(need[3],w?w.r[3]:-1)];
+  const g3=K533.grow; const nw={r:w?[nr[0]-g3,nr[1]-g3,nr[2]+g3,nr[3]+g3].map((v,i)=>i<2?Math.max(1,v):Math.min((i===2?W:H)-2,v)):need,t:(S.era|0)>=4?'m':'p',s:{},g:[]};
+  if(w){ const keep=new Set(ring533(nw.r).map(([x,y])=>idx(x,y))); let back=0; for(const k in w.s){ if(keep.has(+k)) nw.s[k]=w.s[k]; else if(w.s[k][0]>0) back++; } const c=K533.cost[w.t]; for(const k in c) S.stock[k]=(S.stock[k]||0)+Math.floor(back*c[k]/2); addLog('A vila cresceu além da muralha: ela vai ser refeita mais para fora.'); }
+  else addLog('A vila virou vilarejo e vai erguer uma paliçada em volta, com portões que fecham à noite.');
+  nw.g=gates533(nw.r); S.wl533=nw; rebuild533(); return nw; }
+function rebuild533(){ const w=cleanWall533(S&&S.wl533), key=JSON.stringify(w); if(key===WLK533&&WL533) return; WLK533=key; const A=new Uint8Array(N); const old=WL533; if(w){ const G2=new Set(w.g); for(const k in w.s){ A[+k]=w.s[k][0]>0?1:3; } G2.forEach(i=>{ A[i]=2; }); } WL533=A;
+  try{ if(old){ for(let i=0;i<N;i++) if(old[i]!==A[i]){ const x=i%W, y=Math.floor(i/W); redrawArea(x,y,x,y); } } }catch(e){} }
+const closed533=()=>typeof night51==='function'&&night51();
+// o que falta fazer: erguer, consertar ou trocar por pedra
+function todo533(w){ const out=[]; const G2=new Set(w.g); ring533(w.r).forEach(([x,y])=>{ const i=idx(x,y); if(G2.has(i)) return; const s=w.s[i]; if(!s){ if(canSeg533(x,y)) out.push({i,x,y,a:'erguer'}); } else if(s[0]<=0) out.push({i,x,y,a:'consertar'}); else if(s[0]<K533.hp[s[1]]) out.push({i,x,y,a:'reforçar'}); else if(w.t==='m'&&s[1]==='p') out.push({i,x,y,a:'pedra'}); }); return out; }
+function payOk533(t){ const c=K533.cost[t]; for(const k in c) if((S.stock[k]||0)<c[k]+15) return false; return true; }
+// gente de dentro ainda consegue sair? (cheia limitada à área da muralha; o trecho extra conta como fechado)
+function conn533(w,extra){ if(!S.center) return true; const r=w.r; let sx=S.center.x, sy=S.center.y; for(let k=0;k<12&&!walk(sx,sy);k++){ sx++; } if(!walk(sx,sy)) return true; const seen=new Uint8Array(N), q=[idx(sx,sy)]; seen[q[0]]=1;
+  while(q.length){ const i=q.pop(), x=i%W, y=Math.floor(i/W); if(x<r[0]||x>r[2]||y<r[1]||y>r[3]) return true; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy; if(nx<r[0]-2||ny<r[1]-2||nx>r[2]+2||ny>r[3]+2||!inb(nx,ny)) continue; const j=idx(nx,ny); if(seen[j]||j===extra||!walk(nx,ny)) continue; seen[j]=1; q.push(j); } } return false; }
+function work533(x,y,who){ const w=cleanWall533(S.wl533); if(!w) return false; const i=idx(x,y); if(w.g.includes(i)) return false; const cur=w.s[i]; const t=w.t; if(!cur&&!canSeg533(x,y)) return false; if(cur&&cur[0]>=K533.hp[cur[1]]&&!(t==='m'&&cur[1]==='p')) return false;
+  if(!cur&&S.ents.some(e=>e.x===x&&e.y===y)) return false; if(!payOk533(t)) return false;
+  if(!cur||cur[0]<=0){ if(!conn533(w,i)){ w.g.push(i); delete w.s[i]; S.wl533=w; rebuild533(); return true; } } pay(S.stock,K533.cost[t]); w.s[i]=[K533.hp[t],t]; S.wl533=w; rebuild533(); return true; }
+function tick533(){ if(!S||role==='guest'||lobby||S.praca) return; const w=plan533(); if(!w) return; if(closed533()) return; const busy=S.ents.filter(e=>e.job&&e.job.kind==='w533'); if(busy.length>=K533.jobs) return;
+  const T2=todo533(w).filter(t=>!busy.some(e=>e.job.i===t.i)); if(!T2.length||!payOk533(w.t)) return; T2.sort((a,b)=>(a.a==='consertar'?-1:0)-(b.a==='consertar'?-1:0));
+  const now=Date.now(); let tries=0;
+  for(const t of T2){ if((NOGO533.get(t.i)||0)>now) continue; if(++tries>6) break; let best=null, bd=1e9; S.ents.forEach(e=>{ const P=PROF[e.prof]; if(!P||P.child||e.id===S.ctrl||remoteCtrl.has(e.id)||e.sick||(e.state!=='idle'&&!(e.job&&e.job.kind==='wander'))||(e.carry&&e.carry.n>0)) return; const d=Math.abs(e.x-t.x)+Math.abs(e.y-t.y)-(P.build?20:0); if(d<bd){ bd=d; best=e; } }); if(!best) return;
+    const r=bfs(best.x,best.y,nbGoal((x,y)=>x===t.x&&y===t.y),9000); if(r){ release(best); setPath(best,r,{kind:'w533',x:t.x,y:t.y,i:t.i}); return; } NOGO533.set(t.i,now+60000); } }
+var NOGO533=new Map();
+// bichos quebram muro e portão fechado
+function siege533(){ if(!S||role==='guest'||!WL533) return; const w=cleanWall533(S.wl533); if(!w) return; let broke=0, hit=0;
+  for(const a of S.animals){ if(typeof hostile245==='function'&&!hostile245(a)) continue; if(!(a.angry>0||a.mode==='hunt'||closed533())) continue; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=a.x+dx, y=a.y+dy; if(!inb(x,y)) continue; const i=idx(x,y); if(WL533[i]!==1) continue; if(Math.random()<.5){ const s=w.s[i]; s[0]=Math.max(0,s[0]-K533.dmg); hit++; if(s[0]===0) broke++; } break; } }
+  if(hit){ S.wl533=w; rebuild533(); } if(broke) addLog(`Monstros quebraram ${broke>1?broke+' trechos':'um trecho'} da muralha. Os moradores vão consertar.`); }
+function stats533(w){ w=w||cleanWall533(S.wl533); if(!w) return null; const R=ring533(w.r), G2=new Set(w.g); let pronto=0, quebr=0, plan=0, pedra=0; R.forEach(([x,y])=>{ const i=idx(x,y); if(G2.has(i)) return; const s=w.s[i]; if(s){ if(s[0]>0){ pronto++; if(s[1]==='m') pedra++; } else quebr++; plan++; } else if(canSeg533(x,y)){ plan++; } }); return {pronto,quebr,plan,pedra,portoes:w.g.length}; }
+function html533(p){ const can=!!p&&(role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id); let h='<div class="sec">Muralha</div>';
+  if(S.wl533off) return h+`<p class="hint">A vila decidiu não ter muralha.</p>${can?'<button class="small-btn ghost" data-b="wl533:on">Erguer muralha</button>':''}`;
+  if(!want533()&&!S.wl533) return h+`<p class="hint">A partir do Vilarejo (era 3) e com ${K533.pop} moradores a vila ergue uma paliçada em volta, com portões que fecham à noite. Depois, muro de pedra.</p>`;
+  const st=stats533(); if(!st) return h+'<p class="hint">Planejando a muralha.</p>';
+  h+=`<div class="row"><div class="grow"><b>${S.wl533.t==='m'?'Muro de pedra':'Paliçada'}: ${st.pronto} de ${st.plan} trechos prontos</b><small>${st.portoes} portões${closed533()?' (fechados agora, à noite)':' (abertos de dia)'}${st.quebr?` · ${st.quebr} trechos quebrados esperando conserto`:''}${S.wl533.t==='m'?` · ${st.pedra} já de pedra`:''}. Gente passa pelos portões a qualquer hora; à noite eles fecham para os bichos. Paga o armazém: ${S.wl533.t==='m'?'3 pedras':'2 madeiras'} por trecho.</small></div></div>`;
+  if(can) h+='<button class="small-btn ghost" data-b="wl533:off">Não quero muralha</button>'; return h; }
+function drawWall533(c){ const w=cleanWall533(S&&S.wl533); if(!w||!WL533) return; const night=closed533(), G2=new Set(w.g), snow=(()=>{ try{ return !!SE().snow; }catch(e){ return false; } })();
+  ring533(w.r).forEach(([x,y])=>{ const i=idx(x,y), X=x*T, Y=y*T, s=w.s[i];
+    if(G2.has(i)){ c.fillStyle='#5a3a1e'; c.fillRect(X,Y-8,3,22); c.fillRect(X+13,Y-8,3,22); c.fillStyle='#7a5230'; c.fillRect(X,Y-10,16,3); if(night){ c.fillStyle='#8a5a32'; c.fillRect(X+3,Y-6,10,18); c.fillStyle='#5a3a1e'; c.fillRect(X+3,Y-1,10,1); c.fillRect(X+3,Y+6,10,1); c.fillRect(X+7,Y-6,2,18); } else { c.fillStyle='#8a5a32'; c.fillRect(X+3,Y-6,2,18); c.fillRect(X+11,Y-6,2,18); } return; }
+    if(!s) return; if(s[0]<=0){ c.fillStyle=s[1]==='m'?'#8a8680':'#7a5230'; c.fillRect(X+2,Y+10,4,3); c.fillRect(X+8,Y+11,5,2); c.fillStyle='rgba(0,0,0,.2)'; c.fillRect(X+2,Y+13,11,1); return; }
+    const hz=y===w.r[1]||y===w.r[3], hurt=s[0]<K533.hp[s[1]]*.5;
+    if(s[1]==='m'){ c.fillStyle='rgba(0,0,0,.22)'; c.fillRect(X,Y+13,16,3); c.fillStyle='#9a968c'; c.fillRect(hz?X:X+3,Y-6,hz?16:10,19); c.fillStyle='#b8b4aa'; c.fillRect(hz?X:X+3,Y-6,hz?16:10,2); c.fillStyle='#7a766c'; for(let k=0;k<3;k++) c.fillRect(hz?X:X+3,Y-1+k*5,hz?16:10,1); c.fillRect(hz?X+5+(y%2)*3:X+7,Y-4,1,4); if(snow){ c.fillStyle='#f2f6f8'; c.fillRect(hz?X:X+3,Y-7,hz?16:10,2); } }
+    else { c.fillStyle='rgba(0,0,0,.2)'; c.fillRect(X,Y+13,16,2); for(let k=0;k<(hz?4:2);k++){ const sx=hz?X+k*4:X+5+k*4; c.fillStyle=k%2?'#7a5230':'#8a5a32'; c.fillRect(sx,Y-6,3,19); c.fillStyle='#a8743e'; c.fillRect(sx+1,Y-8,1,2); } c.fillStyle='#5a3a1e'; c.fillRect(hz?X:X+5,Y+1,hz?16:7,1); if(snow){ c.fillStyle='#f2f6f8'; c.fillRect(hz?X:X+5,Y-7,hz?16:7,1); } }
+    if(hurt){ c.fillStyle='rgba(30,20,10,.55)'; c.fillRect(X+5,Y-2,1,7); c.fillRect(X+6,Y+4,2,1); } }); }
+function set533(on,who){ if(on){ S.wl533off=0; addLog(`${who||'Alguém'} decidiu que a vila vai ter muralha.`); } else { const w=cleanWall533(S.wl533); if(w){ const c=K533.cost[w.t]; let n=0; for(const k in w.s) if(w.s[k][0]>0) n++; for(const k in c) S.stock[k]=(S.stock[k]||0)+Math.floor(n*c[k]/2); } S.wl533=null; S.wl533off=1; addLog(`${who||'Alguém'} decidiu que a vila não vai ter muralha. Metade do material voltou ao armazém.`); } WLK533=''; rebuild533(); }
+(function(){ try{
+  const wk=walk; walk=function(x,y){ if(!wk(x,y)) return false; if(WL533){ const v=WL533[y*W+x]; if(v===1) return false; if(v===2&&MON533&&closed533()) return false; } return true; };
+  const ms=monStep; monStep=function(){ MON533=true; try{ return ms.apply(this,arguments); } finally { MON533=false; } };
+  const ws=wolfStep; wolfStep=function(){ MON533=true; try{ return ws.apply(this,arguments); } finally { MON533=false; } };
+  SPOT443.push((x,y,w,h,t)=>{ const wl=cleanWall533(S.wl533); if(!wl) return 0; const r=wl.r; for(let yy=y-1;yy<=y+h;yy++) for(let xx=x-1;xx<=x+w;xx++){ if((xx===r[0]||xx===r[2])&&yy>=r[1]&&yy<=r[3]) return null; if((yy===r[1]||yy===r[3])&&xx>=r[0]&&xx<=r[2]) return null; } return 0; });
+  const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='w533'){ if(adjacent(e,j.x,j.y)){ faceTo(e,j.x,j.y); e.swing=.3; if(work533(j.x,j.y,e.name)){ try{ gainXP(e,'construtor',2); sfx('hammer',j.x,j.y); if(Math.random()<.08) npcSay(e,pick(['Mais um trecho firme!','Com isso, bicho nenhum entra à noite.','Muro bem feito dura gerações.'])); }catch(x){} } } e.job=null; e.state='idle'; e.timer=.8+Math.random(); return; } return a0.apply(this,arguments); };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html533(p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='wl533'){ const can=role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id; if(!can){ toast('Só quem hospeda, o prefeito ou um gestor decide a muralha.'); return; } if(role==='guest'){ reqQ.push(['wl533',s[1]==='off'?0:1]); toast('Pedido enviado para quem hospeda a vila.'); return; } set533(s[1]!=='off',p.name); try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='wl533'){ const e=entOf(gid); if(e&&opRate89(gid)&&(permOf89(gid)>=2||S.mayor===e.id)) set533(!!o[1],e.name); return; } return r0.apply(this,arguments); };
+  const d0=drawGraves; drawGraves=function(c){ try{ drawWall533(c); }catch(e){} return d0.apply(this,arguments); };
+  ['wl533','wl533off'].forEach(k=>{ try{ if(!META.includes(k)) META.push(k); }catch(e){} });
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const w=cleanWall533(S.wl533); if(w) d.wl533=w; if(S.wl533off) d.wl533off=1; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.wl533=cleanWall533(d&&d.wl533); S.wl533off=d&&d.wl533off?1:0; WLK533=''; rebuild533(); } }catch(e){} return ok; };
+  setInterval(()=>{ try{ tick533(); }catch(e){} },K533.every*1000);
+  setInterval(()=>{ try{ siege533(); }catch(e){} },1000);
+  setInterval(()=>{ try{ rebuild533(); }catch(e){} },1500);
+  try{ VER214='533'; }catch(e){}
+  window.__vila.u533={conn533,K533,cleanWall533,ring533,canSeg533,rect533,gates533,want533,plan533,rebuild533,todo533,work533,tick533,siege533,stats533,html533,drawWall533,set533,wl:()=>WL533};
+}catch(e){ try{ console.warn('Parte 533',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
