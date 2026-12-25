@@ -20,7 +20,7 @@ ok('gastou 20 de fôlego',C.STA160.v===80);
 // solta cedo: não sai nada
 C.input.act=true; C.__now=3000; C.stepFrame(3000); const hp1=a.hp; C.input.act=false; C.__now=3300; C.stepFrame(3300); ok('soltar antes de encher não sai golpe carregado',a.hp===hp1&&!U.CH461.on);
 // sem fôlego
-C.STA160.v=5; C.input.act=true; C.__now=4000; C.stepFrame(4000); C.__now=4800; C.stepFrame(4800); C.input.act=false; C.__now=4850; const hp2=a.hp; C.stepFrame(4850); ok('sem fôlego avisa e não bate',a.hp===hp2&&C.__toasts.some(t=>/fôlego/.test(t)));
+C.STA160.v=5; C.input.act=true; C.__now=4000; C.stepFrame(4000); C.__now=4800; C.stepFrame(4800); C.input.act=false; C.__now=4850; const hp2=a.hp; C.stepFrame(4850); ok('sem fôlego avisa e sai um golpe normal (Parte 509), sem o carregado',a.hp<hp2&&hp2-a.hp<12.5&&C.__toasts.some(t=>/fôlego/.test(t)),[hp2,a.hp]);
 // sem inimigo à frente não carrega
 C.playerTarget=()=>({kind:'gather',x:6,y:5}); C.STA160.v=100; C.input.act=true; C.__now=6000; C.stepFrame(6000); ok('longe de inimigo segurar não carrega',!U.CH461.on); C.input.act=false; C.stepFrame(6100);
 ok('versão',C.VER214==='461');
