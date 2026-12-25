@@ -20277,7 +20277,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   const sf0=stepFrame; stepFrame=function(now,vis){ const r=sf0.apply(this,arguments); try{ const p=me(), act=!!input.act, t=performance.now();
       if(act&&!CH461.was){ if(p&&!lobby&&!sheetOpen&&!S.inside&&(p.equip&&p.equip.arma)&&foeAhead461(p)){ CH461.on=true; CH461.t0=t; CH461.ready=false; } }
       if(CH461.on&&act&&!CH461.ready&&t-CH461.t0>=FULL461){ CH461.ready=true; try{ if(SND.ctx&&sndVol()) tone('triangle',880,1320,.12,.12*fxVol108()); }catch(e){} }
-      if(!act&&CH461.was&&CH461.on){ const ok=p&&canFire461(t,CH461.t0,STA160.v,STA160.tired); if(CH461.ready&&p){ if(ok){ STA160.v=Math.max(0,STA160.v-COST461); STA160.last=t; fire461(p); } else if(!CH461.warned){ CH461.warned=true; toast('Sem fôlego para o golpe carregado. Espere a barra encher.'); } } CH461.on=false; CH461.ready=false; }
+      if(!act&&CH461.was&&CH461.on){ const ok=p&&canFire461(t,CH461.t0,STA160.v,STA160.tired); if(CH461.ready&&p&&ok){ STA160.v=Math.max(0,STA160.v-COST461); STA160.last=t; fire461(p); } else if(p&&CH461.ready){ /* Parte 509: anel cheio mas sem fôlego: sai o golpe normal em vez de nada */ CH461.on=false; if(CH461.ready&&!ok&&t-(CH461.wt509||0)>5000){ CH461.wt509=t; toast('Sem fôlego para o golpe carregado: saiu um golpe normal. Espere a barra encher.'); } try{ doAction(); }catch(e){} } CH461.on=false; CH461.ready=false; }
       if(CH461.on&&(!p||lobby||sheetOpen)) CH461.on=false; CH461.was=act; }catch(e){} return r; };
   U.PRE458.push(c=>{ if(CH461.heavy&&!c.wolf){ c.k*=MUL461; c.heavy461=true; } });
   U.POST458.push(c=>{ if(!c.heavy461) return; CH461.n++; try{ floatText('Golpe carregado!',c.a.x,c.a.y-1.2,{col:'255,190,90',big:1}); shake63(5,.2); const H=window.__vila.u450; if(H) H.hitstop450(110); }catch(e){} if(!c.killed&&U.stun458(c.a,STUN461,c.dg)) floatText('Tonto!',c.a.x,c.a.y-.7,{col:'255,230,120'}); try{ const Q=window.__vila.u460; if(Q) Q.CB460.n=0; }catch(e){} });
@@ -22410,6 +22410,45 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   try{ VER214='508'; }catch(e){}
   window.__vila.u508={CAP508,cap508,OLD,NEW,def508};
 }catch(e){ try{ console.warn('Parte 508',e); }catch(_){} } })();
+
+// ===== Parte 509: o jogo ensina a lutar na hora certa — dicas que aparecem uma vez só, quando a situação pede: golpe carregado, ritmo da sequência, aparar, esquivar com pouca vida, tensionar o arco e trocar de arma; e segurar a ação sem fôlego agora solta um golpe normal em vez de nada =====
+// As dicas ficam guardadas nas preferências do aparelho (PREF.tip509) e podem voltar em Configurações › "Mostrar de novo as dicas de luta".
+(function(){ try{
+  const U=window.__vila.u458, U60=window.__vila.u460, U61=window.__vila.u461, U62=window.__vila.u462, U63=window.__vila.u463; if(!U||!U60||!U61||!U62) throw new Error('precisa das Partes 458 a 462');
+  const pc=()=>{ try{ return typeof fine==='function'?fine():true; }catch(e){ return true; } };
+  const kn=(code,btn)=>pc()?(typeof kbName159==='function'&&typeof kbPhys159==='function'?kbName159(kbPhys159(code)):code):btn;
+  // pura: os textos (pc = teclado; senão, botões da tela)
+  function txt509(k,isPc,K){ K=K||{}; const T={
+      carregar:`Segure ${isPc?(K.act||'Espaço'):'o botão de ação'} perto do bicho até o anel encher e solte: golpe carregado, 2,5× o dano e deixa tonto.`,
+      ritmo:'Bata no ritmo da arma, sem pressa: a cada golpe no tempo certo a sequência sobe, e o último sai como golpe final.',
+      aparar:`Erga a guarda (${isPc?(K.def||'Tab'):'🛡'}) bem na hora em que o golpe chega: você apara, não perde vida e o bicho fica aberto.`,
+      esquivar:`Pouca vida! ${isPc?(K.dodge||'F'):'O botão de esquiva'} desvia do golpe, e ${isPc?(K.def||'Tab'):'🛡'} segura parte dele.`,
+      arco:`Segure ${isPc?(K.bow||'X'):'o botão do arco'} para tensionar: quanto mais cheio, mais longe e mais forte vai a flecha.`,
+      troca:`Você tem uma 2ª arma: ${isPc?(K.swap||'Y'):'⇄'} troca na hora, e o primeiro golpe depois da troca bate 20% mais.`};
+    return T[k]||''; }
+  // pura: deve mostrar a dica de golpe carregado? (muitos golpes normais e nenhum carregado)
+  function wantCharge509(normal,heavy){ return normal>=8&&!heavy; }
+  function seen509(){ const o=PREF.tip509; return o&&typeof o==='object'?o:(PREF.tip509={}); }
+  let last509=-1e9;
+  function tip509(k){ try{ const S0=seen509(); if(S0[k]) return false; const now=performance.now(); if(now-last509<8000) return false; last509=now; S0[k]=1; savePref(); const K={act:kn('Space'),def:kn('Tab'),dodge:kn('KeyF'),bow:kn('KeyX'),swap:kn('KeyY')}; const m=txt509(k,pc(),K); setTimeout(()=>{ try{ toast('💡 '+m); }catch(e){} },350); return true; }catch(e){ return false; } }
+  // golpes: conta os normais para a dica do carregado
+  const N509={hits:0};
+  U.POST458.push(c=>{ try{ if(!c.p||c.p.id!==S.ctrl||c.wolf||c.sec) return; if(c.heavy461){ N509.hits=0; return; } N509.hits++; if(wantCharge509(N509.hits,U61.CH461.n)) tip509('carregar'); }catch(e){} });
+  // ritmo quebrado, aparar, pouca vida, arco e 2ª arma: olha a cada meio segundo
+  let br0=false;
+  setInterval(()=>{ try{ const p=!lobby&&S&&me(); if(!p) return;
+      const br=!!U60.CB460.broke; if(br&&!br0) tip509('ritmo'); br0=br;
+      if((U62.DF462.n||0)>=3&&U63&&!(U63.AP463.n>0)) tip509('aparar');
+      if(hpOf(p)<=hpMax(p)*.4&&(performance.now()-(U62.DF462.last?U62.DF462.last.t:0)<4000||(p.hurt&&p.hurt>S.t))) tip509('esquivar');
+      if(p.equip&&p.equip.arco) tip509('arco');
+      if(p.arma2474&&p.arma2474!==(p.equip&&p.equip.arma)) tip509('troca');
+    }catch(e){} },500);
+  // Configurações: botão para ver de novo
+  try{ const c0=cfgHTML86; cfgHTML86=function(){ let h=c0.apply(this,arguments); try{ if(typeof h==='string'&&Object.keys(seen509()).length) h+='<div class="row"><div class="grow"><b>Dicas de luta</b><small>Mostrar de novo as dicas que aparecem durante as lutas.</small></div><button class="small-btn ghost" data-tip509="1">Mostrar de novo</button></div>'; }catch(e){} return h; };
+    document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-tip509]'); if(!b) return; PREF.tip509={}; savePref(); try{ toast('As dicas de luta vão aparecer de novo.'); const o=document.getElementById('cfg86'); if(o) o.innerHTML=cfgHTML86(); }catch(e){} }); }catch(e){}
+  try{ VER214='509'; }catch(e){}
+  window.__vila.u509={txt509,wantCharge509,tip509,N509,seen509};
+}catch(e){ try{ console.warn('Parte 509',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

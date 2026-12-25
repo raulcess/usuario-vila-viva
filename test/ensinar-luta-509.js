@@ -1,0 +1,20 @@
+// Parte 509: dicas de luta na hora certa. Roda sem navegador. Uso: node test/ensinar-luta-509.js [caminho/vila-viva.html]
+const fs=require('fs'), path=require('path'); const {load,ok,report}=require('./_prog');
+const FILE=process.argv[2]||path.join(__dirname,'..','public','vila-viva.html'); const h=fs.readFileSync(FILE,'utf8');
+const U={POST458:[]}, U60={CB460:{broke:false}}, U61={CH461:{n:0}}, U62={DF462:{n:0}}, U63={AP463:{n:0}}; const iv=[], to=[];
+const C=load(['509'],{window:{__vila:{u458:U,u460:U60,u461:U61,u462:U62,u463:U63}},PREF:{},savePref(){},setInterval:f=>iv.push(f),setTimeout:f=>to.push(f),fine:()=>true,kbName159:c=>c==='Space'?'Espaço':c.replace('Key',''),kbPhys159:c=>c,cfgHTML86:()=>'<cfg>',document:{addEventListener(){},getElementById:()=>null},hpOf:p=>p.hp,hpMax:()=>10},FILE);
+const T=C.window.__vila.u509; ok('carregou',!!T);
+ok('texto do carregado no PC fala da tecla',/Segure Espaço/.test(T.txt509('carregar',true,{act:'Espaço'})));
+ok('texto no celular fala do botão',/botão de ação/.test(T.txt509('carregar',false))&&/🛡/.test(T.txt509('aparar',false)));
+ok('regra do carregado',T.wantCharge509(8,0)&&!T.wantCharge509(7,0)&&!T.wantCharge509(20,1));
+const p={id:1,hp:10,equip:{}}; C.__me=p; C.S.ctrl=1; C.S.t=0;
+for(let i=0;i<8;i++) U.POST458.forEach(f=>f({p,a:{}})); to.splice(0).forEach(f=>f()); ok('dica do carregado depois de 8 golpes normais',C.__toasts.some(m=>/golpe carregado/.test(m)),C.__toasts);
+ok('fica guardada para não repetir',C.PREF.tip509.carregar===1);
+const n0=C.__toasts.length; C.__now=1e6; U60.CB460.broke=true; iv.forEach(f=>f()); to.splice(0).forEach(f=>f()); ok('ritmo quebrado dá dica',C.__toasts.slice(n0).some(m=>/ritmo/.test(m)));
+C.__now=2e6; U60.CB460.broke=false; iv.forEach(f=>f()); U60.CB460.broke=true; const n1=C.__toasts.length; iv.forEach(f=>f()); to.splice(0).forEach(f=>f()); ok('não repete a mesma dica',!C.__toasts.slice(n1).some(m=>/ritmo/.test(m)));
+C.__now=3e6; p.hp=3; p.hurt=5; C.S.t=1; const n2=C.__toasts.length; iv.forEach(f=>f()); to.splice(0).forEach(f=>f()); ok('pouca vida no meio da luta dá dica de esquiva',C.__toasts.slice(n2).some(m=>/Pouca vida/.test(m)));
+C.__now=4e6; U62.DF462.n=3; iv.forEach(f=>f()); to.splice(0).forEach(f=>f()); ok('defendeu 3 vezes e nunca aparou: dica de aparar',C.__toasts.some(m=>/apara/.test(m)));
+ok('Configurações oferecem mostrar de novo',/data-tip509/.test(C.cfgHTML86()));
+ok('sem fôlego com anel cheio sai golpe normal',h.includes('anel cheio mas sem fôlego: sai o golpe normal'));
+ok('versão',C.VER214==='509');
+report('ensinar a luta 509');
