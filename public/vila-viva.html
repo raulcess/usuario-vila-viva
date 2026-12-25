@@ -24771,6 +24771,32 @@ function caveProg570(c,p){ const k=Math.min(3,(c&&c.cav)|0); const w=has570()&&p
   window.__vila.u570={pickBuddy570,caveProg570,intro570,buddy570};
 }catch(e){ try{ console.warn('Parte 570',e); }catch(_){} } })();
 
+// ===== Parte 571: missão 5 do Guardião, a primeira casa — construa a sua casa (Construir › Sua casa) ou compre uma pronta; quando ela fica pronta, o Guardião dá uma mesa, um banco, um tapete e um vaso guardados na casa, 15 moedas e o Chapéu do iniciante (anda 8% mais rápido) =====
+// Os móveis vão para a casa pelo anfitrião (o convidado pede, e cada jogador recebe uma vez só).
+const P571=1;
+var GIFT571={mesa:1,cadeira:1,tapete:1,vaso:1};
+// pura: progresso da casa
+function homeProg571(b){ if(!b) return {v:0,n:2,txt:'construa ou compre sua casa'}; if(!b.done) return {v:1,n:2,txt:'a obra da sua casa está andando: bata nela para erguer'}; return {v:2,n:2,txt:'casa pronta'}; }
+// pura: guarda os presentes no depósito de móveis da casa
+function gift571(b,G){ if(!b) return 0; b.dinv=b.dinv||{}; let n=0; for(const k in G){ if(typeof DECOR!=='undefined'&&!DECOR[k]) continue; b.dinv[k]=(b.dinv[k]|0)+G[k]; n+=G[k]; } return n; }
+(function(){ try{
+  const U=window.__vila.u566, N=window.__vila.u567; if(!U||!N) throw new Error('precisa das Partes 566 e 567');
+  N.def567('chapeu_iniciante',{n:'Chapéu do iniciante',slot:'chapeu',b:{speed:.08},col:'#7aa04a'});
+  function give571(p){ const b=myHouse(p); if(!b||!b.done) return false; S.casa571=S.casa571||{}; if(S.casa571[p.id]) return false; S.casa571[p.id]=1; gift571(b,GIFT571); try{ redrawArea(b.x-1,b.y-3,b.x+b.w,b.y+b.h); }catch(e){} return true; }
+  U.M566[5]={k:'casa',t:'Tenha sua casa',keys:[],
+    ini:`Última missão: todo morador precisa de um canto. Construa a sua casa (${fine()?'aperte B':'toque em Construir'} e escolha Sua casa) ou compre uma casa pronta na placa dela.`,
+    prog:p=>homeProg571(myHouse(p)),
+    arrow:p=>{ const b=myHouse(p); return b&&!b.done?{x:b.x,y:b.y}:null; },
+    dica:p=>{ const b=myHouse(p); if(b&&!b.done) return 'Bata na obra para erguer a casa. Os construtores da vila também ajudam com o tempo.'; return `${fine()?'Aperte B':'Toque em Construir'} e escolha Sua casa. Ela precisa de madeira e pedra. Se tiver moedas, dá para comprar uma casa vazia: toque na placa dela.`; },
+    fim:['Casa nova! Agora você tem onde dormir, guardar coisas e receber visitas.','Deixei uns móveis guardados lá dentro: entre e use Decorar na placa. E este chapéu é para você andar mais rápido pela vila.'],
+    reward:p=>{ giveItem(p,'chapeu_iniciante'); if(!p.equip.chapeu) p.equip.chapeu='chapeu_iniciante'; p.bag.moedas=(p.bag.moedas|0)+15; if(role==='guest') reqQ.push(['tr566','casa']); else give571(p); return 'Chapéu do iniciante (anda 8% mais rápido), 15 moedas, mesa, banco, tapete e vaso guardados na sua casa'; }};
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='tr566'&&o[1]==='casa'){ const p=entOf(gid); if(p&&opRate89(gid)) give571(p); return; } return r0.apply(this,arguments); };
+  if(!META.includes('casa571')) META.push('casa571');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.casa571) d.casa571=S.casa571; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok){ const d=JSON.parse(raw); const o={}; if(d&&d.casa571&&typeof d.casa571==='object'){ let n=0; for(const k in d.casa571){ if(/^\d{1,7}$/.test(k)&&++n<=300) o[k]=1; } } S.casa571=o; } }catch(e){} return ok; };
+  window.__vila.u571={homeProg571,gift571,give571,GIFT571};
+}catch(e){ try{ console.warn('Parte 571',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
