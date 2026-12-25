@@ -1,0 +1,20 @@
+// Parte 482: desenho próprio dos 16 chefes clássicos. Roda sem navegador. Uso: node test/chefes-desenho-482.js [caminho/vila-viva.html]
+const {load,ok,report}=require('./_prog');
+const calls=[]; const MONX={javali:()=>calls.push('velho-javali')};
+const fake=()=>{ const o={fillRect(){ o.n=(o.n||0)+1; }}; return o; };
+const C=load(['482'],{ MONX, drawMon0:()=>calls.push('drawMon0'), document:{createElement:()=>{ const ctx=fake(); return {getContext:()=>ctx,ctx}; }}, VER214:'481' },process.argv[2]);
+const U=C.window.__vila.u482, K=Object.keys(U.SPR482);
+ok('16 chefes desenhados',K.length===16&&['javali','aranha','esqueleto','slime','golem','troll','cobra','jacare','onca','vampiro','colosso','saqueador','sapo','arvore_viva','yeti','lobisomem'].every(k=>K.includes(k)));
+ok('cada quadro tem 24×24',K.every(k=>U.SPR482[k].f.length===2&&U.SPR482[k].f.every(f=>f.length===24&&f.every(r=>r.length===24))));
+ok('toda cor do desenho está na paleta',K.every(k=>U.SPR482[k].f.every(f=>f.every(r=>[...r].every(ch=>ch==='.'||U.SPR482[k].p[ch])))));
+ok('olhos mudam quando ferido',K.filter(k=>U.SPR482[k].p.e).length>=15);
+ok('só chefe sem variação usa o desenho novo',U.has482({kind:'javali',boss:true})&&!U.has482({kind:'javali'})&&!U.has482({kind:'javali',boss:true,v:'x'})&&!U.has482({kind:'serpente',boss:true}));
+ok('passo animado',U.frame482('javali',true,0,1)===1&&U.frame482('javali',false,0,1)===0);
+const ops=[]; const c={save(){},restore(){},translate(){},scale:(x,y)=>ops.push(['s',x]),drawImage:(cv,x,y)=>ops.push(['d',x,y])};
+C.MONX.javali(c,{kind:'javali',boss:true},0,0,false,1); ok('chefe desenha o novo, maior e no chão',ops.some(o=>o[0]==='d'&&o[1]===-12&&o[2]===-22)&&!calls.includes('velho-javali'));
+C.MONX.javali(c,{kind:'javali'},0,0,false,1); ok('javali comum segue com o desenho velho',calls.includes('velho-javali'));
+C.MONX.troll(c,{kind:'troll'},0,0,false,1); ok('sem desenho antigo, cai no desenho base',calls.includes('drawMon0'));
+ops.length=0; C.MONX.onca(c,{kind:'onca',boss:true},0,0,false,-1); ok('olhando para a esquerda vira o desenho',ops.some(o=>o[0]==='s'&&o[1]<0));
+const cv=U.cv482('golem',0,false); ok('desenho guardado pronto (não refaz)',U.cv482('golem',0,false)===cv&&cv.ctx.n>100);
+ok('versão',C.VER214==='482');
+report('chefes desenho 482');
