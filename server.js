@@ -18,7 +18,8 @@ const _ce=console.error.bind(console);
 console.error=(...a)=>{ try{ HEALTH.nErr++; HEALTH.errs.push({t:Date.now(),m:a.map(x=>x&&x.message||String(x)).join(' ').slice(0,200)}); if(HEALTH.errs.length>30) HEALTH.errs.shift(); }catch(e){} _ce(...a); };
 process.on('unhandledRejection',e=>console.error('promessa sem tratamento',e&&e.message||e));
 process.on('uncaughtException',e=>console.error('erro não tratado',e&&e.stack||e));
-const shimSrc=fs.readFileSync(path.join(__dirname,'report.js'),'utf8').replace('__REL__',String(process.env.RENDER_GIT_COMMIT||'dev').slice(0,7))+'\n'+fs.readFileSync(path.join(__dirname,'shim.js'),'utf8');
+let shimSrc=fs.readFileSync(path.join(__dirname,'report.js'),'utf8').replace('__REL__',String(process.env.RENDER_GIT_COMMIT||'dev').slice(0,7)).replace('__LIVE__',process.env.SENTRY_LIVE==='1'?'1':'0')+'\n'+fs.readFileSync(path.join(__dirname,'shim.js'),'utf8');
+shimSrc=shimSrc.replace('__SHIFT__',String((shimSrc.match(/\n/g)||[]).length)); // Parte 514: o Sentry desconta as linhas postas antes do jogo
 let htmlCache={m:0,body:null,etag:'',gz:null,br:null};
 function gameHtml(){ const st=fs.statSync(GAME); if(!htmlCache.body||st.mtimeMs!==htmlCache.m){ let h=fs.readFileSync(GAME,'utf8');
     if(!/<!doctype/i.test(h)) h='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style><script>'+shimSrc+'</script></head><body>'+h+'</body></html>';
@@ -49,6 +50,9 @@ async function readDoc(r,p){ if(r.docs.has(p)) return r.docs.get(p); let v=null;
   if(REMOTE){ try{ const t=await rcmd(['GET',rkey(r,p)]); if(t) v=JSON.parse(t); }catch(e){ console.error('leitura remota falhou',p,e.message); } }
   if(v==null){ try{ v=JSON.parse(fs.readFileSync(roomFile(r,p),'utf8')); }catch(e){} }
   if(r.docs.has(p)) return r.docs.get(p); r.docs.set(p,v); return v; }
+// Parte 514: o mundo (world/*) só é gravado por quem hospeda a vila agora; se ninguém hospeda (vila solo, primeira vez), quem chega primeiro grava.
+// Dois anfitriões ao mesmo tempo: vale o que hospeda há mais tempo (menor 'ha').
+function canWrite514(r,id,pe,p){ if(!/^world\//.test(p)) return true; const me=pe&&pe.presence||{}; let best=null; for(const [pid,q] of r.peers){ const pr=q&&q.presence; if(pr&&pr.h===1&&(!best||((pr.ha||9e15)<(best.ha||9e15))||((pr.ha||9e15)===(best.ha||9e15)&&pid<best.id))) best={id:pid,ha:pr.ha}; } if(!best) return true; return best.id===id; }
 function writeDoc(r,p,data){ if(r.deleted) return; if(p==='world/state'){ noteMeta(r,data); ownSeed(r,data); } r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
 function flush(r){ r.timer=null; for(const p of r.dirty){ const f=roomFile(r,p), tmp=f+'.tmp'; try{ fs.writeFileSync(tmp,JSON.stringify(r.docs.get(p))); fs.renameSync(tmp,f); r.lastLocal=Date.now(); }catch(e){ r.localFails=(r.localFails||0)+1; console.error('falha ao salvar',p,e.message); } } r.dirty.clear(); }
 async function flushRemote(r){ r.rtimer=null; if(!REMOTE) return; const ps=[...r.rdirty]; r.rdirty.clear();
@@ -406,7 +410,7 @@ async function onConn(ws,req,early,col){
     else if(m.t==='pi'){ if(typeof m.k==='number') sendTo(ws,{t:'po',k:m.k}); }
     else if(m.t==='pres'){ pe.presence=(m.p&&typeof m.p==='object')?m.p:{}; bcast(r,{t:'pres',peer:id,p:pe.presence},id); const c=pe.presence.c|0; if(pe.nick&&c>0&&c!==pe.link&&!pe.lt) pe.lt=setTimeout(()=>{ pe.lt=null; const k=pe.presence.c|0; if(!k||k===pe.link) return; // Parte 410: só liga o personagem à conta quando ninguém mais na sala está com ele
         for(const [i,o] of r.peers) if(i!==id&&o.presence&&((o.presence.c|0)===k||(o.presence.ci|0)===k)) return; if(name!==PRACA&&ownOther(r,pe,k)) return; pe.link=k; ACC.setLink(pe.nick,name,k).catch(()=>{}); ownClaim(r,pe,k); },1500); }
-    else if(m.t==='ds'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; writeDoc(r,m.path,m.data); }
+    else if(m.t==='ds'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; if(!canWrite514(r,id,pe,m.path)){ r.denied514=(r.denied514|0)+1; return; } writeDoc(r,m.path,m.data); }
     else if(m.t==='dg'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; readDoc(r,m.path).then(d=>sendTo(ws,{t:'dr',id:m.id,exists:d!=null,data:d})).catch(()=>sendTo(ws,{t:'dr',id:m.id,exists:false,data:null})); } };
   ws.removeListener('message',col); ws.on('message',handle); early.splice(0).forEach(handle);
   ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); bcast(r,{t:'leave',peer:id}); } });

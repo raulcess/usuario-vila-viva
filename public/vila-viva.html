@@ -22604,6 +22604,23 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u513={TH513,PH513,FORM513,score513,SC513,start513};
 }catch(e){ try{ console.warn('Parte 513',e); }catch(_){} } })();
 
+// ===== Parte 514: vila mais protegida — o servidor só aceita gravar o mundo de quem hospeda a vila agora (antes qualquer jogador podia gravar por cima); erros das Partes chegam ao Sentry com o número da Parte e as linhas certas; e quando o salvamento no aparelho falha (memória cheia), o jogo libera espaço e avisa você =====
+(function(){ try{
+  const SV514={fail:0,warned:-1e9,freed:0};
+  function size514(){ let n=0; try{ for(const k of [KEY,KEY+'-bak',KEY+'-ant']){ const v=localStorage.getItem(k); if(v) n+=v.length; } }catch(e){} return n; }
+  const s0=save; save=function(){ let ok=s0.apply(this,arguments); if(ok){ SV514.fail=0; return ok; }
+    // falhou: tira a cópia antiga (-ant) e a reserva do dia (-bak) e tenta de novo
+    try{ if(localStorage.getItem(KEY+'-ant')){ localStorage.removeItem(KEY+'-ant'); SV514.freed++; ok=s0.apply(this,arguments); } }catch(e){}
+    if(!ok) try{ if(localStorage.getItem(KEY+'-bak')){ localStorage.removeItem(KEY+'-bak'); SV514.freed++; ok=s0.apply(this,arguments); } }catch(e){}
+    if(ok){ SV514.fail=0; try{ toast('Liberei espaço no aparelho apagando cópias antigas, e o jogo salvou.'); }catch(e){} return ok; }
+    SV514.fail++; const now=performance.now(); if(now-SV514.warned>600000){ SV514.warned=now; try{ toast('Não consegui salvar a vila neste aparelho: a memória do navegador está cheia. Exporte o save em Configurações para não perder nada.'); console.error('Vila Viva:',new Error('salvamento local falhou ('+Math.round(size514()/1024)+' KB)')); }catch(e){} }
+    return ok; };
+  // tamanho do save nas Configurações
+  try{ const c0=cfgHTML86; cfgHTML86=function(){ let h=c0.apply(this,arguments); try{ if(typeof h==='string'){ const kb=Math.round(size514()/1024); h+=`<div class="row"><div class="grow"><b>Espaço do save</b><small>${kb} KB guardados neste aparelho${SV514.fail?' · <b style="color:#ff8a70">o último salvamento falhou</b>':''}.</small></div></div>`; } }catch(e){} return h; }; }catch(e){}
+  try{ VER214='514'; }catch(e){}
+  window.__vila.u514={SV514,size514};
+}catch(e){ try{ console.warn('Parte 514',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
