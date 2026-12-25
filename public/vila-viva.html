@@ -22116,6 +22116,61 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u497={NICK497,nick497,grow497,prize497,clean497,mark497,keep497,live497,list497};
 }catch(e){ try{ console.warn('Parte 497',e); }catch(_){} } })();
 
+// ===== Parte 498: mais 10 monstros comuns com jeito de lutar — o urso fica em pé e dá patada na frente, a cobra dá bote e recua, a onça fica de tocaia meio escondida e salta, o jacaré agarra e deixa lento, o zumbi agarra, o espectro some e aparece atrás de você, o escorpião ferroa de 2 casas com veneno, o ogro dá porretada em volta e fica cansado, o golem dá soco que empurra e o morcego morde e foge =====
+// Cada golpe novo tem aviso no chão. Deixar o bicho tonto ou derrubado no meio do aviso cancela o golpe. Vale no mundo e nas cavernas; o Bestiário ensina como enfrentar cada um.
+(function(){ try{
+  const B=window.__vila.u492; if(!B) throw new Error('precisa da Parte 492');
+  const TIP498={urso:'Fica em pé antes da patada: saia da frente dele.',cobra:'Dá bote de 2 casas e recua: espere o bote e bata quando ela voltar.',onca:'Fica de tocaia meio escondida e salta: saia da cruz marcada.',jacare:'A mordida agarra e deixa lento: não lute parado.',zumbi:'Agarra e deixa lento: não deixe vários chegarem perto.',
+    espectro:'Some e aparece atrás de você: vire-se quando ele sumir.',escorpiao:'Ferroa de 2 casas com veneno: chegue do lado, não de frente.',ogro:'Porretada em volta e fica cansado: afaste-se e bata quando ele parar.',golem:'Soco que empurra: lute longe de beiradas e de outros bichos.',morcego:'Morde e foge: espere ele voltar e bata.'};
+  const KIND498=Object.keys(TIP498);
+  // pura: direção de a até t e as 3 casas na frente (a da frente e as dos lados)
+  function front498(ax,ay,tx,ty){ const [dx,dy]=B.dir492(ax,ay,tx,ty); const fx=ax+dx, fy=ay+dy; return dx?[[fx,fy],[fx,fy-1],[fx,fy+1]]:[[fx,fy],[fx-1,fy],[fx+1,fy]]; }
+  // pura: casa atrás do alvo (do outro lado do bicho)
+  function behind498(ax,ay,tx,ty){ const [dx,dy]=B.dir492(ax,ay,tx,ty); return [tx+dx,ty+dy]; }
+  // pura: em linha reta a exatamente n casas?
+  function inLine498(ax,ay,tx,ty,n){ return (ax===tx||ay===ty)&&Math.abs(tx-ax)+Math.abs(ty-ay)===n; }
+  function mine498(k){ return String(k||'').replace(/^ls_/,'')==='vampiro'?'morcego':String(k||'').replace(/^ls_/,''); }
+  function common498(a,dg){ if(!a||!MON[a.kind]||a.boss||a.dragon||a.mboss||a.dummy477||a.mini) return false; if(!dg&&(a.band||a.raid61||MON[a.kind].ls)) return false; return KIND498.includes(mine498(a.kind)); }
+  function poison498(){ try{ varBite({kind:'aranha',v:'venenosa',hp:1,max:1},me()); }catch(e){} }
+  function slow498(ms,txt,dg){ const p=me(); if(!p) return; let k=1; try{ const R=window.__vila.u469; if(R) k=R.left469(R.lv469(p,'res_lento')); }catch(e){} if(k<=0) return; p.slowT=Math.max(p.slowT||0,performance.now()+ms*k); try{ floatText(txt,dg?DG.px:p.x,(dg?DG.py:p.y)-.9,{col:'200,220,160',sm:1}); }catch(e){} }
+  function away498(a,t,dg,n){ let best=null, bd=-1; for(const [x,y] of B.ring492(a.x,a.y,n||2,true)){ if(!B.free492(x,y,dg)) continue; if(Math.abs(x-a.x)+Math.abs(y-a.y)>(n||2)) continue; const d=Math.hypot(x-t.x,y-t.y); if(d>bd){ bd=d; best=[x,y]; } } if(best) B.move492(a,best[0],best[1],.12,dg); return !!best; }
+  function push498(src,dg,n){ const p=me(); if(!p) return; const px=dg?DG.px:p.x, py=dg?DG.py:p.y; const [dx,dy]=B.dir492(src.x,src.y,px,py); let nx=px, ny=py; for(let i=0;i<n;i++){ const x=nx+dx, y=ny+dy; const ok=dg?(dgWalk(x,y)&&!dgMonAt(x,y)):(inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y))); if(!ok) break; nx=x; ny=y; }
+    if(nx===px&&ny===py) return; if(dg){ DG.fx=DG.px; DG.fy=DG.py; DG.px=nx; DG.py=ny; DG.moveP=1; try{ dgReveal(); }catch(e){} } else { p.fx=nx; p.fy=ny; p.x=nx; p.y=ny; p.moveP=1; p.path=[]; } try{ floatText('empurrado!',nx,ny-.9,{col:'220,200,160',sm:1}); shake63(4,.18); }catch(e){} }
+  function go498(a,dg,q,cdms){ const now=performance.now(); a.cd498=now+cdms+Math.random()*1500; a.pd498={at:now+q.ms}; if(dg){ a.bite=Math.max(a.bite||0,q.ms/1000+.2); a.cd=Math.max(a.cd||0,q.ms/1000+.1); } else a.bite=Math.max(a.bite||0,q.ms/1000+.15);
+    const d0=q.done; q.src=a; q.done=hit=>{ a.pd498=null; if(B.busy492(a)){ try{ floatText('golpe cancelado!',a.x,a.y-1,{col:'255,230,120',sm:1}); }catch(e){} return; } if(d0) d0(hit); }; const h0=q.hit; q.hit=t=>{ if(B.busy492(a)) return; if(h0) h0(t); }; return B.tele492(q); }
+  // o que cada um tenta fazer (devolve true se começou um golpe)
+  function try498(a,t,dg){ const now=performance.now(); if((a.cd498||0)>now||a.pd498||a.pd495||B.busy492(a)) return false; const k=mine498(a.kind), d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y), ch=Math.max(Math.abs(t.x-a.x),Math.abs(t.y-a.y)); if(t.x!==a.x) a.face=Math.sign(t.x-a.x);
+    if(k==='urso'&&d===1){ go498(a,dg,{tiles:front498(a.x,a.y,t.x,t.y),ms:750,hit:()=>B.hurt492(a,1.4,dg)},8000); a.up498=now+750; say498(a,'fica em pé!'); return true; }
+    if(k==='cobra'&&inLine498(a.x,a.y,t.x,t.y,2)&&B.free492((a.x+t.x)/2,(a.y+t.y)/2,dg)){ const mid=[(a.x+t.x)/2,(a.y+t.y)/2]; go498(a,dg,{tiles:[mid,[t.x,t.y]],ms:550,col:'230,90,60',hit:()=>{ B.hurt492(a,1.2,dg); if(Math.random()<.3) poison498(); },done:()=>{ if(B.free492(mid[0],mid[1],dg)) B.move492(a,mid[0],mid[1],.08,dg); a.rc498=performance.now()+700; }},6000); say498(a,'bote!'); return true; }
+    if(k==='onca'&&d>=2&&d<=4){ const T=[[t.x,t.y],[t.x+1,t.y],[t.x-1,t.y],[t.x,t.y+1],[t.x,t.y-1]]; go498(a,dg,{tiles:T,ring:[t.x,t.y],ms:700,hit:()=>B.hurt492(a,1.5,dg),done:()=>{ const sp=B.ring492(t.x,t.y,1,true).filter(([x,y])=>B.free492(x,y,dg)).sort((p,q)=>Math.hypot(p[0]-a.x,p[1]-a.y)-Math.hypot(q[0]-a.x,q[1]-a.y))[0]; if(sp) B.move492(a,sp[0],sp[1],.1,dg); a.hid498=0; }},9000); say498(a,'salta!'); return true; }
+    if(k==='espectro'&&d>=2&&d<=5){ const [bx,by]=behind498(a.x,a.y,t.x,t.y); if(!B.free492(bx,by,dg)) return false; a.fade498=now; go498(a,dg,{tiles:[],ring:[bx,by],rr:-.15,ms:650,col:'190,170,255',done:()=>{ if(B.free492(bx,by,dg)){ B.move492(a,bx,by,.05,dg); a.fx=bx; a.fy=by; a.moveP=1; a.bite=.25; try{ floatText('atrás de você!',bx,by-1,{col:'200,180,255'}); }catch(e){} } a.fade498=0; }},7000); return true; }
+    if(k==='escorpiao'&&inLine498(a.x,a.y,t.x,t.y,2)){ const mid=[(a.x+t.x)/2,(a.y+t.y)/2]; go498(a,dg,{tiles:[mid,[t.x,t.y]],ms:650,col:'150,220,80',hit:()=>{ B.hurt492(a,1.2,dg); poison498(); }},6000); say498(a,'ferrão!'); return true; }
+    if(k==='ogro'&&ch<=1){ go498(a,dg,{tiles:B.ring492(a.x,a.y,1,true),ms:900,hit:()=>B.hurt492(a,1.6,dg),done:()=>{ try{ window.__vila.u458.stun458(a,1500,dg); floatText('cansou!',a.x,a.y-1,{col:'255,230,120',sm:1}); burst63(a.x,a.y,['#d8c8a8','#8a7a60'],10,3); shake63(3,.15); }catch(e){} }},7000); say498(a,'porretada!'); return true; }
+    if(k==='golem'&&d===1){ const [bx,by]=behind498(a.x,a.y,t.x,t.y); go498(a,dg,{tiles:[[t.x,t.y],[bx,by]],ms:800,hit:()=>{ B.hurt492(a,1.3,dg); push498(a,dg,2); }},7000); say498(a,'soco!'); return true; }
+    return false; }
+  function say498(a,txt){ try{ floatText(txt,a.x,a.y-1,{col:'255,150,110',sm:1}); }catch(e){} }
+  // depois da mordida: jacaré e zumbi agarram, morcego foge (mundo e caverna passam por varBite)
+  const vb0=varBite; varBite=function(m,t){ const r=vb0.apply(this,arguments); try{ if(!m||!t||!S||t.id!==S.ctrl||lobby||m.boss) return r; const k=mine498(m.kind), dg=B.inDG492(m);
+      if(k==='jacare') slow498(1800,'agarrado!',dg); else if(k==='zumbi') slow498(1200,'agarrou!',dg); else if(k==='morcego') m.fly498=1; }catch(e){} return r; };
+  function pre498(a,dg){ // devolve true se o bicho já fez algo neste passo
+    const now=performance.now(); if(a.pd498){ if(now>a.pd498.at+400) a.pd498=null; else return true; }
+    const t=B.target492(dg); if(!t) return false; const d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y), k=mine498(a.kind);
+    if(a.fly498){ a.fly498=0; if(away498(a,t,dg,2)){ a.bite=Math.max(a.bite||0,1.4); return true; } }
+    if(a.rc498&&now<a.rc498&&d<=1){ a.rc498=0; if(away498(a,t,dg,1)) return true; }
+    if(k==='onca'&&!dg&&!(a.angry>0)&&d<=7&&d>4){ a.hid498=1; }
+    if(!dg&&!(a.angry>0||(MON[a.kind]&&MON[a.kind].aggro))) return false;
+    return try498(a,t,dg); }
+  const ms0=monStep; monStep=function(a,dt){ try{ if(common498(a,false)&&S&&!lobby&&role!=='guest'&&pre498(a,false)) return; }catch(e){} return ms0.apply(this,arguments); };
+  const dm0=dgMonsters; dgMonsters=function(p,dt){ try{ if(DG) for(const m of DG.mon){ if(!common498(m,true)||m.moveP<1) continue; if(pre498(m,true)){ m.cd=Math.max(m.cd||0,.15); m.bite=Math.max(m.bite||0,.25); } } }catch(e){} return dm0.apply(this,arguments); };
+  // desenho: urso em pé, onça de tocaia, espectro sumindo
+  const dw0=drawMon; drawMon=function(c,a,X,Y,m,f){ const now=performance.now(); let s=false; try{ if(a&&((a.up498||0)>now||a.hid498||a.fade498)){ s=true; c.save(); if((a.up498||0)>now){ c.translate(X+8,Y+15); c.scale(.9,1.18); c.translate(-(X+8),-(Y+15)); } if(a.hid498) c.globalAlpha*=.4; if(a.fade498) c.globalAlpha*=Math.max(.1,1-(now-a.fade498)/650); } }catch(e){}
+    try{ dw0.apply(this,arguments); } finally { if(s) try{ c.restore(); }catch(e){} } };
+  // bestiário: como enfrentar
+  try{ const t0=tips225; tips225=function(k,m){ const r=t0.apply(this,arguments); try{ const x=TIP498[mine498(k)]; if(x&&Array.isArray(r)){ const i=r.findIndex(y=>/^Sem truque especial/.test(y)); if(i>=0) r.splice(i,1); r.unshift(x); } }catch(e){} return r; }; }catch(e){}
+  try{ VER214='498'; }catch(e){}
+  window.__vila.u498={TIP498,KIND498,front498,behind498,inLine498,common498,try498,pre498,away498,push498};
+}catch(e){ try{ console.warn('Parte 498',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
