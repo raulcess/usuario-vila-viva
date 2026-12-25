@@ -21834,6 +21834,69 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u491={ECO491,TXT491,worn491,roll491,guard491,trophy491,give491,tk491,relHTML491,mini491};
 }catch(e){ console.warn('Parte 491',e) } })();
 
+// ===== Parte 492: elite nas cavernas igual ao do mundo — na caverna o elite tinha só mais vida e dano: agora tem a aura dourada, o nome ("Esqueleto elite") no alvo e deixa saque a mais (1,7× o material, moedas e chance de gema), como lá fora =====
+// Também é a base das Partes 493 a 503: avisos no chão, golpe no jogador, casa livre e bicho chamado, que valem no mundo e nas cavernas.
+(function(){ try{
+  // pura: saque extra do elite da caverna (o mundo dá 1,7× + 4 a 10 moedas + 30% de gema)
+  function loot492(base,rnd){ rnd=rnd||Math.random; const L={}; for(const k in base||{}){ const b=+base[k]||0; const n=Math.ceil(b*1.7)-b; if(n>0) L[k]=n; } L.moedas=4+Math.floor(rnd()*7); if(rnd()<.3) L.gema=1; return L; }
+  // pura: nome do bicho da caverna no alvo, trocando o nome simples pelo nome completo (variedade, elite)
+  function label492(label,simple,full){ if(typeof label!=='string'||!simple||!full||simple===full) return label; const i=label.indexOf(simple); return i<0?label:label.slice(0,i)+full+label.slice(i+simple.length); }
+  // pura: casas em linha a partir de (x,y) na direção (dx,dy)
+  function line492(x,y,dx,dy,n){ const o=[]; for(let i=1;i<=n;i++) o.push([x+dx*i,y+dy*i]); return o; }
+  // pura: casas em volta (quadrado de raio r, sem o centro se hole)
+  function ring492(x,y,r,hole){ const o=[]; for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(hole&&!dx&&!dy) continue; o.push([x+dx,y+dy]); } return o; }
+  // pura: (px,py) está numa das casas?
+  function inTiles492(T,px,py){ return !!T&&T.some(q=>q[0]===px&&q[1]===py); }
+  // pura: direção principal de (ax,ay) até (tx,ty)
+  function dir492(ax,ay,tx,ty){ const dx=tx-ax, dy=ty-ay; if(!dx&&!dy) return [1,0]; return Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]; }
+
+  const TEL492=[];
+  function inDG492(a){ return !!(DG&&DG.mon&&DG.mon.includes(a)); }
+  function alive492(a,dg){ if(!a) return false; if(dg) return !!(DG&&DG.mon.includes(a)); return !!(S&&S.animals.includes(a))&&a.hp>0; }
+  // quem os golpes miram: no mundo, você longe da praça; na caverna, você
+  function target492(dg){ if(dg){ return DG?{x:DG.px,y:DG.py,dg:1}:null; } const p=me(); if(!p||!S||lobby||S.inside) return null; if(Math.hypot(p.x-S.center.x,p.y-S.center.y)<8) return null; return p; }
+  function busy492(a){ const now=performance.now(); return (a.st458||0)>now||(a.st273||0)>now||(a.down472||0)>now; }
+  function dodging492(){ try{ return performance.now()<DG240.inv; }catch(e){ return false; } }
+  function hurt492(a,mul,dg){ const p=me(); if(!p||lobby) return false; if(dodging492()){ try{ floatText('esquivou!',dg?DG.px:p.x,(dg?DG.py:p.y)-.9,{col:'200,230,255',sm:1}); }catch(e){} return false; }
+    let base=1; try{ base=dg?(+a.dmg||1):monDmg(a); }catch(e){}
+    const dmg=Math.max(.5,base*(mul||1)-bonus(p,'def')*.4); applyHit(Math.round(dmg*10)/10,dg?undefined:a); return true; }
+  function free492(x,y,dg){ if(dg){ if(!DG) return false; return dgWalk(x,y)&&!dgMonAt(x,y)&&!(x===DG.px&&y===DG.py); } const p=me(); return inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!animalGrid.get(idx(x,y))&&!(p&&p.x===x&&p.y===y); }
+  function move492(a,x,y,spd,dg){ if(dg){ a.fx=a.x; a.fy=a.y; if(x!==a.x) a.face=Math.sign(x-a.x); a.x=x; a.y=y; a.moveP=0; if(spd) a.speed=spd; return; }
+    const i0=idx(a.x,a.y); moveAnimal(a,x,y,spd||a.speed||.3); try{ if(animalGrid.get(i0)===a) animalGrid.delete(i0); animalGrid.set(idx(a.x,a.y),a); }catch(e){} }
+  // chama um bicho comum para perto (no mundo respeita o teto de monstros)
+  let SEQ492=5000;
+  function add492(kind,x,y,dg,o){ const M=MON[kind]; if(!M) return null; o=o||{}; const spots=ring492(x,y,2,true).filter(([sx,sy])=>free492(sx,sy,dg)); if(!spots.length) return null; const [sx,sy]=pick(spots);
+    if(dg){ const lv=(DG.ci&&DG.ci.t)||1, hp=Math.max(1,Math.round(M.hp*(1+.55*(lv-1))*(o.hp||1))); const m={id:SEQ492++,kind,x:sx,y:sy,fx:sx,fy:sy,moveP:1,speed:(M.run||.3)*1.15,face:1,hp,max:hp,dmg:(M.dmg||1)*(1+.3*(lv-1)),cd:.3,bite:.6,angry:8,sum492:1}; DG.mon.push(m); return m; }
+    try{ if(typeof CAP206!=='undefined'&&S.animals.filter(b=>MON[b.kind]).length>=CAP206+6) return null; }catch(e){}
+    const a=mkAnimal(kind,sx,sy); a.hx=sx; a.hy=sy; a.mode='wild'; a.angry=8; a.sum492=1; if(o.hp){ a.vh=(a.vh||1)*o.hp; a.hp=Math.round(a.hp*o.hp); } S.animals.push(a); try{ animalGrid.set(idx(sx,sy),a); }catch(e){} return a; }
+  // aviso no chão: casas que vão levar o golpe; na hora, quem está nelas apanha
+  function tele492(q){ const now=performance.now(); q=Object.assign({col:'240,60,40',ms:800},q); q.t0=now; q.at=now+q.ms; q.dg=!!DG; TEL492.push(q); if(TEL492.length>60) TEL492.shift(); return q; }
+  function tick492(){ if(!TEL492.length) return; const now=performance.now();
+    for(let i=TEL492.length-1;i>=0;i--){ const q=TEL492[i]; if(q.dg!==!!DG){ TEL492.splice(i,1); continue; } if(now<q.at) continue; TEL492.splice(i,1);
+      if(q.src&&!q.keep&&!alive492(q.src,q.dg)) continue; const t=target492(q.dg); const hit=!!t&&inTiles492(q.tiles,t.x,t.y);
+      try{ if(hit&&q.hit) q.hit(t); else if(!hit&&q.miss) q.miss(); if(q.done) q.done(hit); }catch(e){} } }
+  setInterval(()=>{ try{ if(S) tick492(); }catch(e){} },50);
+  const dp0=drawParts63; drawParts63=function(c,tp,ox,oy){ const r=dp0.apply(this,arguments); try{ if(!TEL492.length) return r; const now=performance.now(), dg=!!DG;
+      for(const q of TEL492){ if(q.dg!==dg) continue; const f=Math.max(0,Math.min(1,(now-q.t0)/Math.max(1,q.at-q.t0))); c.save();
+        for(const [x,y] of q.tiles||[]){ c.fillStyle=`rgba(${q.col},${.14+.36*f})`; c.fillRect(x*tp+ox+1,y*tp+oy+1,tp-2,tp-2); }
+        if(q.ring){ const [x,y]=q.ring; c.strokeStyle=`rgba(${q.col},${.5+.4*f})`; c.lineWidth=2; c.beginPath(); c.arc((x+.5)*tp+ox,(y+.5)*tp+oy,tp*(.45+(q.rr||0))*(1-.25*f),0,Math.PI*2); c.stroke(); }
+        c.restore(); } }catch(e){} return r; };
+
+  // ---- elite nas cavernas ----
+  const dt0=dgTarget; dgTarget=function(p){ const t=dt0.apply(this,arguments); try{ if(t&&t.k==='mon'&&t.m&&!t.m.boss&&!t.n492&&MON[t.m.kind]&&(t.m.elite||t.m.v)){ t.label=label492(t.label,MON[t.m.kind].n,monName(t.m)); t.n492=1; } }catch(e){} return t; };
+  function aura492(c,a,X,Y){ const t=performance.now()/400; c.save(); c.fillStyle='rgba(255,200,60,.24)'; c.beginPath(); c.ellipse(X+8,Y+14,7+Math.sin(t),3.2,0,0,6.283); c.fill(); c.restore(); }
+  function mark492(c,a,X,Y){ const t=performance.now()/400; c.save(); c.fillStyle='#ffd040'; const y=Y-3+Math.sin(t*1.3); c.fillRect(X+7,y,2,1); c.fillRect(X+8,y-1,1,3); c.restore(); }
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ let el=false; try{ el=!!(a&&a.elite&&!a.boss&&!a.mboss&&inDG492(a)); if(el) aura492(c,a,X,Y); }catch(e){} dm0.apply(this,arguments); try{ if(el) mark492(c,a,X,Y); }catch(e){} };
+  const dk0=dgKill; dgKill=function(m,p){ const el=!!(m&&m.elite&&!m.boss&&!m.mini&&MON[m.kind]); const r=dk0.apply(this,arguments); try{ if(el&&p&&DG){ const L=loot492(MON[m.kind].loot); const parts=dgGive(p,L); floatText('Elite! '+parts.slice(0,2).join(' '),m.x,m.y-.7,{col:'255,210,80'}); try{ gainXP(p,'cacador',Math.max(2,Math.round((MON[m.kind].xp||4)*.7))); }catch(e){} p.fame=(p.fame||0)+1; try{ cnt('elites'); }catch(e){} try{ burst63(m.x,m.y,['#ffd24a','#fff6c0'],10,3.4,{up:1}); }catch(e){} } }catch(e){} return r; };
+  // primeiro elite visto num andar: aviso uma vez por sessão
+  let TIP492=false;
+  const df0=dgFloor; dgFloor=function(n){ const r=df0.apply(this,arguments); try{ if(!TIP492&&DG&&DG.mon.some(m=>m.elite&&!m.boss)){ TIP492=true; setTimeout(()=>{ try{ toast('Tem monstro elite neste andar (aura dourada): mais forte, mas deixa saque a mais.'); }catch(e){} },900); } }catch(e){} return r; };
+  // no mundo, conta elites vencidos também
+  const md0=monDie; monDie=function(a,killer){ const el=!!(a&&a.elite&&!a.mboss&&!a.boss); const r=md0.apply(this,arguments); try{ if(el&&killer&&killer.id===S.ctrl) cnt('elites'); }catch(e){} return r; };
+  try{ VER214='492'; }catch(e){}
+  window.__vila.u492={loot492,label492,line492,ring492,inTiles492,dir492,TEL492,inDG492,alive492,target492,busy492,hurt492,free492,move492,add492,tele492,tick492};
+}catch(e){ try{ console.warn('Parte 492',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
