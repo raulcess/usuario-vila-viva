@@ -25484,6 +25484,43 @@ function goal588(a,t){ return (x,y)=>{ if(Math.abs(x-t.x)+Math.abs(y-t.y)!==1) r
   window.__vila.u614={css614,mark614,MQ614};
 }catch(e){ try{ console.warn('Parte 614',e); }catch(_){} } })();
 
+// ===== Parte 615: direcional do seu jeito — em Configurações › Geral › Direcional (só no celular): “Segue o dedo” faz o direcional aparecer onde o polegar encosta, em qualquer ponto da metade de baixo do lado dele; dá para escolher o tamanho (pequeno, normal, grande) e o lado (esquerda ou direita, para canhoto) =====
+// Fixo no canto continua sendo o padrão. Com menu, mapa ou chat abertos, a área do dedo some para não atrapalhar.
+(function(){ try{
+  const touch=()=>{ try{ return !fine(); }catch(e){ return false; } };
+  // pura: escolhas com padrão
+  function opt615(P){ P=P||{}; const m=P.dp615m==='dedo'?'dedo':'fixo', s=['85','100','120'].includes(String(P.dp615s))?String(P.dp615s):'100', l=P.dp615l==='d'?'d':'e'; return {m,s,l,k:(+s)/100}; }
+  // pura: onde pôr o direcional para o centro ficar no dedo (com a borda da tela)
+  function at615(x,y,k,W,H){ const r=74*k; return {left:Math.round(Math.max(4,Math.min(W-2*r-4,x-r))),top:Math.round(Math.max(4,Math.min(H-2*r-4,y-r)))}; }
+  // pura: a área do dedo (metade de baixo, do lado do direcional)
+  function zone615(l){ return l==='d'?'right:0;left:auto':'left:0;right:auto'; }
+  let zone=null, act=false;
+  const dp=()=>document.getElementById('dpad');
+  function apply615(){ try{ const o=opt615(PREF), d=dp(); if(!d) return o; const ctl=d.parentNode;
+      d.style.transform=o.k!==1?`scale(${o.k})`:''; d.style.transformOrigin=(o.l==='d'?'right':'left')+' bottom';
+      if(ctl&&ctl.classList) ctl.style.flexDirection=o.l==='d'?'row-reverse':'';
+      if(o.m==='dedo'&&touch()){ if(!zone){ zone=document.createElement('div'); zone.id='zn615'; zone.setAttribute('aria-hidden','true'); ctl.parentNode.insertBefore(zone,ctl); bind615(zone); } zone.style.cssText=`position:absolute;bottom:0;${zone615(o.l)};width:50%;height:55%;touch-action:none;z-index:0`; d.style.opacity=act?'1':'.35'; }
+      else { if(zone){ zone.remove(); zone=null; } d.style.opacity=''; rest615(); }
+      return o; }catch(e){ return null; } }
+  function rest615(){ const d=dp(); if(!d) return; d.style.position=''; d.style.left=''; d.style.top=''; d.style.zIndex=''; }
+  function bind615(z){ z.addEventListener('pointerdown',ev=>{ try{ ev.preventDefault(); const o=opt615(PREF), d=dp(); if(!d) return; z.setPointerCapture(ev.pointerId); act=true; const p=at615(ev.clientX,ev.clientY,o.k,innerWidth,innerHeight);
+      d.style.transformOrigin='left top'; d.style.position='fixed'; d.style.left=p.left+'px'; d.style.top=p.top+'px'; d.style.zIndex='30'; d.style.opacity='1'; setDir(null); }catch(e){} });
+    z.addEventListener('pointermove',ev=>{ try{ if(act&&z.hasPointerCapture(ev.pointerId)) setDir(dpadAt(ev)); }catch(e){} });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(n=>z.addEventListener(n,()=>{ if(!act) return; act=false; try{ setDir(null); }catch(e){} rest615(); apply615(); })); }
+  // some com menu, mapa, chat, dica do começo ou minijogo
+  setInterval(()=>{ try{ if(!zone) return; let off=false; try{ off=lobby||!!sheetOpen||!!chatOpen||!!MG||!!placing||!$('mapwrap').hidden||!$('tut').hidden; }catch(e){} zone.style.display=off?'none':''; }catch(e){} },250);
+  function sec615(){ if(!touch()) return ''; const o=opt615(PREF); const seg=(k,cur,L)=>`<div class="seg">${L.map(([v,l])=>`<button class="tab" data-${k}="${v}" aria-selected="${cur===v}">${l}</button>`).join('')}</div>`;
+    return `<div class="sec">Direcional</div>${seg('dp615m',o.m,[['fixo','Fixo no canto'],['dedo','Segue o dedo']])}<p class="hint">Em “Segue o dedo”, encoste o polegar em qualquer ponto da metade de baixo do lado do direcional e arraste.</p>`+
+      `<p class="hint" style="margin:6px 0 2px">Tamanho</p>${seg('dp615s',o.s,[['85','Pequeno'],['100','Normal'],['120','Grande']])}`+
+      `<p class="hint" style="margin:6px 0 2px">Lado</p>${seg('dp615l',o.l,[['e','Esquerda'],['d','Direita (canhoto)']])}`; }
+  const h0=cfgHTML86; cfgHTML86=function(){ const h=h0.apply(this,arguments); try{ if(typeof h!=='string'||CFGT199!=='geral'||h.indexOf('data-dp615m')>=0) return h; const s=sec615(); if(!s) return h; const k=h.indexOf('<div class="sec">Celular</div>'); return k<0?h+s:h.slice(0,k)+s+h.slice(k); }catch(e){ return h; } };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-dp615m],[data-dp615s],[data-dp615l]'); if(!b) return; ev.stopPropagation();
+    const k=b.dataset.dp615m!=null?'dp615m':b.dataset.dp615s!=null?'dp615s':'dp615l'; PREF[k]=b.dataset[k]; try{ savePref(); }catch(e){} b.parentNode.querySelectorAll('[data-'+k+']').forEach(x=>x.setAttribute('aria-selected',String(x===b))); apply615(); },true);
+  setTimeout(apply615,0); addEventListener('resize',()=>apply615());
+  VER214='615'; VERD214='25/12/2026';
+  window.__vila.u615={opt615,at615,zone615,apply615,sec615,get zone(){ return zone; }};
+}catch(e){ try{ console.warn('Parte 615',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

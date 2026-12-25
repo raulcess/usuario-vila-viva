@@ -1,0 +1,24 @@
+// Parte 615: direcional do seu jeito. Roda sem navegador. Uso: node test/direcional-615.js [caminho/vila-viva.html]
+const fs=require('fs'), path=require('path'); const {load,ok,report}=require('./_prog'); const D=require('./_doc610');
+const FILE=process.argv[2]||path.join(__dirname,'..','public','vila-viva.html');
+const html=fs.readFileSync(FILE,'utf8');
+const d=D(['dpad']); const dirs=[];
+const C=load(['615'],Object.assign(d,{PREF:{},fine:()=>false,savePref(){},setDir:x=>dirs.push(x),dpadAt:()=>'up',innerWidth:390,innerHeight:800,CFGT199:'geral',cfgHTML86:()=>'<div class="sec">Minimapa</div>'}),FILE);
+const U=C.window.__vila.u615; ok('carregou',!!U);
+ok('padrão: fixo, normal, esquerda',JSON.stringify(U.opt615({}))==='{"m":"fixo","s":"100","l":"e","k":1}');
+ok('lê as escolhas',JSON.stringify(U.opt615({dp615m:'dedo',dp615s:'120',dp615l:'d'}))==='{"m":"dedo","s":"120","l":"d","k":1.2}');
+ok('valor estranho volta ao padrão',U.opt615({dp615s:'999',dp615m:'x'}).s==='100'&&U.opt615({dp615m:'x'}).m==='fixo');
+ok('centro no dedo',JSON.stringify(U.at615(200,600,1,390,800))==='{"left":126,"top":526}');
+ok('não sai da tela',JSON.stringify(U.at615(5,795,1,390,800))==='{"left":4,"top":648}');
+ok('área do lado certo',/left:0/.test(U.zone615('e'))&&/right:0/.test(U.zone615('d')));
+C.PREF.dp615m='dedo'; C.PREF.dp615s='85'; C.PREF.dp615l='d'; U.apply615(); const dp=d.byId.dpad;
+ok('tamanho e lado aplicados',dp.style.transform==='scale(0.85)'&&dp.style.transformOrigin==='right bottom'&&dp.parentNode.style.flexDirection==='row-reverse');
+ok('área do dedo criada e direcional apagado em repouso',!!U.zone&&dp.style.opacity==='.35');
+const z=U.zone; z.setPointerCapture=()=>{}; z.hasPointerCapture=()=>true; z._l.pointerdown({clientX:300,clientY:700,pointerId:1,preventDefault(){}});
+ok('toque leva o direcional ao dedo',dp.style.position==='fixed'&&dp.style.left==='237px'&&dp.style.opacity==='1');
+z._l.pointermove({pointerId:1}); ok('arrastar anda',dirs[dirs.length-1]==='up');
+z._l.pointerup(); ok('soltar para e volta ao lugar',dirs[dirs.length-1]===null&&dp.style.position==='');
+C.PREF.dp615m='fixo'; U.apply615(); ok('fixo tira a área do dedo',!U.zone&&dp.style.opacity==='');
+ok('seção nas configurações antes de Minimapa? (vai antes de Celular ou no fim)',/data-dp615m="dedo"/.test(C.cfgHTML86())&&/Direita \(canhoto\)/.test(C.cfgHTML86()));
+ok('versão',C.VER214==='615');
+report('direcional 615');
