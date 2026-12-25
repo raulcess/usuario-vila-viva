@@ -25686,6 +25686,19 @@ function spot591(a,t,M,want){ const c=S.center; let best=null,bs=-1e9; const d0=
   window.__vila.u618={list618,html618,peers618,comp618,tick618,NEAR618};
 }catch(e){ try{ console.warn('Parte 618',e); }catch(_){} } })();
 
+// ===== Parte 619: fazer o que dá nas oficinas — quando o material não chega para ×5 (ou ×10 com o talento), a receita ganha o botão “×3 (tudo)”, com o tanto que dá para fazer de uma vez; antes o botão de lote ficava apagado e era preciso fazer um por um =====
+// O limite continua o mesmo: até 5 por vez, ou 10 com o talento do ofício. A cozinha segue com os lotes dela (×3 e ×10 pelo nível de chef).
+(function(){ try{
+  // pura: quantos lotes dá para pagar (até cap)
+  function max619(bag,inp,cap){ let m=0; for(let n=1;n<=cap;n++){ let ok=true; for(const k in inp) if(((bag&&bag[k])||0)<inp[k]*n){ ok=false; break; } if(!ok) break; m=n; } return m; }
+  // pura: põe o botão antes do botão de lote
+  function add619(h,id,m){ const tag=`data-b="rc:${id}:`; const i=h.lastIndexOf('<button class="small-btn ghost" '+tag); if(i<0) return h; return h.slice(0,i)+`<button class="small-btn" data-b="rc:${id}:${m}" title="Fazer ${m} de uma vez com o material que você tem">×${m} (tudo)</button>`+h.slice(i); }
+  const r0=rcRow; rcRow=function(r,b,p){ const h=r0.apply(this,arguments); try{ const L=wsL(b,p,r.sk); if((r.lvl||1)>L) return h; const cap=tal(p,r.sk,10)?10:5; const m=max619(p.bag,r.in,cap); if(m>=2&&m<cap) return add619(h,r.id,m); }catch(e){} return h; };
+  const st=document.createElement('style'); st.id='css619'; st.textContent='[data-b^="rc:"]{white-space:nowrap}'; document.head.appendChild(st);
+  VER214='619'; VERD214='25/12/2026';
+  window.__vila.u619={max619,add619};
+}catch(e){ try{ console.warn('Parte 619',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
