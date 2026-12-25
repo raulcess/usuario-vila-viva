@@ -53,5 +53,9 @@ module.exports=function createAccounts({kvGet,kvSet,secret,ttlDays=30}){
   async function getLink(nick,sala){ const a=await load(nick); return a&&a.links&&a.links[sala]||0; }
   async function setLink(nick,sala,ent){ const a=await load(nick); if(!a) return; a.links=a.links||{}; if(a.links[sala]===ent) return; if(Object.keys(a.links).length>=30&&!(sala in a.links)) return; a.links[sala]=ent; await save(a); }
   async function exists(nick){ return !!(await load(nick)); }
-  return {register,login,recover,change,valid,hasCode,verify,getLink,setLink,exists,NICK_RE};
+  // ---- Parte 542: ajustes da pessoa (teclas, volume, texto, tutorial) guardados na conta ----
+  async function getAj(nick){ const a=await load(nick); return a&&a.aj||null; }
+  async function setAj(nick,aj){ const a=await load(nick); if(!a) return {err:'Conta não encontrada.',code:404}; if(!aj||typeof aj!=='object'||Array.isArray(aj)) return {err:'Ajustes inválidos.',code:400};
+    let j; try{ j=JSON.stringify(aj); }catch(e){ return {err:'Ajustes inválidos.',code:400}; } if(j.length>3800) return {err:'Ajustes grandes demais.',code:413}; a.aj=JSON.parse(j); await save(a); return {ok:true}; }
+  return {register,login,recover,change,valid,hasCode,verify,getLink,setLink,exists,getAj,setAj,NICK_RE};
 };

@@ -23691,6 +23691,35 @@ var HM541={at:0,shown:0};
   try{ VER214='541'; }catch(e){}
   window.__vila.u541={HM541,covered541,flash541,ban541};
 }catch(e){ try{ console.warn('Parte 541',e); }catch(_){} } })();
+// ===== Parte 542: ajustes que seguem a conta — teclas, volumes, tamanho e contraste do texto, números de dano, tempo para viver sozinho, quem você silenciou, tutorial feito e dicas já vistas ficam guardados na sua conta; em outro aparelho (ou depois de limpar o navegador) tudo volta como estava =====
+// Fica no aparelho só o que depende da tela: modo de desempenho, qualidade da imagem, zoom e tamanho da interface. Visitantes (sem conta) continuam guardando só no navegador.
+const AJK542=['kb159','vol','snd','fxv','muv','wxv','txt145','hc145','names','dn241','kb241','tip509','chatAll','shake','noshk','idle','mut','fin476','ci475','ab164'];
+const AJL542=['vila-viva-tut','vila-viva-tips41','vila-tips144'], AJAT542='vv-aj542-at';
+var AJ542={t:0,busy:false,pulled:false};
+(function(){ try{
+  // pura: monta o pacote (sem o que é do aparelho) e corta para caber
+  function pack542(P,getLS,at){ const p={}; AJK542.forEach(k=>{ if(P[k]!==undefined) p[k]=P[k]; }); const ls={}; AJL542.forEach(k=>{ const v=getLS(k); if(v!=null) ls[k]=String(v).slice(0,1200); });
+    let o={at:+at||0,p,ls}; if(JSON.stringify(o).length>3500){ o={at:+at||0,p,ls:{}}; if(ls['vila-viva-tut']) o.ls['vila-viva-tut']=ls['vila-viva-tut']; } return o; }
+  // pura: qual vale, o da conta ou o daqui?
+  function pick542(srv,localAt){ if(srv&&+srv.at>(+localAt||0)) return 'conta'; if((+localAt||0)>0&&(!srv||(+localAt)>+srv.at)) return 'aqui'; return ''; }
+  function apply542(srv,P,setLS){ if(!srv||!srv.p) return 0; let n=0; AJK542.forEach(k=>{ if(k in srv.p){ P[k]=srv.p[k]; n++; } }); if(srv.ls) AJL542.forEach(k=>{ if(typeof srv.ls[k]==='string'){ setLS(k,srv.ls[k]); n++; } }); return n; }
+  function tok542(){ try{ if(!ownSrv64()) return ''; const A=window.claude&&window.claude.account; if(A&&A.guest) return ''; return localStorage.getItem('vila-tok')||''; }catch(e){ return ''; } }
+  function at542(){ try{ return +localStorage.getItem(AJAT542)||0; }catch(e){ return 0; } }
+  const LS={get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
+  function push542(keep){ const t=tok542(); if(!t) return; const body=JSON.stringify({tok:t,aj:pack542(PREF,LS.get,at542())}); try{ fetch('/api/conta/ajustes',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:!!keep}).catch(()=>{}); }catch(e){} }
+  function mark542(){ LS.set(AJAT542,String(Date.now())); clearTimeout(AJ542.t); AJ542.t=setTimeout(()=>{ AJ542.dirty=false; push542(false); },3000); AJ542.dirty=true; }
+  async function pull542(){ const t=tok542(); if(!t||AJ542.busy) return; AJ542.busy=true; try{ const r=await fetch('/api/conta/ajustes?tok='+encodeURIComponent(t)); if(!r.ok) return; const j=await r.json(); const srv=j&&j.aj;
+      const w=pick542(srv,at542());
+      if(w==='conta'){ apply542(srv,PREF,LS.set); LS.set(AJAT542,String(+srv.at)); try{ sp0.call(null); }catch(e){} try{ ap145(); }catch(e){} try{ sndSetVol(); }catch(e){} try{ if(sheetOpen) renderSheet(); }catch(e){} }
+      else if(w==='aqui') push542(false);
+      AJ542.pulled=true; } catch(e){} finally{ AJ542.busy=false; } }
+  const sp0=savePref; savePref=function(){ const r=sp0.apply(this,arguments); try{ mark542(); }catch(e){} return r; };
+  const te0=tutEnd; tutEnd=function(){ const r=te0.apply(this,arguments); try{ mark542(); }catch(e){} return r; };
+  addEventListener('pagehide',()=>{ try{ if(AJ542.dirty){ AJ542.dirty=false; clearTimeout(AJ542.t); push542(true); } }catch(e){} });
+  setTimeout(()=>{ try{ pull542(); }catch(e){} },3000);
+  try{ VER214='542'; }catch(e){}
+  window.__vila.u542={AJ542,AJK542,AJL542,pack542,pick542,apply542,pull542,push542};
+}catch(e){ try{ console.warn('Parte 542',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
