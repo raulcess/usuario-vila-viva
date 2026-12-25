@@ -23720,6 +23720,39 @@ var AJ542={t:0,busy:false,pulled:false};
   try{ VER214='542'; }catch(e){}
   window.__vila.u542={AJ542,AJK542,AJL542,pack542,pick542,apply542,pull542,push542};
 }catch(e){ try{ console.warn('Parte 542',e); }catch(_){} } })();
+// ===== Parte 543: celular mais confortável — vibração curta ao levar golpe, aparar e dar o golpe final; a tela não apaga enquanto o jogo está aberto; e um botão de tela cheia. Os três ficam em Configurações › Geral › Celular =====
+// Vibração e tela acesa vêm ligadas em aparelhos de toque e desligadas no computador. Onde o navegador não deixa (o iPhone não vibra pelo navegador), a opção não aparece.
+var CEL543={wl:null,at:0};
+(function(){ try{
+  const touch=()=>{ try{ return !fine(); }catch(e){ return false; } };
+  const canVib=()=>typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
+  const canWL=()=>typeof navigator!=='undefined'&&!!navigator.wakeLock&&typeof navigator.wakeLock.request==='function';
+  const canFS=()=>{ try{ return !!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen); }catch(e){ return false; } };
+  // pura: a opção está ligada? (sem escolha, vale o padrão do aparelho)
+  function on543(v,isTouch){ return v==null?!!isTouch:v===1; }
+  // pura: padrão de vibração para cada coisa
+  const VIB543={golpe:25,forte:60,aparou:[15,40,15],final:30};
+  function vib543(k){ try{ if(!canVib()||!on543(PREF.vib543,touch())) return false; const now=performance.now(); if(now-CEL543.at<90) return false; CEL543.at=now; navigator.vibrate(VIB543[k]||20); return true; }catch(e){ return false; } }
+  async function wake543(){ try{ if(!canWL()||!on543(PREF.wl543,touch())||document.hidden||lobby){ if(CEL543.wl){ try{ CEL543.wl.release(); }catch(e){} CEL543.wl=null; } return; } if(CEL543.wl) return; CEL543.wl=await navigator.wakeLock.request('screen'); CEL543.wl.addEventListener&&CEL543.wl.addEventListener('release',()=>{ CEL543.wl=null; }); }catch(e){ CEL543.wl=null; } }
+  function fs543(){ try{ const d=document, el=d.documentElement; if(d.fullscreenElement||d.webkitFullscreenElement){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); } else { (el.requestFullscreen||el.webkitRequestFullscreen).call(el); } }catch(e){ try{ toast('Este navegador não deixa usar tela cheia.'); }catch(_){} } }
+  // golpes
+  const a0=applyHit; applyHit=function(dmg,src){ const p=me(); const h0=p?hpOf(p):0; const r=a0.apply(this,arguments); try{ if(p&&!lobby){ const lost=h0-hpOf(p); if(lost>0) vib543(lost>=3?'forte':'golpe'); } }catch(e){} return r; };
+  const f0=floatText; floatText=function(txt){ try{ if(typeof txt==='string'){ if(/^Aparou/.test(txt)) vib543('aparou'); else if(/^Golpe final|^Golpe da maestria/.test(txt)) vib543('final'); } }catch(e){} return f0.apply(this,arguments); };
+  // tela acesa
+  document.addEventListener('visibilitychange',()=>{ wake543(); }); ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{ if(!CEL543.wl) wake543(); },{passive:true}));
+  setInterval(()=>{ try{ wake543(); }catch(e){} },15000);
+  // Configurações › Geral
+  function sec543(){ const T=touch(); let h=''; const seg2=(k,on)=>`<div class="seg"><button class="tab" data-${k}="1" aria-selected="${on}">Ligada</button><button class="tab" data-${k}="0" aria-selected="${!on}">Desligada</button></div>`;
+    if(canVib()) h+=`<p class="hint" style="margin:6px 0 2px">Vibração ao levar golpe, aparar e no golpe final</p>${seg2('vib543',on543(PREF.vib543,T))}`;
+    if(canWL()) h+=`<p class="hint" style="margin:6px 0 2px">Tela sempre acesa com o jogo aberto</p>${seg2('wl543',on543(PREF.wl543,T))}`;
+    if(canFS()) h+=`<div style="margin-top:6px"><button class="small-btn" data-fs543="1">Tela cheia</button></div>`;
+    return h?`<div class="sec">Celular</div>${h}`:''; }
+  const h0=cfgHTML86; cfgHTML86=function(){ const h=h0.apply(this,arguments); try{ if(typeof h!=='string'||h.indexOf('data-vib543')>=0||h.indexOf('data-fs543')>=0||CFGT199!=='geral') return h; const s=sec543(); if(!s) return h; const k=h.indexOf('<div class="sec">Minimapa</div>'); return k<0?h+s:h.slice(0,k)+s+h.slice(k); }catch(e){ return h; } };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-vib543],[data-wl543],[data-fs543]'); if(!b) return; ev.stopPropagation();
+    if(b.dataset.fs543){ fs543(); return; } const k=b.dataset.vib543!=null?'vib543':'wl543'; PREF[k]=+b.dataset[k]; savePref(); b.parentNode.querySelectorAll('[data-'+k+']').forEach(x=>x.setAttribute('aria-selected',String(x===b))); if(k==='vib543'&&PREF[k]===1) vib543('final'); if(k==='wl543') wake543(); },true);
+  try{ VER214='543'; }catch(e){}
+  window.__vila.u543={CEL543,on543,vib543,wake543,fs543,sec543,VIB543};
+}catch(e){ try{ console.warn('Parte 543',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
