@@ -24249,7 +24249,7 @@ function draw557(c){ const a=nb557(); if(!a||!S.explored||!S.explored[idx(a.x,a.
   R(c,X-14,Y-2,2,14,'#5a3a1e'); R(c,X-22,Y-4,18,8,'#c8a878');
   c.font='700 6px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=2; c.strokeStyle='rgba(0,0,0,.7)'; c.strokeText(a.n,X+8,Y-12); c.fillStyle='#f4e8cf'; c.fillText(a.n,X+8,Y-12);
   // gente da aldeia andando em volta da fogueira
-  const n=Math.min(6,2+Math.floor(a.pop/4)); for(let k=0;k<n;k++){ const ang=t*.25+k*2.1, rr=2.2+(k%3)*.9, px=X+8+Math.cos(ang)*rr*T, py=Y+8+Math.sin(ang)*rr*T*.7, st=Math.floor(t*6+k)%2; R(c,px-3,py+4,6,2,'rgba(0,0,0,.25)'); R(c,px-2,py-6,4,4,['#c68642','#8d5524','#e0ac69'][k%3]); R(c,px-3,py-2,6,6,[roof,'#7a4a8a','#3a6a4a','#9a3a2a'][k%4]); R(c,px-2+st,py+4,1,2,'#2a2018'); R(c,px+1-st,py+4,1,2,'#2a2018'); } }
+  if(typeof folk602==='function'){ try{ folk602(c,a,X,Y,roof,t); }catch(e){} } else { const n=Math.min(6,2+Math.floor(a.pop/4)); for(let k=0;k<n;k++){ const ang=t*.25+k*2.1, rr=2.2+(k%3)*.9, px=X+8+Math.cos(ang)*rr*T, py=Y+8+Math.sin(ang)*rr*T*.7, st=Math.floor(t*6+k)%2; R(c,px-3,py+4,6,2,'rgba(0,0,0,.25)'); R(c,px-2,py-6,4,4,['#c68642','#8d5524','#e0ac69'][k%3]); R(c,px-3,py-2,6,6,[roof,'#7a4a8a','#3a6a4a','#9a3a2a'][k%4]); R(c,px-2+st,py+4,1,2,'#2a2018'); R(c,px+1-st,py+4,1,2,'#2a2018'); } } }
 (function(){ try{
   BD.nb557={n:'Aldeia vizinha',w:1,h:1,cost:{},need:1,d:''};
   const wk=walk; walk=function(x,y){ if(!wk(x,y)) return false; try{ if(S&&S.nb557&&hutMap557().has(y*W+x)) return false; }catch(e){} return true; };
@@ -26041,6 +26041,53 @@ function talk601(txt,p,e){ const t=nrm601(txt), c=mem601(e,p), now=performance.n
   window.__vila.u601={K601,talk601,place601,who601,clean601,mem601};
   try{ VER214='601'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 601',e); }catch(_){} } })();
+
+// ===== Parte 602: vizinhos e bichos com vida — os aldeões da aldeia vizinha não giram mais em roda: cada um tem uma rotina (anda entre as cabanas, para na fogueira, conversa, vai pescar ou cortar lenha conforme a aldeia), não atravessa as cabanas e à noite entra em casa (um fica de vigia na fogueira); e os cães e gatos seguem o dono pelo mesmo caminho que ele fez (sem atravessar paredes), brincam em volta quando o dono para e se escondem atrás dele quando aparece um bicho =====
+// Os aldeões são só desenho (cada pessoa vê a sua versão); a aldeia continua igual nos números e no comércio.
+const P602=1;
+var K602={spd:1.4,night:[20,6],play:3,flee:4};
+const FK602=new Map();
+function folkN602(a){ return Math.min(6,2+Math.floor((a.pop|0)/4)); }
+function spot602(a){ for(let k=0;k<20;k++){ const x=a.x+Math.round((Math.random()*2-1)*5), y=a.y+Math.round((Math.random()*2-1)*4); if(walk(x,y)&&!bldAt(x,y)&&!(x===a.x&&y===a.y)) return [x,y]; } return [a.x+1,a.y+1]; }
+function door602(a,i){ const H=huts557(a); if(!H.length) return null; const [hx,hy]=H[i%H.length]; return [hx+1,hy+2]; }
+function folkTick602(a,dt){ const key=a.k+':'+a.x+':'+a.y; let L=FK602.get(key); const n=folkN602(a); const h=hour(), night=h>=K602.night[0]||h<K602.night[1];
+  if(!L||L.length!==n){ L=[]; for(let k=0;k<n;k++){ const [x,y]=spot602(a); L.push({x,y,fx:x,fy:y,p:1,tx:x,ty:y,w:Math.random()*3,k,in:0,say:0}); } FK602.set(key,L); }
+  for(const f of L){ if(f.p<1){ f.p=Math.min(1,f.p+dt*K602.spd); continue; } f.fx=f.x; f.fy=f.y;
+    const vig=f.k===0&&night&&(h<23&&h>=K602.night[0]);
+    if(night&&!vig){ const d=door602(a,f.k); if(d){ if(f.x===d[0]&&f.y===d[1]){ f.in=1; continue; } f.tx=d[0]; f.ty=d[1]; } }
+    else { f.in=0; if(vig){ f.tx=a.x+1; f.ty=a.y; } else if(f.x===f.tx&&f.y===f.ty){ f.w-=dt; if(f.w<=0){ [f.tx,f.ty]=spot602(a); f.w=2+Math.random()*5; } continue; } }
+    if(f.x===f.tx&&f.y===f.ty) continue;
+    const dx=Math.sign(f.tx-f.x), dy=Math.sign(f.ty-f.y); const opts=[]; if(dx) opts.push([f.x+dx,f.y]); if(dy) opts.push([f.x,f.y+dy]); if(Math.random()<.5) opts.reverse();
+    const ok=opts.find(([x,y])=>(walk(x,y)&&!bldAt(x,y))||(x===f.tx&&y===f.ty));
+    if(ok){ f.x=ok[0]; f.y=ok[1]; f.p=0; } else { [f.tx,f.ty]=spot602(a); } }
+  return L; }
+function folk602(c,a,X,Y,roof,t){ const now=performance.now(); const dt=Math.min(.1,FK602.lt?(now-FK602.lt)/1000:0); FK602.lt=now; const L=folkTick602(a,dt);
+  for(const f of L){ if(f.in) continue; const px=(f.fx+(f.x-f.fx)*f.p)*T+8, py=(f.fy+(f.y-f.fy)*f.p)*T+8, mv=f.p<1, st=mv?Math.floor(t*6+f.k)%2:0;
+    R(c,px-3,py+4,6,2,'rgba(0,0,0,.25)'); R(c,px-2,py-6,4,4,['#c68642','#8d5524','#e0ac69'][f.k%3]); R(c,px-3,py-2,6,6,[roof,'#7a4a8a','#3a6a4a','#9a3a2a'][f.k%4]); R(c,px-2+st,py+4,1,2,'#2a2018'); R(c,px+1-st,py+4,1,2,'#2a2018'); } }
+// bichos de estimação: trilha do dono, brincar e esconder
+const TR602=new Map();
+(function(){ try{
+  if(typeof huts557!=='function') throw new Error('precisa da Parte 557');
+  const pf0=petFrame; petFrame=function(time){ const prev=new Map(); try{ FOL.forEach((f,k)=>{ if(f.sl==='pet') prev.set(k,[f.x,f.y]); }); }catch(x){}
+    const r=pf0.apply(this,arguments);
+    try{ const dt=Math.min(.1,TR602.lt?time-TR602.lt:0); TR602.lt=time;
+      for(const e of S.ents){ const b=e.pet; if(!b) continue; const key=e.id+':pet', f=FOL.get(key); if(!f) continue;
+        let T2=TR602.get(e.id); if(!T2){ T2={l:[[e.x,e.y]],st:0}; TR602.set(e.id,T2); } const last=T2.l[T2.l.length-1]; if(last[0]!==e.x||last[1]!==e.y){ T2.l.push([e.x,e.y]); if(T2.l.length>6) T2.l.shift(); T2.st=0; } else T2.st+=dt;
+        const pv=prev.get(key); if(!pv) continue; let tx,ty;
+        const foe=S.animals.find(a=>typeof hostile245==='function'&&hostile245(a)&&Math.hypot(a.x-e.x,a.y-e.y)<=K602.flee);
+        if(foe){ const sx=Math.sign(e.x-foe.x)||1, sy=Math.sign(e.y-foe.y); tx=e.x+sx*.8; ty=e.y+sy*.8; f.sc602=1; }
+        else if(T2.st>K602.play){ const ang=time*1.6+e.id; tx=e.x+Math.cos(ang)*1.2; ty=e.y+Math.sin(ang)*.8; f.sc602=0; }
+        else { const L=T2.l; const q=L.length>=2?L[L.length-2]:L[0]; tx=q[0]; ty=q[1]; f.sc602=0; }
+        const okT=(x,y)=>{ const ix=Math.round(x), iy=Math.round(y); return walk(ix,iy)&&!bldAt(ix,iy)||(ix===e.x&&iy===e.y); };
+        if(!okT(tx,ty)){ tx=e.x; ty=e.y; }
+        const dx=tx-pv[0], dy=ty-pv[1], dist=Math.hypot(dx,dy), sp=Math.min(1,dt*4.5*(dist>2?2:1));
+        let nx=pv[0]+dx*sp, ny=pv[1]+dy*sp; if(!okT(nx,ny)){ nx=pv[0]; ny=pv[1]; if(dist>3){ nx=tx; ny=ty; } }
+        f.x=nx; f.y=ny; f.mv=dist>.08?1:0; if(Math.abs(dx)>.05) f.face=dx>0?1:-1; f.hop=T2.st>K602.play&&!foe?Math.abs(Math.sin(time*6+e.id))*.18:0; } }catch(x){}
+    return r; };
+  const df0=drawFol; drawFol=function(c,f,time){ if(f&&f.hop){ const y=f.y; f.y=y-f.hop; try{ return df0.apply(this,arguments); }finally{ f.y=y; } } const r=df0.apply(this,arguments); try{ if(f&&f.sc602){ c.fillStyle='#ffd45a'; c.font='bold 6px system-ui,sans-serif'; c.fillText('!',f.x*T+10,f.y*T+2); } }catch(x){} return r; };
+  window.__vila.u602={K602,FK602,folkTick602,TR602};
+  try{ VER214='602'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 602',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

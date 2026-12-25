@@ -8,7 +8,7 @@ require('./_ia586')(process.argv[2],(E,ok,step)=>{
   ok('guarda o que você gosta', /pescar/i.test(E(`__R('eu gosto de pescar')`))&&/pescar/.test(E(`__R('você lembra do que eu gosto?')`)));
   ok('guarda o seu nome', /Raul/.test(E(`__R('meu nome é raul')`))&&E('__vila.u601.mem601(__e,__p).nm')==='Raul');
   // pergunta de volta e entende o sim
-  E(`Math.random=()=>0.01;`); const a=E(`__R('oi')`); ok('às vezes pergunta de volta', /\?$/.test(a), a); E(`Math.random=()=>0.99;`);
+  E(`Math.random=()=>0.01;`); const a=E(`__R('obrigado')`); ok('às vezes pergunta de volta', /\?$/.test(a), a); E(`Math.random=()=>0.99;`);
   const b=E(`__R('sim')`); ok('entende o sim depois da pergunta', b&&!/Haha|Pois é|Interessante/.test(b), b);
   ok('o que não entende continua como antes', E(`__R('abacaxi voador')`)===null||typeof E(`__R('abacaxi voador')`)==='string');
   ok('salva', E(`(()=>{ const d=snapshot(); return !!(d.cv601&&Object.keys(d.cv601).length); })()`)&&E(`META.includes('cv601')`));
