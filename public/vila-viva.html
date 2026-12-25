@@ -23595,6 +23595,17 @@ var RS536={rev:0,on:false,at:0,got:0,to:0};
   try{ VER214='536'; }catch(e){}
   window.__vila.u536={RS536,newer536,resync536};
 }catch(e){ try{ console.warn('Parte 536',e); }catch(_){} } })();
+// ===== Parte 537: golpe na hora para o convidado — o golpe que um monstro dá num convidado sai no mesmo quadro, num recado só dele, em vez de esperar o pacote do mundo que sai 4 vezes por segundo =====
+// Antes: entre o monstro bater e o convidado sentir passavam até 0,25 s a mais (além da internet), o que deixava aparar (janela de 0,3 s) quase na sorte para quem não hospeda.
+var HT537={n:0};
+(function(){ try{
+  // pura: o recado que leva só os golpes (sem bichos nem pessoas: o convidado não apaga nada com ele)
+  function msg537(t,hits){ return {t,d:1,hit:hits}; }
+  const ht0=hostTick; hostTick=function(dt){ const r=ht0.apply(this,arguments);
+    try{ if(role==='host'&&hitQ.length){ const q=hitQ; hitQ=[]; netEmit('st',msg537(S.t,q)); HT537.n+=q.length; } }catch(e){} return r; };
+  try{ VER214='537'; }catch(e){}
+  window.__vila.u537={HT537,msg537};
+}catch(e){ try{ console.warn('Parte 537',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
