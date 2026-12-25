@@ -23245,6 +23245,47 @@ let spawn528=spawnVillager;
   window.__vila.u528={C528,cleanCand528,canPick528,alts528,makeCand528,need528,choose528,candHTML528};
 }catch(e){ try{ console.warn('Parte 528',e); }catch(_){} } })();
 
+// ===== Parte 529: barracas dos moradores — padeiro, carpinteiro, oleiro, curtidor, ferreiro, pescador e outros vendem na praça o que a vila fez =====
+// Antes só jogadores tinham barraca (Parte 330). Agora, com mercado e 10 moradores, até 6 moradores montam barraca de manhã com o que sobra no armazém do ofício deles, pelo preço do mercado (Parte 385) com margem, e o que não vende volta no fim do dia.
+const P529=1;
+var V529={pop:10,max:6,q:6,mark:1.4,rad:7};
+const SELL529={padeiro:null,carpinteiro:null,oleiro:null,curtidor:null,ferreiro:['ferramentas'],coletor:null,pedreiro:null,pescador:['peixe','peixe_grande'],fazendeiro:['trigo','frutas','cenoura','batata','milho','tomate','abobora'],cacador:['carne','couro'],chef:null};
+function goods529(prof){ if(!(prof in SELL529)) return []; const L=new Set(SELL529[prof]||[]); try{ RECIPES.forEach(r=>{ if(r.sk===prof) Object.keys(r.out).forEach(k=>L.add(k)); }); }catch(e){} return [...L].filter(k=>okKey330(k)); }
+const isMine529=it=>!!it&&String(it.id).indexOf('v529')===0;
+function price529(k){ let v=0; try{ v=VALUE[k]||0; if(!v) v=price126({},k)||0; }catch(e){} if(!(v>0)) return 0; let m=1; try{ const sc=scar126(k); m=sc==='falta'?1.5:sc==='pouco'?1.2:sc==='sobra'?.8:1; }catch(e){} try{ m*=mul385(pr385(k)); }catch(e){} return Math.max(1,Math.ceil(v*m*V529.mark)); }
+function surplus529(k){ let keep=10; try{ keep+=keep282(k)|0; }catch(e){} return Math.max(0,(S.stock[k]||0)-keep); }
+// fim do dia: o que sobrou volta ao armazém; moedas dos moradores ficam com a família (só o total vai para o diário)
+function back529(){ const B=st330(); let sold=0; B.l.filter(isMine529).forEach(it=>{ S.stock[it.k]=(S.stock[it.k]||0)+it.q; }); B.l=B.l.filter(it=>!isMine529(it));
+  (S.st529||[]).forEach(s=>{ const m=B.g[s.o]|0; if(m>0){ sold+=m; delete B.g[s.o]; } }); S.st529=[]; return sold; }
+function spots529(n){ const c=S.center, pr=blds().find(b=>b.type==='praca'&&b.done), o=pr?{x:pr.x+1,y:pr.y+pr.h+1}:{x:c.x,y:c.y+2}, out=[];
+  for(let r=2;r<=V529.rad&&out.length<n;r++) for(let dy=-r;dy<=r&&out.length<n;dy++) for(let dx=-r;dx<=r&&out.length<n;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=o.x+dx, y=o.y+dy;
+    if(!walk(x,y)||!walk(x,y-1)||bldAt(x,y)||bldAt(x,y-1)) continue; if(out.some(s=>Math.abs(s.x-x)<2&&Math.abs(s.y-y)<2)) continue; if(blds().some(b=>y>=b.y+b.h&&y<=b.y+b.h+1&&x>=b.x-1&&x<=b.x+b.w)) continue; out.push({x,y}); }
+  return out; }
+function open529(){ const B=st330(); if(!S||role==='guest'||S.praca) return 0; if(pop()<V529.pop||!countType('mercado',true)) return 0;
+  const used=new Set(), sellers=[]; S.ents.forEach(e=>{ if(PROF[e.prof]&&PROF[e.prof].child||e.id===S.ctrl||remoteCtrl.has(e.id)||e.sick||used.has(e.prof)) return; const G2=goods529(e.prof).filter(k=>surplus529(k)>=2&&price529(k)>0); if(!G2.length) return; used.add(e.prof); sellers.push([e,G2]); });
+  const PRI=['padeiro','ferreiro','carpinteiro','oleiro','curtidor','pescador','fazendeiro','cacador','chef','coletor','pedreiro']; sellers.sort((a,b)=>PRI.indexOf(a[0].prof)-PRI.indexOf(b[0].prof));
+  const n=Math.min(V529.max,sellers.length,B330.tot-B.l.length); if(n<=0) return 0; const sp=spots529(n); const st=[];
+  sellers.slice(0,Math.min(n,sp.length)).forEach(([e,G2],i)=>{ G2.sort((a,b)=>surplus529(b)-surplus529(a)); const k=G2[0], q=Math.min(V529.q,Math.floor(surplus529(k)/2)); if(q<1) return; S.stock[k]-=q;
+    B.l.push({id:('v529'+rid330()).slice(0,12),o:e.id,on:`${e.name} (${profLabel(e).toLowerCase()})`,k,q,pr:price529(k),d:S.day|0}); st.push({x:sp[i].x,y:sp[i].y,o:e.id,k,p:e.prof}); });
+  S.st529=st; return st.length; }
+function cleanSt529(a){ return Array.isArray(a)?a.filter(s=>s&&typeof s.x==='number'&&typeof s.y==='number').slice(0,V529.max).map(s=>({x:s.x|0,y:s.y|0,o:s.o|0,k:String(s.k||'').slice(0,30),p:String(s.p||'').slice(0,20)})):[]; }
+function day529(){ if(!S||role==='guest') return; const sold=back529(); if(sold>0) addLog(`As barracas dos moradores venderam ${sold} moedas na praça ontem.`); const n=open529(); if(n&&!S.b529){ S.b529=1; addLog(`${n} moradores montaram barraca na praça (Mercado › Barracas): vendem o que a vila fez.`); } }
+function drawSt529(c){ if(!S) return; const L=cleanSt529(S.st529); if(!L.length) return; const B=st330(); L.forEach(s=>{ const it=B.l.find(x=>isMine529(x)&&x.o===s.o); const X=s.x*T, Y=s.y*T, col=(PROF[s.p]&&PROF[s.p].shirt)||'#c84a3a';
+    c.fillStyle='rgba(0,0,0,.2)'; c.fillRect(X+1,Y+13,14,2); c.fillStyle='#6a4424'; c.fillRect(X+1,Y-6,2,19); c.fillRect(X+13,Y-6,2,19); c.fillStyle='#8a5a32'; c.fillRect(X,Y+5,16,7); c.fillStyle='#a8743e'; c.fillRect(X,Y+5,16,1);
+    for(let i=0;i<4;i++){ c.fillStyle=i%2?'#f2ead8':col; c.fillRect(X-1+i*4.5,Y-10,4.5,5); } c.fillStyle='rgba(0,0,0,.18)'; c.fillRect(X-1,Y-5,18,1);
+    if(it){ c.fillStyle='#d8b86a'; c.fillRect(X+3,Y+2,3,3); c.fillStyle='#b88a4a'; c.fillRect(X+7,Y+2,3,3); c.fillStyle='#e8d090'; c.fillRect(X+11,Y+2,2,3); } }); }
+const CALL529={padeiro:['Olha o pão quentinho!'],pescador:['Peixe fresco do dia!'],ferreiro:['Ferramenta boa, feita aqui!'],fazendeiro:['Colheita da vila, fresquinha!'],carpinteiro:['Tábua bem serrada!'],oleiro:['Tijolo e vaso, feitos na olaria!'],curtidor:['Couro curtido do bom!'],cacador:['Carne fresca!']};
+(function(){ try{
+  const nd=newDay; newDay=function(){ const r=nd.apply(this,arguments); try{ day529(); }catch(e){} return r; };
+  const d0=drawGraves; drawGraves=function(c){ const r=d0.apply(this,arguments); try{ drawSt529(c); }catch(e){} return r; };
+  const cj=chooseJob; chooseJob=function(e){ try{ if(role!=='guest'&&S.st529&&S.st529.length&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!(e.carry&&e.carry.n>0)){ const s=S.st529.find(q=>q.o===e.id), h=hour(); if(s&&h>=8&&h<17&&Math.random()<.45){ if(e.x===s.x&&e.y===s.y-1){ e.state='idle'; e.timer=8+Math.random()*8; if(Math.random()<.25) npcSay(e,pick(CALL529[e.prof]||['Venha ver a barraca!'])); return; } const r=bfs(e.x,e.y,(x,y)=>x===s.x&&y===s.y-1?{x,y}:null,4000); if(r&&r.path.length){ release(e); setPath(e,r,{kind:'wander'}); return; } } } }catch(x){} return cj.apply(this,arguments); };
+  ['st529'].forEach(k=>{ try{ if(!META.includes(k)) META.push(k); }catch(e){} });
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const L=cleanSt529(S.st529); if(L.length) d.st529=L; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.st529=cleanSt529(d&&d.st529); } }catch(e){} return ok; };
+  try{ VER214='529'; }catch(e){}
+  window.__vila.u529={V529,SELL529,goods529,isMine529,price529,surplus529,back529,spots529,open529,cleanSt529,day529,drawSt529};
+}catch(e){ try{ console.warn('Parte 529',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
