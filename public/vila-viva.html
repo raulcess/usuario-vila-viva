@@ -26273,6 +26273,44 @@ function move624(a,sp){ try{ animalGrid.delete(idx(a.x,a.y)); }catch(e){} a.x=sp
   window.__vila.u624={K624,radius624,vr624,wild624,bad624,spot624,SEEN624};
 }catch(e){ try{ console.warn('Parte 624',e); }catch(_){} } })();
 
+// ===== Parte 625: a Armadilha Rápida deixa a armadilha no chão — a 1ª skill do Caçador põe uma armadilha de ferro de verdade: com um bicho perigoso a até 5 casas, ela fecha nele na hora e fica à vista prendendo; sem bicho perto, ela fica armada na casa da sua frente por 30 segundos e fecha no primeiro bicho que pisar =====
+// Pedido no teste: a skill dizia que deixava uma armadilha, mas nada aparecia no chão. Antes (Parte 257) ela só prendia o bicho mais perto, sem desenho, e sem bicho perto falhava.
+// Cada armadilha pega um bicho e some. Chefes não ficam presos (como antes). Nas cavernas continua como era. Vale para quem hospeda e para convidados (o convidado pede a prisão a quem hospeda, como antes); cada um vê as próprias armadilhas.
+const P625=1;
+var K625={wait:30000,show:900,max:3,catchMs:3000};
+var TR625=[];
+// pura: um bicho pode ser preso pela armadilha?
+function can625(a){ return !!a&&a.hp>0&&!a.boss&&!a.dragon&&!a.mboss&&!!(MON[a.kind]||a.kind==='lobo'); }
+// pura: tira as armadilhas que já acabaram
+function prune625(L,now){ return L.filter(t=>t.armed?now<t.until:now<t.until+K625.show); }
+function add625(p,x,y,caught){ const now=performance.now(), B=(typeof skB259==='function'?skB259(p):1); const t={x,y,until:caught?now+K625.catchMs*B:now+K625.wait*B,armed:!caught,own:p.id,caught:caught?caught.id:0};
+  TR625=prune625(TR625,now).filter(o=>!(o.x===x&&o.y===y)); TR625.push(t); while(TR625.filter(o=>o.armed).length>K625.max){ const i=TR625.findIndex(o=>o.armed); TR625.splice(i,1); } return t; }
+function snap625(p,t,a){ const now=performance.now(), B=(typeof skB259==='function'?skB259(p):1); t.armed=false; t.caught=a.id; t.until=now+K625.catchMs*B;
+  if(role==='guest') Q186.push(['sk257','root',a.id]); else { a.root257=now+K625.catchMs*B; a.path=[]; }
+  try{ floatText('🪤 preso!',a.x,a.y-.5,{col:'230,200,120'}); sfx('hit',a.x,a.y); shakeNear63(a.x,a.y,.6,.06); }catch(e){} }
+(function(){ try{
+  try{ const sk=FAM254.cacador.sk[0]; if(sk&&sk[0]==='Armadilha Rápida') sk[1]='deixa uma armadilha no chão que prende um bicho'; }catch(e){}
+  const r0=skRun257; skRun257=function(p,k){ if(k!=='cacador'||!p||S.inside||DG) return r0.apply(this,arguments);
+    const a=S.animals.filter(x=>can625(x)&&Math.hypot(x.x-p.x,x.y-p.y)<=5).sort((u,v)=>Math.hypot(u.x-p.x,u.y-p.y)-Math.hypot(v.x-p.x,v.y-p.y))[0];
+    if(a){ const ok=r0.apply(this,arguments); if(ok) add625(p,a.x,a.y,a); return ok; }
+    // sem bicho perto: arma no chão da frente
+    const fx=p.x+p.face[0], fy=p.y+p.face[1]; const free=(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y);
+    let x=fx, y=fy; if(!free(x,y)){ const d=DIRS.find(([dx,dy])=>free(p.x+dx,p.y+dy)); if(!d){ toast('Armadilha Rápida: sem chão livre em volta.'); return false; } x=p.x+d[0]; y=p.y+d[1]; }
+    add625(p,x,y,null); try{ sfx('hammer',x,y); floatText('🪤 armada',x,y-.4,{col:'230,210,160'}); }catch(e){} toast(`Armadilha armada por ${Math.round(K625.wait*(typeof skB259==='function'?skB259(p):1)/1000)} s: o primeiro bicho que pisar fica preso.`); return true; };
+  // cada quadro: bicho que pisa na armadilha armada fica preso
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ if(!TR625.length||!S) return; const now=performance.now(); TR625=prune625(TR625,now); const p=me(); if(!p) return;
+      for(const t of TR625){ if(!t.armed||t.own!==p.id) continue; const a=animalGrid.get(idx(t.x,t.y)); if(can625(a)) snap625(p,t,a); } }catch(e){ if(!tutTick.w625){ tutTick.w625=1; console.warn('Parte 625',e); } } };
+  // desenho no chão: aberta (dentes para cima) ou fechada (presa num bicho)
+  function draw625(c){ if(!TR625.length||!S||S.inside||DG) return; const now=performance.now();
+    for(const t of TR625){ const X=t.x*T, Y=t.y*T, fade=t.armed?1:Math.max(0,Math.min(1,(t.until+K625.show-now)/K625.show)); c.save(); c.globalAlpha=fade;
+      R(c,X+3,Y+11,10,3,'rgba(0,0,0,.25)'); R(c,X+4,Y+9,8,3,'#6e6e76'); R(c,X+5,Y+10,6,1,'#9a9aa4'); R(c,X+7,Y+8,2,2,'#4a4a52');
+      if(t.armed){ for(let k=0;k<4;k++){ R(c,X+4+k*2,Y+7,1,2,'#c8c8d0'); } R(c,X+3,Y+8,1,3,'#8a8a92'); R(c,X+12,Y+8,1,3,'#8a8a92'); const bl=.5+.5*Math.sin(now/260); R(c,X+7,Y+12,2,1,`rgba(255,220,120,${.35+.4*bl})`); }
+      else { R(c,X+4,Y+6,8,2,'#8a8a92'); for(let k=0;k<4;k++){ R(c,X+4+k*2,Y+5,1,1,'#c8c8d0'); } }
+      c.restore(); } }
+  const dg0=drawGraves; drawGraves=function(c){ const r=dg0.apply(this,arguments); try{ draw625(c); }catch(e){} return r; };
+  window.__vila.u625={K625,can625,prune625,add625,get list(){ return TR625; }};
+}catch(e){ try{ console.warn('Parte 625',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
