@@ -21897,6 +21897,63 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u492={loot492,label492,line492,ring492,inTiles492,dir492,TEL492,inDG492,alive492,target492,busy492,hurt492,free492,move492,add492,tele492,tick492};
 }catch(e){ try{ console.warn('Parte 492',e); }catch(_){} } })();
 
+// ===== Parte 493: traço de elite — cada monstro elite sorteia um traço que aparece no nome ("Javali elite · Veloz"): Veloz anda e morde mais rápido, Blindado leva menos dano até a armadura quebrar, Furioso fica mais forte com metade da vida, Venenoso envenena, Sanguessuga se cura ao morder, Chamador chama 2 bichos iguais, Espinhoso devolve parte do golpe de perto e Explosivo explode ao cair =====
+// Vale no mundo e nas cavernas. Ancestrais e chefes não têm traço. O Bestiário ganha a lista dos traços.
+(function(){ try{
+  const U=window.__vila.u458, B=window.__vila.u492; if(!U||!B) throw new Error('precisa das Partes 458 e 492');
+  const TR493={
+    veloz:{n:'Veloz',d:'anda e morde mais rápido',col:'#80e0ff'},
+    blindado:{n:'Blindado',d:'leva quase metade do dano até a armadura quebrar; martelo e punhos quebram mais rápido',col:'#c8d0d8'},
+    furioso:{n:'Furioso',d:'com metade da vida bate 40% mais forte e mais rápido',col:'#ff6040'},
+    venenoso:{n:'Venenoso',d:'a mordida envenena: leve antídoto',col:'#80e060'},
+    sanguessuga:{n:'Sanguessuga',d:'cura um pouco a cada mordida: não deixe ele morder',col:'#e03a5a'},
+    chamador:{n:'Chamador',d:'no primeiro golpe chama 2 bichos iguais',col:'#d0a0ff'},
+    espinhoso:{n:'Espinhoso',d:'devolve um quarto do golpe de perto; lança e arco de mão escapam',col:'#d0a860'},
+    explosivo:{n:'Explosivo',d:'explode ao cair: saia de perto quando o chão ficar laranja',col:'#ffa020'}
+  };
+  const KEYS493=Object.keys(TR493);
+  // pura: número estável a partir de um texto
+  function hash493(s){ let h=2166136261; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  // pura: traço sorteado para um bicho (o mesmo sempre para o mesmo bicho)
+  function pick493(kind,id,salt){ return KEYS493[hash493(kind+'|'+id+'|'+(salt||0))%KEYS493.length]; }
+  // pura: o bicho tem traço?
+  function can493(a){ return !!a&&!!a.elite&&!a.boss&&!a.mboss&&!a.dragon&&!!MON[a.kind]; }
+  function trait493(a){ if(!can493(a)) return null; if(!a.tr493||!TR493[a.tr493]) a.tr493=pick493(a.kind,a.id,B.inDG492(a)&&DG?DG.floor+'|'+(DG.ci&&DG.ci.key):''); return a.tr493; }
+  function max493(a){ try{ return a.max||monMax(a)||1; }catch(e){ return a.max||1; } }
+  // pura: multiplicador do golpe no Blindado (impacto atravessa mais)
+  function armMul493(tipo){ return tipo==='impacto'?.8:.55; }
+  // nome com o traço
+  const mn0=monName; monName=function(a){ const n=mn0.apply(this,arguments); try{ const t=trait493(a); if(t) return n+' · '+TR493[t].n; }catch(e){} return n; };
+  // Veloz e Furioso: o tempo passa mais rápido para eles
+  function fast493(a){ const t=trait493(a); if(t==='veloz') return 1.35; if(t==='furioso'&&a.fu493) return 1.3; return 1; }
+  function fury493(a,dg){ if(trait493(a)!=='furioso'||a.fu493) return; if(a.hp>max493(a)*.5) return; a.fu493=1; if(dg) a.dmg=(+a.dmg||1)*1.4; else a.vd=(a.vd||1)*1.4; try{ floatText('Furioso!',a.x,a.y-1,{col:'255,96,64',big:1}); }catch(e){} }
+  const ms0=monStep; monStep=function(a,dt){ try{ if(can493(a)){ fury493(a,false); const k=fast493(a); if(k>1){ const r=ms0.call(this,a,dt*k); if(a.moveP===0) a.speed=(a.speed||.3)/k; return r; } } }catch(e){} return ms0.apply(this,arguments); };
+  const dm0=dgMonsters; dgMonsters=function(p,dt){ try{ if(DG) for(const m of DG.mon){ if(!can493(m)) continue; fury493(m,true); const k=fast493(m); if(k>1){ if(!m.sp493){ m.sp493=1; m.speed=(m.speed||.4)/1.35; } m.bite-=dt*(k-1); m.cd-=dt*(k-1); } } }catch(e){} return dm0.apply(this,arguments); };
+  // Venenoso e Sanguessuga: na mordida (mundo e caverna passam por aqui)
+  const vb0=varBite; varBite=function(m,t){ const r=vb0.apply(this,arguments); try{ const tr=trait493(m); if(!tr||!t) return r;
+      if(tr==='venenoso') vb0({kind:'aranha',v:'venenosa',hp:1,max:1},t);
+      else if(tr==='sanguessuga'){ const mx=max493(m), h=Math.max(.5,Math.round(mx*.12*2)/2); if(m.hp<mx){ m.hp=Math.min(mx,m.hp+h); floatText('+'+h,m.x,m.y-.8,{col:'230,60,90',sm:1}); } } }catch(e){} return r; };
+  // Blindado: menos dano até a armadura quebrar
+  U.MUL458.push(c=>{ const a=c.a; if(trait493(a)!=='blindado') return 1; if(a.ar493==null) a.ar493=Math.max(2,Math.round(max493(a)*.35)); if(a.ar493<=0) return 1; const C=c.cat&&U.CAT458[c.cat]; c.ar493=1; return armMul493(C?C.tipo:'impacto'); });
+  U.POST458.push(c=>{ const a=c.a; if(!c.ar493||!a||a.ar493==null||a.ar493<=0) return; const C=c.cat&&U.CAT458[c.cat]; a.ar493-=c.dmg*(C&&C.tipo==='impacto'?2:1); if(a.ar493<=0&&!c.killed){ a.ar493=0; try{ floatText('armadura quebrou!',a.x,a.y-1.1,{col:'210,215,225'}); burst63(a.x,a.y,['#c8d0d8','#8a929a','#fff'],10,3.2); }catch(e){} } });
+  // Chamador: no primeiro golpe chama 2 iguais
+  U.POST458.push(c=>{ const a=c.a; if(c.sec||c.killed||!a||a.ca493||trait493(a)!=='chamador') return; if(role==='guest'&&!c.dg) return; a.ca493=1; let n=0; for(let i=0;i<2;i++) if(B.add492(a.kind,a.x,a.y,c.dg)) n++; if(n) try{ floatText('chamou ajuda!',a.x,a.y-1.1,{col:'208,160,255'}); if(SND.ctx&&sndVol()) tone('sawtooth',260,520,.25,.12*fxVol108()); }catch(e){} });
+  // Espinhoso: golpe de perto devolve um quarto
+  let SP493=0;
+  U.POST458.push(c=>{ const a=c.a; if(c.sec||!a||trait493(a)!=='espinhoso') return; const C=c.cat&&U.CAT458[c.cat]; if(C&&C.reach>1) return; const now=performance.now(); if(now<SP493) return; SP493=now+400; const d=Math.max(.5,Math.round(c.dmg*.25*2)/2); try{ floatText('espinhos!',a.x,a.y-1.1,{col:'208,168,96',sm:1}); applyHit(d,c.dg?undefined:a); }catch(e){} });
+  // Explosivo: ao cair, o chão em volta fica laranja e explode
+  function boom493(a,dg){ const T=B.ring492(a.x,a.y,1), dmg=(dg?(+a.dmg||1):(()=>{ try{ return monDmg(a); }catch(e){ return 1; } })()); const src={kind:a.kind,dmg,vd:1,x:a.x,y:a.y};
+    B.tele492({tiles:T,ring:[a.x,a.y],rr:.6,ms:1100,col:'255,150,40',keep:1,hit:()=>{ B.hurt492(dg?src:Object.assign({},a,{hp:1}),1.6,dg); },done:()=>{ try{ burst63(a.x,a.y,['#ffa020','#ff5020','#ffe080'],22,4.6,{up:1}); shake63(5,.25); if(SND.ctx&&sndVol()) tone('sawtooth',120,40,.35,.3*fxVol108()); }catch(e){} }});
+    try{ floatText('vai explodir!',a.x,a.y-1,{col:'255,160,40',big:1}); }catch(e){} }
+  const md0=monDie; monDie=function(a,killer){ const ex=trait493(a)==='explosivo'&&role!=='guest'; const snap=ex?{kind:a.kind,id:a.id,x:a.x,y:a.y,vd:a.vd,elite:1,tr493:'explosivo'}:null; const r=md0.apply(this,arguments); try{ if(snap) boom493(snap,false); }catch(e){} return r; };
+  const dk0=dgKill; dgKill=function(m,p){ const ex=trait493(m)==='explosivo'; const snap=ex?{kind:m.kind,x:m.x,y:m.y,dmg:m.dmg}:null; const r=dk0.apply(this,arguments); try{ if(snap&&DG) boom493(snap,true); }catch(e){} return r; };
+  // Bestiário: os traços
+  function trHTML493(){ let h='<div class="sec">Traços de elite</div><p class="hint">Todo monstro elite (aura dourada) tem um traço, escrito no nome dele.</p>'; KEYS493.forEach(k=>{ const T=TR493[k]; h+=`<div class="row"><div class="grow"><b style="color:${T.col}">${esc(T.n)}</b><small>${esc(T.d)}</small></div></div>`; }); return h; }
+  try{ const bh0=bestHTML225; bestHTML225=function(p){ const h=bh0.apply(this,arguments); try{ return h+trHTML493(); }catch(e){ return h; } }; }catch(e){}
+  try{ VER214='493'; }catch(e){}
+  window.__vila.u493={TR493,KEYS493,hash493,pick493,can493,trait493,armMul493,fast493,trHTML493};
+}catch(e){ try{ console.warn('Parte 493',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

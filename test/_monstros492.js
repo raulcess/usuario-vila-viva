@@ -1,0 +1,16 @@
+// Ajuda dos testes das Partes 492 a 503 (elites e monstros comuns): carrega a Parte 458 e a 492 com um mundo de mentira e as partes pedidas.
+const {load}=require('./_prog');
+function mk(parts,extra,file){ const grid=new Map(), fl=[], hits=[], logs=[]; let C;
+  const base={ ITEMS:{espada:{n:'Espada',slot:'arma',b:{dmg:3}},clava:{n:'Clava',slot:'arma',b:{dmg:1}},lanca:{n:'Lança',slot:'arma',b:{dmg:2}}},
+    MON:{javali:{n:'Javali',hp:4,dmg:1,aggro:0,run:.24,xp:6,loot:{carne:3,couro:1}},urso:{n:'Urso',hp:10,dmg:1.5,aggro:3,run:.32,xp:16,loot:{carne:6,couro:3}},aranha:{n:'Aranha',hp:5,dmg:1,run:.2,xp:8,loot:{seda:2}},esqueleto:{n:'Esqueleto',hp:5,dmg:1.5,run:.32,xp:9,loot:{osso:2}},slime:{n:'Slime',hp:3,dmg:1,run:.42,xp:4,loot:{gosma:1}},golem:{n:'Golem',hp:14,dmg:2.5,run:.62,xp:18,loot:{pedra:4}}},
+    BOSS:{}, BONUS_TXT:{}, RANGED59:null, role:'solo', lobby:false, DG:null, DG240:{inv:0}, CAP206:40,
+    playerDmg0:p=>4, playerDmg:p=>4, bonus:()=>0, melCd252:()=>600, r155:x=>Math.max(.5,Math.round(x*2)/2), monHit:(p,a,t)=>{ a.hp-=C.r155(C.playerDmg0(p)); if(a.hp<=0) C.monDie(a,p); }, huntHit59(){}, playerTarget:()=>null, dgTarget:p=>C.__t, dgAction(){}, drawMon(){}, drawParts63(){}, dgFloor(){}, dgMonsters(){},
+    monStep:(a,dt)=>{ C.__stepped.push(a.kind); }, __stepped:[], biteEnt:(a,t)=>{ C.varBite(a,t); hits.push(['mordida',C.monDmg(a)]); }, varBite:(m,t)=>{ (C.__vb=C.__vb||[]).push(m.v||m.kind); }, monDmg:a=>C.MON[a.kind].dmg*(a.vd||1), monMax:a=>Math.round(C.MON[a.kind].hp*(a.vh||1)), applyHit:(d,s)=>hits.push(['golpe',d]),
+    moveAnimal:(a,x,y,s)=>{ a.fx=a.x; a.fy=a.y; a.x=x; a.y=y; a.moveP=0; a.speed=s; }, pushSpot245:(a,p,k)=>({x:a.x+(a.x-p.x)*k,y:a.y+(a.y-p.y)*k}), bfs:()=>({path:[[9,9]]}), nbGoal:()=>null,
+    animalGrid:{get:i=>grid.get(i),set:(i,a)=>grid.set(i,a),delete:i=>grid.delete(i)}, idx:(x,y)=>y*1000+x, inb:()=>true, walk:()=>true, bldAt:()=>null, dgWalk:()=>true, dgMonAt:(x,y)=>C.DG&&C.DG.mon.find(m=>m.x===x&&m.y===y), floatText:t=>fl.push(t), burst63(){}, shake63(){},
+    dgKill:(m,p)=>{ if(C.DG) C.DG.mon.splice(C.DG.mon.indexOf(m),1); }, dgGive:(p,L)=>{ for(const k in L) p.bag[k]=(p.bag[k]||0)+L[k]; return Object.keys(L); }, dgStun273:(m,ms)=>{ m.st273=C.__now+ms; return true; }, monName:a=>C.MON[a.kind].n+(a.elite?' elite':''),
+    monDie:(a,k)=>{ const i=C.S.animals.indexOf(a); if(i>=0) C.S.animals.splice(i,1); C.__dead.push(a.kind); }, __dead:[], killAnimal:a=>{ const i=C.S.animals.indexOf(a); if(i>=0) C.S.animals.splice(i,1); }, mkAnimal:(k,x,y)=>({id:C.__id++,kind:k,x,y,fx:x,fy:y,moveP:1,speed:.5,face:1,hp:C.MON[k]?C.MON[k].hp:1,path:[],repath:0,cd:0,bite:0}), __id:100,
+    eliteLoot61(L){}, scale61:(a,hm,dm)=>{ a.vh=(a.vh||1)*hm; a.vd=(a.vd||1)*dm; a.hp=Math.round(a.hp*hm); }, makeElite61:a=>{ a.elite=1; }, cnt(){}, gainXP(){}, bestHTML225:()=>'', esc:x=>String(x), pick:a=>a[0], hpMax:()=>10, hpOf:p=>p.hp,
+    SND:{}, sndVol:()=>0, fxVol108:()=>1, tone(){}, lastActAt:0, doAction(){}, setTimeout:()=>0, setInterval:()=>0, tilePx:()=>32, addLog:m=>logs.push(m), VER214:'491' };
+  C=load(['458','492'].concat(parts),Object.assign(base,extra||{}),file); C.__fl=fl; C.__hits=hits; C.__grid=grid; C.__logs=logs; C.S.animals=[]; C.S.center={x:100,y:100}; return C; }
+module.exports={mk};
