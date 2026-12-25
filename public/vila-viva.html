@@ -23640,6 +23640,25 @@ var HT537={n:0};
   try{ VER214='538'; }catch(e){}
   window.__vila.u538={spot538,near538,cost538,dgDodge538,dgSig538};
 }catch(e){ try{ console.warn('Parte 538',e); }catch(_){} } })();
+// ===== Parte 539: clique guardado no ritmo — apertar uma vez um pouco antes da arma ficar pronta (até 0,35 s) guarda o golpe e ele sai na hora certa, sem quebrar a sequência 1-2-3; apertar de novo antes da hora continua quebrando o ritmo =====
+// Antes: o golpe apertado cedo já era guardado, mas a sequência quebrava ("fora do ritmo") se o aperto viesse mais de 0,15 s antes; no celular, tocando no ritmo, isso acontecia o tempo todo.
+var CG539={pend:0,win:350};
+(function(){ try{
+  const U=window.__vila.u458; if(!U) throw new Error('precisa da Parte 458');
+  // pura: este aperto pode ser guardado? (cedo, mas dentro da janela, e o primeiro desta espera)
+  function keep539(now,ready,pend,win){ const left=ready-now; return left>0&&left<=win&&!pend; }
+  function mash539(x,y){ try{ const B=window.__vila.u460&&window.__vila.u460.CB460; if(B){ if(B.n>0) floatText('fora do ritmo',x,y-.9,{col:'200,200,200',sm:1}); B.n=0; B.broke=true; B.early++; } }catch(e){} }
+  function later539(ready,fn){ CG539.pend=1; setTimeout(()=>{ CG539.pend=0; try{ fn(); }catch(e){} },Math.max(0,ready-performance.now())+12); }
+  const hh0=huntHit59; huntHit59=function(p,t){ try{ if(!RANGED59&&p&&S&&p.id===S.ctrl&&t&&!DG){ const a=animalGrid.get(idx(t.x,t.y)); const now=performance.now();
+        if(a&&U.hostile458(a)&&now<MEL252.t){ if(keep539(now,MEL252.t,CG539.pend,CG539.win)){ const tx=t.x, ty=t.y; p.swing=0;
+            later539(MEL252.t,()=>{ const q=me(); if(!q||q.hp<=0||S.inside||DG) return; const b=animalGrid.get(idx(tx,ty)); if(b===a&&Math.abs(a.x-q.x)+Math.abs(a.y-q.y)===1){ faceTo(q,a.x,a.y); q.swing=.25; huntHit59(q,{kind:'hunt',x:tx,y:ty}); } }); return; }
+          if(CG539.pend){ mash539(p.x,p.y); return; } } } }catch(e){} return hh0.apply(this,arguments); };
+  const da0=dgAction; dgAction=function(p){ try{ if(DG&&p&&S&&p.id===S.ctrl){ const t=dgTarget(p), now=performance.now(), R=U.DGCD458;
+        if(t&&t.k==='mon'&&now<R.t){ if(keep539(now,R.t,CG539.pend,CG539.win)){ const D=DG; later539(R.t,()=>{ if(DG===D&&!sheetOpen){ try{ lastActAt=0; }catch(e){} doAction(); } }); return; }
+          if(CG539.pend){ mash539(DG.px,DG.py); return; } } } }catch(e){} return da0.apply(this,arguments); };
+  try{ VER214='539'; }catch(e){}
+  window.__vila.u539={CG539,keep539};
+}catch(e){ try{ console.warn('Parte 539',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
