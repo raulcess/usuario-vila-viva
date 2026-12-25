@@ -25058,6 +25058,39 @@ const with580=(rec,day,inCave)=>!!inCave&&(rec|0)>0&&(rec|0)===(day|0);
   window.__vila.u580={with580,K580};
 }catch(e){ try{ console.warn('Parte 580',e); }catch(_){} } })();
 
+// ===== Parte 581: um lugar só para o que fazer — a aba Jornada abre com “O que fazer agora”, uma lista curta que junta a missão do Guardião, a tarefa do dia, os pedidos dos moradores, o capítulo da família, o capítulo da história, a grande obra, o que está mais perto de liberar e as novidades, cada uma com um botão que leva ao lugar certo; e uma seta amarela no mundo (o marcador) mostra onde fica um lugar quando o botão aponta para ele =====
+const P581=1;
+var PIN581=null; // {x,y,lbl,u}
+// pura: ordem dos itens (menor primeiro) e corte em 6
+function sort581(L){ return L.filter(Boolean).sort((a,b)=>a.o-b.o).slice(0,6); }
+function pin581(x,y,lbl,sec){ PIN581={x:x|0,y:y|0,lbl:String(lbl||'').slice(0,30),u:performance.now()+(sec||120)*1000}; try{ toast(`A seta amarela mostra onde fica: ${lbl}.`); }catch(e){} }
+function pinB581(types,lbl){ const p=me(); if(!p) return false; const L=blds().filter(b=>b.done&&types.includes(b.type)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)); if(!L.length) return false; pin581(L[0].x,L[0].y,lbl); return true; }
+function items581(p){ const L=[]; const U=window.__vila.u566;
+  try{ if(U&&U.trOn566(p)){ const T=U.tr566(p), M=U.M566[T.s]; if(M){ const pr=U.trProg566(p); L.push({o:0,k:'trilha',ic:'✨',t:`Guardião: ${M.t}`,sub:pr&&pr.txt||'',b:'Ouvir a dica'}); } else if(T.s===0) L.push({o:0,k:'trilha',ic:'✨',t:'O Guardião quer falar com você',sub:'Ele vem da fogueira',b:''}); } }catch(e){}
+  try{ const T=dt127Get(); const x=T&&T.ks.find(k=>!k.ok); if(x) L.push({o:2,k:'dt',ic:'📅',t:`Tarefa do dia: ${x.t}`,sub:`${String(dt127Prog(x)).replace('.',',')} de ${x.n} · ${T.ks.filter(k=>k.ok).length}/3 feitas`,b:'Ver'}); }catch(e){}
+  try{ const R=(S.reqs||[]).filter(r=>reqCan(p,r)); if(R.length) L.push({o:3,k:'req',ic:'🙋',t:R.length>1?`${R.length} pedidos de moradores que você pode atender`:'1 pedido de morador que você pode atender',sub:'Quem precisa de algo tem um balão em cima da cabeça',b:'Ver'}); }catch(e){}
+  try{ const g=capGoal390(p); if(g) L.push({o:4,k:'cap',ic:'📜',t:String(g.t).replace(/<[^>]*>/g,''),sub:String(g.sub||'').replace(/<[^>]*>/g,''),b:''}); }catch(e){}
+  try{ const g=hsChip403(); if(g) L.push({o:5,k:'hs',ic:'🌊',t:String(g.t).replace(/<[^>]*>/g,''),sub:String(g.sub||'').replace(/<[^>]*>/g,''),b:'Crônica'}); }catch(e){}
+  try{ const G=S.go131; if(G){ const need=Object.values(G.need).reduce((a,b)=>a+b,0)||1, got=Object.keys(G.need).reduce((a,k)=>a+Math.min(G.need[k],G.got[k]||0),0); L.push({o:6,k:'obra',ic:'🏗',t:`Grande obra: ${go131Name(G.k,G.n|0)}`,sub:`${Math.round(got/need*100)}% das doações`,b:'Onde fica'}); } }catch(e){}
+  try{ const x=jrItems370(p)[0]; if(x) L.push({o:7,k:'jr',ic:x.ic||'⭐',t:`Perto de liberar: ${x.t}`,sub:x.sub||'',b:''}); }catch(e){}
+  try{ const n=(U&&U.trOn566(p))?0:disc108Left().length; if(n) L.push({o:8,k:'nov',ic:'🔎',t:`${n} ${n>1?'novidades':'novidade'} para descobrir`,sub:'Coisas da vila que você ainda não abriu',b:'Ver'}); }catch(e){}
+  return sort581(L); }
+function html581(p){ const L=items581(p); if(!L.length) return ''; return `<div class="sec" style="margin-top:0">O que fazer agora</div>`+L.map(x=>`<div class="row ag581"><span class="ag581i" aria-hidden="true">${x.ic}</span><div class="grow"><b>${esc(x.t)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</div>${x.b?`<button class="small-btn" data-ag581="${x.k}">${esc(x.b)}</button>`:''}</div>`).join(''); }
+(function(){ try{
+  const st=document.createElement('style'); st.textContent='.ag581i{flex:0 0 26px;font-size:18px;text-align:center;margin-right:6px}'; document.head.appendChild(st);
+  const jr0=jrHTML370; jrHTML370=function(p){ const h=jr0.apply(this,arguments); try{ return html581(p)+h; }catch(e){ return h; } };
+  document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-ag581]'); if(!b) return; ev.stopPropagation(); const p=me(); if(!p) return; const k=b.dataset.ag581; const U=window.__vila.u566;
+    if(k==='trilha'&&U){ const T=U.tr566(p), M=U.M566[T.s]; closeSheet(); if(M) U.talk566('dica3',[M.ini||M.t].concat(M.dica?[M.dica(p,T)]:[])); }
+    else if(k==='dt'||k==='req') openSheet('caderno','pedidos');
+    else if(k==='hs') openSheet('vila','cronica');
+    else if(k==='nov') openSheet('vila','guia');
+    else if(k==='obra'){ closeSheet(); if(!pinB581(['armazem'],'o armazém (grande obra)')) toast('A grande obra fica no armazém.'); } },true);
+  // o marcador no mundo
+  const dd0=drawDanger206; drawDanger206=function(c){ const r=dd0.apply(this,arguments); try{ const P=PIN581; if(!P) return r; const p=me(); if(!p||performance.now()>P.u||Math.hypot(p.x-P.x,p.y-P.y)<2.2){ PIN581=null; return r; } if(S.inside||DG) return r; const t=performance.now()/1000, bx=(P.x+.5)*T, by=P.y*T-6-Math.abs(Math.sin(t*4))*5;
+      c.save(); c.fillStyle='#ffe58a'; c.strokeStyle='#2a1a0a'; c.lineWidth=1.5; c.beginPath(); c.moveTo(bx-6,by-8); c.lineTo(bx+6,by-8); c.lineTo(bx,by); c.closePath(); c.fill(); c.stroke(); if(P.lbl){ c.font='700 7px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=2.5; c.strokeStyle='rgba(20,20,20,.85)'; c.fillStyle='#fff6c8'; const lb=P.lbl; c.strokeText(lb,bx,by-11); c.fillText(lb,bx,by-11); } c.restore(); }catch(e){} return r; };
+  window.__vila.u581={items581,html581,sort581,pin581,pinB581,get PIN(){ return PIN581; }};
+}catch(e){ try{ console.warn('Parte 581',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
