@@ -21954,6 +21954,32 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u493={TR493,KEYS493,hash493,pick493,can493,trait493,armMul493,fast493,trHTML493};
 }catch(e){ try{ console.warn('Parte 493',e); }catch(_){} } })();
 
+// ===== Parte 494: visual de elite — o monstro elite ganha um contorno dourado que pulsa, olhos acesos, faíscas subindo e a marca do traço em cima da cabeça (na cor do traço); na caverna ele também fica um pouco maior, como no mundo; o ancestral ganha o mesmo com contorno vermelho =====
+(function(){ try{
+  const B=window.__vila.u492, R=window.__vila.u493; if(!B||!R) throw new Error('precisa das Partes 492 e 493');
+  // marcas 5×5 de cada traço (a = cor do traço, b = contorno escuro)
+  const ICO494={veloz:['.a.a.','..a.a','...aa','..a.a','.a.a.'],blindado:['aaaaa','abbba','abbba','.aba.','..a..'],furioso:['..a..','.aa..','.aaa.','aaaaa','.aaa.'],venenoso:['..a..','..a..','.aaa.','aaaaa','.aaa.'],
+    sanguessuga:['..a..','.aaa.','aaaaa','aaaaa','.aaa.'],chamador:['..a..','..a..','..a..','.....','..a..'],espinhoso:['a.a.a','.aaa.','aaaaa','.aaa.','a.a.a'],explosivo:['...a.','..a..','.aaa.','aaaaa','.aaa.']};
+  // pura: onde ficam os olhos do desenho (letra e do desenho em pixel), 16 de largura
+  const EYE494=new Map();
+  function eyes494(kind){ if(EYE494.has(kind)) return EYE494.get(kind); let L=[]; try{ const D=SPR202&&SPR202[kind]; const fr=D&&D.f&&D.f[0]; if(fr) fr.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='e') L.push([x,y]); })); }catch(e){} if(L.length>4) L=L.slice(0,4); EYE494.set(kind,L); return L; }
+  // pura: x do olho virando o desenho
+  function eyeX494(x,f){ return f>0?x:15-x; }
+  // pura: quem ganha o visual
+  function who494(a){ if(!a||a.boss||a.dragon||!MON[a.kind]) return null; if(a.mboss) return 'ancestral'; if(a.elite) return 'elite'; return null; }
+  function icon494(c,tr,X,Y){ const P=ICO494[tr], T=R.TR493[tr]; if(!P||!T) return; c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(X-1,Y-1,7,7); P.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='.') return; c.fillStyle=ch==='a'?T.col:'#20140c'; c.fillRect(X+x,Y+y,1,1); })); }
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ const w=who494(a); if(!w) return dm0.apply(this,arguments);
+    const now=performance.now(), gold=w==='elite', dg=B.inDG492(a); let ok=false;
+    try{ c.save(); if(dg&&gold){ c.translate(X+8,Y+15); c.scale(1.12,1.12); c.translate(-(X+8),-(Y+15)); } c.shadowColor=gold?'rgba(255,205,60,.95)':'rgba(255,60,50,.95)'; c.shadowBlur=2.2+1.6*(.5+.5*Math.sin(now/260+(a.id||0))); c.shadowOffsetX=0; c.shadowOffsetY=0; ok=true; }catch(e){}
+    try{ dm0.apply(this,arguments); } finally { if(ok){ try{ c.shadowBlur=0; c.shadowColor='transparent'; }catch(e){} } }
+    try{ const E=eyes494(a.kind); if(E.length){ c.fillStyle=gold?'#fff6a8':'#ff6a50'; E.forEach(([x,y])=>c.fillRect(X+eyeX494(x,f),Y+y,1,1)); c.globalAlpha*=.45; c.fillStyle=gold?'#ffd040':'#ff3020'; E.forEach(([x,y])=>c.fillRect(X+eyeX494(x,f)-.5,Y+y-.5,2,2)); c.globalAlpha/=.45; }
+      for(let i=0;i<2;i++){ const t=((now/900)+i*.5+(a.id||0)*.13)%1; c.globalAlpha=Math.max(0,.9-t); c.fillStyle=gold?'#ffe680':'#ff8060'; c.fillRect(X+4+((a.id||0)*3+i*7)%9,Y+12-t*12,1,1); } c.globalAlpha=1;
+      if(gold){ const tr=R.trait493(a); if(tr) icon494(c,tr,X+10,Y-6+Math.sin(now/420)); } }catch(e){}
+    try{ c.restore(); }catch(e){} };
+  try{ VER214='494'; }catch(e){}
+  window.__vila.u494={ICO494,eyes494,eyeX494,who494};
+}catch(e){ try{ console.warn('Parte 494',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
