@@ -23670,6 +23670,27 @@ function q540(msg){ if(TQ103.includes(msg)) return; if(imp540(msg)){ const i=TQ1
   try{ VER214='540'; }catch(e){}
   window.__vila.u540={imp540,min540,q540,MIN540,MINI540,QMAX540};
 }catch(e){ try{ console.warn('Parte 540',e); }catch(_){} } })();
+// ===== Parte 541: perigo com menu aberto — se você leva um golpe com a Mochila, a Vila ou o mapa abertos, a borda do painel pisca em vermelho, e aparece uma faixa "Você está apanhando" com a vida e um botão para fechar o painel =====
+// Antes: o mundo seguia com o painel aberto e o único sinal era a barra de vida descendo atrás dele.
+var HM541={at:0,shown:0};
+(function(){ try{
+  const CSS541='#sheet.hurt541,#mapwrap.hurt541 .mapbox{box-shadow:0 0 0 3px #d23a2a,0 0 24px rgba(210,58,42,.7)!important;transition:box-shadow .1s}'+
+    '#ban541{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:90;background:#5a1208;color:#ffe8e0;border:1px solid #d23a2a;border-radius:10px;padding:6px 8px 6px 12px;font:700 13px system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}'+
+    '#ban541 button{background:#d23a2a;color:#fff;border:0;border-radius:8px;padding:6px 10px;font:700 12px system-ui,sans-serif;cursor:pointer}'+
+    '@media (prefers-reduced-motion:reduce){#sheet.hurt541,#mapwrap.hurt541 .mapbox{transition:none}}';
+  // pura: há painel tapando o jogo?
+  function covered541(sheetOpen,mapOpen){ return !!sheetOpen||!!mapOpen; }
+  function mapOpen541(){ try{ const m=$('mapwrap'); return !!m&&!m.hidden; }catch(e){ return false; } }
+  function ban541(p){ let b=document.getElementById('ban541'); if(!b){ if(!document.getElementById('css541')){ const st=document.createElement('style'); st.id='css541'; st.textContent=CSS541; document.head.appendChild(st); }
+      b=document.createElement('div'); b.id='ban541'; b.setAttribute('role','alert'); const t=document.createElement('span'); const c=document.createElement('button'); c.type='button'; c.textContent='Fechar painel';
+      c.addEventListener('click',ev=>{ ev.stopPropagation(); try{ if(sheetOpen) closeSheet(); }catch(e){} try{ const m=$('mapwrap'); if(m&&!m.hidden) m.hidden=true; }catch(e){} b.remove(); }); b.append(t,c); document.body.appendChild(b); }
+    b.firstChild.textContent=`Você está apanhando! Vida ${fmt155?fmt155(hpOf(p)):hpOf(p)}/${hpMax(p)}`; clearTimeout(b._t); b._t=setTimeout(()=>{ try{ b.remove(); }catch(e){} },4000); }
+  function flash541(){ ['sheet','mapwrap'].forEach(id=>{ const el=document.getElementById(id); if(!el||el.hidden) return; el.classList.add('hurt541'); clearTimeout(el._t541); el._t541=setTimeout(()=>el.classList.remove('hurt541'),600); }); }
+  const a0=applyHit; applyHit=function(dmg,src){ const p=me(); const h0=p?hpOf(p):0; const r=a0.apply(this,arguments);
+    try{ if(p&&!lobby&&hpOf(p)<h0&&covered541(sheetOpen,mapOpen541())){ HM541.at=performance.now(); if(!document.getElementById('css541')){ const st=document.createElement('style'); st.id='css541'; st.textContent=CSS541; document.head.appendChild(st); } flash541(); ban541(p); HM541.shown++; } }catch(e){} return r; };
+  try{ VER214='541'; }catch(e){}
+  window.__vila.u541={HM541,covered541,flash541,ban541};
+}catch(e){ try{ console.warn('Parte 541',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
