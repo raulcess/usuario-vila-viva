@@ -23067,6 +23067,58 @@ function drawFount525(c,X,b,t){ const Rr=(x,y,w,h,cc)=>{ c.fillStyle=cc; c.fillR
   window.__vila.u525={B525,list525,store525,logic525,name525,kinds525,want525,W525,COST525,own525,count525,beauty525,joy525,free525,nearOwn525,spot525,next525,cost525,canPay525,worker525,put525,tick525,care525,beautyHTML525,drawTree525,drawFount525};
 }catch(e){ try{ console.warn('Parte 525',e); }catch(_){} } })();
 
+// ===== Parte 526: cão e gato dos moradores — cada bicho tem dono, segue a família, dorme na porta de casa e late quando chega monstro =====
+// Antes só o jogador tinha bicho de estimação (Parte 183). Agora as famílias da vila também adotam cachorro e gato, que às vezes têm filhotes para adotar.
+const P526=1;
+var D526={day:.15,per:4,bark:6,cd:25000,pup:.04,pupMax:3,pupDays:6};
+const pets526=()=>S.ents.filter(e=>e.pet&&e.pet.v526);
+const npc526=e=>!!e&&!PROF[e.prof].child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id);
+// casas com moradores, pela casa onde cada um dorme
+function homes526(){ const M=new Map(); S.ents.forEach(e=>{ if(e.homeId==null) return; const b=S.blds[e.homeId]; if(!b||!b.done||b.type!=='casa') return; if(!M.has(b.id)) M.set(b.id,[]); M.get(b.id).push(e); }); return M; }
+const maxPets526=p=>Math.max(1,Math.ceil((p|0)/D526.per));
+function petName526(k){ const used=new Set(S.ents.filter(e=>e.pet).map(e=>e.pet.n)); const L=(BICHO[k]&&BICHO[k].names)||['Bidu']; return L.find(n=>!used.has(n))||pick(L); }
+function adopt526(e,k){ if(!e||e.pet) return null; e.pet={k,n:petName526(k),lc:30,v526:1}; return e.pet; }
+function day526(){ if(!S||role==='guest'||S.praca) return; const H=homes526(); let n=pets526().length; const cap=maxPets526(pop());
+  for(const [hid,L] of H){ if(n>=cap) break; if(L.some(e=>e.pet&&e.pet.v526)) continue; if(Math.random()>=D526.day) continue; const A=L.filter(e=>npc526(e)&&!e.pet); if(!A.length) continue;
+    const e=pick(A), k=Math.random()<.55?'cao':'gato', pt=adopt526(e,k); if(pt){ n++; const b=S.blds[hid]; addLog(`${e.name} adotou ${k==='cao'?'um cachorro':'um gato'}: ${pt.n}.`); } }
+  // filhotes: depois de alguns dias, os que ninguém levou vão para uma casa sem bicho
+  const keep=[]; clean526(S.pup526).forEach(q=>{ if(S.day-q.d<D526.pupDays){ keep.push(q); return; } for(const [id,L] of H){ if(L.some(e=>e.pet)) continue; const e=L.find(o=>npc526(o)&&!o.pet); if(e&&adopt526(e,q.k)){ addLog(`Um filhote de ${q.m} foi morar com ${e.name}.`); break; } } }); S.pup526=keep;
+  if(S.pup526.length<D526.pupMax) pets526().forEach(e=>{ if(S.pup526.length>=D526.pupMax||e.homeId==null||Math.random()>=D526.pup||S.pup526.some(q=>q.h===e.homeId)) return; const n2=2+Math.floor(Math.random()*2); S.pup526.push({h:e.homeId,k:e.pet.k,n:n2,d:S.day,m:e.pet.n}); addLog(`${e.pet.n}, ${e.pet.k==='cao'?'a cachorra':'a gata'} de ${e.name}, teve ${n2} filhotes. Dá para adotar um na casa deles.`); }); }
+function clean526(a){ return Array.isArray(a)?a.filter(q=>q&&typeof q.h==='number'&&(q.k==='cao'||q.k==='gato')&&(q.n|0)>0).slice(0,D526.pupMax).map(q=>({h:q.h,k:q.k,n:Math.min(4,q.n|0),d:q.d|0,m:String(q.m||'').slice(0,20)})):[]; }
+// filhote para o jogador
+function take526(e,hid){ if(!e||e.pet) return 'Você já tem um bicho.'; const L=clean526(S.pup526), q=L.find(x=>x.h===hid); if(!q) return 'Não tem filhote aqui.'; q.n--; e.pet={k:q.k,n:petName526(q.k),lc:10}; S.pup526=L.filter(x=>x.n>0); addLog(`${e.name} adotou um filhote de ${q.m}: ${e.pet.n}.`); return e.pet; }
+// latido: quem tem bicho e vê monstro perto avisa a vila
+function near526(e){ let best=null, bd=D526.bark+1; for(const a of S.animals){ if(!hostile245(a)) continue; const d=Math.max(Math.abs(a.x-e.x),Math.abs(a.y-e.y)); if(d<bd){ bd=d; best=a; } } return best; }
+var BK526={seq:0,seen:-1};
+function bark526(){ if(!S||role==='guest'||lobby) return; const now=Date.now(); const L=cleanBk526(S.bk526).filter(b=>now-b.t<6000);
+  const done=new Set(); for(const e of pets526()){ if(e.state==='sleep'||e.inHome||(e.bk526&&now-e.bk526<D526.cd)) continue; const m=near526(e); if(!m||done.has(m.id)) continue; done.add(m.id); e.bk526=now;
+    L.push({id:now*10+(++BK526.seq%10),x:e.x,y:e.y,k:e.pet.k,t:now,n:e.pet.n});
+    S.ents.forEach(g=>{ if(g.prof!=='guarda'||g.state==='sleep'||g.id===S.ctrl||remoteCtrl.has(g.id)) return; if(Math.abs(g.x-m.x)+Math.abs(g.y-m.y)>18||(g.job&&g.job.kind==='b526')) return; const r=bfs(g.x,g.y,nbGoal((x,y)=>Math.abs(x-m.x)+Math.abs(y-m.y)<=1),2500); if(r){ release(g); setPath(g,r,{kind:'b526'}); } });
+    S.ents.forEach(c=>{ if(PROF[c.prof].child&&Math.abs(c.x-e.x)+Math.abs(c.y-e.y)<=8&&c.state!=='sleep'){ try{ goHome(c); }catch(x){} } }); }
+  S.bk526=L.slice(-6); }
+function cleanBk526(a){ return Array.isArray(a)?a.filter(b=>b&&typeof b.x==='number').slice(-6):[]; }
+function show526(){ if(!S) return; const L=cleanBk526(S.bk526); if(BK526.seen<0){ BK526.seen=L.reduce((m,b)=>Math.max(m,b.id|0),0); if(role!=='guest') BK526.seen=0; } L.forEach(b=>{ if(b.id<=BK526.seen) return; BK526.seen=Math.max(BK526.seen,b.id); try{ floatText(b.k==='cao'?'Au! Au!':'Fsss!',b.x,b.y-1,{col:'#f6d36a'}); }catch(e){} try{ const p=me(); if(p&&Math.abs(p.x-b.x)+Math.abs(p.y-b.y)<20) bark526Snd(b.k); }catch(e){} }); }
+function bark526Snd(k){ try{ if(!SND.ctx||!sndVol()) return; if(k==='cao'){ tone('square',420,260,.09,.08); tone('square',440,250,.09,.08,.16); } else tone('sawtooth',900,500,.22,.04); }catch(e){} }
+function drawDoor526(c){ if(!S||!night51()) return; for(const e of S.ents){ const pt=e.pet; if(!pt||!pt.v526||!BICHO[pt.k]||!hid51(e)) continue; const b=S.blds[e.homeId]; if(!b) continue; const X=(b.x+(e.id%b.w))*T, Y=(b.y+b.h)*T;
+    c.save(); c.translate(X+8,Y+12); c.scale(.5*CS,.42*CS); c.translate(-8,-15); try{ drawBicho(c,pt.k,0,0,e.id%2?1:-1,0,0); }catch(x){} c.restore(); const z=((Date.now()/900+e.id*.3)%1); c.fillStyle=`rgba(223,232,255,${(.9-z*.8).toFixed(2)})`; c.font='5px monospace'; c.fillText('z',X+11+z*2,Y+2-z*5); } }
+function drawPups526(c){ if(!S) return; clean526(S.pup526).forEach(q=>{ const b=S.blds[q.h]; if(!b||!b.done) return; for(let i=0;i<q.n;i++){ const X=(b.x+b.w-1)*T+i*5-2, Y=(b.y+b.h)*T+1+(i%2); c.save(); c.translate(X+8,Y+12); c.scale(.32*CS,.32*CS); c.translate(-8,-15); try{ drawBicho(c,q.k,0,0,i%2?1:-1,0,Date.now()/1000+i); }catch(x){} c.restore(); } }); }
+function housePets526(b){ const L=S.ents.filter(e=>e.pet&&e.homeId===b.id); return L.map(e=>`${esc(e.pet.n)} (${e.pet.k==='cao'?'cachorro':e.pet.k==='gato'?'gato':(BICHO[e.pet.k]||{n:''}).n.toLowerCase()} de ${esc(e.name)})`); }
+(function(){ try{
+  const nd=newDay; newDay=function(){ const r=nd.apply(this,arguments); try{ day526(); }catch(e){} return r; };
+  const d0=drawGraves; drawGraves=function(c){ const r=d0.apply(this,arguments); try{ drawDoor526(c); drawPups526(c); }catch(e){} return r; };
+  const a0=arrive; arrive=function(e){ if(e.job&&e.job.kind==='b526'){ e.job=null; e.state='idle'; e.timer=.3; return; } return a0.apply(this,arguments); };
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='casa'&&b.done){ const L=housePets526(b); if(L.length) h+=`<div class="sec">Bichos da casa</div><p class="hint">${L.join(' · ')}</p>`;
+      const q=clean526(S.pup526).find(x=>x.h===b.id); if(q) h+=`<div class="row"><div class="grow"><b>Filhotes de ${esc(q.m)} (${q.n})</b><small>${q.k==='cao'?'Cachorrinhos':'Gatinhos'} procurando casa. ${p&&p.pet?'Você já tem um bicho.':'Leve um para ser seu bicho de estimação.'}</small></div>${p&&!p.pet?`<button class="small-btn" data-b="ad526:${b.id}">Adotar</button>`:''}</div>`; } }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='ad526'){ const hid=s[1]|0; if(role==='guest'){ reqQ.push(['ad526',hid]); toast('Pedido enviado para quem hospeda a vila.'); return; } const r=take526(p,hid); if(typeof r==='string') toast(r); else { toast(`${r.n} agora é seu!`); sfx('pop'); try{ renderSheet(); }catch(e){} } return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='ad526'){ const e=entOf(gid); if(e&&opRate89(gid)) take526(e,o[1]|0); return; } return r0.apply(this,arguments); };
+  ['pup526','bk526'].forEach(k=>{ try{ if(!META.includes(k)) META.push(k); }catch(e){} });
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const P=clean526(S.pup526); if(P.length) d.pup526=P; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.pup526=clean526(d&&d.pup526); S.bk526=[]; } }catch(e){} return ok; };
+  setInterval(()=>{ try{ bark526(); show526(); }catch(e){} },1500);
+  try{ VER214='526'; }catch(e){}
+  window.__vila.u526={D526,pets526,npc526,homes526,maxPets526,petName526,adopt526,day526,clean526,take526,near526,bark526,show526,drawDoor526,drawPups526,housePets526};
+}catch(e){ try{ console.warn('Parte 526',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
