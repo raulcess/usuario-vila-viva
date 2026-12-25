@@ -25581,6 +25581,36 @@ var K589={calm:6000,home:3,near:.08,far:.03,mem:120000,memR:6};
   window.__vila.u616={put616,where616,cand616,lab616,chooser616,deco616};
 }catch(e){ try{ console.warn('Parte 616',e); }catch(_){} } })();
 
+// ===== Parte 590: cavernas com caminho de verdade — nas cavernas o bicho contorna paredes e quinas até você (antes só dava o passo que encurtava a distância e prendia na quina), não te vê mais através da pedra (precisa de linha livre), e ouve barulho de luta perto: se você briga, os vizinhos da sala ao lado vêm ver =====
+// Vê: até 6 casas (chefe 9) com linha livre; bravo (levou golpe), segue mesmo sem ver. Ouve: golpe seu chama quem está a até 10 casas por caminho. Sem te ver nem ouvir por 4 s, ele volta a vagar.
+// Chefes, a Lua e o dragão continuam como estão.
+const P590=1;
+var K590={see:6,seeBoss:9,hear:10,hearMs:3000,forget:4000,max:700};
+function los590(x0,y0,x1,y1){ const D=DG; let dx=Math.abs(x1-x0), dy=Math.abs(y1-y0), sx=x0<x1?1:-1, sy=y0<y1?1:-1, er=dx-dy, x=x0, y=y0;
+  while(!(x===x1&&y===y1)){ const e2=2*er; if(e2>-dy){ er-=dy; x+=sx; } if(e2<dx){ er+=dx; y+=sy; } if(x===x1&&y===y1) break; if(x<0||y<0||x>=D.w||y>=D.h||!D.t[dgI(x,y)]) return false; } return true; }
+function path590(m,tx,ty){ const D=DG, W2=D.w, s=m.y*W2+m.x, prev=new Map([[s,-1]]), q=[s]; let qi=0;
+  while(qi<q.length&&qi<K590.max){ const c=q[qi++], cx=c%W2, cy=(c/W2)|0;
+    if(Math.abs(cx-tx)+Math.abs(cy-ty)===1&&c!==s){ let k=c, st=c; while(prev.get(k)!==s&&prev.get(k)!==-1){ k=prev.get(k); } st=k; return [st%W2,(st/W2)|0,qi]; }
+    for(const [dx,dy] of DIRS){ const nx=cx+dx, ny=cy+dy; if(nx===tx&&ny===ty) continue; const n=ny*W2+nx; if(prev.has(n)||!dgWalk(nx,ny)) continue; const o=dgMonAt(nx,ny); if(o&&o!==m&&Math.abs(nx-m.x)+Math.abs(ny-m.y)<=2) continue; prev.set(n,c); q.push(n); } }
+  return null; }
+function plain590(m){ return !m.boss&&!m.lua&&m.kind!=='dragao'&&!m.st273; }
+(function(){ try{
+  const noise=()=>{ try{ if(DG) DG.noise590={t:performance.now(),x:DG.px,y:DG.py}; }catch(e){} };
+  const a0=dgAction; dgAction=function(p){ noise(); return a0.apply(this,arguments); };
+  const h0=dgHurt273; dgHurt273=function(){ noise(); return h0.apply(this,arguments); };
+  const g0=dgMonsters; dgMonsters=function(p,dt){ try{ const D=DG; if(D&&D.mon&&role!=='guest'){ const now=performance.now(), N=D.noise590&&now-D.noise590.t<K590.hearMs?D.noise590:null;
+        for(const m of D.mon){ if(!plain590(m)||m.moveP<1||(m.cd-dt)>0) continue; const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py); if(d<=1) continue;
+          const see=(m.boss?K590.seeBoss:K590.see), vis=d<=see&&los590(m.x,m.y,D.px,D.py), heard=N&&Math.abs(m.x-N.x)+Math.abs(m.y-N.y)<=K590.hear, mad=m.angry>0;
+          if(vis||heard||mad) m.ls590=now;
+          const hunt=vis||heard||(mad&&now-(m.ls590||0)<K590.forget)||(m.ls590&&now-m.ls590<K590.forget&&d<=see+4);
+          if(hunt){ if(m.kind==='morcego'&&Math.random()<.35) continue; const st=path590(m,D.px,D.py); if(st&&!(st[0]===D.px&&st[1]===D.py)&&!dgMonAt(st[0],st[1])){ m.fx=m.x; m.fy=m.y; if(st[0]!==m.x) m.face=Math.sign(st[0]-m.x); m.x=st[0]; m.y=st[1]; m.moveP=0; m.cd=0; if(heard&&!vis&&!m.hd590){ m.hd590=1; try{ floatText('?',m.x,m.y-.5,{col:'230,230,230'}); }catch(e){} } } }
+          else if(d<=see+4){ // perto mas sem ver: não vem direto, vaga
+            m.hd590=0; m.cd=.8+Math.random()*1.8; const opts=DIRS.filter(([dx,dy])=>dgWalk(m.x+dx,m.y+dy)&&!dgMonAt(m.x+dx,m.y+dy)&&!(m.x+dx===D.px&&m.y+dy===D.py)); if(opts.length&&Math.random()<.5){ const [dx,dy]=pick(opts); m.fx=m.x; m.fy=m.y; if(dx) m.face=dx; m.x+=dx; m.y+=dy; m.moveP=0; } } } } }catch(e){}
+    return g0.apply(this,arguments); };
+  window.__vila.u590={K590,los590,path590};
+  try{ VER214='590'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 590',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
