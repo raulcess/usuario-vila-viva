@@ -24362,6 +24362,42 @@ function html559(p){ let h='<div class="sec">Obras de terreno</div><p class="hin
   window.__vila.u559={K559,TOOLS559,can559,apply559,grow559,day559,act559,html559,prot559,tm:()=>TM559,set:v=>{ TM559=v; }};
 }catch(e){ try{ console.warn('Parte 559',e); }catch(_){} } })();
 
+// ===== Parte 560: a vila molda o terreno com você — nas obras de terreno dá para marcar casas para os moradores (até 80): construtores, pedreiros e mineiros vão lá e fazem a obra com o material do armazém, e o que sai vai para o armazém; as marcas aparecem no chão; vale igual para convidados =====
+const P560=1;
+var K560={max:80,jobs:3,every:3};
+var MK560=false;
+const col560={aterrar:'#4a90d0',canal:'#5ad0d0',morro:'#9a7a4a',muda:'#5ac05a'};
+function marks560(){ const o=S.tk560&&typeof S.tk560==='object'?S.tk560:(S.tk560={}); return o; }
+function clean560(o){ const r={}; if(!o||typeof o!=='object') return r; let n=0; for(const k in o){ if(!/^\d{1,6}$/.test(k)||+k>=N) continue; if(!TOOLS559[o[k]]) continue; if(++n>K560.max) break; r[k]=o[k]; } return r; }
+// marcar ou desmarcar (quem hospeda aplica)
+function mark560(k,x,y,who){ if(!inb(x,y)) return 'Fora do mapa.'; const M=marks560(), i=idx(x,y); if(M[i]){ delete M[i]; return null; } if(Object.keys(M).length>=K560.max) return `Já tem ${K560.max} marcas esperando.`; const w=can559(k,x,y); if(w) return w; M[i]=k; return null; }
+function payOk560(k){ const c=cost559(k); for(const r in c) if((S.stock[r]||0)<c[r]+10) return false; return true; }
+var NOGO560=new Map();
+function tick560(){ if(!S||role==='guest'||lobby||S.praca) return; const M=marks560(), ks=Object.keys(M); if(!ks.length) return; const busy=S.ents.filter(e=>e.job&&e.job.kind==='tk560'); if(busy.length>=K560.jobs) return; try{ if(night51()) return; }catch(e){}
+  const now=Date.now(); for(const k of ks){ const i=+k, x=i%W, y=(i/W)|0, t=M[k]; if(busy.some(e=>e.job.i===i)) continue; if((NOGO560.get(i)||0)>now) continue; if(can559(t,x,y)){ delete M[k]; continue; } if(!payOk560(t)) continue;
+    let best=null, bd=1e9; S.ents.forEach(e=>{ const P=PROF[e.prof]; if(!P||P.child||e.id===S.ctrl||remoteCtrl.has(e.id)||e.sick||isHurt(e)) return; if(e.state!=='idle'&&!(e.job&&e.job.kind==='wander')) return; if(e.carry&&e.carry.n>0) return; try{ if(typeof cpOf550==='function'&&cpOf550(e)) return; if(typeof empOf553==='function'&&empOf553(e)) return; }catch(x){}
+      const good=/construtor|pedreiro|mineiro|lenhador|coletor/.test(e.prof); const d=Math.abs(e.x-x)+Math.abs(e.y-y)-(good?25:0); if(d<bd){ bd=d; best=e; } }); if(!best) return;
+    const r=bfs(best.x,best.y,nbGoal((xx,yy)=>xx===x&&yy===y),8000); if(r){ release(best); setPath(best,r,{kind:'tk560',x,y,i,t}); return; } NOGO560.set(i,now+60000); } }
+function draw560(c){ const M=S&&S.tk560; if(!M) return; const t=performance.now()/1000; for(const k in M){ const i=+k, x=i%W, y=(i/W)|0; if(!S.explored||!S.explored[i]) continue; const X=x*T, Y=y*T, col=col560[M[k]]||'#fff', a=.55+.25*Math.sin(t*3+i);
+    c.globalAlpha=a; R(c,X+1,Y+1,14,1,col); R(c,X+1,Y+14,14,1,col); R(c,X+1,Y+1,1,14,col); R(c,X+14,Y+1,1,14,col); R(c,X+6,Y+6,4,4,col); c.globalAlpha=1; } }
+function html560(p){ const n=Object.keys(marks560()).length; let h=`<div class="row"><div class="grow"><b>Marcar para os moradores</b><small>Com isso ligado, a ação marca a casa em vez de fazer a obra. Construtores, pedreiros e mineiros fazem com o material do armazém. ${n?`${n} ${n===1?'marca esperando':'marcas esperando'}.`:''}</small></div><button class="small-btn ${MK560?'':'ghost'}" data-b="tk560:mode">${MK560?'Marcando':'Marcar'}</button></div>`;
+  if(n) h+=`<button class="small-btn ghost" data-b="tk560:clear">Tirar todas as marcas</button>`; return h; }
+(function(){ try{
+  // na obra de terreno, com "marcar" ligado, a ação marca
+  const a0=act559; act559=function(p){ if(TM559&&MK560&&p){ const now=performance.now(); if(now<(TM559.t||0)) return true; TM559.t=now+250; const [x,y]=tile559(p); if(role==='guest'){ reqQ.push(['tk560','m',TM559.k,x,y]); toast('Marca enviada.'); return true; } const w=mark560(TM559.k,x,y,p); if(w) toast(w); return true; } return a0.apply(this,arguments); };
+  const ar0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='tk560'){ if(adjacent(e,j.x,j.y)&&S.tk560&&S.tk560[j.i]===j.t&&payOk560(j.t)){ faceTo(e,j.x,j.y); e.swing=.3; pay(S.stock,cost559(j.t)); const r=apply559(j.t,j.x,j.y,null); if(r.err){ const c=cost559(j.t); for(const q in c) S.stock[q]=(S.stock[q]||0)+c[q]; } else { for(const q in r.out) S.stock[q]=(S.stock[q]||0)+r.out[q]; try{ gainXP(e,j.t==='morro'?'mineiro':'construtor',2); sfx(j.t==='morro'?'pick':'hammer',j.x,j.y); }catch(x){} } delete S.tk560[j.i]; } e.job=null; e.state='idle'; e.timer=.6+Math.random(); return; } return ar0.apply(this,arguments); };
+  const h0=html559; html559=function(p){ return h0.apply(this,arguments)+html560(p); };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='tk560'&&p){ if(s[1]==='mode'){ MK560=!MK560; toast(MK560?'Marcando para os moradores: a ação marca a casa.':'A ação volta a fazer a obra.'); } else if(s[1]==='clear'){ if(role==='guest') reqQ.push(['tk560','c']); else S.tk560={}; } try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='tk560'){ const g=entOf(gid); if(!g||!opRate89(gid)||permOf89(gid)<1) return; if(o[1]==='m') mark560(String(o[2]),o[3]|0,o[4]|0,g); else if(o[1]==='c'&&permOf89(gid)>=2) S.tk560={}; return; } return r0.apply(this,arguments); };
+  const d0=drawGraves; drawGraves=function(c){ try{ draw560(c); }catch(e){} return d0.apply(this,arguments); };
+  if(!META.includes('tk560')) META.push('tk560');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.tk560) d.tk560=clean560(S.tk560); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.tk560=clean560(d&&d.tk560); } }catch(e){} return ok; };
+  setInterval(()=>{ try{ tick560(); }catch(e){} },K560.every*1000);
+  try{ VER214='560'; }catch(e){}
+  window.__vila.u560={K560,mark560,clean560,tick560,draw560,html560,mode:v=>{ if(v!=null) MK560=!!v; return MK560; }};
+}catch(e){ try{ console.warn('Parte 560',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
