@@ -3363,7 +3363,7 @@ function guestTick(dt){
 }
 function onSt(m){ if(role!=='guest'||m.peer!==NET.hostPeer) return; const d=m.data||{};
   if(typeof d.t==='number') S.t=d.t;
-  if(Array.isArray(d.hit)) d.hit.forEach(([id,n])=>{ if(id===S.ctrl&&!lobby&&n>0&&n<5) applyHit(+n); });
+  if(Array.isArray(d.hit)) d.hit.forEach(([id,n])=>{ if(id===S.ctrl&&!lobby&&n>0&&n<20) applyHit(+n); }); // Parte 519: golpe de elite pode passar de 5
   if(Array.isArray(d.e)) for(const r of d.e){ const e=S.ents.find(o=>o.id===r[0]); if(!e||remoteCtrl.has(e.id)||(e.id===S.ctrl&&!auto)) continue;
     setPos(e,r[1]|0,r[2]|0,.36); e.state=r[3]===1?'sleep':r[3]===2?'work':'idle'; e.swing=r[4]?.2:0; e.face=FACES[r[5]]||[0,1]; e.carry=r[6]?{type:RES[r[6]-1],n:1}:{type:null,n:0}; }
   if(Array.isArray(d.a)){ const now=performance.now(), seen=new Set();
@@ -22780,6 +22780,34 @@ function draw518(c,a,X,Y,m,f,D,k){ const t=performance.now()/1000; let fi=m?1:0;
   try{ VER214='518'; }catch(e){}
   window.__vila.u518={x2_518,grid518,anim518,spr518,SPR518_ESQ,n,get ON(){ return ON518; },set ON(v){ ON518=!!v; }};
 }catch(e){ try{ console.warn('Parte 518',e); }catch(_){} } })();
+
+// ===== Parte 519: convidados na luta nova — quem joga como convidado agora vê os monstros elite (contorno, nome, traço), o líder do bando, o apelido do elite marcado e os avisos no chão dos golpes; fica no chão vermelho e apanha igual a quem hospeda; e ganha o saque de elite ao vencer um elite =====
+// Os monstros continuam mirando em quem hospeda, mas o golpe avisado acerta qualquer jogador que estiver nas casas marcadas.
+(function(){ try{
+  const U92=window.__vila.u492; if(!U92) throw new Error('precisa da Parte 492');
+  // pura: marcas do bicho num texto curto (só para bichos especiais)
+  function flags519(a){ if(!a||!MON[a.kind]) return ''; let s=''; if(a.elite) s+='e'; if(a.mboss) s+='m'; if(a.tr493) s+='|t'+String(a.tr493).slice(0,12); if(a.ld499) s+='|L'; if(a.nem497&&a.nem497.nick) s+='|n'+String(a.nem497.nick).replace(/[|<>]/g,'').slice(0,24); if(a.vh&&a.vh!==1) s+='|h'+(+a.vh).toFixed(2); if(a.vd&&a.vd!==1) s+='|d'+(+a.vd).toFixed(2); return s; }
+  // pura: aplica as marcas recebidas no bicho do convidado
+  function apply519(a,s){ if(!a) return; s=String(s||''); const P=s.split('|'), h=P[0]||''; a.elite=h.includes('e')?1:0; if(h.includes('m')) a.mboss=1; a.ld499=0; a.tr493=a.tr493&&!s.includes('|t')?null:a.tr493;
+    for(const p of P.slice(1)){ const k=p[0], v=p.slice(1); if(k==='t') a.tr493=v; else if(k==='L') a.ld499=1; else if(k==='n') a.nem497={nick:v,id:a.id,k:a.kind}; else if(k==='h') a.vh=+v||1; else if(k==='d') a.vd=+v||1; } if(!s.includes('|n')&&a.nem497&&a.nem497.g519) a.nem497=null; if(a.nem497) a.nem497.g519=1; }
+  // quem hospeda: manda as marcas e os avisos no chão
+  const TQ519=[];
+  const ss0=sendSt; sendSt=function(){ const em0=netEmit; let first=true;
+    netEmit=function(topic,msg){ try{ if(topic==='st'&&msg&&first){ first=false; const F={}; let n=0; for(const a of S.animals){ const f=flags519(a); if(f){ F[a.id]=f; if(++n>=40) break; } } if(n) msg.fl519=F; if(TQ519.length) msg.tl519=TQ519.splice(0,12); } }catch(e){} return em0.apply(this,arguments); };
+    try{ return ss0.apply(this,arguments); } finally { netEmit=em0; } };
+  // golpe avisado no mundo: entra na fila para os convidados e, na hora, acerta convidado que estiver nas casas
+  const T=U92.TEL492, p0=T.push;
+  T.push=function(q){ try{ if(q&&!q.dg&&!q.r519&&role==='host'&&online()){ const ms=Math.max(0,Math.round((q.at||0)-performance.now())); TQ519.push({ti:(q.tiles||[]).slice(0,30),ri:q.ring||null,rr:q.rr||0,co:q.col||'240,60,40',ms}); if(TQ519.length>24) TQ519.shift();
+        const d0=q.done; q.done=function(hit){ try{ hurtGuests519(q); }catch(e){} if(d0) return d0.apply(this,arguments); }; } }catch(e){} return p0.apply(this,arguments); };
+  function hurtGuests519(q){ if(role!=='host') return 0; const src=q.src; if(src&&!U92.alive492(src,false)&&!q.keep) return 0; let n=0;
+    for(const e of S.ents){ if(!remoteCtrl.has(e.id)) continue; if(!U92.inTiles492(q.tiles,e.x,e.y)) continue; let base=1; try{ base=src?monDmg(src):1; }catch(x){} const d=def508(base*1.2,bonus(e,'def')); hitQ.push([e.id,Math.round(Math.min(19,d)*10)/10]); n++; } return n; }
+  // convidado: recebe marcas e avisos
+  const os0=onSt; onSt=function(m){ const r=os0.apply(this,arguments); try{ if(role!=='guest'||m.peer!==NET.hostPeer) return r; const d=m.data||{};
+      if(d.fl519&&typeof d.fl519==='object'){ const F=d.fl519; for(const a of S.animals){ const f=F[a.id]; if(f!=null) apply519(a,f); else if(a.elite||a.ld499||a.g519f){ if(d.d) continue; apply519(a,''); } if(f) a.g519f=1; } }
+      if(Array.isArray(d.tl519)){ const now=performance.now(); for(const q of d.tl519.slice(0,12)){ if(!q||!Array.isArray(q.ti)) continue; T.push({tiles:q.ti.filter(t=>Array.isArray(t)&&t.length===2).slice(0,30),ring:Array.isArray(q.ri)?q.ri:null,rr:+q.rr||0,col:/^[\d, ]{5,15}$/.test(q.co)?q.co:'240,60,40',t0:now,at:now+Math.max(0,Math.min(3000,+q.ms||0)),dg:false,r519:1}); } } }catch(e){} return r; };
+  try{ VER214='519'; }catch(e){}
+  window.__vila.u519={flags519,apply519,TQ519,hurtGuests519};
+}catch(e){ try{ console.warn('Parte 519',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
