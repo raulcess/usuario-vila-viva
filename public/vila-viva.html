@@ -3190,7 +3190,7 @@ function contaHTML200(p){ let h='';
   h+=`<div class="sec">Seu personagem</div><div class="row"><div class="grow"><b>Sair de ${esc(p.name)}</b><small>Volta para a tela de entrada. ${esc(p.name)} continua vivendo como morador.</small></div><button class="small-btn ghost" data-act="leave">Sair</button></div>`;
   h+=`<div class="row"><div class="grow"><b>Dicas de chegada</b><small>Um vizinho explica o básico de novo.</small></div><button class="small-btn ghost" data-act="tut">Ver dicas</button></div>`;
   h+=`<div class="sec">Foto</div><div class="row"><div class="grow"><b>Tirar foto da vila</b><small>Salva uma imagem do que está na tela, com o nome da vila e o dia.${fine()?' Atalho: <kbd>P</kbd>.':''}</small></div><button class="small-btn ghost" data-act="photo">Foto</button></div>`;
-  if(fine()) h+=`<div class="sec">Teclado (PC)</div><div class="keys"><span><kbd>WASD</kbd> <kbd>setas</kbd></span><span>Andar</span><span><kbd>Espaço</kbd></span><span>Ação</span><span><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd></span><span>Skills da família</span><span><kbd>F</kbd></span><span>Esquivar</span><span><kbd>Tab</kbd></span><span>Defender (segurar)</span><span><kbd>Y</kbd></span><span>Trocar de arma</span><span><kbd>O</kbd></span><span>Comer ou beber</span><span><kbd>U</kbd></span><span>Montar</span><span><kbd>Enter</kbd></span><span>Chat</span><span><kbd>1</kbd>–<kbd>6</kbd></span><span>Reações</span><span><kbd>P</kbd></span><span>Foto</span><span><kbd>C</kbd></span><span>Caderno</span><span><kbd>B</kbd></span><span>Construir</span><span><kbd>G</kbd></span><span>Doar</span><span><kbd>V</kbd></span><span>Vila</span><span><kbd>I</kbd></span><span>Mochila</span><span><kbd>M</kbd></span><span>Mapa</span><span><kbd>Z</kbd> <kbd>+</kbd> <kbd>−</kbd> roda</span><span>Zoom</span><span><kbd>H</kbd> <kbd>?</kbd></span><span>Guia</span><span><kbd>1</kbd>–<kbd>9</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span>Trocar de aba</span><span><kbd>Esc</kbd></span><span>Fechar</span></div>`;
+  if(fine()) h+=`<div class="sec">Teclado (PC)</div><div class="keys"><span><kbd>WASD</kbd> <kbd>setas</kbd></span><span>Andar</span><span><kbd>Espaço</kbd></span><span>Ação</span><span><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd></span><span>Skills da família</span><span><kbd>F</kbd></span><span>Esquivar</span><span><kbd>Tab</kbd></span><span>Defender (segurar)</span><span><kbd>Y</kbd></span><span>Trocar de arma</span><span><kbd>'</kbd></span><span>Golpe especial (guarda e caçador)</span><span><kbd>O</kbd></span><span>Comer ou beber</span><span><kbd>U</kbd></span><span>Montar</span><span><kbd>Enter</kbd></span><span>Chat</span><span><kbd>1</kbd>–<kbd>9</kbd></span><span>Atalhos da barra</span><span><kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>6</kbd></span><span>Reações</span><span><kbd>P</kbd></span><span>Foto</span><span><kbd>C</kbd></span><span>Caderno</span><span><kbd>B</kbd></span><span>Construir</span><span><kbd>G</kbd></span><span>Doar</span><span><kbd>V</kbd></span><span>Vila</span><span><kbd>I</kbd></span><span>Mochila</span><span><kbd>M</kbd></span><span>Mapa</span><span><kbd>Z</kbd> <kbd>+</kbd> <kbd>−</kbd> roda</span><span>Zoom</span><span><kbd>H</kbd> <kbd>?</kbd></span><span>Guia</span><span><kbd>1</kbd>–<kbd>9</kbd> <kbd>←</kbd> <kbd>→</kbd></span><span>Trocar de aba</span><span><kbd>Esc</kbd></span><span>Fechar</span></div>`;
   h+=`<div class="sec">Save</div><p class="hint">O jogo salva sozinho a cada minuto, ao amanhecer e ao sair, neste navegador. Um backup do dia anterior fica guardado.</p>`;
   if(pendingImport) h+=`<div class="row"><div class="grow"><b>Carregar ${esc(pendingImport.name)} (dia ${pendingImport.day})?</b><small>Vem do ${esc(pendingImport.src)}. Isso substitui a vila atual.</small></div><button class="small-btn ghost" data-act="impNo">Cancelar</button><button class="small-btn warn" data-act="impYes">Carregar</button></div>`;
   h+=`<div class="row"><div class="grow"><b>Salvar agora</b></div><button class="small-btn ghost" data-act="save">Salvar</button></div>`;
@@ -10274,7 +10274,7 @@ var cap159=null, sent159=false;
 function kbMap159(){ const K=PREF.kb159; return K&&typeof K==='object'?K:{}; }
 function kbLog159(code){ const v=kbMap159()[code]; return typeof v==='string'?v:code; }
 function kbPhys159(logical){ const K=kbMap159(); for(const p in K) if(K[p]===logical) return p; return K[logical]&&K[logical]!==logical?null:logical; }
-function kbName159(c){ if(!c) return '—'; if(/^Key[A-Z]$/.test(c)) return c.slice(3); if(/^Digit\d$/.test(c)) return c.slice(5); if(/^Numpad\d$/.test(c)) return 'Num '+c.slice(6); return ({Space:'Espaço',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'Shift',ShiftRight:'Shift dir.',ControlLeft:'Ctrl',Backquote:'`',Semicolon:'Ç',Comma:',',Period:'.',Slash:';',Minus:'-',Equal:'=',BracketLeft:'´',BracketRight:'[',Quote:'~',Backslash:']',IntlBackslash:'\\',CapsLock:'Caps',Tab:'Tab'})[c]||c; }
+function kbName159(c){ if(!c) return '—'; if(/^Key[A-Z]$/.test(c)) return c.slice(3); if(/^Digit\d$/.test(c)) return c.slice(5); if(/^Numpad\d$/.test(c)) return 'Num '+c.slice(6); return ({Space:'Espaço',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'Shift',ShiftRight:'Shift dir.',ControlLeft:'Ctrl',Backquote:"'",Semicolon:'Ç',Comma:',',Period:'.',Slash:';',Minus:'-',Equal:'=',BracketLeft:'´',BracketRight:'[',Quote:'~',Backslash:']',IntlBackslash:'\\',CapsLock:'Caps',Tab:'Tab'})[c]||c; }
 function kbSwap159(logical,np){ const K=Object.assign({},kbMap159()), op=kbPhys159(logical); if(!op||op===np) return; const ln=K[np]||np; K[np]=logical; K[op]=ln; for(const p in K) if(K[p]===p) delete K[p]; PREF.kb159=K; savePref(); }
 function kbHTML159(){ if(!fine()) return ''; const K=kbMap159(); let h='<div class="sec">Teclas</div><p class="hint">Clique numa tecla e aperte a nova. Se ela já fazia outra coisa, as duas trocam de lugar. As setas sempre andam.</p>';
   h+='<div style="display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:13px">'+KBA159.map(([c,n])=>`<span>${n}</span><button class="small-btn ghost" data-kb159="${c}" style="min-width:44px;min-height:30px;padding:2px 8px">${esc(kbName159(kbPhys159(c)))}</button>`).join('')+'</div>';
@@ -12632,7 +12632,7 @@ setInterval(()=>{ try{ bvTick244(); }catch(e){} },2500);
 // Tecla Y (configurável) ou botão no celular. Guarda: empurrão com escudo (bichos colados vão 2 casas para trás, golpe leve). Caçador: tiro duplo (2 flechas em 2 alvos, gasta 1 flecha). Com recarga.
 const SIG245={guarda:{n:'Empurrão com escudo',ic:'🛡',cd:8000},cacador:{n:'Tiro duplo',ic:'🏹',cd:6000}};
 var SG245={cd:0,n:0};
-try{ KBA159.splice(KBA159.findIndex(k=>k[0]==='ShiftLeft'),0,['KeyY','Golpe especial']); }catch(e){}
+try{ KBA159.splice(KBA159.findIndex(k=>k[0]==='ShiftLeft'),0,['Backquote','Golpe especial'],['KeyY','Trocar de arma']); }catch(e){}
 function hostile245(a){ return a&&MON[a.kind]&&!MON[a.kind].neutral&&!(a.hp<=0)&&!(MON[a.kind].disg&&!a.woke203); }
 function pushSpot245(a,p,k){ let dx=Math.sign(a.x-p.x), dy=Math.sign(a.y-p.y); if(!dx&&!dy) dx=p.face&&p.face[0]||1; for(const n of [k,1]){ const x=a.x+dx*n, y=a.y+dy*n; if(!inb(x,y)||!walk(x,y)||occupied(x,y)||bldAt(x,y)) continue; if(n===2&&!walk(a.x+dx,a.y+dy)) continue; if(S.animals.some(o=>o!==a&&o.x===x&&o.y===y)) continue; return {x,y}; } return null; }
 function movMon245(a,x,y){ a.x=x; a.y=y; a.fx=x; a.fy=y; a.moveP=1; a.path=[]; a.repath=0; }
@@ -12647,10 +12647,10 @@ function sig245(){ const p=me(); if(!p||lobby||!S||S.inside||DG||p.riding||sheet
     if(T.length===1) T.push(T[0]); p.bag[ty]--; p.swing=.25; p.bowT=.3; try{ wear(p,'arco'); }catch(e){} const dmg=bowDmg59(p,ty);
     T.forEach((a,i)=>{ ARR59.push({x0:p.x+.5,y0:p.y+.6,x1:a.x+.5,y1:a.y+.6,t:-i*.08,dur:.06+Math.hypot(a.x-p.x,a.y-p.y)*.028,a,p,ty,dmg}); }); try{ sfx('bow',p.x,p.y); floatText('🏹 Tiro duplo!',p.x,p.y-.6,{col:'230,220,170'}); }catch(e){} }
   SG245.cd=now+D.cd; SG245.n++; try{ cnt('golpe245'); updateHUD(); }catch(e){} return true; }
-addEventListener('keydown',ev=>{ if(ev.code!=='KeyY'||ev.repeat||DM136||sheetOpen||typing(ev)||ev.ctrlKey||ev.metaKey||ev.altKey) return; if(!S||lobby||!me()) return; ev.preventDefault(); sig245(); });
+addEventListener('keydown',ev=>{ if(ev.code!=='Backquote'||ev.repeat||DM136||sheetOpen||typing(ev)||ev.ctrlKey||ev.metaKey||ev.altKey) return; if(!S||lobby||!me()) return; ev.preventDefault(); sig245(); }); // Parte 504: era Y, que também troca de arma
 (function(){ try{ const b=document.createElement('button'); b.id='sg245'; b.type='button'; b.className='btn'; b.hidden=true; b.style.cssText='position:fixed;z-index:31;width:52px;min-width:0;padding:0;height:44px;border-radius:12px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none'; document.body.appendChild(b);
   b.addEventListener('pointerdown',e=>{ e.preventDefault(); sig245(); }); b.addEventListener('contextmenu',e=>e.preventDefault());
-  setInterval(()=>{ try{ const d=document.getElementById('dg240'), p=me(), D=p&&SIG245[p.prof]; const show=D&&d&&!d.hidden&&d.getBoundingClientRect().width>0; b.hidden=!show; if(!show) return; if(b.textContent!==D.ic){ b.textContent=D.ic; b.setAttribute('aria-label',D.n); b.title=`${D.n} (Y)`; } const q=d.getBoundingClientRect(); b.style.left=Math.round(q.left-58)+'px'; b.style.top=Math.round(q.top)+'px'; b.style.opacity=performance.now()<SG245.cd?'.45':'1'; }catch(e){} },300); }catch(e){} })();
+  setInterval(()=>{ try{ const d=document.getElementById('dg240'), p=me(), D=p&&SIG245[p.prof]; const show=D&&d&&!d.hidden&&d.getBoundingClientRect().width>0; b.hidden=!show; if(!show) return; if(b.textContent!==D.ic){ b.textContent=D.ic; b.setAttribute('aria-label',D.n); b.title=`${D.n} (${kbName159(kbPhys159('Backquote'))})`; } const q=d.getBoundingClientRect(); b.style.left=Math.round(q.left-58)+'px'; b.style.top=Math.round(q.top)+'px'; b.style.opacity=performance.now()<SG245.cd?'.45':'1'; }catch(e){} },300); }catch(e){} })();
 
 // ===== PARTE 246: bichos comuns avisam antes de morder e reagem ao golpe =====
 // Fora da Lua: ao encostar, o bicho prepara o golpe (rápido ~0,35 s, médio 0,5 s, pesado ~0,75 s) com "!" e postura; se o alvo sair ou esquivar, ele erra.
@@ -16964,7 +16964,7 @@ const P380=1;
 var BTNK380={chatBtn:'Enter',mapBtn:'KeyM',zoomBtn:'KeyZ',buildBtn:'KeyB',giveBtn:'KeyG',villageBtn:'KeyV',bagBtn:'KeyI',persoBtn:'KeyK',cadBtn:'KeyC',guiaBtn:'KeyH',rideBtn:'KeyU',trapBtn:'KeyT',eatBtn:'KeyO',shootBtn:'KeyX',actBtn:'Space'};
 // pura: nome curto de uma tecla física
 function lab380(code){ if(!code) return ''; if(code==='Space') return 'Espaço'; if(/^Key[A-Z]$/.test(code)) return code.slice(3); if(/^Digit\d$/.test(code)) return code.slice(5); if(/^Numpad\d$/.test(code)) return 'Num '+code.slice(6);
-  return {Enter:'Enter',Tab:'Tab',ShiftLeft:'Shift',ShiftRight:'Shift',Backquote:'`',Minus:'-',Equal:'=',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\'}[code]||code; }
+  return {Enter:'Enter',Tab:'Tab',ShiftLeft:'Shift',ShiftRight:'Shift',Backquote:"'",Minus:'-',Equal:'=',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Backslash:'\\'}[code]||code; }
 function relabel380(){ for(const id in BTNK380){ const b=$(id); if(!b) continue; let ph=BTNK380[id]; try{ ph=kbPhys159(ph); }catch(e){} const t=ph?lab380(ph):''; if(t){ if(b.dataset.kb!==t) b.dataset.kb=t; } else if(b.dataset.kb) delete b.dataset.kb; } }
 (function(){ try{
   relabel380();
@@ -20751,7 +20751,7 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
     if(now<BW473.ready){ setTimeout(()=>{ try{ fire473(f); }catch(e){} },Math.ceil(BW473.ready-now)); return true; }
     return fire473(f); }
   function cancel473(){ BW473.on=0; }
-  addEventListener('keydown',ev=>{ try{ if(ev.code!=='KeyX'||!ev.isTrusted) return; if(typeof typing==='function'&&typing(ev)) return; if(typeof chatOpen!=='undefined'&&chatOpen) return;
+  addEventListener('keydown',ev=>{ try{ if(ev.code!=='KeyX'||!(ev.isTrusted||(typeof sent159!=='undefined'&&sent159))) return; if(typeof typing==='function'&&typing(ev)) return; if(typeof chatOpen!=='undefined'&&chatOpen) return;
     if(ev.repeat){ if(BW473.on){ ev.preventDefault(); ev.stopImmediatePropagation(); } return; }
     if(start473()){ ev.preventDefault(); ev.stopImmediatePropagation(); } }catch(e){} },true);
   addEventListener('keyup',ev=>{ try{ if(ev.code==='KeyX'&&BW473.on){ ev.preventDefault(); release473(); } }catch(e){} },true);
@@ -22349,6 +22349,13 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   try{ VER214='503'; }catch(e){}
   window.__vila.u503={LV503,lvl503,fight503,danger503,get LAST(){ return LAST503; }};
 }catch(e){ try{ console.warn('Parte 503',e); }catch(_){} } })();
+
+// ===== Parte 504: tecla Y só troca de arma — o golpe especial (guarda e caçador) passou para a tecla ' (ao lado do 1); as duas aparecem em Configurações › Teclas; o arco carregado agora aceita a tecla trocada nas Configurações =====
+// As mudanças ficam nas próprias partes (245, 474, 159 e na ajuda de teclas); aqui só a marca da versão.
+(function(){ try{
+  try{ VER214='504'; }catch(e){}
+  window.__vila.u504={keys:()=>KBA159.map(k=>k[0])};
+}catch(e){ try{ console.warn('Parte 504',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
