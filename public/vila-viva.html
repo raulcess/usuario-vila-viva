@@ -26336,6 +26336,29 @@ function sec626(){ const m=mode626(); const b=(v,l)=>`<button class="tab" data-t
   window.__vila.u626={K626,ST626,simple626,newbie626,isNew626,apply626,css626,sec626};
 }catch(e){ try{ console.warn('Parte 626',e); }catch(_){} } })();
 
+// ===== Parte 627: vila com espaço para andar — os enfeites que a própria vila põe nas ruas (árvores de rua, bancos, canteiros, vasos e cercas vivas da Parte 525) não fecham mais a passagem, e as obras novas da vila deixam uma rua de 2 casas entre um prédio e outro (antes bastava 1) =====
+// Pedido no teste: a vila estava muito apertada, com as coisas coladas, e ficava difícil andar. Os enfeites continuam no lugar e contando beleza; só dá para passar por eles.
+// Os enfeites que um jogador põe continuam bloqueando, como antes. Se não houver lugar com rua de 2 casas, a vila usa a regra antiga para não parar de crescer.
+// Vale igual para quem hospeda e para convidados (o mapa de passagem é refeito em cada aparelho a partir dos mesmos enfeites).
+const P627=1;
+var K627={gap:2};
+var GAP627=true;
+// pura: o enfeite foi posto pela vila?
+function vila627(pc){ return !!pc&&pc[2]===(typeof B525!=='undefined'?B525.own:-525); }
+// pura: a casa bloqueia? (algum enfeite de jogador)
+function blocks627(st){ return !!st&&st.length>0&&st.some(pc=>!vila627(pc)); }
+// existe prédio a menos de K627.gap casas do retângulo? (anel de 2 casas em volta)
+function crowd627(x0,y0,w,h){ const g=K627.gap; for(let y=y0-g;y<y0+h+g;y++) for(let x=x0-g;x<x0+w+g;x++){ if(x>=x0&&x<x0+w&&y>=y0&&y<y0+h) continue; if(!inb(x,y)) continue; if(S.obj[idx(x,y)]===O.BLD) return true; } return false; }
+(function(){ try{
+  // mapa de passagem: só enfeite de jogador fecha a casa
+  dec136Rebuild=function(){ if(!S) return; const B=new Uint8Array(N); const D=S.dec136||{}; for(const k in D){ if(blocks627(D[k].s)) B[+k]=1; } DB136=B; try{ Object.defineProperty(S,'decB',{value:B,writable:true,configurable:true,enumerable:false}); }catch(e){ S.decB=B; } };
+  try{ if(S&&S.dec136) dec136Rebuild(); }catch(e){}
+  // obras da vila: rua de 2 casas (prédio de 1 casa, como poste e poço, pode ficar mais perto)
+  SPOT443.push((x,y,w,h,t)=>{ if(!GAP627) return 0; if(w*h<=1) return 0; return crowd627(x,y,w,h)?null:0; });
+  const s0=spot443; spot443=function(w,h){ const t=CUR443; let r=null; try{ GAP627=true; r=s0.apply(this,arguments); }catch(e){ GAP627=true; throw e; } if(!r){ GAP627=false; CUR443=t; try{ r=s0.apply(this,arguments); } finally { GAP627=true; } } return r; };
+  window.__vila.u627={K627,vila627,blocks627,crowd627};
+}catch(e){ try{ console.warn('Parte 627',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
