@@ -21035,6 +21035,88 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u479={stats479,html479,fmt479};
 }catch(e){ console.warn('Parte 479',e) } })();
 
+// ===== Parte 480: cada chefe com título, falas e lenda — ao aparecer, ao ficar furioso e ao cair, o chefe fala (a fala aparece logo abaixo da barra de vida); o Bestiário ganha a seção Chefes com o título, onde cada um aparece, a lenda e, depois de enfrentar, os golpes e como vencer =====
+// Vale para os chefes do mundo, das cavernas, das expedições, das regiões e da história. Os 3 chefes da Lua de Sangue já falavam (Parte 198) e ficam como estão.
+(function(){ try{
+  const U=window.__vila.u454; if(!U) throw new Error('precisa da Parte 454');
+  // t título · w onde · i entrada · f fúria · o queda · l lenda
+  const CH480={
+    javali:{t:'Senhor da mata',w:'Campos e matas perto da vila, do dia 10 em diante',i:'Quem pisou na minha mata?',f:'Agora eu derrubo tudo no caminho!',o:'A mata... fica com vocês...',l:'Dizem que o Rei Javali já foi um leitão que os caçadores deixaram escapar. Cresceu comendo raízes de árvores velhas e hoje derruba troncos com as presas.'},
+    aranha:{t:'Rainha da teia',w:'Matas perto da vila (do dia 10) e o fundo das cavernas ★★',i:'Mais um bichinho para a minha teia...',f:'Filhos, venham! A mãe está ferida!',o:'Meus filhos... vão lembrar de vocês...',l:'Cada fio da teia dela é mais forte que corda de navio. Os mais velhos guardam um pedaço do manto dela para dar sorte.'},
+    esqueleto:{t:'Guarda do fundo',w:'Arredores da vila à noite e o fundo das cavernas ★★★',i:'Eu juro guardar este lugar. Até depois da morte.',f:'Meu juramento não termina aqui!',o:'Enfim... posso descansar...',l:'Era o cavaleiro que protegia a primeira vila desta terra. Prometeu nunca abandonar o posto, e os ossos dele cumprem a promessa.'},
+    slime:{t:'Coroa de gosma',w:'Fundo das cavernas ★',i:'Bloop! Bloop-bloop!',f:'BLOOP!',o:'blo... op...',l:'Ninguém sabe como o Slime-rei ganhou a coroa. A teoria mais aceita é que ele engoliu um rei.'},
+    golem:{t:'Pedra que anda',w:'Fundo das cavernas ★★★★',i:'INTRUSO. NA. MONTANHA.',f:'A MONTANHA. NÃO. CAI.',o:'Volto... a ser... pedra...',l:'Os anões antigos fizeram o Golem para vigiar os veios de cristal. Os anões foram embora; ele continua vigiando.'},
+    troll:{t:'Rei das serras',w:'Montanhas, só no inverno',i:'Neve boa, carne boa. Vocês são carne.',f:'Troll fica bravo! Troll quebra montanha!',o:'Primavera... chegou cedo...',l:'Desce das serras quando a neve cobre tudo. Os pastores contam que o martelo dele é uma pedra que caiu do céu.'},
+    cobra:{t:'Veneno do escuro',w:'Fundo das cavernas ★',i:'Ssssseu cheiro chegou antes de você.',f:'Olhe nos meus olhosss...',o:'Ssso... frio...',l:'A Cobra-rainha troca de pele uma vez por ano, e cada pele vira uma lenda nova nas cavernas.'},
+    jacare:{t:'Dono do brejo',w:'Fundo das cavernas ★★',i:'...',f:'(a água começa a ferver em volta dele)',o:'(ele afunda devagar)',l:'Tem mais de cem anos e nunca falou uma palavra. Quem ouviu o ronco dele debaixo da água diz que parece trovão.'},
+    onca:{t:'Sombra que salta',w:'Fundo das cavernas ★★★',i:'(dois olhos acendem no escuro)',f:'(o rosnado vem de todos os lados)',o:'(a sombra some de vez)',l:'Ninguém viu a Onça-sombra inteira. As pintas dela brilham como brasa e somem quando você pisca.'},
+    vampiro:{t:'Senhor da noite',w:'Fundo das cavernas ★★★',i:'Que visita mais... saborosa.',f:'Vocês sangram tão bonito!',o:'O sol... nem aqui embaixo...',l:'Era um conde que comprou a vida eterna e esqueceu de perguntar o preço. Mora nas cavernas desde que a luz do dia passou a queimar.'},
+    colosso:{t:'Gigante de cristal',w:'Fundo das cavernas ★★★★',i:'(o cristal canta uma nota grave)',f:'(o cristal racha e a luz fica vermelha)',o:'(mil pedacinhos de cristal tilintam no chão)',l:'Nasceu de um veio de cristal que cresceu demais. Dizem que dá para ouvir o coração dele batendo nas paredes da caverna.'},
+    saqueador:{t:'Líder do bando',w:'À frente de bandos de saqueadores',i:'Peguem tudo que brilha! A vila é nossa!',f:'Pessoal! Reforço, agora!',o:'Recuar... recuar...',l:'Começou roubando galinhas e hoje comanda o maior bando da região. Usa a máscara para ninguém lembrar do rosto dele.'},
+    sapo:{t:'Rei do brejo',w:'Brejos e beira d’água, do dia 14 em diante',i:'Croac. Ajoelhem-se.',f:'CROAAAC!',o:'Croac... nunca... fui príncipe...',l:'Foi coroado pelos outros sapos depois de engolir um pato inteiro. Desde então ninguém discute com ele.'},
+    arvore_viva:{t:'Raiz mais velha',w:'Matas fechadas, do dia 14 em diante',i:'Quantas árvores vocês cortaram hoje?',f:'A mata inteira me ouve!',o:'Plantem... uma no meu lugar...',l:'É a árvore mais velha da região. Acorda quando a vila corta demais e só dorme de novo quando a mata cresce.'},
+    yeti:{t:'Frio que anda',w:'Neve e montanhas, só no inverno',i:'HRRRRMMMM!',f:'(o vento gelado fica mais forte)',o:'(ele cai na neve sem barulho)',l:'Os pastores encontram pegadas do tamanho de uma porta depois das nevascas. Poucos viram o dono delas e voltaram para contar.'},
+    lobisomem:{t:'Uivo da lua',w:'Matas longe da vila, à noite, do dia 20 em diante',i:'Esta noite a caçada é minha.',f:'Matilha! Comigo!',o:'Amanhã... volto a ser gente...',l:'De dia é um morador comum de alguma vila vizinha. De noite lidera os lobos e ninguém sabe quem ele é.'},
+    dragao:{t:'Fogo antigo',w:'Ataca a vila em noites raras',i:'Sua vila vai queimar bonito.',f:'Vocês só me deixaram com mais fome!',o:'Eu era... o último...',l:'O Dragão ancestral dormia debaixo da montanha antes de existir vila. Acorda com o cheiro de ouro guardado.'},
+    serpente:{t:'Fúria da tempestade',w:'Sobe na praia durante as tempestades, do dia 15',i:'(a maré sobe de repente)',f:'(as ondas batem mais alto)',o:'(ela volta para o fundo do mar)',l:'Os pescadores velhos juram que a serpente é a própria tempestade com escamas.'},
+    grifo:{t:'Senhor dos picos',w:'Picos das montanhas, bem longe da vila',i:'(um grito agudo vem do alto)',f:'(as penas se arrepiam)',o:'(ele cai batendo as asas)',l:'Faz ninho onde nenhuma escada chega. Quem choca um ovo de grifo ganha a montaria mais rápida que existe.'},
+    mula_sc:{t:'Fogo da lua cheia',w:'Noites de lua cheia, do dia 16 em diante',i:'(um relincho sem cabeça)',f:'(o fogo do pescoço sobe alto)',o:'(só sobra a ferradura em brasa)',l:'Corre pelos campos nas noites de lua cheia, soltando fogo por onde a cabeça devia estar.'},
+    x_guardiao:{t:'Escudo das Ruínas',w:'Expedição da Caverna das Ruínas Afundadas',i:'Ninguém passa pelo templo.',f:'O templo inteiro me dá força!',o:'O templo... é de vocês...',l:'Foi esculpido para guardar o templo engolido pela água. Só baixa o escudo quando os pilares do templo acendem.'},
+    x_rainha:{t:'Mãe do Ninho',w:'Expedição da Toca do Ninho Profundo',i:'Meus ovos estão quase prontos.',f:'Nasçam! Nasçam todos!',o:'O ninho... vai voltar...',l:'Cada ovo da Rainha do Ninho vira um bicho novo em poucos dias. Ela se cura só de ouvir os filhotes se mexendo.'},
+    x_ferreiro:{t:'Forja que não apaga',w:'Expedição da Mina da Forja Esquecida',i:'Mais metal para a minha forja.',f:'O fogo nunca apaga!',o:'A forja... finalmente esfria...',l:'Era o melhor ferreiro da montanha e não quis parar de trabalhar nem depois de morrer. A forja dele nunca apagou.'},
+    r_hidra:{t:'Muitas cabeças',w:'Pântano das Névoas',i:'(três cabeças sibilam ao mesmo tempo)',f:'(uma cabeça nova nasce)',o:'(as cabeças afundam no brejo)',l:'Corte uma cabeça e nascem duas. Os moradores do brejo dizem que só o fogo fecha a ferida.'},
+    r_farao:{t:'Senhor do Sol Velho',w:'Deserto do Sol Velho',i:'Quem acorda o rei paga com areia.',f:'Que a areia engula vocês!',o:'Meu reino... virou pó...',l:'Reinava no deserto quando ainda era floresta. Foi enterrado com todo o ouro e acorda quando alguém mexe nele.'},
+    r_tita:{t:'Coração do vulcão',w:'Grande Vulcão',i:'(o chão treme e esquenta)',f:'(a lava sobe pelas rachaduras)',o:'(ele esfria e vira rocha preta)',l:'O Titã de Magma é o vulcão andando. Quando ele dorme, o Grande Vulcão fica quieto.'},
+    lm_corina:{t:'Voz da Maré',w:'Lumiar, a Cidade de Baixo (história)',i:'A maré canta por mim.',f:'Ouçam a última canção de Lumiar!',o:'A canção... para aqui...',l:'Foi a cantora do Farol de Lumiar. Ficou presa no último dia da cidade e canta até hoje para a maré não subir.'},
+    lm_tiburcio:{t:'Martelo da Maré',w:'Lumiar, a Cidade de Baixo (história)',i:'Lumiar não cai de novo!',f:'Este martelo segurou o farol!',o:'O farol... fica com vocês...',l:'Irmão Tibúrcio consertava o Farol de Lumiar. Jurou que a cidade não afundaria, e o martelo dele ainda bate.'},
+    boitata425:{t:'Serpente de fogo',w:'Câmara do Boitatá, no Grande Vulcão (história)',i:'Quem deixou a ilha agitada?',f:'A mata queima comigo!',o:'Cuidem da mata... e eu volto a dormir...',l:'O Boitatá é o guardião da mata em forma de serpente de fogo. Só ataca quando a ilha está agitada.'}
+  };
+  const TIPS480={};
+  // pura: junta uma dica de golpe na lista do chefe (sem repetir)
+  function addTip480(k,txt){ const L=TIPS480[k]||(TIPS480[k]=[]); if(txt&&!L.includes(txt)) L.push(txt); return L; }
+  // pura: título do chefe (o da lista ou o da barra)
+  function title480(k){ return (CH480[k]&&CH480[k].t)||(U.TT454&&U.TT454[k])||'Chefe'; }
+  // pura: escolhe a fala certa
+  function line480(k,ev){ const C=CH480[k]; if(!C) return ''; return ev==='in'?C.i:ev==='fu'?C.f:ev==='out'?C.o:''; }
+  // pura: o chefe passou da metade da vida agora?
+  function fury480(hp,max,was){ return !was&&max>0&&hp>0&&hp<max*.5; }
+  // golpes que os chefes já tinham (Partes 152, 455 e 456)
+  const GT480={area:'golpe em volta: saia do círculo',chuva:'pedras caem do teto onde a sombra cresce',invoca:'chama ajudantes',teia:'joga teia que deixa lento',veneno:'envenena',salto:'salta em cima de você: saia do alvo',cura:'se cura uma vez e chama morcegos',investida:'investida em linha: saia da faixa',cone:'sopro de fogo em cone'};
+  try{ const P2=(window.__vila.u455||{}).PAT2_455||{}; for(const k in PAT152){ if(!CH480[k]) continue; addTip480(k,GT480[PAT152[k]]); if(P2[k]) addTip480(k,GT480[P2[k]]); } }catch(e){}
+  addTip480('serpente','onda em linha: saia da faixa azul'); addTip480('grifo','some no céu e mergulha onde a sombra cresce'); addTip480('mula_sc','dispara em linha e deixa fogo no chão'); addTip480('dragao','voa sobre a vila e põe fogo nos prédios: apaguem com água');
+  // os títulos que a barra não tinha
+  for(const k in CH480) if(U.TT454&&!U.TT454[k]) U.TT454[k]=CH480[k].t;
+  // falas embaixo da barra
+  const ST480={id:null,sp:null,fu:new Set(),said:new Set(),dead:0,outK:null};
+  function say480(k,ev){ const txt=line480(k,ev); if(!txt) return false; let o=document.getElementById('fa480'); if(o) o.remove(); o=document.createElement('div'); o.id='fa480'; o.setAttribute('role','status');
+    let top=118; try{ const b=document.getElementById('bb454'); if(b) top=b.getBoundingClientRect().bottom+4; }catch(e){}
+    const nm=(BOSS[k]&&BOSS[k].n)||(MON[k]&&MON[k].n)||'Chefe', it=/^\(/.test(txt);
+    o.style.cssText=`position:fixed;z-index:31;left:50%;top:${top}px;transform:translateX(-50%);max-width:min(420px,calc(100vw - 20px));background:rgba(250,240,220,.94);color:#2a1a0c;border:2px solid #6a4a22;border-radius:10px;padding:5px 12px;font:${it?'italic ':''}14px system-ui,sans-serif;pointer-events:none;box-sizing:border-box;transition:opacity .4s;text-align:center`;
+    o.innerHTML=it?esc(txt):`<b style="font-style:normal">${esc(nm.split(',')[0])}:</b> “${esc(txt)}”`; document.body.appendChild(o); setTimeout(()=>{ o.style.opacity='0'; },3600); setTimeout(()=>o.remove(),4100); return true; }
+  function cur480(){ const B=U.BB454; if(!B||B.id==null) return null; if(B.sp==='dg') return DG?DG.mon.find(m=>m.id===B.id):null; return S.animals.find(a=>a.id===B.id)||null; }
+  function seen480(k){ try{ const C=CAD.bc480||(CAD.bc480={}); if(!C[k]){ C[k]=S.day|0; cadDirty=true; } }catch(e){} }
+  function tick480(){ if(!S||lobby) return; const B=U.BB454; if(!B) return;
+    if(B.dead&&B.k&&ST480.outK!==B.id+':'+B.k){ ST480.outK=B.id+':'+B.k; say480(B.k,'out'); return; }
+    if(B.id==null) return; const a=cur480(); if(!a) return; const key=B.sp+':'+B.id+':'+(S.day|0);
+    if(!ST480.said.has(key)){ ST480.said.add(key); ST480.outK=null; seen480(a.kind); setTimeout(()=>{ try{ say480(a.kind,'in'); }catch(e){} },1500); return; }
+    const mx=a.max||monMax(a)||1; if(fury480(a.hp,mx,ST480.fu.has(key))){ ST480.fu.add(key); say480(a.kind,'fu'); } }
+  setInterval(()=>{ try{ tick480(); }catch(e){} },250);
+  try{ const st=document.createElement('style'); st.textContent='body.mn283 #fa480{display:none!important}'; document.head.appendChild(st); }catch(e){}
+  // Bestiário › Chefes
+  function kinds480(){ return Object.keys(CH480).filter(k=>BOSS[k]||MON[k]); }
+  function bossHTML480(){ const K=kinds480(), C=CAD.bc480||{}, col=(CAD.col&&CAD.col.cri)||{}; const met=K.filter(k=>C[k]||col['chefe_'+k]).length, won=K.filter(k=>col['chefe_'+k]).length;
+    let h=`<div class="sec">Chefes</div><p class="hint">${met} de ${K.length} chefes enfrentados · ${won} derrotados por você. Encontrar um chefe revela a lenda e os golpes.</p>`;
+    const ord=K.slice().sort((a,b)=>((col['chefe_'+b]?2:C[b]?1:0)-(col['chefe_'+a]?2:C[a]?1:0)));
+    ord.forEach(k=>{ const D=CH480[k], nm=(BOSS[k]&&BOSS[k].n)||MON[k].n, met=C[k]||col['chefe_'+k], won=col['chefe_'+k];
+      if(!met){ h+=`<div class="row" style="opacity:.6"><div class="grow"><b>??? <span style="font-weight:400;font-size:11px">${esc(D.t)}</span></b><small>Onde: ${esc(D.w)}.</small></div></div>`; return; }
+      const G=TIPS480[k]||[], it=BOSS[k]&&BOSS[k].item&&ITEMS[BOSS[k].item];
+      h+=`<div class="row"><div class="grow"><b>${esc(nm)} <span style="font-weight:400;font-size:11px;color:#c8902a">${esc(D.t)}</span></b> <span class="tag">${won?'derrotado ✓':'enfrentado'}</span><small>Onde: ${esc(D.w)}.</small><small style="font-style:italic">${esc(D.l)}</small>${G.length?`<small>Golpes: ${G.map(esc).join(' · ')}</small>`:''}${it?`<small>Relíquia: ${esc(it.n)}</small>`:''}</div></div>`; });
+    return h; }
+  const bh0=bestHTML225; bestHTML225=function(p){ const h=bh0.apply(this,arguments); try{ return h+bossHTML480(); }catch(e){ return h; } };
+  VER214='480';
+  window.__vila.u480={CH480,TIPS480,addTip480,title480,line480,fury480,say480,tick480,ST480,bossHTML480,kinds480};
+}catch(e){ console.warn('Parte 480',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
