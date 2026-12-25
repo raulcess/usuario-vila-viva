@@ -25660,6 +25660,32 @@ function spot591(a,t,M,want){ const c=S.center; let best=null,bs=-1e9; const d0=
   try{ VER214='591'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 591',e); }catch(_){} } })();
 
+// ===== Parte 618: vida de quem está com você — um quadrinho “Com você” logo abaixo do seu, com o nome e a vida de cada jogador por perto (até 12 casas no mundo, no mesmo andar nas cavernas) e do morador que foi junto; some quando você está sozinho =====
+// Vale igual para quem hospeda e para o convidado: cada jogador manda a própria vida junto com a posição (de 0 a 10), como já acontecia nas cavernas.
+(function(){ try{
+  const NEAR618=12;
+  // pura: lista do quadrinho. me={x,y}, peers=[{n,x,y,hp(0..10),me?}], comp={n,hp,max}|null
+  function list618(meP,peers,comp){ const out=[]; (peers||[]).forEach(q=>{ if(!q||q.self) return; const d=Math.abs((q.x|0)-(meP.x|0))+Math.abs((q.y|0)-(meP.y|0)); if(q.dg||d<=NEAR618) out.push({n:q.n||'Alguém',f:Math.max(0,Math.min(1,(q.hp==null?10:q.hp)/10)),k:'jog',d}); });
+    out.sort((a,b)=>a.d-b.d); const L=out.slice(0,4); if(comp) L.push({n:comp.n,f:Math.max(0,Math.min(1,comp.max>0?comp.hp/comp.max:1)),k:'mor',d:0}); return L; }
+  const col618=f=>f>.6?'#d8434a':f>.35?'#e0703a':'#ff4a3a';
+  function html618(L){ if(!L.length) return ''; return '<div class="pt618h">Com você</div>'+L.map(r=>`<div class="pt618r${r.f<=.35?' low':''}" title="${esc(r.n)}: ${Math.round(r.f*100)}% de vida"><span>${r.k==='mor'?'🤝 ':''}${esc(r.n)}</span><i><b style="width:${Math.round(r.f*100)}%;background:${col618(r.f)}"></b></i></div>`).join(''); }
+  // cada jogador manda a própria vida
+  try{ const p0=pres410; pres410=function(pr,p){ const r=p0.apply(this,arguments); try{ if(pr&&p&&!lobby&&pr.c) pr.h618=Math.max(0,Math.min(10,Math.round(hpOf(p)/hpMax(p)*10))); }catch(e){} return r; }; }catch(e){}
+  function peers618(p){ const out=[]; try{ if(!NET||!NET.room) return out;
+      if(DG&&DG.ci&&typeof party177==='function'){ party177(false).forEach(q=>out.push({n:q.n,x:q.x,y:q.y,hp:q.hp,dg:1})); return out; }
+      for(const pe of NET.room.peers()){ if(pe.sameTab||pe.kind!=='viewer') continue; const pr=pe.presence||{}; const c=pr.c|0; if(!c||c===p.id) continue; if(pr.dg||pr.in520) continue; const e=S.ents.find(x=>x.id===c); out.push({n:e?e.name:'Alguém',x:e?e.x:pr.x|0,y:e?e.y:pr.y|0,hp:pr.h618==null?null:+pr.h618}); } }catch(e){} return out; }
+  function comp618(p){ try{ if(typeof cpFor550!=='function') return null; const r=cpFor550(p.id); if(!r) return null; let e=null; for(const k in S.cp550) if(S.cp550[k]===r){ e=S.ents.find(x=>x.id===+k); break; } if(!e) return null; return {n:e.name,hp:hpOf(e),max:hpMax(e)}; }catch(e){ return null; } }
+  const st=document.createElement('style'); st.id='css618'; st.textContent='#pt618{pointer-events:none;align-self:flex-start;background:rgba(10,16,13,.72);box-shadow:0 0 0 1px #070c09,inset 0 0 0 1px rgba(255,255,255,.1);border-radius:8px;padding:4px 7px 5px;min-width:140px;max-width:200px;font:700 11px/14px system-ui,sans-serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.8)}#pt618:empty{display:none}.pt618h{font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.5px}.pt618r{display:flex;align-items:center;gap:6px;margin-top:2px}.pt618r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt618r i{width:62px;height:7px;border-radius:4px;background:rgba(0,0,0,.5);overflow:hidden;flex:none}.pt618r i b{display:block;height:100%}.pt618r.low span{color:#ffb0a0}@media (max-width:600px){#pt618{min-width:120px;max-width:150px}.pt618r i{width:46px}}';
+  document.head.appendChild(st);
+  let el=null, last='';
+  function ensure618(){ if(el&&el.isConnected) return el; const ch=document.getElementById('meChip'), bar=ch&&ch.parentNode; if(!bar||!bar.parentNode) return null; el=document.createElement('div'); el.id='pt618'; el.setAttribute('aria-label','Quem está com você'); bar.parentNode.insertBefore(el,bar.nextSibling); return el; }
+  function tick618(){ try{ const box=ensure618(); if(!box) return; const p=!lobby&&S&&me(); if(!p){ if(last){ box.innerHTML=''; last=''; } return; }
+    const pos=DG?{x:DG.px,y:DG.py}:{x:p.x,y:p.y}; const h=html618(list618(pos,peers618(p),DG?null:comp618(p))); if(h!==last){ last=h; box.innerHTML=h; } }catch(e){} }
+  setInterval(tick618,500);
+  VER214='618'; VERD214='25/12/2026';
+  window.__vila.u618={list618,html618,peers618,comp618,tick618,NEAR618};
+}catch(e){ try{ console.warn('Parte 618',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
