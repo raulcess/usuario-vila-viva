@@ -23840,6 +23840,79 @@ function html550(p,e){ if(!e||!p||isPlayer550(e)) return ''; const r=cpOf550(e),
   window.__vila.u550={K550,clean550,lv550,cpOf550,cpFor550,why550,join550,leave550,here550,foe550,step550,heal550,html550,HQ550:()=>HQ550};
 }catch(e){ try{ console.warn('Parte 550',e); }catch(_){} } })();
 
+// ===== Parte 551: o morador que está junto entra com você na caverna, na ilha e na região — luta ao seu lado, o guarda segura parte dos golpes, o curandeiro cura, o caçador atira de longe, o mineiro tira minério e o coletor colhe; se cair, volta ferido para a vila; vale igual para convidados =====
+// A caverna roda no aparelho de cada jogador; o morador vai junto nesse aparelho. Quem hospeda guarda que ele está fora (some da vila) e, na volta, quanto ele aprendeu.
+const P551=1;
+var K551={hp:10,hpLv:2,guard:1.6,block:.4,healCd:18,heal:.3,shoot:3,shootCd:1.4,workCd:4,bite:1.35,near:6};
+let CUR551=null;
+const okDg551=D=>!!D&&!D.dream412&&!D.lm417&&D.exp==null&&!D.kr490;
+// morador que pode descer junto agora (perto do jogador, no mundo)
+function mate551(p){ if(!p||typeof cpFor550!=='function') return null; const e=cpFor550(p.id); if(!e||e.sick||isHurt(e)) return null; const r=S.cp550[e.id]; if(r.away) return null; if(Math.abs(e.x-p.x)+Math.abs(e.y-p.y)>K551.near) return null; return e; }
+function mk551(e,r){ const lv=lv550(r.xp), max=Math.round((K551.hp+K551.hpLv*(lv-1))*(e.prof==='guarda'?K551.guard:1)); return {id:e.id,n:e.name,prof:e.prof,lv,x:0,y:0,fx:0,fy:0,moveP:1,face:1,hp:max,max,cd:0,hc:0,sc:0,wc:0,k:0,fl:1,boss:0,dmg:dmg550(e,r)}; }
+function place551(c,D){ const o=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[0,2],[-2,0],[0,-2]].map(([dx,dy])=>[D.px+dx,D.py+dy]).find(([x,y])=>dgWalk(x,y)&&!dgMonAt(x,y)); const s=o||[D.px,D.py]; c.x=c.fx=s[0]; c.y=c.fy=s[1]; c.moveP=1; }
+// começa: o morador entra junto (quem hospeda marca que ele saiu; o convidado pede)
+function start551(p){ const D=DG; if(!okDg551(D)||D.cp551!==undefined) return; D.cp551=null; const e=mate551(p); if(!e) return; const r=S.cp550[e.id]; const c=mk551(e,r); place551(c,D); D.cp551=c; CUR551={dg:D,vid:e.id,c,f:1};
+  if(role==='guest') reqQ.push(['cp551',1,e.id]); else away551(e,true);
+  try{ floatText(pick([`${e.name} veio junto`,`${e.name}: eu vou na frente!`]),c.x,c.y-.5,{col:'200,230,255'}); }catch(x){} }
+function away551(e,on){ const r=S.cp550&&S.cp550[e.id]; if(!r) return; if(on){ r.away=1; release(e); e.path=[]; e.job=null; e.inHome=e.homeId||-1; e.state='idle'; } else { delete r.away; if(e.inHome===(e.homeId||-1)) e.inHome=0; } }
+// volta: soma o que ele fez
+function end551(res){ const c=res.c, D={k:c.k|0,f:Math.max(1,c.fl|0),b:c.boss|0,fell:c.hp<=0?1:0,n:String(res.dg&&res.dg.ci&&res.dg.ci.n||'').replace(/[<>&"]/g,'').slice(0,30)}; CUR551=null;
+  if(role==='guest'){ reqQ.push(['cp551',0,res.vid,D.k,D.f,D.b,D.fell,D.n]); return D; } back551(res.vid,D,me()); return D; }
+function back551(vid,D,p){ const e=entOf(vid), r=S.cp550&&S.cp550[vid]; if(!e||!r) return; away551(e,false); r.adv++; r.k+=Math.min(200,D.k|0); r.h=(r.h||[]).concat([{d:S.day|0,n:String(D.n||'').replace(/[<>&"]/g,'').slice(0,30),k:Math.min(999,D.k|0),b:D.b?1:0,f:D.fell?1:0}]).slice(-6); r.xp+=Math.min(400,(D.k|0)*K550.xpKill+(D.f|0)*4+(D.b?K550.xpBoss:0));
+  if(p){ try{ memAdd72(e,'a',p.id,null,D.b?2:1); }catch(x){} try{ relAdd(e,p,D.b?5:3); }catch(x){} }
+  if(D.fell){ e.hurt=S.t+.5; e.hp=3; addLog(`${e.name} caiu lá embaixo e foi trazido de volta para a vila. Vai precisar de um descanso.`); try{ leave550(e,''); }catch(x){} }
+  else addLog(`${e.name} voltou com ${p?p.name:'o grupo'}: ${D.k} ${D.k===1?'bicho derrubado':'bichos derrubados'}${D.b?' e um chefe vencido':''}.`); }
+// bfs pequeno na caverna até ficar do lado do jogador
+function stepTo551(c,D){ const goal=(x,y)=>Math.abs(x-D.px)+Math.abs(y-D.py)===1; if(goal(c.x,c.y)) return null; const seen=new Set([c.y*D.w+c.x]), q=[[c.x,c.y,null]]; let n=0;
+  while(q.length&&n++<500){ const [x,y,f]=q.shift(); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy, k=ny*D.w+nx; if(seen.has(k)||!dgWalk(nx,ny)||dgMonAt(nx,ny)||(nx===D.px&&ny===D.py)) continue; seen.add(k); const f2=f||[nx,ny]; if(goal(nx,ny)) return f2; q.push([nx,ny,f2]); } } return null; }
+function tick551(p,dt){ const D=DG; if(!D||!D.cp551||!p) return; const c=D.cp551; if(c.hp<=0) return;
+  if(c.fl!==D.floor){ c.fl=Math.max(c.fl,D.floor); place551(c,D); }
+  if(c.moveP<1){ c.moveP=Math.min(1,c.moveP+dt/.3); return; } c.cd-=dt; c.hc-=dt; c.sc-=dt; c.wc-=dt;
+  const dP=Math.abs(c.x-D.px)+Math.abs(c.y-D.py);
+  if(dP>12){ place551(c,D); return; }
+  // cura
+  if(c.prof==='curandeiro'&&c.hc<=0&&dP<=3){ const mx=hpMax(p), cur=hpOf(p); if(cur<mx*.6){ c.hc=K551.healCd; const n=Math.max(1,Math.round(mx*K551.heal*2)/2); p.hp=cur+n; if(p.hp>=mx) delete p.hp; try{ floatText(`+${n}`,D.px,D.py-.4,{col:'140,230,140'}); floatText(pick(['Segura firme!','Deixa eu ver isso.']),c.x,c.y-.6,{col:'200,230,255'}); sfx('magic'); updateHUD(); }catch(x){} } }
+  // ataque do lado
+  const adj=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>dgMonAt(c.x+dx,c.y+dy)).find(Boolean);
+  if(adj&&c.cd<=0){ c.cd=1.1; hit551(c,adj,p); if(!DG) return; }
+  else if(!adj&&c.prof==='cacador'&&c.sc<=0){ const t=line551(c,D); if(t){ c.sc=K551.shootCd; hit551(c,t,p,true); if(!DG) return; } }
+  // bichos do lado mordem o morador (o jogador já leva os dele)
+  for(const m of D.mon){ if(Math.abs(m.x-c.x)+Math.abs(m.y-c.y)!==1||Math.abs(m.x-D.px)+Math.abs(m.y-D.py)===1||m.moveP<1||(m.bite||0)>0) continue; m.bite=K551.bite; const d=def508(m.dmg,0); c.hp-=d; if(m.x!==c.x) m.face=Math.sign(c.x-m.x); try{ floatText(`-${d}`,c.x,c.y,{col:'255,150,120'}); }catch(x){} if(c.hp<=0){ fall551(c); return; } }
+  // ofício: minério e cogumelo do lado
+  if(!adj&&c.wc<=0){ const want=/mineiro|pedreiro|ferreiro/.test(c.prof)?'ore':/coletor|fazendeiro|curandeiro|chef|padeiro/.test(c.prof)?'mush':null; if(want){ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=c.x+dx, y=c.y+dy; if(x<0||y<0||x>=D.w||y>=D.h) continue; const i=y*D.w+x, o=D.obj.get(i); if(!o||o.k!==want) continue; c.wc=K551.workCd; D.obj.delete(i); const L=want==='ore'?{[NODE_RES[o.o]||'pedra']:1+(c.lv>=5?1:0)}:{ervas:1}; try{ floatText(dgGive(p,L).join(' '),x,y,{col:'230,220,160'}); sfx(want==='ore'?'pick':'rustle'); }catch(e2){} break; } } }
+  // anda até o lado do jogador
+  if(dP>1&&!adj){ const s=stepTo551(c,D); if(s){ c.fx=c.x; c.fy=c.y; if(s[0]!==c.x) c.face=Math.sign(s[0]-c.x); c.x=s[0]; c.y=s[1]; c.moveP=0; } } }
+function line551(c,D){ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ for(let k=1;k<=K551.shoot;k++){ const x=c.x+dx*k, y=c.y+dy*k; if(x<0||y<0||x>=D.w||y>=D.h||!D.t[y*D.w+x]) break; const m=dgMonAt(x,y); if(m) return m; if(x===D.px&&y===D.py) break; } } return null; }
+function hit551(c,m,p,far){ m.hp-=c.dmg; m.angry=Math.max(m.angry||0,6); if(m.x!==c.x) c.face=Math.sign(m.x-c.x); try{ floatText(`-${c.dmg}`,m.x,m.y-.2,{col:'200,230,255'}); sfx(far?'bow':'hit'); }catch(x){}
+  if(m.hp<=0){ c.k++; if(m.boss) c.boss=1; try{ dgKill(m,p); }catch(x){ const i=DG&&DG.mon.indexOf(m); if(i>=0) DG.mon.splice(i,1); } if(Math.random()<.3) try{ floatText(pick(['Esse já era!','Mais um!','Viu só?']),c.x,c.y-.6,{col:'200,230,255'}); }catch(x){} } }
+function fall551(c){ c.hp=0; try{ floatText(`${c.n} caiu!`,c.x,c.y-.6,{col:'255,150,120',big:1}); toast(`${c.n} caiu e vai ser levado de volta para a vila. Você segue sem ele.`); }catch(x){} }
+// o guarda segura parte dos golpes que vêm para você
+function block551(d){ const D=DG; if(!D||!D.cp551) return d; const c=D.cp551; if(c.prof!=='guarda'||c.hp<=0||Math.abs(c.x-D.px)+Math.abs(c.y-D.py)>1) return d; const t=Math.round(d*K551.block*10)/10; if(t<=0) return d; c.hp-=t; try{ floatText(`🛡 ${t}`,c.x,c.y-.3,{col:'200,230,255'}); }catch(x){} if(c.hp<=0) fall551(c); return Math.max(0,Math.round((d-t)*10)/10); }
+function draw551(time){ const D=DG, p=me(); if(!D||!D.cp551||!p||D.cp551.hp<=0) return; const c=D.cp551, e=entOf(c.id); const tp=Math.round(tilePx()*1.1), s=tp/T, px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp);
+  const x=lerp(c.fx,c.x,c.moveP), y=lerp(c.fy,c.y,c.moveP); if(!dgLit(c.x,c.y)&&dP551(c,D)>3) return;
+  ctx.save(); ctx.setTransform(DPR*s,0,0,DPR*s,DPR*ox,DPR*oy);
+  const base=e||{name:c.n,fem:false,hair:'#3a2a1a',skin:'#c68642',prof:c.prof,equip:{},items:[],bag:{}}; const pr=Object.create(base); pr.moveP=c.moveP; pr.face=[c.face,0]; pr.state='idle'; pr.carry=null; pr.swing=c.cd>.8?.2:0; pr.say=null; pr.inHome=0;
+  ctx.save(); ctx.translate(x*T+8,y*T+15); ctx.scale(PSCALE,PSCALE); ctx.translate(-8,-15); try{ drawPersonAt(ctx,pr,time,0,0); }catch(er){} ctx.restore();
+  ctx.font='700 5px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=1.6; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(c.n,x*T+8,y*T-6); ctx.fillStyle='#c8e8ff'; ctx.fillText(c.n,x*T+8,y*T-6);
+  ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(x*T+2,y*T-4,12,2); ctx.fillStyle=c.hp<c.max*.35?'#e05a40':'#6ad06a'; ctx.fillRect(x*T+2,y*T-4,Math.max(0,12*c.hp/c.max),2); ctx.restore(); }
+const dP551=(c,D)=>Math.abs(c.x-D.px)+Math.abs(c.y-D.py);
+// confere toda hora se a viagem acabou (saiu, desmaiou, voltou pela ilha)
+function watch551(){ if(!CUR551) return; if(DG===CUR551.dg) return; const r=CUR551; end551(r); }
+(function(){ try{
+  const du0=dgUpdate; dgUpdate=function(p,dt){ try{ if(DG&&DG.cp551===undefined) start551(p); }catch(e){} const r=du0.apply(this,arguments); try{ tick551(p,dt); }catch(e){} return r; };
+  const dr0=dgRender; dgRender=function(time){ const r=dr0.apply(this,arguments); try{ draw551(time); }catch(e){} return r; };
+  const ah0=applyHit; applyHit=function(d,src){ try{ if(DG&&DG.cp551&&typeof AS520!=='undefined'&&!AS520) d=block551(+d||0); }catch(e){} if(!(d>0)) return; return ah0.call(this,d,src); };
+  const ai0=aiStep; aiStep=function(e,dt,night){ try{ const r=S.cp550&&S.cp550[e.id]; if(r&&r.away){ e.inHome=e.homeId||-1; e.path=[]; return; } }catch(x){} return ai0.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='cp551'){ const g=entOf(gid), e=entOf(o[2]|0), r=e&&S.cp550&&S.cp550[e.id]; if(!g||!e||!r||!r.on||r.p!==g.id||!opRate89(gid)) return;
+      if(o[1]){ away551(e,true); } else if(r.away){ back551(e.id,{k:Math.max(0,Math.min(200,o[3]|0)),f:Math.max(1,Math.min(10,o[4]|0)),b:o[5]?1:0,fell:o[6]?1:0,n:String(o[7]||'')},g); } return; } return r0.apply(this,arguments); };
+  // segurança: morador que ficou "fora" por mais de um dia (jogador caiu da internet) volta sozinho
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ if(role!=='guest'&&S.cp550) for(const k in S.cp550){ const R=S.cp550[k]; if(!R.away) continue; R.aw551=(R.aw551|0)+1; if(R.aw551>=2||!R.on){ const e=entOf(+k); delete R.aw551; if(e) away551(e,false); else delete R.away; } } }catch(e){} return r; };
+  // o morador que está fora não aparece na vila nem é alvo dos bichos (ele está com você lá embaixo)
+  setInterval(()=>{ try{ watch551(); }catch(e){} },400);
+  try{ VER214='551'; }catch(e){}
+  window.__vila.u551={K551,okDg551,mate551,mk551,start551,end551,back551,away551,tick551,block551,line551,hit551,stepTo551,watch551,cur:()=>CUR551};
+}catch(e){ try{ console.warn('Parte 551',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
