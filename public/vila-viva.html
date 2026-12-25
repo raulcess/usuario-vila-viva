@@ -25397,6 +25397,40 @@ const fast587=a=>{ const M=MON[a.kind]; return (M.run||.3)<=.24||!!a.elite; };
   window.__vila.u612={extra612,kind612,inject612,cmpFor612,idOf612,R612};
 }catch(e){ try{ console.warn('Parte 612',e); }catch(_){} } })();
 
+// ===== Parte 588: cercar em vez de fazer fila — quando vários bichos vão atrás da mesma pessoa, cada um escolhe um lado livre dela e contorna os outros (antes o segundo ficava parado atrás do primeiro); e o bicho que não acha caminho (do outro lado de um rio, por exemplo) desiste e volta, em vez de ficar parado olhando =====
+// A busca de caminho do bicho agora desvia de outros bichos e de construções, e cada bicho guarda o lado que escolheu. Sem caminho, ele dá um passo na direção certa; depois de 3 tentativas sem caminho, desiste por 6 s.
+// De quebra a busca não roda mais a cada quadro quando falha (pesava no celular).
+const P588=1;
+var K588={max:900,fails:3,give:6000,near:12};
+var MS588=null;
+function slotTaken588(a,t,x,y){ const o=animalGrid.get(idx(x,y)); if(o&&o!==a) return true; for(const b of S.animals){ if(b!==a&&b.slot588===idx(x,y)&&b.tgt===t.id&&Math.abs(b.x-x)+Math.abs(b.y-y)<K588.near) return true; } return false; }
+function walker588(a){ return (x,y)=>{ if(!walk(x,y)||bldAt(x,y)) return false; const o=animalGrid.get(idx(x,y)); return !o||o===a||Math.abs(x-a.x)+Math.abs(y-a.y)>4; }; }
+function goal588(a,t){ return (x,y)=>{ if(Math.abs(x-t.x)+Math.abs(y-t.y)!==1) return null; if(slotTaken588(a,t,x,y)) return null; return {x:t.x,y:t.y}; }; }
+(function(){ try{
+  const b0=bfs; bfs=function(sx,sy,goal,max,walker){ const a=MS588; if(!a||a.x!==sx||a.y!==sy||a.tgt==null) return b0.apply(this,arguments);
+    MS588=null; try{ const t=S.ents.find(e=>e.id===a.tgt); if(!t) return b0.apply(this,arguments);
+      let rr=b0.call(this,sx,sy,goal588(a,t),K588.max,walker588(a));
+      if(rr){ a.f588=0; const L=rr.path[rr.path.length-1]; a.slot588=L?idx(L[0],L[1]):idx(sx,sy); return rr; }
+      // todos os lados tomados: chega o mais perto que der (sem ficar recalculando)
+      rr=b0.call(this,sx,sy,(x,y)=>Math.abs(x-t.x)+Math.abs(y-t.y)<=2&&!(x===sx&&y===sy)?{x:t.x,y:t.y}:null,K588.max,walker588(a));
+      if(rr){ a.f588=0; a.slot588=null; return rr; }
+      a.f588=(a.f588||0)+1; a.slot588=null;
+      if(a.f588>=K588.fails){ a.gu588=performance.now()+K588.give; a.f588=0; try{ floatText('…',a.x,a.y-.5,{col:'220,220,220'}); }catch(e){} return null; }
+      // sem caminho: um passo na direção certa, e espera um pouco antes de tentar de novo
+      let best=null,bd=Math.abs(t.x-sx)+Math.abs(t.y-sy); for(const [dx,dy] of DIRS){ const x=sx+dx,y=sy+dy; const w=walker588(a); if(!w(x,y)||animalGrid.get(idx(x,y))) continue; const d=Math.abs(t.x-x)+Math.abs(t.y-y); if(d<bd){ bd=d; best=[x,y]; } }
+      a.repath=1; return best?{path:[best],target:{x:t.x,y:t.y}}:{path:[],target:null};
+    }finally{ MS588=null; } };
+  const n0=nearFoe; nearFoe=function(a,r){ if(a&&a.gu588&&performance.now()<a.gu588) return null; return n0.apply(this,arguments); };
+  const s0=monStep; monStep=function(a,dt){ if(role==='guest'||!a) return s0.apply(this,arguments);
+    // espera antes de buscar de novo quando a última busca falhou
+    if(a.tgt!=null&&a.repath>0&&a.path&&!a.path.length&&a.w588>performance.now()){ a.repath-=dt; return; }
+    MS588=a; let r; try{ r=s0.apply(this,arguments); }finally{ MS588=null; }
+    try{ if(a.tgt!=null&&a.path&&!a.path.length&&a.f588) a.w588=performance.now()+800; if(a.tgt==null) a.slot588=null; }catch(e){}
+    return r; };
+  window.__vila.u588={K588,slotTaken588,goal588};
+  try{ VER214='588'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 588',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
