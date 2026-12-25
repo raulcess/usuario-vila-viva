@@ -7233,7 +7233,7 @@ function frame(now){ try{ stepFrame(now,true); errRun66=0; }catch(e){ errFrame66
 function stepFrame(now,vis){
   const rawDt=(now-last)/1000||0; const dt=Math.min(.05,rawDt); last=now; const time=now/1000;
   try{ if(vis&&rawDt>=1&&rawDt<30&&!document.hidden&&performance.now()-visAt103>3000&&window.__vvPerf&&S) window.__vvPerf({ms:rawDt*1000,fps:avg103?1/avg103:0,papel:role,leve:liteOn(),pop:S.ents.length,dpr:DPR,tela:VW+'x'+VH}); }catch(e){}
-  if(vis&&rawDt>0&&rawDt<.5&&!document.hidden){ perfAcc+=rawDt; perfN++; perfT+=rawDt; if(perfT>4){ const avg=perfAcc/perfN; avg103=avg; try{ q109Upd(avg); }catch(e){} if(avg>.034&&wxP.length&&wxMul>.3) wxMul=Math.max(.3,wxMul*.75); if(avg>.031&&now>10000&&!PREF.perf&&!LITE){ if(++slowN66>=2){ LITE=true; resize(); try{ toast('Modo leve ligado para o jogo ficar mais fluido. Dá para mudar em Vila > Mundo > Desempenho.'); }catch(e){} } } else if(avg<=.031) slowN66=0; if(avg>.03&&dprCap>1&&(window.devicePixelRatio||1)>1&&now>8000){ dprCap=Math.max(1,Math.min(dprCap,window.devicePixelRatio||1)-.5); resize(); } perfAcc=0; perfN=0; perfT=0; } }
+  if(vis&&rawDt>0&&rawDt<.5&&!document.hidden){ perfAcc+=rawDt; perfN++; perfT+=rawDt; if(perfT>4){ const avg=perfAcc/perfN; avg103=avg; try{ q109Upd(avg); }catch(e){} if(avg>.034&&wxP.length&&wxMul>.3) wxMul=Math.max(.3,wxMul*.75); if(avg>.031&&now>10000&&!PREF.perf&&!LITE){ if(++slowN66>=2){ LITE=true; resize(); try{ toast('Modo leve ligado para o jogo ficar mais fluido. Dá para mudar em Configurações (⚙) › Imagem › Desempenho.'); }catch(e){} } } else if(avg<=.031) slowN66=0; if(avg>.03&&dprCap>1&&(window.devicePixelRatio||1)>1&&now>8000){ dprCap=Math.max(1,Math.min(dprCap,window.devicePixelRatio||1)-.5); resize(); } perfAcc=0; perfN=0; perfT=0; } }
   if(S){
     const sim=isSim(); const prevDay=Math.floor(S.t); S.t+=dt/DAY; if(sim&&Math.floor(S.t)>prevDay) newDay();
     const h=hour(), dayN=Math.floor(S.t);
@@ -23545,6 +23545,31 @@ var Q534={keys:new Set(),ms:6,big:24};
   try{ VER214='534'; }catch(e){}
   window.__vila.u534={Q534,rect534,small534,strip534,put534};
 }catch(e){ try{ console.warn('Parte 534',e); }catch(_){} } })();
+// ===== Parte 535: qualidade que volta — quando o jogo baixa a nitidez da tela, liga o modo leve ou corta a chuva por causa de uma travada, ele tenta voltar ao normal depois de uns 30 s rodando bem; se voltar a pesar, espera mais tempo antes da próxima tentativa =====
+// Antes: uma janela de 4 s lenta (o amanhecer, a troca de estação, o navegador ocupado) deixava a tela borrada e o modo leve ligados até fechar o jogo.
+var QV535={acc:0,n:0,t:0,good:0,last:0,lite:{next:0,back:60000,at:0},dpr:{next:0,back:30000,at:0},wx:{next:0}};
+(function(){ try{
+  const GOOD=.020, WIN=4, LITE_GOOD=8, DPR_GOOD=6, WX_GOOD=4, SOON=30000, BACKMAX=600000;
+  // pura: dá para tentar voltar? (bons seguidos suficientes e passou a espera)
+  function can535(good,need,now,next){ return good>=need&&now>=next; }
+  // pura: nova espera depois de uma tentativa que não deu certo (dobra, até 10 min)
+  function back535(b){ return Math.min(BACKMAX,b*2); }
+  function maxDpr535(){ return Math.min(2,window.devicePixelRatio||1); }
+  function win535(avg,now){ const Q=QV535; Q.good=avg<GOOD?Q.good+1:0;
+    // modo leve ligado sozinho (Automático): volta ao normal depois de ~32 s bons
+    if(LITE&&!PREF.perf){ if(Q.lite.at&&now-Q.lite.at<SOON){ Q.lite.back=back535(Q.lite.back); Q.lite.next=now+Q.lite.back; Q.lite.at=0; }
+      else if(can535(Q.good,LITE_GOOD,now,Q.lite.next)){ LITE=false; slowN66=0; Q.lite.at=now; Q.good=0; try{ resize(); }catch(e){} try{ toast('O jogo está rodando bem de novo: imagem normal de volta.'); }catch(e){} return; } }
+    else if(Q.lite.at&&now-Q.lite.at>=SOON) Q.lite.at=0;
+    // nitidez cortada: sobe meio ponto por vez
+    if(dprCap<maxDpr535()-.01){ if(Q.dpr.at&&now-Q.dpr.at<SOON&&Q.good===0){ Q.dpr.back=back535(Q.dpr.back); Q.dpr.next=now+Q.dpr.back; Q.dpr.at=0; }
+      else if(!LITE&&can535(Q.good,DPR_GOOD,now,Q.dpr.next)){ dprCap=Math.min(maxDpr535(),dprCap+.5); Q.dpr.at=now; Q.good=0; try{ resize(); }catch(e){} return; } }
+    // chuva e neve cortadas: voltam aos poucos
+    if(typeof wxMul!=='undefined'&&wxMul<1&&can535(Q.good,WX_GOOD,now,Q.wx.next)){ wxMul=Math.min(1,wxMul/.75); Q.wx.next=now+8000; } }
+  const sf0=stepFrame; stepFrame=function(now,vis){ const Q=QV535, raw=Q.last?(now-Q.last)/1000:0; Q.last=now; const r=sf0.apply(this,arguments);
+    try{ if(vis&&raw>0&&raw<.5&&!document.hidden){ Q.acc+=raw; Q.n++; Q.t+=raw; if(Q.t>WIN){ const avg=Q.acc/Q.n; Q.acc=0; Q.n=0; Q.t=0; win535(avg,performance.now()); } } }catch(e){} return r; };
+  try{ VER214='535'; }catch(e){}
+  window.__vila.u535={QV535,can535,back535,win535};
+}catch(e){ try{ console.warn('Parte 535',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
