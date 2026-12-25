@@ -22886,6 +22886,32 @@ function runAs520(g,fn){ if(!g||role!=='host'||AS520) return fn(); const sv={ctr
   window.__vila.u521={Q521,LIM521,snap521,diff521,clamp521,q521,apply521};
 }catch(e){ try{ console.warn('Parte 521',e); }catch(_){} } })();
 
+// ===== Parte 522: chão perigoso e avisos para o convidado — lama, teia, raízes e veneno que os chefes deixam no chão, a poça do slime roxo e o rastro quente ou gelado do golem passam a prender, queimar e envenenar o convidado também; e o "!" da investida do javali e a teia da aranha aparecem no chão para ele =====
+// Antes: o chão perigoso só era conferido para quem hospeda (o convidado via a poça e passava por cima sem nada), o rastro do golem nem aparecia na tela do convidado e a faixa da investida só se via em quem hospeda.
+(function(){ try{
+  const U19=window.__vila.u519, U71=window.__vila.u471, U01=window.__vila.u501; if(!U19||!U71) throw new Error('precisa das Partes 471 e 519');
+  // quem hospeda: investida e teia viram aviso no chão para os convidados (mesma fila dos golpes avisados)
+  function tq522(q,now){ if(!q) return null; const ms=Math.max(0,Math.round((q.at||0)-now)); if(q.k==='faixa'&&Array.isArray(q.c)) return {ti:q.c.slice(0,30),ri:null,rr:0,co:'255,90,70',ms}; if(q.k==='teia') return {ti:[[q.x,q.y]],ri:null,rr:0,co:'240,240,250',ms}; return null; }
+  const T=U71.TEL471, tp0=T.push;
+  T.push=function(q){ try{ if(role==='host'&&online()&&!DG){ const o=tq522(q,performance.now()); if(o){ U19.TQ519.push(o); if(U19.TQ519.length>24) U19.TQ519.shift(); } } }catch(e){} return tp0.apply(this,arguments); };
+  // quem hospeda: rastro do golem e poça do slime roxo vão para os convidados
+  const HQ522=[];
+  if(U01&&U01.HZ501){ const H=U01.HZ501, hp0=H.push; H.push=function(h){ try{ if(role==='host'&&h&&!h.dg&&!h.r522&&online()){ HQ522.push([h.k,h.x,h.y,Math.max(0,Math.round(h.until-performance.now()))]); if(HQ522.length>30) HQ522.shift(); } }catch(e){} return hp0.apply(this,arguments); }; }
+  const ss0=sendSt; sendSt=function(){ const em0=netEmit; let first=true;
+    netEmit=function(topic,msg){ try{ if(topic==='st'&&msg&&first){ first=false; if(HQ522.length) msg.hz522=HQ522.splice(0,20); } }catch(e){} return em0.apply(this,arguments); };
+    try{ return ss0.apply(this,arguments); } finally { netEmit=em0; } };
+  // convidado: recebe e desenha (a Parte 501 já confere o chão de quem joga nesta tela)
+  const os0=onSt; onSt=function(m){ const r=os0.apply(this,arguments); try{ if(role!=='guest'||m.peer!==NET.hostPeer||!U01) return r; const d=m.data||{}; if(Array.isArray(d.hz522)){ const now=performance.now(); for(const h of d.hz522.slice(0,20)){ if(!Array.isArray(h)||!['fogo','gelo','veneno'].includes(h[0])) continue; const x=h[1]|0, y=h[2]|0; if(!inb(x,y)||U01.HZ501.some(o=>!o.dg&&o.k===h[0]&&o.x===x&&o.y===y&&o.until>now)) continue; U01.HZ501.push({k:h[0],x,y,dg:false,until:now+Math.max(0,Math.min(6000,+h[3]||0)),t:0,r522:1}); if(U01.HZ501.length>40) U01.HZ501.shift(); } } }catch(e){} return r; };
+  // pura: o chão do chefe embaixo de quem joga (lama, teia, raízes, veneno)
+  function under522(list,x,y,now){ return (list||[]).find(h=>h&&h.x===x&&h.y===y&&h.e>now)||null; }
+  // convidado: o chão dos chefes (vem junto com o mundo) também pega nele
+  setInterval(()=>{ try{ if(!S||lobby||role!=='guest'||DG||S.inside) return; const p=me(); if(!p) return; const now=Date.now(), q=under522(S.hz481,p.x,p.y,now); if(!q) return; const t=performance.now();
+      if(q.k==='veneno'){ applyHit(.4); floatText('veneno!',p.x,p.y-.8,{col:'140,230,120'}); }
+      else if(t>=((window.DG240&&DG240.inv)||0)){ let ms=q.k==='teia'?1500:900; try{ const R=window.__vila.u469; if(R) ms*=R.left469(R.lv469(p,'res_lento')); }catch(e){} if(ms>0){ p.slowT=Math.max(p.slowT||0,t+ms); if(q.k==='teia') floatText('grudou na teia!',p.x,p.y-.8,{col:'200,230,255'}); } } }catch(e){} },500);
+  try{ VER214='522'; }catch(e){}
+  window.__vila.u522={tq522,HQ522,under522};
+}catch(e){ try{ console.warn('Parte 522',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
