@@ -25091,6 +25091,18 @@ function html581(p){ const L=items581(p); if(!L.length) return ''; return `<div 
   window.__vila.u581={items581,html581,sort581,pin581,pinB581,get PIN(){ return PIN581; }};
 }catch(e){ try{ console.warn('Parte 581',e); }catch(_){} } })();
 
+// ===== Parte 582: o cartão do topo leva ao lugar só — quando há outras coisas para fazer além da que o cartão mostra, aparece um “+N” no canto dele; tocar no cartão da tarefa do dia, da grande obra, da história ou do capítulo abre a aba Jornada no “O que fazer agora” =====
+const P582=1;
+// pura: quantas coisas a mais além da que o cartão mostra
+const more582=n=>Math.max(0,(n|0)-1);
+(function(){ try{
+  const A=window.__vila.u581; if(!A) throw new Error('precisa da Parte 581');
+  const st=document.createElement('style'); st.textContent='#goalChip{position:relative}.mo582{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e3a43c;color:#2a1404;font:800 11px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;border:1px solid #2a1404;pointer-events:none}'; document.head.appendChild(st);
+  let tM=0; const gt0=goalTick; goalTick=function(dt){ const r=gt0.apply(this,arguments); try{ tM-=dt; if(tM>0) return r; tM=1; const chip=$('goalChip'), p=me(); if(!chip||!p||lobby||chip.hidden) return r; const n=more582(A.items581(p).length); let b=chip.querySelector('.mo582'); if(!n){ if(b) b.remove(); return r; } if(!b){ b=document.createElement('span'); b.className='mo582'; b.setAttribute('aria-label','mais coisas para fazer'); chip.appendChild(b); } b.textContent='+'+n; }catch(e){} return r; };
+  $('goalChip').addEventListener('click',ev=>{ if(goalCur&&['dt','obra','hs403','fm255'].includes(goalCur.g144)){ ev.stopImmediatePropagation(); openSheet('perso','jornada'); } },true);
+  window.__vila.u582={more582};
+}catch(e){ try{ console.warn('Parte 582',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
