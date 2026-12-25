@@ -24739,6 +24739,38 @@ function fightProg569(c,ch){ if(!ch) return {v:0,n:7,txt:'escolha sua arma com o
   window.__vila.u569={W569,fightProg569,pick569};
 }catch(e){ try{ console.warn('Parte 569',e); }catch(_){} } })();
 
+// ===== Parte 570: missão 4 do Guardião, a primeira caverna com companhia — o Guardião apresenta você a um morador corajoso (a afinidade sobe o bastante para ele aceitar ir junto, Parte 550), você chama essa pessoa na ficha dela e derrota 3 monstros numa caverna; o prêmio é uma tocha e remédios =====
+// Sem a Parte 550 (moradores que vão junto), a missão pede só os 3 monstros na caverna. O convidado pede a apresentação para quem hospeda, que só aceita uma vez por jogador e só durante esta missão.
+const P570=1;
+var PRF570=['guarda','sentinela','cacador','curandeiro','lenhador','pescador','coletor'];
+// pura: escolhe quem o Guardião apresenta (adulto, livre, não jogador; ofício corajoso primeiro, mais perto do centro)
+function pickBuddy570(ents,cx,cy,isPl,busy){ const L=(ents||[]).filter(e=>e&&!(PROF[e.prof]&&PROF[e.prof].child)&&!isPl(e)&&!e.sick&&!(busy&&busy(e))); if(!L.length) return null;
+  const sc=e=>{ const i=PRF570.indexOf(e.prof); return (i<0?PRF570.length:i)*40+Math.hypot(e.x-cx,e.y-cy); }; return L.sort((a,b)=>sc(a)-sc(b))[0]; }
+const has570=()=>typeof cpFor550==='function'&&typeof K550!=='undefined';
+function caveProg570(c,p){ const k=Math.min(3,(c&&c.cav)|0); const w=has570()&&p?cpFor550(p.id):null; return {v:k,n:3,txt:`${k}/3 monstros na caverna${has570()?(w?` · ${w.name} está com você`:' · chame alguém para ir junto'):''}`,k,w}; }
+(function(){ try{
+  const U=window.__vila.u566, N=window.__vila.u567; if(!U||!N) throw new Error('precisa das Partes 566 e 567');
+  const isPl=e=>e.id===S.ctrl||remoteCtrl.has(e.id)||(typeof isReserved440==='function'&&isReserved440(e));
+  // quem hospeda faz a apresentação (sobe a afinidade até o mínimo da Parte 550)
+  function intro570(e,p){ if(!e||!p||!has570()) return false; S.apr570=S.apr570||{}; if(S.apr570[p.id]) return false; const need=K550.rel; const cur=relOf(e,p); if(cur<need) relAdd(e,p,need-cur); if(relOf(p,e)<need) relAdd(p,e,need-relOf(p,e)); S.apr570[p.id]=e.id; try{ memAdd72(e,'conheceu',p.name); }catch(x){} try{ addLog(`O Guardião apresentou ${p.name} a ${e.name}.`); }catch(x){} return true; }
+  function buddy570(p){ const busy=e=>typeof cpOf550==='function'&&!!cpOf550(e)&&cpOf550(e).p!==p.id; return pickBuddy570(S.ents,S.center.x,S.center.y,isPl,busy); }
+  U.M566[4]={k:'caverna',t:'Desça numa caverna com companhia',keys:['cav'],
+    ini:has570()?'Quarta missão: ninguém precisa explorar sozinho. Vou te apresentar a alguém corajoso da vila. Chame essa pessoa na ficha dela e derrotem 3 monstros numa caverna.':'Quarta missão: as cavernas guardam minério e tesouros. Desça numa e derrote 3 monstros lá dentro.',
+    start:(p,T)=>{ if(!has570()) return; const e=buddy570(p); if(!e) return; T.c.who=e.id; if(role==='guest') reqQ.push(['tr566','apr',e.id]); else intro570(e,p); U.talk566('apr',[`Este é ${e.name}. Falei de você para ${e.fem?'ela':'ele'}.`,`Abra a ficha de ${e.name} (toque ou clique na pessoa) e escolha Chamar para ir junto.`]); },
+    prog:(p,T)=>caveProg570(T.c,p),
+    arrow:(p,T)=>{ if(has570()&&!cpFor550(p.id)){ const e=entOf(T.c.who|0); if(e&&!e.inHome) return {x:e.x,y:e.y}; } return N.near567(p.x,p.y,(x,y)=>S.obj[idx(x,y)]===O.CAVE&&(!S.explored||S.explored[idx(x,y)]),30); },
+    dica:(p,T)=>{ if(has570()&&!cpFor550(p.id)){ const e=entOf(T.c.who|0); return e?`Chame ${e.name} na ficha (toque na pessoa). Se ${e.fem?'ela':'ele'} estiver dormindo, espere amanhecer.`:'Chame um morador amigo na ficha dele para ir junto.'; } return 'Procure no mapa uma entrada de caverna: um buraco escuro nas pedras. Leve comida e uma tocha se tiver.'; },
+    fim:['Vocês voltaram inteiros! Lá embaixo é mais perigoso, mas tem minério e tesouro.','Leve esta tocha: ilumina as cavernas.'],
+    reward:p=>{ const got=[]; if(ITEMS.tocha&&!p.items.includes('tocha')){ giveItem(p,'tocha'); got.push('tocha'); } p.bag.moedas=(p.bag.moedas|0)+10; got.push('10 moedas'); if(typeof RES!=='undefined'&&RES.includes('remedio')){ p.bag.remedio=(p.bag.remedio|0)+2; got.push('2 remédios'); } return got.join(', '); }};
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='tr566'&&o[1]==='apr'){ const p=entOf(gid), e=entOf(o[2]|0); if(p&&e&&opRate89(gid)&&p.tr566&&(p.tr566.s|0)===4&&!isPl(e)) intro570(e,p); return; } return r0.apply(this,arguments); };
+  if(!META.includes('apr570')) META.push('apr570');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.apr570) d.apr570=S.apr570; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok){ const d=JSON.parse(raw); const o={}; if(d&&d.apr570&&typeof d.apr570==='object'){ let n=0; for(const k in d.apr570){ if(/^\d{1,7}$/.test(k)&&++n<=200) o[k]=d.apr570[k]|0; } } S.apr570=o; } }catch(e){} return ok; };
+  // monstros derrotados na caverna (com alguém junto, se a Parte 550 existir)
+  const U458=window.__vila.u458; if(U458&&U458.POST458) U458.POST458.push(c=>{ try{ const p=me(); if(!p||c.p!==p||!c.killed||!c.dg||!U.trOn566(p)||p.tr566.s!==4) return; if(has570()&&!cpFor550(p.id)) return; U.trAdd566(p,'cav',1); }catch(e){} });
+  window.__vila.u570={pickBuddy570,caveProg570,intro570,buddy570};
+}catch(e){ try{ console.warn('Parte 570',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
