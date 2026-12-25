@@ -23207,6 +23207,44 @@ function lawsHTML527(p){ const L=cleanLaws527(S.laws527), v=cleanVote527(S.vote5
   window.__vila.u527={L527,LAWS527,slots527,on527,cleanLaws527,cleanVote527,cleanCd527,npcYes527,tally527,canPropose527,propose527,vote527,close527,joy527,work527,day527,lawsHTML527};
 }catch(e){ try{ console.warn('Parte 527',e); }catch(_){} } })();
 
+// ===== Parte 528: escolher quem chega — quando alguém de fora quer morar na vila, aparecem 3 candidatos com ofício e jeito, e quem administra escolhe =====
+// Antes a pessoa nova só surgia no centro com o ofício que faltava. Agora a chegada do dia vira uma escolha em Vila › Governo; sem escolha até o dia seguinte, a vila fica com quem faz mais falta.
+const P528=1;
+var C528={min:3,alt:2};
+let F528=false, SUP528=null;
+function cleanCand528(c){ if(!c||typeof c!=='object'||!Array.isArray(c.L)) return null; const L=c.L.filter(e=>e&&typeof e.name==='string'&&PROF[e.prof]&&!PROF[e.prof].child).slice(0,3); return L.length?{d:c.d|0,L}:null; }
+const canPick528=p=>!!p&&(role!=='guest'?true:(permOf89(p.id)>=2||S.mayor===p.id));
+// ofícios que faltam: a pessoa que chegaria primeiro, depois outros dois diferentes
+function alts528(first){ const out=[], seen=new Set([first]); for(let k=0;k<30&&out.length<C528.alt;k++){ const p=k<12?pickProf():pick(Object.keys(PROF_WEIGHT)); if(seen.has(p)||!PROF[p]||PROF[p].child||(PROF_NEEDS[p]&&!hasDone(PROF_NEEDS[p]))) continue; seen.add(p); out.push(p); } return out; }
+function makeCand528(first){ const sv=spawn528, L=[first]; alts528(first.prof).forEach(pf=>{ const e=sv(pf,S.center.x,S.center.y+2); const i=S.ents.indexOf(e); if(i>=0) S.ents.splice(i,1); L.push(e); }); L.forEach(e=>{ e.path=[]; e.job=null; e.state='idle'; }); return {d:S.day|0,L}; }
+function need528(prof){ const n=S.ents.filter(e=>e.prof===prof).length; return n===0?'a vila não tem nenhum':n===1?'a vila só tem um':''; }
+function choose528(i,who){ const c=cleanCand528(S.cand528); if(!c) return 'Ninguém esperando.'; S.cand528=null; if(i<0) { addLog(`${who||'A vila'} não aceitou ninguém desta vez.`); return true; } const e=c.L[i|0]; if(!e) return 'Escolha inválida.';
+  const est=blds().find(b=>b.type==='estalagem'&&b.done); let x=est?est.x+1:S.center.x, y=est?est.y+est.h:S.center.y+2; if(!walk(x,y)){ const q=nearestWalk(x,y); x=q.x; y=q.y; } Object.assign(e,{x,y,fx:x,fy:y,moveP:1,path:[],state:'idle',timer:1,job:null}); if(S.ents.some(o=>o.id===e.id)) e.id=newId(); S.ents.push(e);
+  addLog(`${e.name} chegou à vila e vai trabalhar como ${profLabel(e).toLowerCase()}${who?` (${who} escolheu)`:''}.`); try{ toast(`${e.name} chegou à vila!`); }catch(x2){} return true; }
+function candHTML528(p){ const c=cleanCand528(S.cand528); if(!c) return ''; const can=canPick528(p);
+  let h=`<div class="sec">Quem quer morar aqui</div><p class="hint">${c.L.length} pessoas de fora querem morar em ${esc(S.name)}. ${can?'Escolha uma':'Quem hospeda, o prefeito ou um gestor escolhe'}; se ninguém escolher até amanhã, a vila fica com ${esc(c.L[0].name)}.</p>`;
+  c.L.forEach((e,i)=>{ const T2=TRAITS[e.trait|0]||{n:'',d:''}, nd=need528(e.prof); h+=`<div class="row"><div class="swatch" style="background:${PROF[e.prof].shirt||'#888'}">${esc(e.name[0])}</div><div class="grow"><b>${esc(e.name)} ${esc(e.sn||'')} · ${esc(profLabel(e))}</b><small>${e.age|0} anos · ${esc(T2.n)} (${esc(T2.d)}) · ofício nível ${lvlOf(e,e.prof)}${nd?` · ${nd}`:''}</small></div>${can?`<button class="small-btn" data-b="ch528:${i}">Aceitar</button>`:''}</div>`; });
+  if(can) h+=`<div class="row"><div class="grow"><small>Ninguém agora: ninguém chega hoje.</small></div><button class="small-btn ghost" data-b="ch528:-1">Ninguém</button></div>`; return h; }
+let spawn528=spawnVillager;
+(function(){ try{
+  spawn528=spawnVillager;
+  spawnVillager=function(prof,x,y,age){ const e=spawn528.apply(this,arguments);
+    try{ if(F528&&role!=='guest'&&e&&prof!=='crianca'&&S.center&&x===S.center.x&&y===S.center.y+2&&age==null&&!S.cand528&&pop()>=C528.min&&!S.praca){ const i=S.ents.indexOf(e); if(i>=0) S.ents.splice(i,1); S.cand528=makeCand528(e); SUP528=e.name; addLog(`${S.cand528.L.length} pessoas de fora querem morar na vila: escolha quem fica em Vila › Governo.`); } }catch(x2){}
+    return e; };
+  const al=addLog; addLog=function(t){ if(SUP528&&typeof t==='string'&&t.indexOf(SUP528+' chegou à vila')===0) return; return al.apply(this,arguments); };
+  const ts=toast; toast=function(t){ if(SUP528&&typeof t==='string'&&t.indexOf(SUP528+' chegou à vila')===0) return; return ts.apply(this,arguments); };
+  const nd=newDay; newDay=function(){ try{ const c=cleanCand528(S.cand528); if(role!=='guest'&&c&&(S.day|0)>=c.d+1) choose528(0,'a vila'); }catch(e){} F528=true; try{ return nd.apply(this,arguments); } finally { F528=false; SUP528=null; } };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h=candHTML528(p)+h; }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='ch528'){ if(!canPick528(p)){ toast('Só quem hospeda, o prefeito ou um gestor escolhe.'); return; } if(role==='guest'){ reqQ.push(['ch528',s[1]|0]); toast('Escolha enviada para quem hospeda a vila.'); return; } const r=choose528(s[1]|0,p.name); if(r!==true) toast(r); try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='ch528'){ const e=entOf(gid); if(e&&opRate89(gid)&&(permOf89(gid)>=2||S.mayor===e.id)) choose528(o[1]|0,e.name); return; } return r0.apply(this,arguments); };
+  try{ if(!META.includes('cand528')) META.push('cand528'); }catch(e){}
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const c=cleanCand528(S.cand528); if(c) d.cand528=c; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.cand528=cleanCand528(d&&d.cand528); } }catch(e){} return ok; };
+  let ch=''; setInterval(()=>{ try{ if(!S) return; const j=JSON.stringify(S.cand528||null); if(j!==ch){ ch=j; if(sheetOpen==='vila'&&tab==='governo') renderSheet(); } }catch(e){} },1500);
+  try{ VER214='528'; }catch(e){}
+  window.__vila.u528={C528,cleanCand528,canPick528,alts528,makeCand528,need528,choose528,candHTML528};
+}catch(e){ try{ console.warn('Parte 528',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
