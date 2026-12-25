@@ -26311,6 +26311,31 @@ function snap625(p,t,a){ const now=performance.now(), B=(typeof skB259==='functi
   window.__vila.u625={K625,can625,prune625,add625,get list(){ return TR625; }};
 }catch(e){ try{ console.warn('Parte 625',e); }catch(_){} } })();
 
+// ===== Parte 626: tela simples para quem está começando — enquanto a pessoa faz as missões do Guardião (e nos 2 primeiros dias de quem chegou), a tela esconde o que ainda não serve: frases rápidas, sinal de conexão, zoom, estação e subtítulo da vila, lista de acompanhamento, botões de montar, armadilha de laço, Caderno, troca de arma, golpe especial e zoom do minimapa; em ⚙ › Geral dá para escolher Automática, Simples ou Completa =====
+// Pedido no teste: informação demais na tela deixava o iniciante confuso. Nada foi tirado do jogo: os atalhos de teclado continuam valendo e tudo volta na tela completa.
+// A escolha fica guardada como as outras configurações. Vale igual para quem hospeda e para convidados (é só a tela de cada aparelho).
+const P626=1;
+var K626={days:2,hide:['qp145','net145','zoomBtn','vsub','season','trk291','sw474','sg245','rideBtn','trapBtn','cadBtn','mmz341']};
+var ST626={on:null,t:0,told:false};
+// pura: tela simples ou não? (modo 0 automática, 1 simples, 2 completa)
+function simple626(mode,newbie){ if(mode===1) return true; if(mode===2) return false; return !!newbie; }
+// pura: a pessoa ainda está chegando?
+function newbie626(T,day){ if(!T||T.old||T.pul) return false; return (day|0)-(T.d|0)<K626.days; }
+function mode626(){ const m=PREF&&PREF.ts626; return m===1||m===2?m:0; }
+function isNew626(){ try{ const p=me(); if(!p||!p.tr566) return false; const T=p.tr566; if(typeof trOn566==='function'&&trOn566(p)) return true; if(T.old||T.pul) return false; if(typeof trEnd566==='function'&&T.s>=trEnd566()) return false; return newbie626(T,S.day); }catch(e){ return false; } }
+function css626(){ return K626.hide.map(i=>`body.ts626 #${i}`).join(',')+'{display:none!important}'; }
+function apply626(force){ const on=!lobby&&simple626(mode626(),isNew626()); if(on===ST626.on&&!force) return on; const was=ST626.on; ST626.on=on; try{ document.body.classList.toggle('ts626',on); }catch(e){}
+  if(was===true&&on===false&&mode626()===0&&!ST626.told){ ST626.told=true; try{ toast('A tela completa voltou: botões extras de novo na tela (dá para trocar em ⚙ › Geral).'); }catch(e){} } return on; }
+function sec626(){ const m=mode626(); const b=(v,l)=>`<button class="tab" data-ts626="${v}" aria-selected="${m===v}">${l}</button>`; return `<div class="sec">Tela</div><div class="seg">${b(0,'Automática')}${b(1,'Simples')}${b(2,'Completa')}</div><p class="hint">Simples esconde botões e caixas que ainda não servem para quem está começando. Automática usa a simples durante as missões do Guardião e depois mostra tudo.</p>`; }
+(function(){ try{
+  const st=document.createElement('style'); st.id='css626'; st.textContent=css626(); document.head.appendChild(st);
+  const h0=cfgHTML86; cfgHTML86=function(){ const h=h0.apply(this,arguments); try{ if(typeof h!=='string'||CFGT199!=='geral'||h.indexOf('data-ts626')>=0) return h; return h+sec626(); }catch(e){ return h; } };
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-ts626]'); if(!b) return; ev.stopPropagation(); PREF.ts626=+b.dataset.ts626; try{ savePref(); }catch(e){} try{ b.parentNode.querySelectorAll('[data-ts626]').forEach(x=>x.setAttribute('aria-selected',String(x===b))); }catch(e){} ST626.told=true; apply626(true); },true);
+  // olha de vez em quando (barato): muda sozinha quando a trilha termina
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ ST626.t-=dt; if(ST626.t<=0){ ST626.t=.5; apply626(false); } }catch(e){ if(!tutTick.w626){ tutTick.w626=1; console.warn('Parte 626',e); } } };
+  window.__vila.u626={K626,ST626,simple626,newbie626,isNew626,apply626,css626,sec626};
+}catch(e){ try{ console.warn('Parte 626',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
