@@ -24188,6 +24188,85 @@ var K556={t1:60,t2:200};
   window.__vila.u556={DISC556,K556};
 }catch(e){ try{ console.warn('Parte 556',e); }catch(_){} } })();
 
+// ===== Parte 557: a aldeia vizinha — a partir do dia 3 aparece na ilha, longe da vila, uma aldeia de outro povo (pescadores, mineiros ou lavradores) com cabanas, fogueira e gente andando; ela cresce sozinha, tem o que vender e o que procura, e você negocia lá com o chefe; vale igual para convidados =====
+// Antes as outras cidades só existiam como caravana. Agora há vizinhos de verdade no mapa. Quem hospeda roda a aldeia; o convidado negocia na hora e quem hospeda acerta o estoque dela.
+const P557=1;
+var NB557={
+  pesca:{n:['Porto','Barra','Enseada','Caiçara'],b:['do Sal','Azul','das Redes','Velha'],chief:['Dona Iracema','Seu Bento','Mestre Jaci'],spec:['peixe','peixe_grande','areia','seda'],want:['madeira','tabuas','couro','pao'],d:'Pescadores que vivem do mar e precisam de madeira para os barcos.'},
+  mina:{n:['Toca','Furna','Grota','Lapa'],b:['de Ferro','Funda','do Cobre','Escura'],chief:['Velho Anselmo','Dona Rosa','Mestre Tibúrcio'],spec:['pedra','minerio','carvao','cobre','estanho'],want:['pao','frutas','carne','tecido'],d:'Mineiros que cavam a serra e comem o que vem de fora.'},
+  roca:{n:['Sítio','Roça','Campina','Várzea'],b:['Grande','do Milho','das Flores','Alegre'],chief:['Dona Benta','Seu Juca','Mãe Cotinha'],spec:['trigo','frutas','la','mel','ervas'],want:['ferramentas','barras','tabuas','pedra'],d:'Lavradores de terra boa. Pagam bem por ferro e ferramentas.'}};
+var K557={day:3,dmin:24,dmax:42,huts:[[0,-3],[3,-1],[-3,0],[2,2],[-2,3],[0,4],[-4,-3],[4,-4],[5,2],[-5,2],[3,5],[-3,5]],lvN:['Aldeia','Povoado','Vila vizinha','Cidade vizinha'],buy:1.35,sell:1.25,cap:60,near:3,trade:40};
+const nb557=()=>S&&S.nb557&&typeof S.nb557==='object'?S.nb557:null;
+function clean557(o){ if(!o||typeof o!=='object'||!NB557[o.k]) return null; const box=b=>{ const r={}; if(b&&typeof b==='object') for(const k in b){ if(!/^[a-z_0-9]{1,24}$/.test(k)) continue; const n=Math.max(0,Math.min(999,b[k]|0)); if(n) r[k]=n; } return r; };
+  const out={k:o.k,x:o.x|0,y:o.y|0,n:String(o.n||'').replace(/[<>&"]/g,'').slice(0,30),ch:String(o.ch||'').replace(/[<>&"]/g,'').slice(0,30),pop:Math.max(3,Math.min(40,o.pop|0||6)),rel:Math.max(-100,Math.min(100,+o.rel||0)),st:box(o.st),d:Math.max(0,o.d|0),tr:Math.max(0,Math.min(999,o.tr|0)),td:o.td|0,h:Array.isArray(o.h)?o.h.filter(i=>Number.isInteger(i)&&i>=0&&i<K557.huts.length).slice(0,12):undefined};
+  for(const k in o) if(/^x\d{3}$/.test(k)) out[k]=o[k]; return out; }
+const lv557=a=>{ let l=0; [0,9,15,21].forEach((n,i)=>{ if(a.pop>=n) l=i; }); return l; };
+const hutsN557=a=>{ const L=Array.isArray(a.h)?a.h.length:K557.huts.length; return Math.min(L,Math.max(3,Math.ceil(a.pop/2))); };
+function huts557(a){ const L=Array.isArray(a.h)?a.h.map(i=>K557.huts[i]).filter(Boolean):K557.huts; return L.slice(0,hutsN557(a)).map(([dx,dy])=>[a.x+dx,a.y+dy]); }
+// casas ocupadas pelas cabanas (cada cabana 2x2 com o canto em [x,y])
+let HM557=null, HK557='';
+function hutMap557(){ const a=nb557(); const key=a?a.x+','+a.y+','+hutsN557(a)+','+(a.h||[]).join('.'):''; if(key===HK557&&HM557) return HM557; HK557=key; const M=new Set(); if(a) huts557(a).forEach(([x,y])=>{ for(let yy=0;yy<2;yy++) for(let xx=0;xx<2;xx++) M.add(idx(x+xx,y+yy)); }); HM557=M; return M; }
+// casa livre: chão firme, sem objeto que importe, sem prédio
+function cell557(x,y){ if(!inb(x,y)) return false; const i=idx(x,y), g=S.ground[i]; if(g!==G.GRASS&&g!==G.PATH&&g!==G.SAND) return false; const o=S.obj[i]; if(o!==O.NONE&&o!==O.FLOWER) return false; return !bldAt(x,y); }
+// cabanas que cabem em volta desse centro (índices de K557.huts)
+function slots557(cx,cy){ const out=[]; K557.huts.forEach(([dx,dy],i)=>{ let ok=true; for(let yy=0;yy<2&&ok;yy++) for(let xx=0;xx<2&&ok;xx++) if(!cell557(cx+dx+xx,cy+dy+yy)) ok=false; if(ok) out.push(i); }); return out; }
+function free557(cx,cy){ for(let y=cy-1;y<=cy+1;y++) for(let x=cx-1;x<=cx+1;x++) if(!cell557(x,y)) return false; return slots557(cx,cy).length>=6; }
+function place557(){ if(!S||!S.center) return null; const c=S.center, L=[]; for(let y=8;y<H-8;y++) for(let x=8;x<W-8;x++){ const d=Math.hypot(x-c.x,y-c.y); if(d<K557.dmin||d>K557.dmax) continue; L.push([x,y]); }
+  L.sort((p,q)=>((p[0]*31+p[1]*17+(S.seed|0))%97)-((q[0]*31+q[1]*17+(S.seed|0))%97)); for(const [x,y] of L){ if(free557(x,y)) return [x,y]; } return null; }
+function found557(){ if(role==='guest'||!S||S.praca||nb557()||(S.day|0)<K557.day) return null; const at=place557(); if(!at) return null;
+  // perto do mar: pescadores; perto da serra: mineiros; senão, lavradores
+  let water=0, mount=0; for(let y=at[1]-10;y<=at[1]+10;y++) for(let x=at[0]-10;x<=at[0]+10;x++){ if(!inb(x,y)) continue; const g=S.ground[idx(x,y)]; if(g<=G.WATER) water++; if(g>=G.MOUNT) mount++; }
+  const k=water>25?'pesca':mount>25?'mina':'roca', D=NB557[k], r=n=>D[n][(at[0]*7+at[1]*13+n.length)%D[n].length];
+  S.nb557={k,x:at[0],y:at[1],n:`${r('n')} ${r('b')}`,ch:r('chief'),pop:6,rel:0,st:{},d:S.day|0,tr:0,td:0,h:slots557(at[0],at[1])}; D.spec.filter(x=>LABEL[x]).forEach(x=>{ S.nb557.st[x]=10; });
+  addLog(`Gente nova na ilha: a aldeia ${S.nb557.n} apareceu ${typeof dirName==='function'?dirName(at[0]-S.center.x,at[1]-S.center.y)+' da vila':'longe da vila'}. São ${D.d.toLowerCase()}`); HK557=''; return S.nb557; }
+function day557(){ if(role==='guest'||!S) return; const a=nb557(); if(!a){ found557(); return; } const D=NB557[a.k], L=lv557(a);
+  if(a.rel>-30&&a.pop<26&&((S.day|0)-a.d)%3===0){ const l0=L; a.pop++; const l1=lv557(a); HK557=''; if(l1>l0) addLog(`A aldeia ${a.n} cresceu e agora é ${K557.lvN[l1].toLowerCase()}.`); }
+  D.spec.filter(x=>LABEL[x]).forEach(x=>{ a.st[x]=Math.min(K557.cap+L*20,(a.st[x]|0)+3+L*2); }); a.tr=0; }
+function price557(k,mode){ const v=Math.max(.3,VALUE[k]||1), a=nb557(); const rel=a?a.rel:0; const disc=rel>=60?.15:rel>=25?.07:0; return mode==='buy'?Math.max(1,Math.ceil(v*K557.sell*(1-disc))):Math.max(1,Math.floor(v*K557.buy*(1+disc))); }
+// troca: 'buy' = você compra da aldeia; 'sell' = você vende para a aldeia
+function trade557(p,mode,k,q){ const a=nb557(); if(!a||!p) return 'Não há aldeia.'; if(a.rel<=-30) return `${a.ch} não quer negociar com sua vila agora.`; q=Math.max(1,Math.min(20,q|0)); const D=NB557[a.k];
+  if(Math.hypot(p.x-a.x,p.y-a.y)>K557.near+3) return 'Chegue perto da fogueira da aldeia para negociar.';
+  if(mode==='buy'){ if(!D.spec.includes(k)||(a.st[k]|0)<q) return 'Eles não têm tanto disso.'; const c=price557(k,'buy')*q; if((p.bag.moedas|0)<c) return 'Moedas não bastam.'; p.bag.moedas-=c; p.bag[k]=(p.bag[k]|0)+q; if(role!=='guest') a.st[k]-=q; }
+  else { if(!D.want.includes(k)||(p.bag[k]|0)<q) return 'Eles não procuram isso ou você não tem.'; if((a.tr|0)+q>K557.trade) return 'Por hoje eles já compraram o bastante.'; const c=price557(k,'sell')*q; p.bag[k]-=q; p.bag.moedas=(p.bag.moedas|0)+c; if(role!=='guest') a.tr=(a.tr|0)+q; }
+  if(role==='guest') reqQ.push(['nb557',mode,k,q]); else apply557(mode,k,q,p,true); return null; }
+function apply557(mode,k,q,who,local){ const a=nb557(); if(!a) return; const D=NB557[a.k]; q=Math.max(1,Math.min(20,q|0));
+  if(!local){ if(mode==='buy'&&D.spec.includes(k)) a.st[k]=Math.max(0,(a.st[k]|0)-q); if(mode==='sell'&&D.want.includes(k)) a.tr=(a.tr|0)+q; }
+  a.rel=Math.min(100,a.rel+(mode==='sell'?.6:.3)*q); if(a.td!==S.day){ a.td=S.day|0; addLog(`${who?who.name:'Alguém'} negociou com a aldeia ${a.n}.`); } }
+function html557(p){ const a=nb557(); if(!a) return '<p class="hint">Ainda não há vizinhos na ilha.</p>'; const D=NB557[a.k], L=lv557(a), near=p&&Math.hypot(p.x-a.x,p.y-a.y)<=K557.near+3;
+  const rl=a.rel>=60?'Aliados':a.rel>=25?'Amigos':a.rel<=-30?'Rivais':a.rel<0?'Desconfiados':'Vizinhos';
+  let h=`<p class="hint">${K557.lvN[L]} de ${D.d.toLowerCase()} ${a.pop} pessoas. Chefe: ${esc(a.ch)}.</p><div class="row"><div class="grow"><b>Relação: ${rl}</b><small>${Math.round(a.rel)} de 100. Negociar e ajudar aproxima; tirar o que é deles afasta.${a.rel>=25?' Amigos fazem preço melhor.':''}</small><div class="xpbar rel"><i style="width:${Math.max(0,a.rel)}%"></i></div></div></div>`;
+  if(!near) return h+`<p class="hint">Vá até a fogueira da aldeia para negociar.</p>`;
+  if(a.rel<=-30) return h+`<p class="hint">${esc(a.ch)} não quer negociar com sua vila agora.</p>`;
+  h+='<div class="sec">Vendem</div>'+D.spec.filter(k=>LABEL[k]).map(k=>`<div class="row"><div class="grow"><small>${esc(LABEL[k])}: ${a.st[k]|0} · ${price557(k,'buy')} moedas cada</small></div><button class="small-btn ghost" data-b="nb557:buy:${k}:1"${(a.st[k]|0)<1?' disabled':''}>Comprar 1</button><button class="small-btn ghost" data-b="nb557:buy:${k}:5"${(a.st[k]|0)<5?' disabled':''}>5</button></div>`).join('');
+  h+='<div class="sec">Procuram</div>'+D.want.filter(k=>LABEL[k]).map(k=>`<div class="row"><div class="grow"><small>${esc(LABEL[k])}: você tem ${p.bag[k]|0} · pagam ${price557(k,'sell')} moedas cada</small></div><button class="small-btn ghost" data-b="nb557:sell:${k}:1"${(p.bag[k]|0)<1?' disabled':''}>Vender 1</button><button class="small-btn ghost" data-b="nb557:sell:${k}:5"${(p.bag[k]|0)<5?' disabled':''}>5</button></div>`).join('');
+  return h; }
+function open557(){ const a=nb557(); if(!a) return; BD.nb557.n=a.n; openSheet('bld','main',{id:-557,type:'nb557',x:a.x,y:a.y,w:1,h:1,done:true,owner:'vila'}); }
+function draw557(c){ const a=nb557(); if(!a||!S.explored||!S.explored[idx(a.x,a.y)]) return; const t=performance.now()/1000, D=NB557[a.k];
+  const roof=a.k==='pesca'?'#4a7a9a':a.k==='mina'?'#6a5a4a':'#b8863a';
+  huts557(a).forEach(([x,y],i)=>{ const X=x*T, Y=y*T; R(c,X+1,Y+28,30,4,'rgba(0,0,0,.22)'); R(c,X+3,Y+12,26,18,'#8a6a42'); R(c,X+3,Y+12,26,2,'#a8845a'); R(c,X+13,Y+20,6,10,'#4a3420'); R(c,X+6,Y+17,4,4,(hour()>=19||hour()<6)?'#f0c860':'#2a2018');
+    for(let k=0;k<8;k++) R(c,X+1+k,Y+12-k,30-k*2,1,k%2?roof:shade111(roof,.85)); });
+  const X=a.x*T, Y=a.y*T; R(c,X+3,Y+10,10,4,'#5a3a1e'); const f=Math.floor(t*8)%3; R(c,X+5,Y+4+f,6,6,'#e8742a'); R(c,X+6,Y+2+f,4,4,'#f0c040');
+  R(c,X-14,Y-2,2,14,'#5a3a1e'); R(c,X-22,Y-4,18,8,'#c8a878');
+  c.font='700 6px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=2; c.strokeStyle='rgba(0,0,0,.7)'; c.strokeText(a.n,X+8,Y-12); c.fillStyle='#f4e8cf'; c.fillText(a.n,X+8,Y-12);
+  // gente da aldeia andando em volta da fogueira
+  const n=Math.min(6,2+Math.floor(a.pop/4)); for(let k=0;k<n;k++){ const ang=t*.25+k*2.1, rr=2.2+(k%3)*.9, px=X+8+Math.cos(ang)*rr*T, py=Y+8+Math.sin(ang)*rr*T*.7, st=Math.floor(t*6+k)%2; R(c,px-3,py+4,6,2,'rgba(0,0,0,.25)'); R(c,px-2,py-6,4,4,['#c68642','#8d5524','#e0ac69'][k%3]); R(c,px-3,py-2,6,6,[roof,'#7a4a8a','#3a6a4a','#9a3a2a'][k%4]); R(c,px-2+st,py+4,1,2,'#2a2018'); R(c,px+1-st,py+4,1,2,'#2a2018'); } }
+(function(){ try{
+  BD.nb557={n:'Aldeia vizinha',w:1,h:1,cost:{},need:1,d:''};
+  const wk=walk; walk=function(x,y){ if(!wk(x,y)) return false; try{ if(S&&S.nb557&&hutMap557().has(y*W+x)) return false; }catch(e){} return true; };
+  const pt0=playerTarget; playerTarget=function(p){ const t=pt0.apply(this,arguments); try{ const a=nb557(); if((!t||t.kind==='none')&&a&&p&&!S.inside&&!DG&&Math.hypot(p.x-a.x,p.y-a.y)<=K557.near) return {kind:'nb557',label:`Negociar com ${a.n}`,x:a.x,y:a.y}; }catch(e){} return t; };
+  const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!sheetOpen&&!placing&&!S.inside&&!DG){ const t=playerTarget(p); if(t&&t.kind==='nb557'){ open557(); return; } } }catch(e){} return da0.apply(this,arguments); };
+  const bp0=bldPanel; bldPanel=function(b,p){ if(b&&b.type==='nb557') return html557(p); return bp0.apply(this,arguments); };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='nb557'&&p){ const w=trade557(p,s[1],s[2],s[3]|0); if(w) toast(w); else { try{ sfx('coin'); }catch(e){} } try{ updateHUD(); renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='nb557'){ const g=entOf(gid); if(!g||!opRate89(gid)) return; if(o[1]==='buy'||o[1]==='sell') apply557(o[1],String(o[2]),o[3]|0,g,false); return; } return r0.apply(this,arguments); };
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day557(); }catch(e){} return r; };
+  const d0=drawGraves; drawGraves=function(c){ try{ draw557(c); }catch(e){} return d0.apply(this,arguments); };
+  if(!META.includes('nb557')) META.push('nb557');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const a=clean557(S.nb557); if(a) d.nb557=a; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.nb557=clean557(d&&d.nb557); HK557=''; } }catch(e){} return ok; };
+  try{ VER214='557'; }catch(e){}
+  window.__vila.u557={NB557,K557,clean557,lv557,huts557,hutMap557,free557,place557,found557,day557,price557,trade557,apply557,html557,draw557};
+}catch(e){ try{ console.warn('Parte 557',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
