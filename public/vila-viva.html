@@ -24267,6 +24267,45 @@ function draw557(c){ const a=nb557(); if(!a||!S.explored||!S.explored[idx(a.x,a.
   window.__vila.u557={NB557,K557,clean557,lv557,huts557,hutMap557,free557,place557,found557,day557,price557,trade557,apply557,html557,draw557};
 }catch(e){ try{ console.warn('Parte 557',e); }catch(_){} } })();
 
+// ===== Parte 558: amigos ou rivais — a aldeia vizinha pede ajuda (bichos rondando, material que falta), e quem ajuda aproxima as duas; tirar lenha e pedra perto dela afasta; aliados mandam presentes para o armazém e mandam gente para as obras, rivais não negociam e a vila fica de mal; a aldeia aparece no mapa e nos lugares para ir =====
+const P558=1;
+var K558={every:2,near:12,kill:[3,6],bring:[8,16],rw:12,gift:3,rivalJoy:-2,allyBuild:.1,take:.5};
+function q558(){ const a=nb557(); if(!a) return null; const x=a.x558&&typeof a.x558==='object'?a.x558:(a.x558={}); if(x.q&&!(x.q.t==='kill'||x.q.t==='bring')) delete x.q; return x; }
+function new558(){ const a=nb557(), x=q558(); if(!a||!x||x.q||a.rel<=-30) return null; if(((S.day|0)-(x.d|0))<K558.every) return null; const D=NB557[a.k];
+  const kill=Math.random()<.5, W2=D.want.filter(k=>LABEL[k]); if(kill||!W2.length){ const n=K558.kill[0]+Math.floor(Math.random()*(K558.kill[1]-K558.kill[0]+1)); x.q={t:'kill',n,got:0,d:S.day|0}; addLog(`${a.ch}, da aldeia ${a.n}, pede ajuda: bichos rondam as cabanas. Derrube ${n} perto de lá.`); }
+  else { const k=W2[Math.floor(Math.random()*W2.length)], n=K558.bring[0]+Math.floor(Math.random()*(K558.bring[1]-K558.bring[0]+1)); x.q={t:'bring',k,n,got:0,d:S.day|0}; addLog(`${a.ch}, da aldeia ${a.n}, pede ajuda: falta ${(LABEL[k]||k).toLowerCase()} (${n}).`); }
+  x.d=S.day|0; return x.q; }
+function prog558(n,who){ const a=nb557(), x=q558(); if(!a||!x||!x.q) return; x.q.got=Math.min(x.q.n,(x.q.got|0)+n); if(who) (x.by||(x.by={}))[who]=1; if(x.q.got>=x.q.n) done558(); }
+function done558(){ const a=nb557(), x=q558(); if(!a||!x||!x.q) return; const D=NB557[a.k]; a.rel=Math.min(100,a.rel+K558.rw); const k=D.spec.filter(k=>LABEL[k])[0]; const n=6+lv557(a)*3; if(k){ S.stock[k]=(S.stock[k]||0)+n; } S.stock.moedas=(S.stock.moedas||0)+10+lv557(a)*5;
+  addLog(`A aldeia ${a.n} agradece a ajuda! Mandaram ${n} ${k?(LABEL[k]||k).toLowerCase():'presentes'} e ${10+lv557(a)*5} moedas para o armazém.`); delete x.q; x.by={}; }
+function give558(p,q){ const a=nb557(), x=q558(); if(!a||!x||!x.q||x.q.t!=='bring') return 'Não há pedido de material agora.'; if(Math.hypot(p.x-a.x,p.y-a.y)>K557.near+3) return 'Chegue perto da fogueira da aldeia para entregar.'; const k=x.q.k; q=Math.max(1,Math.min(x.q.n-(x.q.got|0),q|0,p.bag[k]|0)); if(!q) return 'Você não tem isso.'; p.bag[k]-=q;
+  if(role==='guest') reqQ.push(['nb558','give',k,q]); else prog558(q,p.id); return null; }
+// quanto a aldeia está irritada hoje (tirar lenha e pedra perto)
+function take558(x,y){ const a=nb557(); if(!a||role==='guest') return; if(Math.hypot(x-a.x,y-a.y)>K558.near) return; a.rel=Math.max(-100,a.rel-K558.take); const z=q558(); if(z.cd!==S.day){ z.cd=S.day|0; addLog(`A aldeia ${a.n} reclamou: estão tirando lenha e pedra perto das cabanas deles.`); } }
+function day558(){ if(role==='guest') return; const a=nb557(); if(!a) return; const x=q558(); new558();
+  if(x.q&&(S.day|0)-x.q.d>=5){ addLog(`O pedido da aldeia ${a.n} venceu sem ajuda. Eles ficaram chateados.`); a.rel=Math.max(-100,a.rel-4); delete x.q; }
+  if(a.rel>=60&&((S.day|0)%K558.gift===0)){ const k=NB557[a.k].spec.filter(k=>LABEL[k])[(S.day|0)%3]||NB557[a.k].spec[0]; const n=6+lv557(a)*2; S.stock[k]=(S.stock[k]||0)+n; addLog(`Presente dos aliados de ${a.n}: ${n} ${(LABEL[k]||k).toLowerCase()} para o armazém.`); }
+  if(a.rel>-30&&x.riv){ x.riv=0; addLog(`As pazes: a aldeia ${a.n} voltou a negociar com a vila.`); } if(a.rel<=-30&&!x.riv){ x.riv=1; addLog(`A aldeia ${a.n} agora é rival da vila e parou de negociar.`); } }
+(function(){ try{
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day558(); }catch(e){} return r; };
+  // bicho derrubado perto da aldeia conta no pedido
+  const md0=monDie; monDie=function(a,killer){ let near=false; try{ const A=nb557(), x=A&&q558(); near=!!(A&&x&&x.q&&x.q.t==='kill'&&killer&&(killer.id===S.ctrl||remoteCtrl.has(killer.id))&&Math.hypot(a.x-A.x,a.y-A.y)<=K558.near); }catch(e){} const r=md0.apply(this,arguments); try{ if(near&&role!=='guest') prog558(1,killer.id); }catch(e){} return r; };
+  const hv0=harvest; harvest=function(x,y){ const o=S.obj[idx(x,y)]; const r=hv0.apply(this,arguments); try{ if(r&&[O.TREE,O.ROCK,O.ORE,O.OAK,O.GOLD,O.CRYSTAL,O.CLAY,O.PINE,O.COPPER,O.TIN,O.COAL,O.MARBLE,O.MITHRIL].includes(o)) take558(x,y); }catch(e){} return r; };
+  const cj0=computeJoy; computeJoy=function(){ const r=cj0.apply(this,arguments); try{ const a=nb557(); if(a&&Array.isArray(S.joyF)&&a.rel<=-30){ S.joyF.push([K558.rivalJoy,'Briga com a aldeia vizinha']); S.joyF.sort((p,q)=>q[0]-p[0]); S.joyT=Math.max(0,Math.min(100,45+S.joyF.reduce((s,f)=>s+f[0],0))); } }catch(e){} return r; };
+  const wb0=workBld; workBld=function(b,n){ try{ const a=nb557(); if(a&&a.rel>=60) n*=1+K558.allyBuild; }catch(e){} return wb0.call(this,b,n); };
+  const h0=html557; html557=function(p){ let h=h0.apply(this,arguments); try{ const a=nb557(), x=a&&q558(); if(!a) return h; const q=x.q;
+      if(q){ h+=`<div class="sec">Pedido de ${esc(a.ch)}</div>`; if(q.t==='kill') h+=`<p class="hint">Bichos rondam as cabanas. Derrube ${q.n} perto da aldeia: ${q.got|0} de ${q.n}. Quem ajudar recebe o agradecimento no armazém da vila.</p>`;
+        else { const k=q.k, has=p&&p.bag[k]|0; h+=`<div class="row"><div class="grow"><b>Falta ${esc((LABEL[k]||k).toLowerCase())}</b><small>${q.got|0} de ${q.n} entregues. Você tem ${has}.</small></div><button class="small-btn" data-b="nb558:give:${Math.max(1,q.n-(q.got|0))}"${has<1?' disabled':''}>Entregar</button></div>`; } }
+      h+=`<p class="hint">${a.rel>=60?'Aliados: mandam presentes para o armazém e gente para ajudar nas obras.':a.rel>=25?'Com mais ajuda, viram aliados.':a.rel<=-30?'Rivais: não negociam e a vila anda de mal com eles.':'Ajudar nos pedidos e negociar aproxima.'}</p>`; }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='nb558'&&p){ const w=give558(p,s[2]|0); if(w) toast(w); else toast('Entregue. A aldeia agradece!'); try{ updateHUD(); renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='nb558'){ const g=entOf(gid), x=q558(); if(!g||!x||!x.q||x.q.t!=='bring'||!opRate89(gid)||String(o[2])!==x.q.k) return; prog558(Math.max(1,Math.min(40,o[3]|0)),g.id); return; } return r0.apply(this,arguments); };
+  // lugares para ir e marca no mapa
+  try{ const pl0=places218; places218=function(p){ const L=pl0.apply(this,arguments); try{ const a=nb557(); if(a&&S.explored[idx(a.x,a.y)]) L.push({n:a.n,tiles:[[a.x+1,a.y+1]]}); }catch(e){} return L; }; }catch(e){}
+  try{ const ml0=mlabels289; mlabels289=function(){ const r=ml0.apply(this,arguments); try{ const a=nb557(), G=MAPG145, cv=$('mapCanvas'); if(a&&G&&cv&&S.explored[idx(a.x,a.y)]&&a.x>=G.ox&&a.y>=G.oy&&a.x<G.ox+G.sz&&a.y<G.oy+G.sz){ const c=cv.getContext('2d'), Z=G.Z; c.save(); c.setTransform(1,0,0,1,-G.ox*Z,-G.oy*Z); const X=(a.x+.5)*Z, Y=(a.y+.5)*Z; c.fillStyle=a.rel<=-30?'#c84a4a':a.rel>=60?'#6ad06a':'#e8c060'; c.beginPath(); c.arc(X,Y,Math.max(4,Z*.6),0,Math.PI*2); c.fill(); c.font='700 12px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.75)'; c.strokeText(a.n,X,Y-Math.max(8,Z)); c.fillStyle='#f4e8cf'; c.fillText(a.n,X,Y-Math.max(8,Z)); c.restore(); } }catch(e){} return r; }; }catch(e){}
+  try{ VER214='558'; }catch(e){}
+  window.__vila.u558={K558,q558,new558,prog558,done558,give558,take558,day558};
+}catch(e){ try{ console.warn('Parte 558',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
