@@ -21772,6 +21772,68 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   window.__vila.u490={SPR490,CH490,crab490,kraken490,lanes490,krGen490,krEnter490,KR490,draw490,tent490};
 }catch(e){ console.warn('Parte 490',e) } })();
 
+// ===== Parte 491: troféu de cada chefe e relíquia com o golpe do chefe — derrotar um chefe pela primeira vez dá o troféu dele (uma placa com o chefe em miniatura para pôr na vila ou em casa, em Construir › Decorar › Troféus; depois, 20% de chance de outro); e cada relíquia de chefe, vestida, ganha um golpe do dono: a Presa do Rei Javali às vezes dá uma investida extra, a Adaga da Cobra-rainha envenena, a Capa do Conde Morcego suga vida, o Martelo do Rei Troll racha o chão em volta, o Elmo do Cavaleiro Ossudo segura um golpe quando a vida está baixa, e assim por diante =====
+// O Bestiário ganha a lista das relíquias com o golpe de cada uma. O golpe da relíquia não vale contra outras pessoas.
+(function(){ try{
+  const U58=window.__vila.u458; if(!U58) throw new Error('precisa da Parte 458');
+  // t: extra (golpe a mais), stun (deixa tonto), poison (veneno), area (acerta em volta), drain (suga vida), guard (segura golpe), loot (moedas)
+  const ECO491={
+    presa_rei:['extra',.14,'Investida do Rei Javali'],manto_aranha:['stun',.16,'Teia da Mãe-aranha'],elmo_ossudo:['guard',0,'Juramento do Cavaleiro'],coroa_slime:['stun',.14,'Gosma do Slime-rei'],coracao_golem:['guard',0,'Pele de pedra do Golem'],martelo_troll:['area',.16,'Pisão do Rei Troll'],
+    adaga_cobra:['poison',.2,'Veneno da Cobra-rainha'],couraca_jacare:['guard',0,'Couro do Jacaré-ancião'],garras_onca:['extra',.16,'Bote da Onça-sombra'],capa_vampiro:['drain',1,'Sede do Conde Morcego'],punhos_colosso:['area',.16,'Estilhaço do Colosso'],mascara_saqueador:['loot',1,'Olho do Saqueador'],
+    coroa_brejo:['poison',.16,'Língua do Sapo-rei'],coracao_bosque:['stun',.16,'Raízes da Árvore Anciã'],manto_yeti:['stun',.16,'Frio do Yeti'],garra_alfa:['extra',.16,'Garra do Lobisomem Alfa'],espada_dragao:['area',.18,'Fogo do Dragão'],couraca_dragao:['guard',0,'Escamas ardentes'],amuleto_dragao:['area',.12,'Coração de fogo'],
+    martelo_guardiao:['guard',0,'Escudo do Guardião'],veu_rainha:['poison',.16,'Veneno do Ninho'],avental_cinzas:['area',.14,'Brasa da Forja'],presa_hidra:['poison',.18,'Mordida da Hidra'],coroa_areia:['stun',.14,'Areia do Rei'],nucleo_tita:['area',.16,'Lava do Titã'],
+    xale_mare:['stun',.14,'Canto da Maré'],martelo_mare:['area',.16,'Martelada da Maré'],arpao_serpente:['extra',.14,'Onda da Serpente'],
+    colar_mapinguari:['area',.14,'Urro do Mapinguari'],pente_iara:['stun',.16,'Encanto da Iara'],chapeu_cuca:['poison',.18,'Poção da Cuca'],amuleto_seco:['drain',1,'Secura do Corpo-seco'],couraca_boiuna:['stun',.16,'Abraço da Boiúna'],
+    broca_verme:['extra',.16,'Mordida do Verme'],veu_fungo:['poison',.18,'Esporos da Rainha'],cetro_catacumba:['stun',.16,'Maldição do Rei'],olho_basilisco:['stun',.16,'Olhar de pedra'],coroa_devorador:['drain',1,'Fome do Devorador'],pinca_coral:['extra',.16,'Beliscão do Caranguejo-rei'],capa_kraken:['stun',.16,'Tinta do Kraken']};
+  const TXT491={extra:'às vezes dá um golpe a mais',stun:'às vezes deixa o alvo tonto',poison:'às vezes envenena o alvo',area:'às vezes acerta quem está em volta do alvo',drain:'cada golpe devolve um pouco de vida',guard:'segura um golpe quando a vida está baixa (uma vez a cada 2 minutos)',loot:'cada bicho derrotado deixa moedas a mais'};
+  // pura: quais relíquias com golpe a pessoa veste
+  function worn491(equip){ return Object.values(equip||{}).filter(k=>ECO491[k]); }
+  // pura: o golpe sai agora?
+  function roll491(ch,r,cdUntil,now){ return now>=(cdUntil||0)&&r<ch; }
+  // pura: o golpe de pedra segura este golpe?
+  function guard491(hp,max,dmg,cdUntil,now){ return now>=(cdUntil||0)&&max>0&&(hp-dmg)<=max*.3&&hp>0; }
+  // pura: ganha troféu? (o primeiro sempre, depois 20%)
+  function trophy491(had,r){ return !had||r<.2; }
+  const CD491={};
+  function say491(p,id,x,y){ const E=ECO491[id]; try{ floatText(E[2]+'!',x,y-1.1,{col:'255,210,120',big:1}); }catch(e){} const s=say491.S||(say491.S={}); if(!s[id]){ s[id]=1; try{ toast(`${ITEMS[id].n}: ${E[2]} — ${TXT491[E[0]]}.`); }catch(e){} } }
+  function hurt491(p,a,amt,dg){ if(!a||a.hp<=0) return; a.hp-=amt; try{ floatText(`-${fmt155?fmt155(amt):amt}`,a.x,a.y-.4,{col:'255,200,120'}); }catch(e){} if(a.hp<=0){ try{ if(dg){ if(DG&&DG.mon.includes(a)) dgKill(a,p); } else if(S.animals.includes(a)) monDie(a,p); }catch(e){} } }
+  function around491(c){ if(c.dg&&DG) return DG.mon.filter(m=>m!==c.a&&Math.abs(m.x-c.a.x)+Math.abs(m.y-c.a.y)<=1&&!m.pil484&&!m.cr484); return S.animals.filter(o=>o!==c.a&&U58.hostile458(o)&&Math.abs(o.x-c.a.x)+Math.abs(o.y-c.a.y)<=1); }
+  U58.POST458.push(c=>{ if(c.sec||!c.p||c.p.id!==S.ctrl) return; const L=worn491(c.p.equip); if(!L.length) return; const now=performance.now();
+    for(const id of L){ const [t,ch]=ECO491[id]; if(t==='guard') continue;
+      if(t==='drain'){ const h=Math.min(1,Math.round(c.dmg*.12*10)/10); if(h>0){ try{ c.p.hp=Math.min(hpMax(c.p),hpOf(c.p)+h); }catch(e){} } continue; }
+      if(t==='loot'){ continue; }
+      if(c.killed) continue; if(!roll491(ch,Math.random(),CD491[id],now)) continue; CD491[id]=now+1500; const a=c.a; say491(c.p,id,a.x,a.y);
+      if(t==='extra'){ try{ U58.extraHit458(c.p,a,.6); }catch(e){} }
+      else if(t==='stun'){ if(!U58.stun458(a,1300,c.dg)){ a.bite=Math.max(a.bite||0,.8); } }
+      else if(t==='poison'){ const p=c.p, dg=c.dg, amt=Math.max(.5,Math.round(c.dmg*.25*10)/10); let n=3; const tk=()=>{ try{ if(n--<=0||!a||a.hp<=0) return; if(dg?!(DG&&DG.mon.includes(a)):!S.animals.includes(a)) return; hurt491(p,a,amt,dg); setTimeout(tk,900); }catch(e){} }; setTimeout(tk,900); try{ floatText('envenenado!',a.x,a.y-.8,{col:'140,230,120'}); }catch(e){} }
+      else if(t==='area'){ const amt=Math.max(.5,Math.round(c.dmg*.5*10)/10); around491(c).slice(0,4).forEach(o=>hurt491(c.p,o,amt,c.dg)); try{ burst63(a.x,a.y,['#ffb040','#ffe080','#c8a878'],12,3,{up:1}); }catch(e){} } } });
+  // golpe de proteção (elmo, golem, jacaré, dragão, guardião)
+  const ah0=applyHit; applyHit=function(dmg,src){ try{ const p=me(); if(p&&!lobby){ const now=performance.now(), id=worn491(p.equip).find(k=>ECO491[k][0]==='guard'); if(id&&guard491(hpOf(p),hpMax(p),dmg,CD491[id],now)){ CD491[id]=now+120000; say491(p,id,p.x,p.y); try{ sfx('chest'); }catch(e){} return; } } }catch(e){} return ah0.apply(this,arguments); };
+  // moedas a mais com a máscara
+  const md0=monDie; monDie=function(a,killer){ const was=a&&S.animals.includes(a); const r=md0.apply(this,arguments); try{ if(was&&killer&&killer.id===S.ctrl&&!S.animals.includes(a)){ if(worn491(killer.equip).some(k=>ECO491[k][0]==='loot')&&MON[a.kind]){ killer.bag.moedas=(killer.bag.moedas|0)+2; floatText('+2 moedas',a.x,a.y-1,{col:'255,224,120'}); } if(a.boss) give491(killer,a.kind); } }catch(e){} return r; };
+  const dk0=dgKill; dgKill=function(m,p){ const D=DG, boss=m&&m.boss, k=m&&m.kind; const r=dk0.apply(this,arguments); try{ if(boss&&p&&p.id===S.ctrl&&(DG!==D||!D.mon.includes(m))) give491(p,k); }catch(e){} return r; };
+  // troféus
+  try{ if(!GRP136.some(g=>g[0]==='trofeus')) GRP136.push(['trofeus','Troféus']); }catch(e){}
+  function tk491(k){ return 'trofeu_'+k; }
+  function addCat491(){ const C=cat136(); for(const k in BOSS){ const id=tk491(k); if(!C[id]) C[id]={k:id,g:'trofeus',n:'Troféu: '+BOSS[k].n,c:{}}; } }
+  addCat491();
+  function give491(p,k){ if(!p||!BOSS[k]) return; addCat491(); const id=tk491(k); p.tr491=p.tr491||{}; const had=!!p.tr491[k]; if(!trophy491(had,Math.random())) return; p.tr491[k]=1; p.dc137=p.dc137||{}; p.dc137[id]=(p.dc137[id]||0)+1; try{ setTimeout(()=>{ try{ toast(`Troféu: ${BOSS[k].n}! Coloque na vila em Construir › Decorar › Troféus.`); }catch(e){} },1400); }catch(e){} }
+  const s0=src137; src137=function(k){ if(String(k).startsWith('trofeu_')){ const b=BOSS[k.slice(7)]; return `Troféu: derrote ${b?b.n:'o chefe'} (o primeiro sempre vem; depois, às vezes).`; } return s0.apply(this,arguments); };
+  const s1=srcShort137; srcShort137=function(k){ if(String(k).startsWith('trofeu_')) return 'Derrote o chefe'; return s1.apply(this,arguments); };
+  const MINI491=new Map();
+  function mini491(k){ let cv=MINI491.get(k); if(cv) return cv; cv=document.createElement('canvas'); cv.width=32; cv.height=40; const c=cv.getContext('2d'); try{ drawMon(c,{kind:k,boss:true,id:0,hp:1,max:1,ap483:-1e9,face:1,x:0,y:0},8,18,false,1); }catch(e){} MINI491.set(k,cv); return cv; }
+  const pc0=piece136; piece136=function(c,k,ci,X,Y,t,yo){ if(!String(k).startsWith('trofeu_')) return pc0.apply(this,arguments); const b=Y+16-yo, R=(x,y,w,h,cc)=>{ c.fillStyle=cc; c.fillRect(X+x,y,w,h); };
+    R(5,b-3,6,3,'#5a3a22'); R(7,b-8,2,5,'#6a4a2e'); R(1,b-22,14,14,'#3a2414'); R(2,b-21,12,12,'#8a5a32'); R(2,b-21,12,1,'#a8743e'); R(3,b-9,10,1,'#e8c040');
+    try{ const mv=mini491(k.slice(7)); c.save(); c.imageSmoothingEnabled=false; c.drawImage(mv,X+1,b-24,16,20); c.restore(); }catch(e){} };
+  // Bestiário: relíquias e golpes
+  function relHTML491(p){ const own=new Set([...(p.items||[]),...Object.values(p.equip||{})]); const L=Object.keys(ECO491).filter(id=>ITEMS[id]); const got=L.filter(id=>own.has(id));
+    let h=`<div class="sec">Relíquias de chefe</div><p class="hint">Vestida, cada relíquia ganha um golpe do dono. Você tem ${got.length} de ${L.length}.</p>`;
+    L.forEach(id=>{ const E=ECO491[id], ok=own.has(id); h+=`<div class="row" style="opacity:${ok?1:.55}"><div class="grow"><b>${ok?esc(ITEMS[id].n):'???'}</b><small>${esc(E[2])}: ${esc(TXT491[E[0]])}${ok&&Object.values(p.equip||{}).includes(id)?' · vestida ✓':''}</small></div></div>`; }); return h; }
+  const bh0=bestHTML225; bestHTML225=function(p){ const h=bh0.apply(this,arguments); try{ return h+relHTML491(p); }catch(e){ return h; } };
+  VER214='491';
+  window.__vila.u491={ECO491,TXT491,worn491,roll491,guard491,trophy491,give491,tk491,relHTML491,mini491};
+}catch(e){ console.warn('Parte 491',e) } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
