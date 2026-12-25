@@ -24306,6 +24306,62 @@ function day558(){ if(role==='guest') return; const a=nb557(); if(!a) return; co
   window.__vila.u558={K558,q558,new558,prog558,done558,give558,take558,day558};
 }catch(e){ try{ console.warn('Parte 558',e); }catch(_){} } })();
 
+// ===== Parte 559: moldar o terreno — em Construir › Cercas e caminhos há as obras de terreno: aterrar água rasa (4 pedras), cavar canal (sai argila ou areia), desmontar morro (sai pedra) e plantar muda (vira árvore em 2 dias); escolha a obra e use a ação de frente para a casa; vale igual para convidados =====
+// Antes o mapa era o que a ilha gerou. Agora cada vila pode ganhar terra no lago, abrir canal, comer um morro e plantar bosque. Quem hospeda muda o chão e isso chega a todos.
+const P559=1;
+var TM559=null;
+var K559={fill:{pedra:4},cd:.5,cdMount:1.2,grow:2,day:60,near:3};
+var TOOLS559={aterrar:{n:'Aterrar',d:'Água rasa vira areia. Gasta 4 pedras.'},canal:{n:'Cavar canal',d:'Chão vira água rasa. Sai 1 argila ou areia.'},morro:{n:'Desmontar morro',d:'Borda de montanha vira chão. Sai 3 pedras.'},muda:{n:'Plantar muda',d:'Na grama livre nasce uma árvore em 2 dias.'}};
+const land559=g=>g===G.SAND||g===G.GRASS||g===G.PATH;
+function nbLand559(x,y){ return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(x+dx,y+dy)&&land559(S.ground[idx(x+dx,y+dy)])); }
+function nbWater559(x,y){ return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]<=G.WATER); }
+// casa protegida: prédio, muralha, cabana da aldeia, túmulo, perto de caverna, decoração
+function prot559(x,y){ if(!inb(x,y)||x<1||y<1||x>=W-1||y>=H-1) return true; if(bldAt(x,y)) return true; const i=idx(x,y); try{ if(typeof WL533!=='undefined'&&WL533&&WL533[i]) return true; }catch(e){} try{ if(typeof hutMap557==='function'&&S.nb557&&hutMap557().has(i)) return true; }catch(e){} try{ if(typeof graveAt==='function'&&graveAt(x,y)) return true; }catch(e){} try{ if(S.dec136&&S.dec136[i]) return true; }catch(e){}
+  for(let yy=y-1;yy<=y+1;yy++) for(let xx=x-1;xx<=x+1;xx++) if(inb(xx,yy)&&S.obj[idx(xx,yy)]===O.CAVE) return true; if(S.ents.some(e=>e.x===x&&e.y===y)) return true; return false; }
+// pode fazer a obra k nessa casa? devolve null ou o motivo
+function can559(k,x,y){ if(!TOOLS559[k]) return 'Obra estranha.'; if(prot559(x,y)) return 'Aqui não dá: tem algo no caminho.'; const i=idx(x,y), g=S.ground[i], o=S.obj[i];
+  if(k==='aterrar') return g===G.WATER&&o===O.NONE&&nbLand559(x,y)?null:'Só água rasa encostada na terra.';
+  if(k==='canal') return land559(g)&&(o===O.NONE||o===O.FLOWER||o===O.STUMP)?null:'Só chão livre.';
+  if(k==='morro') return g===G.MOUNT&&(o===O.NONE||o===O.ROCK)&&nbLand559(x,y)?null:'Só a borda da montanha.';
+  if(k==='muda') return g===G.GRASS&&o===O.NONE?null:'Só grama livre.';
+  return 'Obra estranha.'; }
+function cost559(k){ return k==='aterrar'?K559.fill:{}; }
+// muda o chão (só quem hospeda); devolve o que sai para quem fez
+function apply559(k,x,y,who){ const w=can559(k,x,y); if(w) return {err:w}; const i=idx(x,y); let out={};
+  if(k==='aterrar'){ S.ground[i]=G.SAND; S.amt[i]=0; }
+  else if(k==='canal'){ const near=nbWater559(x,y); S.ground[i]=G.WATER; S.obj[i]=O.NONE; S.amt[i]=0; out=S.ground[i]===G.WATER&&near?{argila:1}:{areia:1}; }
+  else if(k==='morro'){ S.ground[i]=G.GRASS; S.obj[i]=O.NONE; S.amt[i]=0; out={pedra:3}; }
+  else if(k==='muda'){ S.obj[i]=O.STUMP; S.amt[i]=0; const T2=S.tr559||(S.tr559={}); T2[i]=S.day|0; }
+  try{ S.traffic&&(S.traffic[i]=0); }catch(e){} try{ redrawArea(x-1,y-1,x+1,y+1); }catch(e){} try{ if(typeof fogRegion47==='function') fogRegion47(x-1,y-1,x+1,y+1); }catch(e){}
+  const C2=S.tm559c||(S.tm559c={}); if(who){ const r=C2[who.id]||(C2[who.id]={n:who.name,k:{}}); r.n=who.name; r.k[k]=(r.k[k]|0)+1; } return {out}; }
+// muda vira árvore
+function grow559(){ if(role==='guest'||!S.tr559) return 0; let n=0; for(const k in S.tr559){ const i=+k; if((S.day|0)-S.tr559[k]<K559.grow) continue; delete S.tr559[k]; if(S.obj[i]===O.STUMP&&S.ground[i]===G.GRASS&&!S.ents.some(e=>idx(e.x,e.y)===i)){ S.obj[i]=O.TREE; S.amt[i]=0; n++; try{ redrawArea(i%W-1,((i/W)|0)-1,i%W+1,((i/W)|0)+1); }catch(e){} } } return n; }
+function day559(){ if(role==='guest') return; const C2=S.tm559c; if(C2){ for(const id in C2){ const r=C2[id], L=Object.entries(r.k).map(([k,n])=>`${TOOLS559[k].n.toLowerCase()} ${n}`); if(L.length) addLog(`${r.n} mexeu no terreno: ${L.join(', ')}.`); } S.tm559c={}; } const g=grow559(); if(g) addLog(`${g} ${g===1?'muda virou árvore':'mudas viraram árvores'} na vila.`); }
+// quem está na mão: a casa da frente
+function tile559(p){ return [p.x+p.face[0],p.y+p.face[1]]; }
+function act559(p){ if(!TM559||!p) return false; const now=performance.now(); if(now<(TM559.t||0)) return true; const k=TM559.k, [x,y]=tile559(p); const w=can559(k,x,y); if(w){ toast(w); return true; }
+  const c=cost559(k); if(!has(p.bag,c)){ toast(`Faltam pedras: precisa de ${c.pedra}.`); return true; } const day=(TM559.d===S.day?TM559.n:0); if(day>=K559.day){ toast('Por hoje chega de obra de terreno.'); return true; }
+  pay(p.bag,c); TM559.d=S.day; TM559.n=day+1; TM559.t=now+(k==='morro'?K559.cdMount:K559.cd)*1000; p.swing=.3; try{ sfx(k==='morro'?'pick':k==='muda'?'rustle':'splash',x,y); }catch(e){}
+  if(role==='guest'){ reqQ.push(['tm559',k,x,y]); const gain=k==='morro'?{pedra:3}:k==='canal'?{areia:1}:{}; for(const r in gain) p.bag[r]=(p.bag[r]|0)+gain[r]; }
+  else { const r=apply559(k,x,y,p); if(r.err){ for(const q in c) p.bag[q]+=c[q]; toast(r.err); return true; } for(const q in r.out) p.bag[q]=(p.bag[q]|0)+r.out[q]; }
+  try{ gainXP(p,k==='morro'?'mineiro':k==='muda'?'coletor':'construtor',2); updateHUD(); }catch(e){} return true; }
+function html559(p){ let h='<div class="sec">Obras de terreno</div><p class="hint">Escolha a obra, fique de frente para a casa e use a ação. Para sair, toque de novo na obra ou abra outro menu.</p>';
+  for(const k in TOOLS559){ const on=TM559&&TM559.k===k; h+=`<div class="row"><div class="grow"><b>${TOOLS559[k].n}</b><small>${TOOLS559[k].d}</small></div><button class="small-btn ${on?'':'ghost'}" data-b="tm559:${k}">${on?'Usando':'Usar'}</button></div>`; } return h; }
+(function(){ try{
+  const pt0=playerTarget; playerTarget=function(p){ if(TM559&&p&&!S.inside&&!DG){ const [x,y]=tile559(p); const w=can559(TM559.k,x,y); return {kind:'tm559',label:w?`${TOOLS559[TM559.k].n}: aqui não dá`:`${TOOLS559[TM559.k].n}${TM559.k==='aterrar'?' (4 pedras)':''}`,x,y}; } return pt0.apply(this,arguments); };
+  const da0=doAction; doAction=function(){ try{ const p=me(); if(TM559&&p&&!sheetOpen&&!placing&&!S.inside&&!DG){ act559(p); return; } }catch(e){} return da0.apply(this,arguments); };
+  const os0=openSheet; openSheet=function(k){ if(TM559&&k!=='build'){ TM559=null; try{ toast('Saiu das obras de terreno.'); }catch(e){} } return os0.apply(this,arguments); };
+  const ba=bldAction; bldAction=function(a,p){ const s=String(a).split(':'); if(s[0]==='tm559'){ const k=s[1]; if(!TOOLS559[k]) return; if(TM559&&TM559.k===k){ TM559=null; toast('Saiu das obras de terreno.'); } else { TM559={k,d:TM559&&TM559.d,n:TM559&&TM559.n}; closeSheet(); toast(`${TOOLS559[k].n}: fique de frente para a casa e use a ação.`); } try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='tm559'){ const g=entOf(gid); if(!g||!opRate89(gid)||permOf89(gid)<1) return; const x=o[2]|0, y=o[3]|0; if(Math.abs(g.x-x)+Math.abs(g.y-y)>K559.near) return; apply559(String(o[1]),x,y,g); return; } return r0.apply(this,arguments); };
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day559(); }catch(e){} return r; };
+  try{ const sh0=signHTML100; signHTML100=function(p){ let h=sh0.apply(this,arguments); try{ h+=html559(p); }catch(e){} return h; }; }catch(e){}
+  if(!META.includes('tr559')) META.push('tr559');
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.tr559) d.tr559=S.tr559; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw), o={}; if(d&&d.tr559&&typeof d.tr559==='object'){ let n=0; for(const k in d.tr559){ if(/^\d{1,6}$/.test(k)&&+k<N&&++n<=400) o[k]=Math.max(0,d.tr559[k]|0); } } S.tr559=o; } }catch(e){} return ok; };
+  try{ VER214='559'; }catch(e){}
+  window.__vila.u559={K559,TOOLS559,can559,apply559,grow559,day559,act559,html559,prot559,tm:()=>TM559,set:v=>{ TM559=v; }};
+}catch(e){ try{ console.warn('Parte 559',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
