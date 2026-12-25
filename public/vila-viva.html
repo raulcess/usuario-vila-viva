@@ -24902,6 +24902,52 @@ function html575(era){ const f=form575(era), F=FORM575[f], nx=FORM575[f+1]; let 
   window.__vila.u575={FORM575,form575,can575,html575};
 }catch(e){ try{ console.warn('Parte 575',e); }catch(_){} } })();
 
+// ===== Parte 576: desenho novo do Guardião — uma figura de luz diferente para cada forma (a faísca de olhinhos, o brotinho com folhas e bracinhos, a lanterninha com lanterna na mão, a chama viva com coroa de fogo, o manto de aurora com rastro colorido, o guardião do cajado de túnica, o alado com asas que batem e o ancião com auréola e barba de luz); ele aparece assim no mundo, no santuário e no retrato da caixa de fala =====
+// A força (alegria e oferendas) deixa o brilho mais forte; com a vila triste ele fica apagado e cabisbaixo.
+const P576=1;
+var PAL576=[['#fff1b0','#f0b840','#fff4c0'],['#d8ffb8','#7fcf58','#efffd0'],['#d8f0ff','#8fcaf0','#ffffff'],['#ffd8a0','#f08a30','#fff0c0'],['#ffd0f0','#c070e0','#fff0ff'],['#fff4d0','#e8c860','#ffffff'],['#d8f4ff','#7ab8f0','#ffffff'],['#ffffff','#f0d070','#ffffff']];
+function glow576(c,X,Y,R,col,a){ const g=c.createRadialGradient(X,Y,0,X,Y,R); g.addColorStop(0,col+(a||'aa')); g.addColorStop(1,col+'00'); c.fillStyle=g; c.beginPath(); c.arc(X,Y,R,0,7); c.fill(); }
+function orb576(c,X,Y,r,P){ c.fillStyle=P[1]; c.beginPath(); c.arc(X,Y,r,0,7); c.fill(); c.fillStyle=P[2]; c.beginPath(); c.arc(X-r*.3,Y-r*.3,r*.5,0,7); c.fill(); }
+function eyes576(c,X,Y,sad){ c.fillStyle='#1a2030'; c.fillRect(Math.round(X-1.6),Math.round(Y-.4+(sad?.6:0)),1,sad?1:2); c.fillRect(Math.round(X+.9),Math.round(Y-.4+(sad?.6:0)),1,sad?1:2); }
+// pura: tamanho do brilho pela força (0 a 5) e tristeza
+const glowR576=(f,lv,sad)=>(8+f*1.6+(lv|0)*1.2)*(sad?.6:1);
+// desenha a forma f no centro (X,Y); t em segundos; lv = força; sad = vila triste
+function drawForm576(c,X,Y,t,f,lv,sad){ f=Math.max(0,Math.min(7,f|0)); const P=PAL576[f]; c.save(); if(sad) c.globalAlpha*=.62;
+  glow576(c,X,Y-(f>=5?3:0),glowR576(f,lv,sad),P[0]);
+  if(f===0){ orb576(c,X,Y,3,P); eyes576(c,X,Y,sad); }
+  else if(f===1){ const sw=Math.sin(t*4)*.8; orb576(c,X,Y,3.6,P); c.fillStyle='#4c9a2c'; c.fillRect(X-.5,Y-6,1,2.6); c.fillStyle='#8fe060'; c.beginPath(); c.ellipse(X-1.8,Y-6,1.8,.9,-.5,0,7); c.fill(); c.beginPath(); c.ellipse(X+1.8,Y-6.4,1.8,.9,.5,0,7); c.fill(); c.fillStyle=P[1]; c.fillRect(X-5,Y+.5+sw,1.5,1.5); c.fillRect(X+3.5,Y+.5-sw,1.5,1.5); eyes576(c,X,Y,sad); }
+  else if(f===2){ c.fillStyle=P[1]; c.beginPath(); c.moveTo(X-3.2,Y+5); c.quadraticCurveTo(X,Y-3,X+3.2,Y+5); c.closePath(); c.fill(); orb576(c,X,Y-3,3,P); eyes576(c,X,Y-3,sad); const lx=X+5, ly=Y+1+Math.sin(t*3)*.6; glow576(c,lx,ly,5,'#ffe080','cc'); c.fillStyle='#6a4a2a'; c.fillRect(lx-.5,ly-3,1,1.5); c.fillStyle='#ffd860'; c.fillRect(lx-1,ly-1.5,2,3); }
+  else if(f===3){ for(let k=0;k<3;k++){ const h=3+Math.sin(t*9+k*2)*1.2; c.fillStyle=k===1?'#ffe060':'#ff8a30'; c.beginPath(); c.moveTo(X-2.6+k*2.6-1.2,Y-5.4); c.lineTo(X-2.6+k*2.6,Y-5.4-h); c.lineTo(X-2.6+k*2.6+1.2,Y-5.4); c.closePath(); c.fill(); } c.fillStyle='#e85a20'; c.beginPath(); c.moveTo(X-3,Y+1); c.quadraticCurveTo(X,Y+9+Math.sin(t*7),X+3,Y+1); c.closePath(); c.fill(); orb576(c,X,Y-2.4,3.2,P); eyes576(c,X,Y-2.4,sad); }
+  else if(f===4){ for(let k=0;k<3;k++){ c.strokeStyle=['#ff9ad8','#a8e0ff','#c8a0ff'][k]; c.globalAlpha=.55*(sad?.6:1); c.lineWidth=1; c.beginPath(); for(let i=0;i<=8;i++){ const x=X-4-i*1.5, y=Y+2+k*1.5+Math.sin(t*3+i*.7+k)*1.2; if(i) c.lineTo(x,y); else c.moveTo(x,y); } c.stroke(); } c.globalAlpha=sad?.62:1; const g=c.createLinearGradient(X,Y-2,X,Y+9); g.addColorStop(0,'#f0a0e0'); g.addColorStop(1,'#7050c0'); c.fillStyle=g; c.beginPath(); c.moveTo(X-2,Y-1); c.lineTo(X-5,Y+8); c.lineTo(X+5,Y+8); c.lineTo(X+2,Y-1); c.closePath(); c.fill(); orb576(c,X,Y-3.4,3,P); eyes576(c,X,Y-3.4,sad); }
+  else { const big=f===7, hy=Y-(big?8:6), hr=big?4:3.2;
+    if(f>=6){ const fl=Math.sin(t*5)*2.2; c.fillStyle='rgba(200,235,255,.7)'; for(const s of [-1,1]){ c.beginPath(); c.moveTo(X+s*2,Y-2); c.quadraticCurveTo(X+s*(9+fl),Y-8,X+s*(10+fl),Y+1); c.quadraticCurveTo(X+s*6,Y+1,X+s*2,Y+2); c.closePath(); c.fill(); } }
+    c.fillStyle=big?'#fbf6e8':'#f4ecd0'; c.fillRect(X-(big?4:3),hy+hr-1,big?8:6,big?13:10); c.fillStyle='#d8b040'; c.fillRect(X-(big?4:3),hy+hr+(big?10:7),big?8:6,1); c.fillRect(X-.5,hy+hr,1,big?11:8);
+    if(f===5||big){ const sx=X+(big?7:5); c.fillStyle='#7a5530'; c.fillRect(sx,hy-1,1,big?17:14); glow576(c,sx+.5,hy-2,4,'#fff0a0','dd'); c.fillStyle='#fff6c0'; c.beginPath(); c.arc(sx+.5,hy-2,1.4,0,7); c.fill(); }
+    orb576(c,X,hy,hr,P); eyes576(c,X,hy,sad);
+    if(big){ c.fillStyle='#ffffff'; c.beginPath(); c.moveTo(X-2.4,hy+2); c.lineTo(X+2.4,hy+2); c.lineTo(X,hy+7); c.closePath(); c.fill(); c.strokeStyle='#ffe070'; c.lineWidth=1; c.beginPath(); c.ellipse(X,hy-hr-2,4,1.3,0,0,7); c.stroke(); for(let k=0;k<6;k++){ const an=t*1.2+k*Math.PI/3; c.fillStyle=k%2?'#ffe070':'#ffffff'; c.fillRect(Math.round(X+Math.cos(an)*9),Math.round(Y-2+Math.sin(an)*4),1,1); } } }
+  for(let k=0;k<2+(lv|0);k++){ const ph=(t*.8+k*.37)%1, an=k*2.4+t*.8; c.globalAlpha=(1-ph)*.8*(sad?.6:1); c.fillStyle=P[0]; c.fillRect(Math.round(X+Math.cos(an)*(6+ph*5)),Math.round(Y+Math.sin(an)*3-ph*8),1,1); }
+  c.restore(); return true; }
+function lv576(){ try{ const b=gdB170(); return b&&b.gd170?gdLv170(+b.gd170.xp||0):0; }catch(e){ return 0; } }
+const sad576=()=>(S.joy||50)<30;
+// usado pela Parte 566 (Guardião fora de casa)
+function drawG575(c,X,Y,t){ const U=window.__vila.u575; return drawForm576(c,X,Y,t,U?U.form575(S.era):0,lv576(),sad576()); }
+var POR576={};
+function portrait576(f){ if(POR576[f]) return POR576[f]; try{ const cv=document.createElement('canvas'); cv.width=48; cv.height=48; const c=cv.getContext('2d'); c.imageSmoothingEnabled=false; c.scale(2,2); drawForm576(c,12,f>=5?15:13,1.3,f,3,false); POR576[f]=cv.toDataURL(); }catch(e){ POR576[f]=''; } return POR576[f]; }
+(function(){ try{
+  const U=window.__vila.u575; if(!U) throw new Error('precisa da Parte 575');
+  // no santuário
+  gdSpirit170=(function(prev){ return function(c,b,X,Y,time){ if(window.__vila.u566&&window.__vila.u566.G566.mode!=='casa') return; try{ const g=gdS170(b), l=gdLv170(g.xp), sad=sad576(), cx=X+16, by=Y+6+Math.sin(time*2+b.id)*2.2+(sad?3:0);
+      drawForm576(c,cx,by,time,U.form575(S.era),l,sad);
+      const slot=Math.floor((time+b.id*3)/22); if(((time+b.id*3)%22)<4){ const L=sad?['Estou fraquinho…','A vila precisa de alegria.']:GDL_LINES170[Math.min(4,l)]; const tx=L[slot%L.length]; c.save(); c.font='700 7px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=2.5; c.strokeStyle='rgba(20,30,40,.85)'; c.strokeText(tx,cx,by-14); c.fillStyle='#eaf6ff'; c.fillText(tx,cx,by-14); c.restore(); }
+    }catch(e){ return prev.apply(this,arguments); } }; })(gdSpirit170);
+  // retrato na caixa de fala e na escolha
+  function swap576(o){ try{ const s=o&&o.querySelector('.dl404i'); if(!s) return; const src=portrait576(U.form575(S.era)); if(!src) return; const im=document.createElement('img'); im.className='portrait g576'; im.src=src; im.alt=''; s.replaceWith(im); }catch(e){} }
+  const dd0=dlgDraw404; dlgDraw404=function(){ const r=dd0.apply(this,arguments); try{ if(DLG404){ const w=DLG404.L[DLG404.i]; if(w&&w[0]==='guardiao') swap576($('dlg404')); } }catch(e){} return r; };
+  const ch0=choice566; choice566=function(){ const o=ch0.apply(this,arguments); swap576(o); return o; };
+  const st=document.createElement('style'); st.textContent='img.g576{image-rendering:pixelated;background:radial-gradient(circle,#3a3050,#1a1420);border-radius:6px}'; document.head.appendChild(st);
+  window.__vila.u576={drawForm576,drawG575,portrait576,glowR576,PAL576};
+}catch(e){ try{ console.warn('Parte 576',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
