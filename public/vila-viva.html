@@ -25247,6 +25247,33 @@ function rvOk586(a){ const M=a&&MON[a.kind]; return !!(M&&!M.neutral&&!M.ls&&!a.
   try{ VER214='586'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 586',e); }catch(_){} } })();
 
+// ===== Parte 587: ritmo na mordida — os bichos comuns não preparam mais o golpe sempre no mesmo tempo: a preparação varia um pouco, às vezes é uma finta (ameaça, para e morde logo em seguida), os rápidos e as elites às vezes mordem duas vezes seguidas, e quem esquivou com um passo pode levar um avanço =====
+// Antes (Parte 246) cada bicho tinha um tempo fixo pelo peso e um passo para o lado esquivava sempre. Chefes não mudam (têm os golpes deles).
+const P587=1;
+var K587={vary:[.75,1.3],feint:.14,feintMs:260,dbl:.22,dblMs:240,lunge:.45,lungeMs:230};
+const fast587=a=>{ const M=MON[a.kind]; return (M.run||.3)<=.24||!!a.elite; };
+(function(){ try{
+  // preparação com ritmo variado (não vale para chefe)
+  const w0=wuMs246; wuMs246=function(a){ const b=w0.apply(this,arguments); if(!a||a.boss) return b; const [lo,hi]=K587.vary; return Math.round(b*(lo+Math.random()*(hi-lo))); };
+  // finta e golpe duplo nascem quando a preparação começa ou quando a mordida acerta
+  const b0=biteEnt; biteEnt=function(a,t){ const pre=a&&a.wu246; const real=MS246==='go'; const r=b0.apply(this,arguments);
+    try{ if(role!=='guest'&&a&&!a.boss&&common246(a)){ const now=performance.now();
+        if(!pre&&a.wu246&&!a.wu246.f587&&!a.wu246.d587&&Math.random()<K587.feint) a.wu246.f587=1;
+        if(real&&t&&!a.wu246&&fast587(a)&&!a.dl587&&Math.random()<K587.dbl){ a.wu246={at:now+K587.dblMs,t:t.id,d587:1}; a.dl587=1; } else if(real) a.dl587=0; } }catch(e){}
+    return r; };
+  const s0=monStep; monStep=function(a,dt){ try{ if(role!=='guest'&&a&&a.wu246&&!a.boss&&common246(a)){ const W=a.wu246, now=performance.now();
+        if(now>=W.at){ const t=S.ents.find(e=>e.id===W.t);
+          // finta: o "!" acaba sem golpe e o golpe de verdade vem rápido
+          if(W.f587){ a.wu246={at:now+K587.feintMs,t:W.t,d587:1}; try{ floatText('finta!',a.x,a.y-.5,{col:'255,200,120'}); }catch(e){} return; }
+          // esquivou com um passo: às vezes o bicho avança e prepara de novo, curto
+          if(t&&!W.l587&&!t.inHome){ const d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y);
+            if(d===2&&Math.random()<K587.lunge){ const M=MON[a.kind]; let best=null,bd=9; for(const [dx,dy] of DIRS){ const x=a.x+dx,y=a.y+dy; if(!walk(x,y)||bldAt(x,y)||animalGrid.get(idx(x,y))||(x===t.x&&y===t.y)) continue; const dd=Math.abs(t.x-x)+Math.abs(t.y-y); if(dd<bd){ bd=dd; best=[x,y]; } }
+              if(best&&bd===1){ animalGrid.delete(idx(a.x,a.y)); moveAnimal(a,best[0],best[1],Math.max(.12,(M.run||.3)*.6)); animalGrid.set(idx(a.x,a.y),a); a.wu246={at:now+K587.lungeMs+a.speed*1000,t:W.t,l587:1}; try{ floatText('avança!',a.x,a.y-.5,{col:'255,170,110'}); }catch(e){} return; } } } } } }catch(e){}
+    return s0.apply(this,arguments); };
+  window.__vila.u587={K587,fast587};
+  try{ VER214='587'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 587',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
