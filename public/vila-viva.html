@@ -26162,6 +26162,50 @@ function near621(p){ if(!p||!S||!S.animals) return null; const [px,py]=entPos(p)
   window.__vila.u621={K621,hit621,foe621,pick621,near621,get FM(){ return FM621; }};
 }catch(e){ try{ console.warn('Parte 621',e); }catch(_){} } })();
 
+// ===== Parte 622: arco que luta de longe — o arco de mão alcança 5 casas (antes 3) e o arco com flechas atira a 5 casas mesmo no toque rápido (puxado até o fim, 8); os dois miram sozinhos no bicho mais perto que dá para acertar, também na diagonal; clicar num bicho com arco atira de onde você está, sem andar até ele =====
+// Pedido no teste: com arco não dava a sensação de lutar de longe — o tiro só saía em linha reta, o toque curto da Parte 473 encurtava para 3 casas e o clique levava o boneco até colar no bicho.
+// Vale igual para quem hospeda e para convidados: a mira é escolhida no próprio aparelho e o golpe vai pelo caminho de sempre (o convidado manda o golpe para quem hospeda, como antes).
+const P622=1;
+var K622={reach:5,min:5,walkT:6};
+var FOC622=null, W622=null;
+// pura: as casas entre (x0,y0) e (x1,y1), sem as pontas (linha de Bresenham)
+function line622(x0,y0,x1,y1){ const L=[]; let dx=Math.abs(x1-x0), dy=-Math.abs(y1-y0), sx=x0<x1?1:-1, sy=y0<y1?1:-1, e=dx+dy, x=x0, y=y0; for(let k=0;k<200;k++){ if(x===x1&&y===y1) break; const e2=2*e; if(e2>=dy){ e+=dy; x+=sx; } if(e2<=dx){ e+=dx; y+=sy; } if(x===x1&&y===y1) break; L.push([x,y]); } return L; }
+// dá para acertar daqui? (nada que segura flecha no meio)
+function clear622(x0,y0,x1,y1){ for(const [x,y] of line622(x0,y0,x1,y1)){ if(arrowBlock59(x,y)) return false; if(bldAt(x,y)) return false; } return true; }
+// pura: distância em casas usada no alcance
+function d622(ax,ay,bx,by){ return Math.hypot(ax-bx,ay-by); }
+function ranged622(p){ try{ const U=window.__vila.u458; if(U&&U.wcat458(p)==='arco') return 'mao'; }catch(e){} try{ if(p.equip&&p.equip.arco&&arrowType59(p)) return 'flecha'; }catch(e){} return null; }
+function rangeOf622(p,kind){ if(kind==='flecha') return bowRange59(p); try{ const U=window.__vila.u458; return U.CAT458.arco.reach; }catch(e){ return K622.reach; } }
+function okFoe622(a,kind){ if(!a||a.hp<=0||a.kind==='ovelha'||a.dummy477&&kind==='flecha') return false; if(kind==='mao'){ try{ const U=window.__vila.u458; return !!MON[a.kind]&&(!U||U.hostile458(a)); }catch(e){ return !!MON[a.kind]; } } return !!(MON[a.kind]||a.kind==='lobo'||(typeof GAME!=='undefined'&&GAME[a.kind])); }
+// o bicho mais perto que dá para acertar com o arco
+function aim622(p,kind,R){ let best=null, bd=1e9; for(const a of S.animals){ if(!okFoe622(a,kind)) continue; const d=d622(a.x,a.y,p.x,p.y); if(d<1||d>R+.01) continue; if(!clear622(p.x,p.y,a.x,a.y)) continue; if(d<bd){ bd=d; best=a; } } return best; }
+function faceAt622(p,x,y){ const dx=x-p.x, dy=y-p.y; if(!dx&&!dy) return; p.face=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]; }
+(function(){ try{
+  const U=window.__vila.u458; if(!U||!U.CAT458||!U.CAT458.arco) throw new Error('precisa da Parte 458');
+  U.CAT458.arco.reach=K622.reach; U.CAT458.arco.d='acerta até 5 casas, mira no bicho mais perto';
+  try{ if(typeof W569!=='undefined'&&W569.arco) W569.arco[2]='atira de longe, até 5 casas'; }catch(e){}
+  // arco com flechas: o toque rápido não encurta abaixo do alcance normal
+  const br0=bowRange59; bowRange59=function(p){ const R=br0.apply(this,arguments); let base=K622.min; try{ base=K622.min+bonus(p,'range'); }catch(e){} return Math.max(base,R); };
+  // a flecha mira no bicho certo (o escolhido no clique ou o mais perto que dá para acertar)
+  const bs0=bowScan59; bowScan59=function(p){ const r=bs0.apply(this,arguments); try{ const R=bowRange59(p); let a=null;
+      if(FOC622&&FOC622.a&&S.animals.includes(FOC622.a)&&okFoe622(FOC622.a,'flecha')&&d622(FOC622.a.x,FOC622.a.y,p.x,p.y)<=R+.01&&clear622(p.x,p.y,FOC622.a.x,FOC622.a.y)) a=FOC622.a;
+      if(!a&&r&&r.hit) return r; if(!a) a=aim622(p,'flecha',R);
+      if(a){ faceAt622(p,a.x,a.y); return {hit:a,last:Math.max(1,Math.round(d622(a.x,a.y,p.x,p.y)))}; } }catch(e){} return r; };
+  // arco de mão: Espaço mira no bicho mais perto dentro de 5 casas
+  const pt0=playerTarget; playerTarget=function(p){ const t=pt0.apply(this,arguments); try{ if(!p||S.inside||DG||ranged622(p)!=='mao') return t; if(t&&t.kind!=='none'&&t.kind!=='gather'&&t.kind!=='wildp'&&t.kind!=='bld'&&t.kind!=='fish'&&t.kind!=='work'&&!(t.kind==='hunt'&&!t.far458&&!FOC622)) return t; const R=rangeOf622(p,'mao');
+      let a=null; if(FOC622&&FOC622.a&&S.animals.includes(FOC622.a)&&okFoe622(FOC622.a,'mao')&&d622(FOC622.a.x,FOC622.a.y,p.x,p.y)<=R+.01&&clear622(p.x,p.y,FOC622.a.x,FOC622.a.y)) a=FOC622.a;
+      if(!a&&t&&t.kind==='hunt') return t; if(!a) a=aim622(p,'mao',R); if(a){ const d=d622(a.x,a.y,p.x,p.y); return {kind:'hunt',label:'Lutar: '+monName(a),x:a.x,y:a.y,far458:Math.max(1,Math.round(d))}; } }catch(e){} return t; };
+  function fire622(p,a,kind){ FOC622={a,t:performance.now()}; try{ faceAt622(p,a.x,a.y); if(kind==='flecha') shootBow59(); else { lastActAt=0; doAction(); } } finally { FOC622=null; } }
+  // clicar num bicho com arco: atira daqui; se estiver longe, anda só até ficar no alcance
+  const ck0=click46; click46=function(tx,ty){ try{ const p=me(); const h=hover46(tx,ty); const kind=p&&ranged622(p); if(kind&&h&&h.kind==='hunt'){ const a=S.animals.find(x=>x&&x.x===h.x&&x.y===h.y&&x.hp>0); if(a&&okFoe622(a,kind)){ const R=rangeOf622(p,kind), d=d622(a.x,a.y,p.x,p.y);
+        if(d<=R+.01&&clear622(p.x,p.y,a.x,a.y)){ cw46=null; mouse46.mark={x:a.x,y:a.y,t:.7}; fire622(p,a,kind); return; }
+        W622={a,kind,t:performance.now()}; } } }catch(e){ console.warn('Parte 622',e); } return ck0.apply(this,arguments); };
+  // andando até o bicho: parou de andar assim que ele entra no alcance
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ const w=W622; if(!w) return; const p=me(); if(!p||!cw46||performance.now()-w.t>K622.walkT*1000||!S.animals.includes(w.a)||w.a.hp<=0){ if(!cw46||performance.now()-w.t>K622.walkT*1000) W622=null; return; }
+      if(p.moveP<1) return; const R=rangeOf622(p,w.kind); if(d622(w.a.x,w.a.y,p.x,p.y)<=R+.01&&clear622(p.x,p.y,w.a.x,w.a.y)){ cw46=null; W622=null; fire622(p,w.a,w.kind); } }catch(e){ W622=null; } };
+  window.__vila.u622={K622,line622,clear622,d622,ranged622,rangeOf622,aim622,okFoe622};
+}catch(e){ try{ console.warn('Parte 622',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
