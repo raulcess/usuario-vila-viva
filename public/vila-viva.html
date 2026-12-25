@@ -24641,17 +24641,17 @@ function ola566(p){ const T=tr566(p); return [`Oi, ${p.name}! Que bom que você 
     const T=tr566(p); const away=S.inside||DG||auto; const on=!T.old&&!T.pul&&T.s<trEnd566();
     let tx=hx, ty=hy, mode='casa';
     if(on&&!away){ const [px,py]=entPos(p); const d=Math.hypot(px-G566.x,py-G566.y);
-      if(T.s===0&&!G566.ola){ mode='vem'; tx=px; ty=py; if(d<=K566.near&&!DLG404){ G566.ola=true; faceTo(p,Math.round(G566.x),Math.round(G566.y)); talk566('ola',ola566(p),()=>{ choice566('O Guardião','Vamos começar pela primeira missão?',[['sim','Vamos!','O Guardião vai junto e dá as dicas'],['pular','Já sei jogar','Dispensa as missões e os presentes']],c=>{ const T2=tr566(p); if(c==='pular'){ T2.pul=1; done566(p); talk566('pulou',['Tudo bem! Se mudar de ideia, fale comigo na fogueira.']); return; } T2.s=1; T2.c={}; const M=mis566(T2); if(M) talk566('m1',[M.ini||M.t],()=>{ try{ if(M.start) M.start(p,T2); }catch(e){} }); else done566(p); }); }); } }
-      else if(T.s>=1){ mode='junto'; if(d>K566.far){ G566.x=px-1; G566.y=py-1; } const side=(p.face&&p.face[0]>0)?-1:1; tx=px+side*1.6; ty=py-1.1; }
+      if(T.s===0&&!G566.ola){ mode='vem'; tx=px; ty=py; if(d<=K566.near&&!DLG404){ G566.ola=true; faceTo(p,Math.round(G566.x),Math.round(G566.y)); talk566('ola',ola566(p),()=>{ choice566('O Guardião','Vamos começar pela primeira missão?',[['sim','Vamos!','O Guardião dá as dicas e espera você na fogueira'],['pular','Já sei jogar','Dispensa as missões e os presentes']],c=>{ const T2=tr566(p); if(c==='pular'){ T2.pul=1; done566(p); talk566('pulou',['Tudo bem! Se mudar de ideia, fale comigo na fogueira.']); return; } T2.s=1; T2.c={}; const M=mis566(T2); if(M) talk566('m1',[M.ini||M.t],()=>{ try{ if(M.start) M.start(p,T2); }catch(e){} }); else done566(p); }); }); } }
+      else if(T.s>=1){ if(typeof stay620==='function'&&stay620(p,T)){ mode='fica'; } else { mode='junto'; if(d>K566.far){ G566.x=px-1; G566.y=py-1; } const side=(p.face&&p.face[0]>0)?-1:1; tx=px+side*1.6; ty=py-1.1; } }
       else { mode='vem'; tx=px; ty=py; } }
     if(!on&&G566.mode!=='casa'&&Math.hypot(hx-G566.x,hy-G566.y)<.3) mode='casa'; else if(!on&&G566.mode!=='casa') mode='volta';
     const sp=(mode==='junto'?Math.max(1.5,Math.hypot(tx-G566.x,ty-G566.y)*1.6):K566.spd)*dt;
     if(!(mode==='junto'&&Math.hypot(tx-G566.x,ty-G566.y)<.35)){ const r=fly566(G566.x,G566.y,tx,ty,sp); G566.x=r[0]; G566.y=r[1]; }
     G566.mode=mode;
     // alvo da missão: uma seta pulando em cima
-    G566.tA-=dt; if(G566.tA<=0){ G566.tA=.8; G566.arrow=null; const M=on&&T.s>=1?mis566(T):null; if(M&&M.arrow&&!away){ try{ G566.arrow=M.arrow(p,T)||null; }catch(e){} } }
+    G566.tA-=dt; if(G566.tA<=0){ G566.tA=.8; G566.arrow=null; const M=on&&T.s>=1?mis566(T):null; if(M&&M.arrow&&!away){ try{ G566.arrow=(typeof arrow620==='function'&&arrow620(p,T))||M.arrow(p,T)||null; }catch(e){} } }
     // missão cumprida: o Guardião chama
-    if(on&&T.s>=1&&!DLG404&&!away){ const M=mis566(T); const pr=trProg566(p); if(M&&pr&&pr.v>=pr.n&&!G566.dlg&&!($('ch566')&&!$('ch566').hidden)) next566(p); } }
+    if(on&&T.s>=1&&!DLG404&&!away){ const M=mis566(T); const pr=trProg566(p); if(M&&pr&&pr.v>=pr.n&&!G566.dlg&&!($('ch566')&&!$('ch566').hidden)&&(typeof near620!=='function'||near620(p))) next566(p); } }
   // desenho no mundo
   function draw566(c){ if(!S||S.inside||DG||G566.x==null) return; const p=me(); if(!p) return; if(G566.mode==='casa'&&typeof gdB170==='function'&&gdB170()) return; const t=performance.now()/1000;
     const X=G566.x*T+8, Y=G566.y*T+4+Math.sin(t*2.2)*2, r=3.4; c.save(); if(G566.echo) c.globalAlpha=.55;
@@ -26088,6 +26088,48 @@ const TR602=new Map();
   window.__vila.u602={K602,FK602,folkTick602,TR602};
   try{ VER214='602'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 602',e); }catch(_){} } })();
+
+// ===== Parte 620: o Guardião fala e espera na fogueira — ele ainda voa até quem chega e dá as boas-vindas, mas depois volta para a fogueira (ou o santuário) e fica lá; quando você termina uma missão, uma seta mostra onde ele está e a missão só fecha quando você vai falar com ele =====
+// Pedido no teste: o Guardião seguindo o novato até o fim das missões incomodava. Antes (Parte 566) ele voava do seu lado e chamava sozinho ao cumprir a missão.
+// Agora: perto dele, Espaço (ou clicar nele) mostra a dica da missão; com a missão cumprida, chegar perto já entrega. Vale igual para quem hospeda e para convidados (cada aparelho tem o seu Guardião).
+const P620=1;
+var K620={near:2.6,talk:1.8,home:1.2,sayCd:7};
+var G620={sayT:0,last:-1};
+// pura: a missão atual está cumprida?
+function done620(pr){ return !!pr&&pr.v>=pr.n; }
+// o Guardião fica em casa durante as missões (a chegada continua como era)
+function stay620(p,T){ return !!T&&T.s>=1; }
+// pura: distância entre dois pontos
+function dist620(ax,ay,bx,by){ return Math.hypot(ax-bx,ay-by); }
+// o Guardião já está em casa (perto da fogueira ou do santuário)?
+function atHome620(){ try{ if(G566.x==null) return false; const [hx,hy]=home566(); return dist620(G566.x,G566.y,hx,hy)<=K620.home; }catch(e){ return false; } }
+// a pessoa está perto do Guardião?
+function near620(p,r){ try{ if(!p||G566.x==null) return false; const [px,py]=entPos(p); return dist620(px,py,G566.x,G566.y)<=(r||K620.near); }catch(e){ return false; } }
+// com a missão cumprida, a seta aponta para o Guardião
+function arrow620(p,T){ try{ if(!T||T.s<1) return null; const pr=trProg566(p); if(!done620(pr)) return null; const [hx,hy]=home566(); return {x:Math.round(hx-.5),y:Math.round(hy)}; }catch(e){ return null; } }
+function where620(){ try{ return typeof gdB170==='function'&&gdB170()?'no santuário':'na fogueira'; }catch(e){ return 'na fogueira'; } }
+function talk620(p){ const T=tr566(p), M=mis566(T); if(!M) return false; const pr=trProg566(p);
+  if(done620(pr)){ next566(p); return true; }
+  talk566('dica620',[M.ini||M.t].concat(M.dica?[M.dica(p,T)]:[]).concat([pr?`Falta pouco: ${Math.min(pr.v,pr.n)} de ${pr.n}. Quando terminar, volte aqui ${where620()}.`:`Quando terminar, volte aqui ${where620()}.`])); return true; }
+(function(){ try{
+  // a cada quadro: avisa onde ele fica e fala quando a pessoa passa perto
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ tick620(dt); }catch(e){ if(!tick620.w){ tick620.w=1; console.warn('Parte 620',e); } } };
+  function tick620(dt){ const p=me(); if(!p||lobby||!S||!S.ents||!trOn566(p)) return; const T=tr566(p); if(T.s<1) return; if(S.inside||DG||auto) return;
+    G620.sayT-=dt;
+    // logo que a missão começa: ele avisa e volta para casa
+    if(G620.last!==T.s){ G620.last=T.s; if(!atHome620()){ sayG566(`Volte ${where620()} quando terminar!`,4.5); G620.sayT=K620.sayCd; } }
+    const pr=trProg566(p);
+    if(near620(p,4)&&atHome620()&&G620.sayT<=0&&!G566.say&&!DLG404){ G620.sayT=K620.sayCd; sayG566(done620(pr)?'Venha cá, você conseguiu!':`${mis566(T)?mis566(T).t:'Missão'}: ${pr?Math.min(pr.v,pr.n)+' de '+pr.n:'…'}`,3.5); }
+    else if(done620(pr)&&!near620(p,4)&&G620.sayT<=0){ G620.sayT=K620.sayCd*2; try{ toast(`Missão cumprida! Volte ao Guardião ${where620()}.`); }catch(e){} } }
+  // Espaço perto dele: falar com o Guardião
+  const pt0=playerTarget; playerTarget=function(p){ try{ if(p&&!S.inside&&!DG&&trOn566(p)&&tr566(p).s>=1&&atHome620()&&near620(p,K620.talk)){ const t=pt0.apply(this,arguments); if(!t||t.kind==='none'||t.kind==='bld'||t.kind==='work'||t.kind==='fish') return {kind:'g620',label:done620(trProg566(p))?'Entregar a missão ao Guardião':'Falar com o Guardião',x:Math.round(G566.x-.5),y:Math.round(G566.y)}; return t; } }catch(e){} return pt0.apply(this,arguments); };
+  const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!sheetOpen&&!placing&&!S.inside&&!DG&&p.moveP>=1&&!work){ const t=playerTarget(p); if(t&&t.kind==='g620'){ const n=performance.now(); if(n-lastActAt<420) return; lastActAt=n; talk620(p); return; } } }catch(e){ console.warn('Parte 620',e); } return da0.apply(this,arguments); };
+  // passar o mouse ou clicar perto do Guardião
+  const hv0=hover46; hover46=function(tx,ty){ try{ const p=me(); if(p&&trOn566(p)&&tr566(p).s>=1&&atHome620()&&G566.x!=null&&dist620(tx+.5,ty+.5,G566.x,G566.y+.5)<=1.1) return {kind:'g620',label:'O Guardião',sub:done620(trProg566(p))?'Entregar a missão':'Ver a dica da missão',x:Math.round(G566.x-.5),y:Math.round(G566.y)}; }catch(e){} return hv0.apply(this,arguments); };
+  // cartão do topo: quando a missão está cumprida, diz para voltar
+  const gp0=goalPick; goalPick=function(p){ try{ if(p&&!CAD.pin&&trOn566(p)){ const T=tr566(p), M=mis566(T); if(M&&T.s>=1&&done620(trProg566(p))) return {g144:'tr566',t:`Volte ao Guardião ${where620()}`,sub:`Missão cumprida: ${M.t}`}; } }catch(e){} return gp0.apply(this,arguments); };
+  window.__vila.u620={K620,G620,done620,stay620,dist620,atHome620,near620,arrow620,talk620};
+}catch(e){ try{ console.warn('Parte 620',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

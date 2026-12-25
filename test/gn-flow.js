@@ -21,7 +21,9 @@ setTimeout(()=>{ const w=dom.window, E=s=>w.__vila.E(s); const V=w.__vila;
   E('dlgClose404()'); tick(2); const ch=w.document.getElementById('ch566'); ok('escolha depois das boas-vindas', ch&&!ch.hidden&&ch.textContent.includes('Vamos'));
   ch.querySelector('[data-ch566="sim"]').click(); ok('missão 1 começa', T().s===1, T());
   ok('fala da missão 1', E('DLG404&&DLG404.id')==='g566_m1'); E('dlgClose404()'); tick(2);
-  ok('o Guardião segue de perto', U.G566.mode==='junto', U.G566.mode);
+  ok('o Guardião fica em casa durante a missão (Parte 620)', U.G566.mode==='fica', U.G566.mode);
+  // Parte 620: a entrega perto do Guardião é testada em guardiao-620.js; aqui a trilha entrega em qualquer lugar
+  E('if(typeof near620==="function") near620=function(){ return true; };');
   ok('cartão mostra a missão', /mochila/i.test((E('goalPick(__p)')||{}).t||''), E('goalPick(__p)'));
   // missão 1
   E('__p.bag.fibra=3; __p.bag.galho=2;'); tick(3);
