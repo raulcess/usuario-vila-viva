@@ -27008,6 +27008,55 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u645={K645,grows645,build645,isGh,within645,wrapS645,draw645,get on(){ return GH645; }};
 }catch(e){ try{ console.warn('Parte 645',e); }catch(_){} } })();
 
+// ===== Parte 646: solo e pragas — o canteiro que repete a mesma planta cansa e dá menos; lagartas aparecem nas hortas e param a planta até alguém tirar; ratos roubam grãos e comida do armazém, e os gatos da vila espantam os ratos =====
+// Terra cansada (sua horta): plantar a mesma planta de novo no mesmo canteiro tira 1 da colheita por repetição (no mínimo 1). Trocar de planta descansa a terra; colher planta adubada também.
+// Lagartas: da primavera ao outono, às vezes uma planta da horta pega lagarta. Com lagarta ela não aceita água (não cresce). Use a ação no canteiro para tirar as lagartas.
+// Ratos no armazém: de vez em quando ratos comem um pouco de trigo, farinha, milho, pão ou frutas. Cada gato da vila (dos moradores ou de jogador) diminui a chance; o celeiro reformado também ajuda.
+// As lagartas e o cansaço ficam na própria horta (b.sl646 e a marca pg646 no canteiro); os ratos só quem hospeda decide.
+(function(){ try{
+  var K646={pest:.22,rat:.4,ratCat:.09,ratMin:.04,eat:[3,8],need:30};
+  const RATK646=['trigo','farinha','milho','pao','frutas'];
+  // pura: colheita com terra cansada
+  function y646(y,tired){ const t=Math.max(0,tired|0); return [Math.max(1,y[0]-t),Math.max(1,y[1]-t)]; }
+  // pura: o cansaço depois de plantar k (h = {k,n})
+  function plant646(h,k){ if(h&&h.k===k) return {k,n:(h.n|0)+1}; return {k,n:0}; }
+  // pura: chance de rato hoje
+  function ratCh646(cats,celeiro2){ return Math.max(K646.ratMin,K646.rat-K646.ratCat*(cats|0)-(celeiro2?.1:0)); }
+  // pura: estação com lagarta
+  const pestSeason646=se=>se!==3;
+  function cats646(){ try{ return S.ents.filter(e=>e.pet&&e.pet.k==='gato').length; }catch(e){ return 0; } }
+  // plantar / colher na horta: cansaço e colheita menor; tirar lagarta
+  const fa0=farmAct; farmAct=function(p,t){ const b=t&&t.b; if(!b||b.type!=='horta') return fa0.apply(this,arguments); const i=idx(t.x,t.y), pl=b.plots&&b.plots[i];
+    if(pl&&pl.pg646){ delete pl.pg646; try{ sfx('rustle'); floatText('Lagartas fora!',t.x,t.y); gainXP(p,'fazendeiro',1); }catch(e){} toast('Você tirou as lagartas. A planta volta a crescer quando for regada.'); return; }
+    const hadC=pl&&pl.c, ready=pl&&pl.c&&cropReady(pl), fed=pl&&pl.f, H=b.sl646||(b.sl646={}), h=H[i];
+    let C=null, y0=null; if(ready&&h&&h.n>0&&!fed){ C=CROPS[pl.c]; y0=C.y; C.y=y646(y0,h.n); }
+    let r; try{ r=fa0.apply(this,arguments); } finally{ if(C) C.y=y0; }
+    try{ const now=b.plots[i]; if(!hadC&&now&&now.c){ H[i]=plant646(h,now.c); if(H[i].n>0) toast(`Terra cansada: este canteiro já teve ${CROPS[now.c].n.toLowerCase()}. Vai dar menos. Troque de planta ou adube.`); }
+      if(ready&&fed&&H[i]) H[i].n=0; if(ready&&C&&h&&h.n>0) setTimeout(()=>{ try{ toast('A terra cansada deu menos desta vez.'); }catch(e){} },500); }catch(e){}
+    return r; };
+  const wp0=waterPlot; waterPlot=function(pl){ if(pl&&pl.pg646) return false; return wp0.apply(this,arguments); };
+  // lagartas: por dia, uma chance em cada horta com planta crescendo
+  function pestDay646(R){ if(!S||role==='guest') return 0; if(!pestSeason646(S.season)) return 0; let n=0; R=R||Math.random;
+    blds().filter(b=>b.type==='horta'&&b.plots&&!b.gh645).forEach(b=>{ const L=Object.keys(b.plots).filter(i=>{ const pl=b.plots[i]; return pl&&pl.c&&!cropReady(pl)&&!cropDead(pl)&&!pl.pg646; }); if(!L.length||R()>=K646.pest) return; const i=L[Math.floor(R()*L.length)]; b.plots[i].pg646=1; n++; });
+    return n; }
+  // ratos no armazém
+  function ratDay646(R){ if(!S||role==='guest'||!S.stock) return null; R=R||Math.random; const tot=RATK646.reduce((a,k)=>a+(S.stock[k]|0),0); if(tot<K646.need) return null;
+    const cel=blds().some(b=>b.type==='celeiro'&&b.done&&(b.lvl|0)>=2), cats=cats646(); if(R()>=ratCh646(cats,cel)) return null;
+    let n=K646.eat[0]+Math.floor(R()*(K646.eat[1]-K646.eat[0]+1)); const got={}; const L=RATK646.filter(k=>(S.stock[k]|0)>0); while(n>0&&L.length){ const k=L[Math.floor(R()*L.length)]; if((S.stock[k]|0)<=0){ L.splice(L.indexOf(k),1); continue; } S.stock[k]--; got[k]=(got[k]|0)+1; n--; }
+    const parts=Object.keys(got).map(k=>`${got[k]} ${(LABEL[k]||k).toLowerCase()}`); if(parts.length) addLog(`Ratos comeram ${parts.join(', ')} no armazém.${cats?'':' Um gato na vila espantaria os ratos.'}`); S.rat646=(S.rat646|0)+1; return got; }
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ pestDay646(); ratDay646(); }catch(e){} return r; };
+  // na janela da horta
+  const hh0=hortaHTML; hortaHTML=function(p,tab){ let h=hh0.apply(this,arguments); try{ const b=hortaOf(p); if(tab==='canteiros'&&b){ const H=b.sl646||{}, tired=Object.keys(H).filter(i=>H[i].n>0&&b.plots[i]&&b.plots[i].c).length, pest=Object.values(b.plots).filter(x=>x&&x.pg646).length;
+      h+=`<div class="sec">Terra e pragas</div><p class="hint">${pest?`<b>${pest} ${pest===1?'planta com lagarta':'plantas com lagarta'}.</b> Use a ação no canteiro para tirar. `:''}${tired?`${tired} ${tired===1?'canteiro está':'canteiros estão'} com a terra cansada (repetiu a planta). `:''}Trocar de planta no canteiro descansa a terra; colher planta adubada também.</p>`; } }catch(e){} return h; };
+  // o nome da ação no canteiro com lagarta
+  const pt0=playerTarget; playerTarget=function(){ const t=pt0.apply(this,arguments); try{ if(t&&t.b&&t.b.type==='horta'&&t.b.plots){ const pl=t.b.plots[idx(t.x,t.y)]; if(pl&&pl.pg646) t.label='Tirar as lagartas'; } }catch(e){} return t; };
+  // desenho das lagartas
+  function draw646(c,tm){ const L=blds().filter(b=>b.type==='horta'&&b.plots); for(const b of L) for(const i in b.plots){ const pl=b.plots[i]; if(!pl||!pl.pg646) continue; const x=(+i)%W, y=Math.floor(+i/W), X=x*T, Y=y*T; for(let q=0;q<2;q++){ const ph=Math.sin((tm||0)*3+q*2), bx=X+3+q*6+Math.round(ph), by=Y+5+q*5; c.fillStyle='#7ac83a'; c.fillRect(bx,by,4,2); c.fillStyle='#4a8a2a'; c.fillRect(bx+1,by,1,2); c.fillRect(bx+3,by,1,2); c.fillStyle='#2a2a1a'; c.fillRect(bx+4,by,1,1); } } }
+  const dg0=drawGraves; drawGraves=function(c){ const r=dg0.apply(this,arguments); try{ draw646(c,performance.now()/1000); }catch(e){} return r; };
+  try{ VER214='646'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u646={K646,y646,plant646,ratCh646,pestSeason646,pestDay646,ratDay646,cats646,draw646};
+}catch(e){ try{ console.warn('Parte 646',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
