@@ -26684,6 +26684,79 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u639={K639,T639,nb639,crowdedList639,spot639,run639};
 }catch(e){ try{ console.warn('Parte 639',e); }catch(_){} } })();
 
+// ===== Parte 640: doar do seu jeito — o botão Doar (e a tecla G) abre uma janela com “Doar tudo” e uma lista do que está na mochila, onde você escolhe quanto de cada material quer doar =====
+// Pedido: depois de apertar Doar, poder doar tudo ou escolher os materiais. “Doar tudo” faz o mesmo que antes (guarda 3 de cada comida e 4 de água).
+// Na escolha você decide a quantidade exata, comida incluída. Atalhos: marcar só materiais, só comida, ou limpar.
+// A doação passa pelo mesmo caminho de antes (give), então fama, contagem de doações, esforço da vila e o armazém cheio continuam iguais, para quem hospeda e para convidados.
+// A entrega sozinha com a mochila cheia (Parte 167) e o “Doar tudo” do armazém continuam doando tudo direto.
+(function(){ try{
+  const SEL640={};
+  var K640={step:1,bigStep:5,bigAt:30};
+  // pura: quanto a comida guarda no “Doar tudo”
+  function keep640(k){ return (typeof NUT62!=='undefined'&&NUT62[k])?(k==='agua'?4:3):0; }
+  // pura: o que pode aparecer na lista (bag = mochila)
+  function list640(bag,res){ return (res||[]).filter(k=>(bag[k]|0)>0).map(k=>({k,n:bag[k]|0,food:!!(typeof NUT62!=='undefined'&&NUT62[k])})); }
+  // pura: ajusta a escolha sem passar do que tem
+  function clamp640(q,have){ q=q|0; return Math.max(0,Math.min(have|0,q)); }
+  // pura: passo do − e do +
+  function step640(have){ return (have|0)>=K640.bigAt?K640.bigStep:K640.step; }
+  // pura: total escolhido
+  function total640(sel){ let n=0, t=0; for(const k in sel){ const q=sel[k]|0; if(q>0){ n+=q; t++; } } return {n,t}; }
+  // doa só o escolhido, pelo mesmo give() de sempre: a mochila fica só com o escolhido por um instante
+  function giveSel640(sel){ const p=me(); if(!p||!nearStore(p)) return {n:0}; const orig=Object.assign({},p.bag), want={}; let any=false;
+    RES.forEach(k=>{ const q=clamp640(sel[k],orig[k]); if(q>0){ want[k]=q; any=true; } });
+    if(!any){ toast('Escolha pelo menos um material para doar.'); return {n:0}; }
+    let given=0;
+    try{ RES.forEach(k=>{ p.bag[k]=want[k]?want[k]+keep640(k):0; }); give(); }
+    finally{ RES.forEach(k=>{ const put=want[k]?want[k]+keep640(k):0; const left=p.bag[k]|0; const d=Math.max(0,put-left); given+=d; p.bag[k]=Math.max(0,(orig[k]|0)-d); }); try{ updateHUD(); }catch(e){} }
+    return {n:given}; }
+  function esc640(x){ try{ return esc(x); }catch(e){ return String(x); } }
+  function lab640(k){ try{ return LABEL[k]||k; }catch(e){ return k; } }
+  function room640(k){ try{ return Math.max(0,stockCap62(k)-(S.stock[k]|0)); }catch(e){ return 1e9; } }
+  // o conteúdo da janela
+  function html640(){ const p=me(); if(!p) return ''; const L=list640(p.bag,RES); Object.keys(SEL640).forEach(k=>{ if(!L.some(x=>x.k===k)) delete SEL640[k]; else SEL640[k]=clamp640(SEL640[k],p.bag[k]); });
+    const T=total640(SEL640);
+    let h=`<div class="hd159"><b>Doar para a vila</b><button class="small-btn ghost" data-d640="x">Fechar</button></div>`;
+    h+=`<p class="hint">O que entra no armazém é da vila e não sai mais.</p>`;
+    h+=`<button class="btn d640all" data-d640="all" ${L.length?'':'disabled'}>Doar tudo</button><p class="hint d640k">Guarda 3 de cada comida e 4 de água para você.</p>`;
+    h+=`<div class="sec">Escolher o que doar</div>`;
+    if(!L.length) return h+`<p class="hint">Sua mochila está vazia.</p>`;
+    h+=`<div class="d640q"><button class="small-btn ghost" data-d640="mat">Só materiais</button><button class="small-btn ghost" data-d640="food">Só comida</button><button class="small-btn ghost" data-d640="clr">Limpar</button></div>`;
+    h+=L.map(x=>{ const q=SEL640[x.k]|0, r=room640(x.k); return `<div class="d640r${q>0?' on':''}"><span class="d640n">${esc640(lab640(x.k))}<small>você tem ${x.n}${r<=0?' · armazém cheio':r<x.n?` · cabem ${r}`:''}</small></span><span class="d640c"><button class="small-btn" data-d640="-:${x.k}" ${q>0?'':'disabled'} aria-label="Menos">−</button><b>${q}</b><button class="small-btn" data-d640="+:${x.k}" ${q<x.n?'':'disabled'} aria-label="Mais">+</button><button class="small-btn ghost" data-d640="a:${x.k}">Tudo</button></span></div>`; }).join('');
+    h+=`<button class="btn d640go" data-d640="go" ${T.n?'':'disabled'}>${T.n?`Doar escolhidos (${T.n} de ${T.t} ${T.t===1?'tipo':'tipos'})`:'Doar escolhidos'}</button>`;
+    return h; }
+  function render640(){ const d=document.getElementById('dg640'); if(d) d.innerHTML=html640(); }
+  function close640(){ const d=document.getElementById('dg640'); if(d) d.remove(); }
+  function open640(){ const p=me(); if(!p||!nearStore(p)) return false; close640(); const d=document.createElement('div'); d.id='dg640'; d.className='ov160 dg640'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Doar para a vila'); d.innerHTML=html640();
+    d.addEventListener('click',ev=>{ const b=ev.target.closest('[data-d640]'); if(!b) return; ev.stopPropagation(); act640(b.dataset.d640); });
+    document.body.appendChild(d); return true; }
+  function act640(a){ const p=me(); if(!p) return; const [c,k]=String(a).split(':');
+    if(c==='x'){ close640(); return; }
+    if(c==='all'){ if(nearStore(p)) give(); close640(); return; }
+    if(c==='go'){ const r=giveSel640(SEL640); if(r.n>0){ Object.keys(SEL640).forEach(x=>delete SEL640[x]); close640(); } else render640(); return; }
+    if(c==='clr'){ Object.keys(SEL640).forEach(x=>delete SEL640[x]); render640(); return; }
+    if(c==='mat'||c==='food'){ Object.keys(SEL640).forEach(x=>delete SEL640[x]); list640(p.bag,RES).forEach(x=>{ if((c==='food')===x.food) SEL640[x.k]=x.n; }); render640(); return; }
+    const have=p.bag[k]|0; if(!have) return;
+    if(c==='+') SEL640[k]=clamp640((SEL640[k]|0)+step640(have),have);
+    else if(c==='-') SEL640[k]=clamp640((SEL640[k]|0)-step640(have),have);
+    else if(c==='a') SEL640[k]=(SEL640[k]|0)===have?0:have;
+    render640(); }
+  const st=document.createElement('style'); st.id='css640'; st.textContent='.dg640 .d640all{width:100%;margin:4px 0 2px}.dg640 .d640k{margin:0 0 6px;font-size:12px}.dg640 .d640q{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.dg640 .d640r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.12)}.dg640 .d640r.on .d640n{color:#ffd77a}.dg640 .d640n{display:flex;flex-direction:column}.dg640 .d640n small{opacity:.7;font-size:11px}.dg640 .d640c{display:flex;align-items:center;gap:4px;white-space:nowrap}.dg640 .d640c b{min-width:26px;text-align:center}.dg640 .d640go{width:100%;margin-top:8px}';
+  document.head.appendChild(st);
+  // o botão Doar abre a janela (o clique antigo, que doava tudo direto, fica parado aqui)
+  document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('#giveBtn'); if(!b) return; ev.stopPropagation(); ev.preventDefault(); if(b.disabled) return; if(document.getElementById('dg640')) close640(); else open640(); },true);
+  // a tecla G também abre (G de novo fecha); Esc fecha
+  document.addEventListener('keydown',ev=>{ const d=document.getElementById('dg640'); if(!d) return; if(ev.key==='Escape'){ close640(); ev.stopPropagation(); } },true);
+  // G chama give() pelo atalho: aqui ele abre a janela em vez de doar tudo direto (vale para a tecla trocada e o controle)
+  let KEY640=0;
+  document.addEventListener('keydown',ev=>{ let lg=ev.code; try{ lg=kbLog159(ev.code); }catch(e){} if(ev.code==='KeyG'||lg==='KeyG'){ KEY640=1; setTimeout(()=>{ KEY640=0; },0); } },true);
+  const g0=give; give=function(){ if(KEY640){ KEY640=0; if(document.getElementById('dg640')){ close640(); return; } open640(); return; } return g0.apply(this,arguments); };
+  // a mochila mudou com a janela aberta (coletou, comeu): a lista acompanha
+  setInterval(()=>{ try{ const d=document.getElementById('dg640'); if(!d) return; const p=me(); if(!p||!nearStore(p)){ close640(); return; } const sig=RES.map(k=>p.bag[k]|0).join(','); if(d.dataset.sig!==sig){ d.dataset.sig=sig; render640(); } }catch(e){} },700);
+  window.__vila.u640={K640,SEL640,keep640,list640,clamp640,step640,total640,giveSel640,html640,open640,close640,act640};
+  try{ VER214='640'; VERD214='26/12/2026'; }catch(e){}
+}catch(e){ try{ console.warn('Parte 640',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
