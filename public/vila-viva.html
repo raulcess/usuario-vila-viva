@@ -26359,6 +26359,28 @@ function crowd627(x0,y0,w,h){ const g=K627.gap; for(let y=y0-g;y<y0+h+g;y++) for
   window.__vila.u627={K627,vila627,blocks627,crowd627};
 }catch(e){ try{ console.warn('Parte 627',e); }catch(_){} } })();
 
+// ===== Parte 628: os botões que voltam se explicam — quando a tela simples (Parte 626) passa para a completa, aparece uma caixinha de pergaminho com cada botão que voltou, o que ele faz e a tecla dele; ela fecha no ✕ ou sozinha depois de 25 segundos =====
+// Pedido: depois de esconder os botões para o iniciante, cada um que voltasse devia dizer para que serve. Antes só aparecia um aviso geral ("A tela completa voltou").
+// Só mostra os botões que existem na tela daquele aparelho (no celular, as teclas não aparecem). Vale igual para quem hospeda e para convidados.
+const P628=1;
+var K628={life:25,info:{qp145:['💬','Frases rápidas','mandam "Oi!", "Vem cá!" e outras no chat com um toque',''],net145:['📶','Sinal da conexão','verde é tudo bem; amarelo ou vermelho, a rede está lenta',''],zoomBtn:['🔍','Zoom','aproxima ou afasta a câmera','Z ou roda do mouse'],season:['🍂','Estação','mostra a estação do ano, que muda colheita e clima',''],vsub:['🏘','Era da vila','mostra em que fase a vila está',''],trk291:['📌','Acompanhar','fixa até 3 missões ou pedidos num canto da tela',''],sw474:['⇄','Trocar de arma','troca entre as duas armas na hora','Y'],sg245:['⭐','Golpe especial','o golpe forte da sua arma de ofício',"'"],rideBtn:['🐎','Montar','sobe no bicho que você domou',"U"],trapBtn:['🪤','Armadilha','arma um laço ou uma armadilha de ferro para pegar caça','T'],cadBtn:['📒','Caderno','suas coleções de plantas, bichos, peixes e receitas','C'],mmz341:['➕','Zoom do minimapa','aproxima ou afasta o minimapa','+ e −']}};
+var ST628={was:null,t:0,shown:false};
+// pura: lista do que voltou (só ids conhecidos e presentes), na ordem da Parte 626
+function back628(ids,present,keys){ return (ids||[]).filter(i=>K628.info[i]&&present(i)).map(i=>{ const [ic,n,d,k]=K628.info[i]; return {id:i,ic,n,d,k:keys?k:''}; }); }
+function html628(L){ return `<div class="dl404t"><b>Novos botões na tela</b><button type="button" class="small-btn" data-x628="1" aria-label="Fechar" style="float:right;margin-top:-4px">✕</button><p style="margin:2px 0 6px">Você terminou as missões do Guardião. Estes voltaram:</p><ul style="margin:0;padding-left:0;list-style:none">${L.map(o=>`<li style="margin:3px 0"><span aria-hidden="true">${o.ic}</span> <b>${esc(o.n)}</b>: ${esc(o.d)}${o.k?` <span style="opacity:.7">(${esc(o.k)})</span>`:''}</li>`).join('')}</ul></div>`; }
+function show628(L){ if(!L.length) return null; let o=$('nb628'); if(!o){ o=document.createElement('div'); o.id='nb628'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Novos botões na tela'); document.body.appendChild(o);
+    o.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-x628]'); if(b){ ev.stopPropagation(); o.hidden=true; } }); }
+  o.innerHTML=html628(L); o.hidden=false; ST628.t=K628.life; ST628.shown=true; return o; }
+(function(){ try{
+  if(typeof ST626==='undefined') throw new Error('precisa da Parte 626');
+  ST626.told=true; // o aviso geral da 626 dá lugar a esta caixinha
+  const st=document.createElement('style'); st.id='css628'; st.textContent=`#nb628{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:61;width:min(94vw,460px);background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:2px solid #8a6a3a;border-radius:6px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.45);font-size:13px}#nb628[hidden]{display:none}`; document.head.appendChild(st);
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ const on=document.body.classList.contains('ts626');
+      if(ST628.was===true&&on===false&&!lobby){ const fine0=typeof fine==='function'?fine():true; const L=back628(K626.hide,i=>!!$(i),fine0); show628(L); }
+      ST628.was=on; if(ST628.t>0){ ST628.t-=dt; if(ST628.t<=0){ const o=$('nb628'); if(o) o.hidden=true; } } }catch(e){ if(!tutTick.w628){ tutTick.w628=1; console.warn('Parte 628',e); } } };
+  window.__vila.u628={K628,ST628,back628,html628,show628};
+}catch(e){ try{ console.warn('Parte 628',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
