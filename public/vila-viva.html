@@ -29014,6 +29014,58 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u681={K681,FIND681,phase681,low681,lowNow681,tide681,tideAt681,host681,take681,push681,info681,clean681,draw681,reset:()=>{ TC681=null; }};
 }catch(e){ try{ console.warn('Parte 681',e); }catch(_){} } })();
 
+// ===== Parte 682: acampamento de viagem — no Personagem, longe da vila, você monta o seu acampamento (barraca e fogueira, 6 madeiras e 4 pedras) onde estiver; perto dele o corpo esquenta como na fogueira da vila e quem descansa recupera vida aos poucos; se você desmaiar lá fora a até 45 casas dele, acorda no acampamento em vez de na vila; e uma vez por dia o botão “Ir para o acampamento” leva você até ele =====
+// Cada jogador tem um acampamento; montar de novo em outro lugar muda ele de lugar, e desmontar devolve 3 madeiras. Todos veem as barracas no mundo e no mapa, com o nome do dono.
+// Não dá para montar dentro da vila (16 casas da fogueira), dentro de casa, nas cavernas, ilhas e regiões, nem para ir até ele montado ou muito ferido.
+(function(){ try{
+  var K682={cost:{madeira:6,pedra:4},back:{madeira:3},far:16,warm:3,rest:3,heal:.5,every:4,wake:45};
+  [typeof PFIELDS!=='undefined'?PFIELDS:null,typeof OWN!=='undefined'?OWN:null,typeof SV372!=='undefined'?SV372:null].forEach(L=>{ if(L&&!L.includes('cp682')) L.push('cp682'); });
+  const free682=(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y);
+  // pura: dá para montar aqui?
+  function can682(p,x,y){ if(!p) return 'Sem personagem.'; if(DG||S.inside||S.praca) return 'Só dá para acampar lá fora, na ilha.'; if(S.center&&Math.hypot(x-S.center.x,y-S.center.y)<K682.far) return 'Aqui é a vila: acampe mais longe.'; if(!free682(x,y)) return 'Aqui não tem chão livre.'; if(!free682(x+1,y)&&!free682(x-1,y)) return 'Falta espaço para a fogueira do lado.'; return null; }
+  function camp682(p){ const c=p&&p.cp682; return c&&Number.isFinite(c.x)&&Number.isFinite(c.y)?c:null; }
+  function pitch682(p){ const x=Math.round(p.x), y=Math.round(p.y); const w=can682(p,x,y); if(w) return w; if(!has(p.bag,K682.cost)) return 'Faltam materiais: 6 madeiras e 4 pedras.'; pay(p.bag,K682.cost); const f=free682(x+1,y)?1:-1; const old=camp682(p);
+    p.cp682={x,y,f,u:old?old.u|0:0}; try{ sfx('build',x,y); }catch(e){} try{ addLog(`${p.name} montou um acampamento ${dirName(x-S.center.x,y-S.center.y)} da vila.`); }catch(e){} return null; }
+  function strike682(p){ if(!camp682(p)) return 'Você não tem acampamento.'; p.cp682=null; for(const r in K682.back) p.bag[r]=(p.bag[r]|0)+K682.back[r]; return null; }
+  // pura: pode ir hoje?
+  const canGo682=(c,day)=>!!c&&(c.u|0)!==(day|0);
+  function go682(p){ const c=camp682(p); if(!c) return 'Você não tem acampamento.'; if(DG||S.inside) return 'Saia da caverna ou da casa primeiro.'; if(p.riding) return 'Desça da montaria primeiro.'; if(!canGo682(c,S.day)) return 'Você já foi para o acampamento hoje. Amanhã de novo.'; if(hpOf(p)<hpMax(p)*.35) return 'Você está ferido demais para a viagem. Cure-se um pouco antes.';
+    let t=null; for(const [dx,dy] of [[0,1],[0,-1],[-c.f,0],[1,1],[-1,1],[1,-1],[-1,-1],[0,0]]) if(free682(c.x+dx,c.y+dy)){ t={x:c.x+dx,y:c.y+dy}; break; } if(!t) return 'O acampamento ficou sem lugar livre em volta.';
+    p.x=t.x; p.y=t.y; p.fx=t.x; p.fy=t.y; p.moveP=1; p.path=[]; c.u=S.day|0; try{ cam.x=p.x+.5; cam.y=p.y+.5; }catch(e){} try{ reveal(t.x,t.y,6); }catch(e){} try{ sfx('quest'); }catch(e){} toast('Você chegou ao seu acampamento.'); return null; }
+  const camps682=()=>S&&S.ents?S.ents.filter(e=>camp682(e)):[];
+  function nearCamp682(x,y,r){ for(const e of camps682()){ const c=e.cp682; if(Math.hypot(x-c.x,y-c.y)<=r) return e; } return null; }
+  // fogueira do acampamento esquenta
+  const t0=tgtTmp62; tgtTmp62=function(p){ let t=t0.apply(this,arguments); try{ if(!DG&&!S.inside&&p&&nearCamp682(p.x,p.y,K682.warm)) t=Math.max(t,72); }catch(e){} return t; };
+  // desmaio lá fora: acorda no acampamento
+  try{ const ah0=applyHit; applyHit=function(dmg,src){ const p=me(); const h0=p?hpOf(p):0, x0=p&&p.x, y0=p&&p.y, cave=!!DG; const r=ah0.apply(this,arguments); try{ if(p&&!cave&&!DG&&h0>0&&(p.x!==x0||p.y!==y0)&&Math.hypot(p.x-S.center.x,p.y-S.center.y)<4){ const c=camp682(p); if(c&&Math.hypot(x0-c.x,y0-c.y)<=K682.wake){ let t=null; for(const [dx,dy] of [[0,1],[0,-1],[-c.f,0],[1,1],[-1,1]]) if(free682(c.x+dx,c.y+dy)){ t={x:c.x+dx,y:c.y+dy}; break; } if(t){ p.x=t.x; p.y=t.y; p.fx=t.x; p.fy=t.y; p.moveP=1; p.path=[]; try{ cam.x=p.x+.5; cam.y=p.y+.5; }catch(e){} setTimeout(()=>{ try{ toast('Você desmaiou e acordou no seu acampamento.'); }catch(e){} },400); } } } }catch(e){} return r; }; }catch(e){}
+  // descansar perto da barraca
+  let rest682=0;
+  function tick682(dt){ const p=me(); if(!p||lobby||DG||S.inside) return 0; const c=camp682(p); if(!c||Math.hypot(p.x-c.x,p.y-c.y)>K682.rest) { rest682=0; return 0; } rest682+=dt||1; if(rest682<K682.every) return 0; rest682=0; if(hpOf(p)>=hpMax(p)) return 0; p.hp=Math.min(hpMax(p),hpOf(p)+K682.heal); try{ floatText(`+${K682.heal}`,p.x,p.y-1,{col:'120,220,140'}); updateHUD(); }catch(e){} return K682.heal; }
+  setInterval(()=>{ try{ tick682(1); }catch(e){} },1000);
+  // desenho por quadro: barraca e fogo
+  function draw682(c,time,x0,y0,x1,y1){ if(!S||S.inside||DG) return 0; let n=0; for(const e of camps682()){ const k=e.cp682; if(k.x<x0-1||k.y<y0-1||k.x>x1+1||k.y>y1+1) continue; const X=k.x*T, Y=k.y*T, F=(k.x+k.f)*T;
+      c.fillStyle='rgba(0,0,0,.25)'; c.fillRect(X+1,Y+13,14,2); c.fillStyle='#b0874a'; c.beginPath(); c.moveTo(X+8,Y+1); c.lineTo(X+15,Y+14); c.lineTo(X+1,Y+14); c.closePath(); c.fill(); c.fillStyle='#8a6634'; c.beginPath(); c.moveTo(X+8,Y+1); c.lineTo(X+8,Y+14); c.lineTo(X+1,Y+14); c.closePath(); c.fill(); c.fillStyle='#3a2a18'; c.fillRect(X+7,Y+8,2,6);
+      c.fillStyle='#6a5a4a'; c.fillRect(F+3,Y+12,10,2); const fl=.6+.4*Math.sin(time*9+k.x); c.fillStyle=`rgba(255,${(150+60*fl)|0},60,.95)`; c.fillRect(F+6,Y+7+(1-fl)*2,4,5); c.fillStyle='rgba(255,240,170,.9)'; c.fillRect(F+7,Y+9,2,3);
+      if(darkness()>.3){ c.fillStyle='rgba(255,170,80,.12)'; c.beginPath(); c.arc(F+8,Y+10,26,0,Math.PI*2); c.fill(); }
+      n++; } return n; }
+  try{ const lw0=life48w; life48w=function(c,time){ const r=lw0.apply(this,arguments); try{ draw682(c,time,arguments[2],arguments[3],arguments[4],arguments[5]); }catch(e){} return r; }; }catch(e){}
+  // mapa: barracas com o nome do dono
+  try{ const ml0=mlabels289; mlabels289=function(){ const r=ml0.apply(this,arguments); try{ const Gm=MAPG145, cv=$('mapCanvas'); if(S&&Gm&&cv){ const c=cv.getContext('2d'), Z=Gm.Z; c.save(); c.setTransform(1,0,0,1,-Gm.ox*Z,-Gm.oy*Z); c.textAlign='center'; c.font='700 11px system-ui,sans-serif';
+      for(const e of camps682()){ const k=e.cp682; if(k.x<Gm.ox||k.y<Gm.oy||k.x>=Gm.ox+Gm.sz||k.y>=Gm.oy+Gm.sz) continue; const X=(k.x+.5)*Z, Y=(k.y+.5)*Z, s=Math.max(4,Z*.6); c.fillStyle='#d8a85a'; c.beginPath(); c.moveTo(X,Y-s); c.lineTo(X+s,Y+s*.7); c.lineTo(X-s,Y+s*.7); c.closePath(); c.fill(); c.strokeStyle='rgba(0,0,0,.6)'; c.lineWidth=1; c.stroke();
+        const t=`Acampamento de ${e.name}`; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.75)'; c.strokeText(t,X,Y-s-3); c.fillStyle='#f4e8cf'; c.fillText(t,X,Y-s-3); }
+      c.restore(); } }catch(e){} return r; }; }catch(e){}
+  try{ const pl0=places218; places218=function(p){ const L=pl0.apply(this,arguments); try{ const c=camp682(p); if(c) L.push({n:'Meu acampamento',tiles:[[c.x,c.y+1],[c.x,c.y-1]]}); }catch(e){} return L; }; }catch(e){}
+  // Personagem: montar, ir e desmontar
+  function html682(p){ const c=camp682(p); const here=can682(p,Math.round(p.x),Math.round(p.y));
+    return `<div class="row"><div class="grow"><b>Acampamento</b><small>${c?`Montado ${dirName(c.x-S.center.x,c.y-S.center.y)} da vila. Esquenta, cura quem descansa perto e é onde você acorda se desmaiar por lá.`:'Monte longe da vila (6 madeiras e 4 pedras): esquenta, cura quem descansa perto e é onde você acorda se desmaiar por lá.'}</small></div>
+      <button class="small-btn" data-cp682="montar"${here?' disabled':''} title="${esc(here||'Montar aqui')}">${c?'Mudar para cá':'Montar aqui'}</button>${c?`<button class="small-btn" data-cp682="ir"${canGo682(c,S.day)?'':' disabled'}>Ir</button><button class="small-btn" data-cp682="tirar">Desmontar</button>`:''}</div>`; }
+  try{ const ph0=pessoaHTML; pessoaHTML=function(p){ const r=ph0.apply(this,arguments); try{ const e=me(); if(e&&p&&p.id===e.id) return r+html682(e); }catch(x){} return r; }; }catch(e){}
+  function act682(k){ const p=me(); if(!p) return 'Sem personagem.'; const w=k==='montar'?pitch682(p):k==='ir'?go682(p):k==='tirar'?strike682(p):'?'; try{ updateHUD(); }catch(e){} return w; }
+  document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-cp682]'); if(!b) return; ev.stopPropagation(); const w=act682(b.getAttribute('data-cp682')); if(w) toast(w); else { try{ if(b.getAttribute('data-cp682')==='ir') closeSheet(); else renderSheet(); }catch(e){} } },true);
+  try{ VER214='682'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u682={K682,can682,camp682,pitch682,strike682,canGo682,go682,nearCamp682,tick682,draw682,html682,act682};
+}catch(e){ try{ console.warn('Parte 682',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
