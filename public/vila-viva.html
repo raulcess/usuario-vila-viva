@@ -27169,6 +27169,52 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u648={K648,clean648,push648,box648,unread648,deliver648,send648,take648,del648,npcLetter648,daily648,html648,isPl648,markPl648};
 }catch(e){ try{ console.warn('Parte 648',e); }catch(_){} } })();
 
+// ===== Parte 649: limpeza da vila — as ruas mais movimentadas vão juntando sujeira (folhas, papel, barro) de um dia para o outro; moradores livres varrem; rua suja tira alegria e, se a vila ficar muito suja, alguém pode adoecer =====
+// A sujeira nasce onde mais se passa (o mesmo contador das ruas de pedra, Parte 641), mais rápido perto da taverna, do mercado e das barracas. Rua calçada suja menos. Cada casa vai de 1 a 3 de sujeira.
+// Moradores livres (de preferência curandeiro, coletor e quem está à toa) pegam a vassoura e limpam a casa de rua mais suja perto do centro. Você também pode varrer: fique em cima da sujeira e use a ação.
+// Ruas sujas: −1 de alegria a cada 15 casas sujas (até −4). Com mais de 40 casas sujas, às vezes um morador adoece.
+// Só quem hospeda suja e manda varrer; o convidado vê a sujeira pela vila (S.dt649).
+(function(){ try{
+  var K649={every:8,max:140,each:15,joyMax:4,sick:40,sickCh:.25,need:12,paved:.4};
+  try{ if(!META.includes('dt649')) META.push('dt649'); }catch(e){}
+  // pura: chance de a casa sujar hoje (tr = movimento, paved, perto de comércio)
+  function ch649(tr,paved,shop){ if((tr|0)<K649.need) return 0; let c=Math.min(.6,(tr|0)/120); if(shop) c+=.15; if(paved) c*=K649.paved; return Math.min(.75,c); }
+  // pura: alegria tirada pela sujeira
+  function joy649(n){ return -Math.min(K649.joyMax,Math.floor((n|0)/K649.each)); }
+  function count649(){ return Object.keys(S.dt649||{}).length; }
+  function shopNear649(x,y){ return blds().some(b=>b.done&&['taverna','mercado','padaria','praca','estalagem'].includes(b.type)&&Math.abs(b.x+b.w/2-x)<=5&&Math.abs(b.y+b.h/2-y)<=5); }
+  function daily649(R){ if(!S||role==='guest') return 0; R=R||Math.random; const D=S.dt649||(S.dt649={}), T=S.tr641||{}; let n=0;
+    const L=Object.keys(T).sort((a,b)=>T[b]-T[a]).slice(0,400); for(const k of L){ const i=+k, x=i%W, y=Math.floor(i/W); if(S.ground[i]!==G.PATH) continue; const r=S.dec136&&S.dec136[i], paved=!!(r&&r.f); if(R()<ch649(T[k],paved,shopNear649(x,y))){ if(count649()>=K649.max&&!D[i]) continue; D[i]=Math.min(3,(D[i]|0)+1); n++; } }
+    const c=count649(); if(c>K649.sick&&R()<K649.sickCh){ const L2=S.ents.filter(e=>!e.sick&&e.id!==S.ctrl); if(L2.length){ const e=L2[Math.floor(R()*L2.length)]; e.sick=1; addLog(`${e.name} adoeceu. As ruas da vila estão muito sujas.`); } }
+    else if(c>=K649.each&&R()<.3) addLog('As ruas movimentadas da vila estão ficando sujas.'); return n; }
+  function sweep649(x,y,all){ const D=S.dt649||{}, i=idx(x,y); if(!D[i]) return 0; if(all||D[i]<=1){ delete D[i]; return 1; } D[i]--; return 1; }
+  function target649(e){ const D=S.dt649||{}, c=S.center; let best=null, bd=1e9; for(const k in D){ const i=+k, x=i%W, y=Math.floor(i/W); const d=Math.abs(x-e.x)+Math.abs(y-e.y)+Math.hypot(x-c.x,y-c.y)*.5-D[k]*3; if(d<bd){ bd=d; best={x,y}; } } return best; }
+  var PEND649=null;
+  function tick649(){ if(!S||role==='guest'||lobby||S.praca||!S.center||!count649()) return; if(typeof night51==='function'&&night51()) return;
+    if(PEND649){ const e=S.ents.find(o=>o.id===PEND649.eid); if(!e||!e.job||e.job.kind!=='v649'||Date.now()-PEND649.t>60000){ if(e&&e.job&&e.job.kind==='v649'){ e.job=null; e.state='idle'; e.path=[]; } PEND649=null; } else return; }
+    const W5=window.__vila.u525; let e=null; try{ const F=S.ents.filter(o=>['curandeiro','coletor'].includes(o.prof)&&o.state==='idle'&&o.id!==S.ctrl&&!remoteCtrl.has(o.id)&&!o.sick); e=F[0]||null; }catch(x){} const tg=target649(e||S.center); if(!tg) return; if(!e) e=W5?W5.worker525(tg.x,tg.y):null; if(!e) return;
+    const r=bfs(e.x,e.y,(x,y)=>x===tg.x&&y===tg.y?{x,y}:null,6000); if(!r) return; release(e); setPath(e,r,{kind:'v649',x:tg.x,y:tg.y}); PEND649={eid:e.id,t:Date.now()}; }
+  const SAY649=['Rua varrida, vila bonita.','Quanta folha! Pronto, limpinho.','Cada um varre a sua calçada, né?'];
+  // desenho da sujeira
+  function draw649(c){ const D=S.dt649; if(!D) return; for(const k in D){ const i=+k, x=i%W, y=Math.floor(i/W), X=x*T, Y=y*T, lv=D[k];
+    for(let q=0;q<lv*3;q++){ const h=hash2(x*7+q,y*5+q*3,649), h2=hash2(x*3+q*5,y*11+q,650), px=X+2+((h*97)|0)%12, py=Y+2+((h2*89)|0)%12; c.fillStyle=q%3===0?'#8a6a3a':q%3===1?'#b88a3a':'#e8e0c8'; c.fillRect(px,py,q%3===2?2:1,q%3===2?1:2); }
+    if(lv>=2){ c.fillStyle='rgba(90,70,40,.25)'; c.fillRect(X+3,Y+9,6,3); } } }
+  (function(){
+    const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='v649'){ PEND649=null; if(e.x===j.x&&e.y===j.y||adjacent(e,j.x,j.y)){ e.swing=.3; sweep649(j.x,j.y,true); try{ if(Math.random()<.3) npcSay(e,pick(SAY649)); }catch(x){} } e.job=null; e.state='idle'; e.timer=.8+Math.random(); return; } return a0.apply(this,arguments); };
+    const j0=joy53; joy53=function(add){ const r=j0.apply(this,arguments); try{ const n=joy649(count649()); if(n) add(n,'Ruas sujas'); }catch(e){} return r; };
+    const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ daily649(); }catch(e){} return r; };
+    const dg0=drawGraves; drawGraves=function(c){ const r=dg0.apply(this,arguments); try{ draw649(c); }catch(e){} return r; };
+    // o jogador varre a casa onde está, se nada mais chamar a ação
+    const pt0=playerTarget; playerTarget=function(p){ const t=pt0.apply(this,arguments); try{ if(!t&&p&&!DG&&!S.inside&&(S.dt649||{})[idx(p.x,p.y)]) return {kind:'v649',label:'Varrer a rua',x:p.x,y:p.y}; }catch(e){} return t; };
+    const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!DG&&!S.inside){ const t=playerTarget(p); if(t&&t.kind==='v649'){ p.swing=.3; sweep649(t.x,t.y,false); if(role==='guest') reqQ.push(['dt649',t.x,t.y]); try{ sfx('rustle'); floatText('Varreu!',t.x,t.y); }catch(x){} if(!(S.dt649||{})[idx(t.x,t.y)]) try{ p.fame=(p.fame||0)+.3; cnt('ajuda',.2); }catch(x){} return; } } }catch(e){} return da0.apply(this,arguments); };
+    const ra0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='dt649'){ if(!entOf(gid)||!opRate89(gid)) return; const x=o[1]|0, y=o[2]|0; if(inb(x,y)) sweep649(x,y,false); return; } return ra0.apply(this,arguments); };
+    const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const n=count649(); h+=`<div class="sec">Limpeza</div><div class="row"><div class="grow"><b>${n?`${n} ${n===1?'casa de rua suja':'casas de rua sujas'}`:'As ruas estão limpas'}</b><small>As ruas mais movimentadas sujam de um dia para o outro (rua calçada suja menos). Moradores livres varrem, e você pode varrer ficando em cima da sujeira e usando a ação.${n>=K649.each?` Rua suja está tirando ${-joy649(n)} de alegria.`:''}${n>K649.sick?' Com tanta sujeira, alguém pode adoecer.':''}</small></div></div>`; }catch(e){} return h; };
+    setInterval(()=>{ try{ tick649(); }catch(e){} },K649.every*1000);
+  })();
+  try{ VER214='649'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u649={K649,ch649,joy649,count649,daily649,sweep649,target649,tick649,draw649};
+}catch(e){ try{ console.warn('Parte 649',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
