@@ -29534,6 +29534,58 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u693={K693,near693,boxW693,clean693,put693,take693,worst693,fix693,cook693,arrows693,html693,tgt693};
 }catch(e){ try{ console.warn('Parte 693',e); }catch(_){} } })();
 
+// ===== Parte 694: feno e palheiro — quando a vila tem galinheiro, chiqueiro ou celeiro com bichos, ela constrói sozinha um Palheiro (até 2); da primavera ao outono os moradores cortam capim e cada palheiro junta 6 feno por dia no armazém (até 120); no inverno cada bicho de criação (menos as abelhas) gasta 1 feno por dia para ficar quentinho; o abrigo sem feno no inverno dá metade do leite, dos ovos, da lã e do resto =====
+// Feno também é comida para os bichos do celeiro (dá para pôr à mão). Com uma foice, virado para grama livre, você corta capim e ganha feno (até 20 por dia), para doar no armazém.
+// Quem hospeda conta o feno e o inverno dos bichos; o convidado corta capim para a própria mochila.
+(function(){ try{
+  var K694={max:2,per:6,cap:120,cut:20,need:1,half:.5,keep:8,every:30,cost:{madeira:20,tabuas:6}};
+  mat346('feno','Feno','folhas','#d8c070','#9a8040',1,.3);
+  try{ if(FARM_B.celeiro&&!FARM_B.celeiro.feed.includes('feno')) FARM_B.celeiro.feed.push('feno'); }catch(e){}
+  BD.palheiro={n:'Palheiro',w:2,h:2,cost:K694.cost,need:10,vila:true,d:'Guarda o feno que os moradores cortam. No inverno o feno deixa os bichos de criação quentinhos.'};
+  try{ NO_UPG.add('palheiro'); BLD_LABEL.palheiro='Palheiro'; MIC289.palheiro='🌾'; BIC144.palheiro='🌾'; MKEY289.add('palheiro'); BCAT341.palheiro='fazenda'; }catch(e){}
+  const abr694=()=>blds().filter(b=>b.done&&!b.st&&FARM_B[b.type]&&!FARM_B[b.type].bee&&Array.isArray(b.an)&&b.an.length);
+  const pal694=()=>blds().filter(b=>b.type==='palheiro'&&b.done&&!b.st);
+  // pura: quantos bichos ficam quentes com o feno que há (em ordem); devolve {ok:Set de ids, used}
+  function winter694(list,feno){ const ok=new Set(); let left=feno|0, used=0; for(const b of list){ const n=(b.an||[]).filter(a=>!(FAN[a.k]&&FAN[a.k].bee)).length; if(!n) continue; if(left>=n*K694.need){ left-=n*K694.need; used+=n*K694.need; ok.add(b.id); } } return {ok,used}; }
+  // pura: feno que os palheiros juntam no dia
+  function gain694(season,npal,stock){ if(season===3||npal<=0) return 0; return Math.max(0,Math.min(K694.cap-(stock|0),npal*K694.per)); }
+  // inverno: abrigo sem feno rende metade (guestMul é o multiplicador do abrigo no dia)
+  let HALF694=new Set();
+  try{ const gm0=guestMul; guestMul=function(b){ const g=gm0.apply(this,arguments); try{ if(b&&HALF694.has(b.id)) return Object.assign({},g,{m:g.m*K694.half}); }catch(e){} return g; }; }catch(e){}
+  let LAST694={day:-1,ok:0,half:0};
+  const fd0=farmDaily; farmDaily=function(){ HALF694=new Set(); try{ if(role!=='guest'&&S.season===3){ const L=abr694(), w=winter694(L,S.stock.feno|0); if(w.used){ S.stock.feno=(S.stock.feno|0)-w.used; if(!S.stock.feno) delete S.stock.feno; } L.forEach(b=>{ if(!w.ok.has(b.id)) HALF694.add(b.id); }); LAST694={day:S.day|0,ok:w.ok.size,half:HALF694.size};
+        if(HALF694.size&&LAST694.day!==S.wn694){ S.wn694=LAST694.day; addLog(`Faltou feno: ${HALF694.size===1?'um abrigo de bichos passou':HALF694.size+' abrigos de bichos passaram'} frio e ${HALF694.size===1?'rendeu':'renderam'} metade hoje.`); } } }catch(e){}
+    try{ return fd0.apply(this,arguments); } finally{ HALF694=new Set(); } };
+  // virada do dia: os palheiros juntam feno (fora do inverno)
+  function day694(){ if(!S||role==='guest'||S.praca) return 0; const g=gain694(S.season,pal694().length,S.stock.feno); if(g) S.stock.feno=(S.stock.feno|0)+g; return g; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day694(); }catch(e){} return r; };
+  // a vila constrói o palheiro perto dos abrigos
+  function spot694(){ const L=abr694(); if(!L.length) return null; let best=null, bs=1e9; for(const o of L){ const cx=o.x+o.w/2, cy=o.y+o.h/2; for(let y=Math.floor(cy-6);y<=cy+6;y++) for(let x=Math.floor(cx-6);x<=cx+6;x++){ if(!fits(x,y,2,2,true)) continue; const d=Math.hypot(x+1-cx,y+1-cy); if(d<bs){ bs=d; best={x,y}; } } } return best; }
+  function canPay694(c){ for(const k in c) if((S.stock[k]|0)<c[k]+K694.keep) return false; return true; }
+  function plan694(){ if(!S||role==='guest'||lobby||S.praca||!S.center) return null; const L=abr694(); if(!L.length) return null; const n=blds().filter(b=>b.type==='palheiro').length; if(n>=K694.max) return null; if(n>=1&&L.reduce((a,b)=>a+b.an.length,0)<8) return null; if(blds().some(b=>b.type==='palheiro'&&!b.done)) return null; if(!canPay694(K694.cost)) return null;
+    const sp=spot694(); if(!sp) return null; pay(S.stock,K694.cost); try{ clear282(sp.x,sp.y,2,2); }catch(e){} const b=addBld('palheiro',sp.x,sp.y,false,'vila'); addLog('A vila começou a construir um palheiro para guardar feno para os bichos.'); return b||true; }
+  // cortar capim com a foice
+  const CUT694={};
+  function left694(p){ const c=CUT694[p.id]; return c&&c.d===S.day?Math.max(0,K694.cut-c.n):K694.cut; }
+  function grass694(x,y){ if(!inb(x,y)) return false; const i=idx(x,y); return S.ground[i]===G.GRASS&&S.obj[i]===O.NONE&&!bldAt(x,y)&&!(S.dec136&&S.dec136[i])&&!(S.ir674&&S.ir674[i]); }
+  function target694(p){ if(!p||S.inside||DG||!p.equip||!p.equip.foice) return null; if(S.season===3) return null; const fx=p.x+p.face[0], fy=p.y+p.face[1]; if(!grass694(fx,fy)) return null; if(S.center&&Math.hypot(fx-S.center.x,fy-S.center.y)<6) return null; return {kind:'feno694',label:left694(p)?'Cortar capim':'Capim: amanhã tem mais',x:fx,y:fy}; }
+  function cut694(p,t){ if(!left694(p)){ toast(`Você já cortou capim para ${K694.cut} feno hoje.`); return false; } if(typeof bagFull==='function'&&bagFull(p)){ try{ full167(p,'Mochila cheia.'); }catch(e){ toast('Mochila cheia.'); } return false; }
+    try{ faceTo(p,t.x,t.y); }catch(e){} p.swing=.25; p.bag.feno=(p.bag.feno|0)+1; const c=CUT694[p.id]&&CUT694[p.id].d===S.day?CUT694[p.id]:(CUT694[p.id]={d:S.day,n:0}); c.n++; try{ sfx('rustle',t.x,t.y); floatText('+1 feno',t.x,t.y-.4); gainXP(p,'fazendeiro',.5); }catch(e){} if(c.n===1) toast('Doe o feno no armazém: no inverno ele deixa os bichos quentinhos.'); return true; }
+  const pt0=playerTarget; playerTarget=function(p){ const t=pt0.apply(this,arguments); try{ if(!t||t.kind==='none'){ const g=target694(p); if(g) return g; } }catch(e){} return t; };
+  const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!sheetOpen&&!placing&&!S.inside&&!DG&&!work){ const t=playerTarget(p); if(t&&t.kind==='feno694'){ cut694(p,t); return; } } }catch(e){} return da0.apply(this,arguments); };
+  // desenho: palheiro de madeira com fardos
+  function draw694(c,b,X,Y){ R(c,X+2,Y+28,28,3,'rgba(0,0,0,.2)'); R(c,X+3,Y+12,26,17,'#8a5a32'); R(c,X+3,Y+12,26,2,'#a8784a'); for(let k=0;k<5;k++) R(c,X+4+k*5,Y+14,1,15,'#6a4224'); for(let k=0;k<6;k++) R(c,X+2+k,Y+12-k,28-k*2,1,k%2?'#b89a5a':'#a08848');
+    const n=Math.min(4,Math.ceil((S.stock.feno|0)/30)); for(let k=0;k<n;k++){ const fx=X+5+(k%2)*11, fy=Y+21-Math.floor(k/2)*6; R(c,fx,fy,10,6,'#d8c070'); R(c,fx,fy,10,1,'#e8d890'); R(c,fx+3,fy,1,6,'#9a8040'); R(c,fx+6,fy,1,6,'#9a8040'); } }
+  try{ const d0=drawBld0; drawBld0=function(c,b){ if(b&&b.done&&b.type==='palheiro'){ draw694(c,b,b.x*T,b.y*T); return; } return d0.apply(this,arguments); }; }catch(e){}
+  function need694(){ return abr694().reduce((a,b)=>a+b.an.filter(x=>!(FAN[x.k]&&FAN[x.k].bee)).length,0); }
+  const bp0=bldPanel; bldPanel=function(b,p){ if(b&&b.done&&b.type==='palheiro'){ const f=S.stock.feno|0, nd=need694(); return `<p class="hint">${esc(BD.palheiro.d)}</p><div class="row"><div class="grow"><b>Feno no armazém: ${f} de ${K694.cap}</b><small>${S.season===3?'É inverno: os moradores não cortam capim.':`Os palheiros juntam ${pal694().length*K694.per} por dia até o inverno.`} No inverno os bichos gastam ${nd} por dia${nd?` (dá para ${Math.floor(f/nd)} ${Math.floor(f/nd)===1?'dia':'dias'})`:''}.</small><div class="xpbar"><i style="width:${Math.min(100,f/K694.cap*100)}%"></i></div></div></div>`; }
+    let h=bp0.apply(this,arguments); try{ if(b&&b.done&&FARM_B[b.type]&&!FARM_B[b.type].bee&&S.season===3) h=`<p class="hint">Inverno: cada bicho gasta 1 feno por dia do armazém (${S.stock.feno|0} lá). Sem feno o abrigo rende metade.</p>`+h; }catch(e){} return h; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ if(abr694().length){ const f=S.stock.feno|0, nd=need694(); h+=`<div class="sec">Feno</div><div class="row"><div class="grow"><b>${f} feno · ${pal694().length} ${pal694().length===1?'palheiro':'palheiros'}</b><small>No inverno os bichos de criação gastam ${nd} por dia; sem feno o abrigo rende metade. A vila corta capim da primavera ao outono.</small></div></div>`; } }catch(e){} return h; };
+  setInterval(()=>{ try{ plan694(); }catch(e){} },K694.every*1000);
+  try{ VER214='694'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u694={K694,winter694,gain694,day694,plan694,spot694,target694,cut694,left694,need694,draw694,last:()=>LAST694};
+}catch(e){ try{ console.warn('Parte 694',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
