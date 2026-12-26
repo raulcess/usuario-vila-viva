@@ -28033,6 +28033,55 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u662={K662,VF662,vf662,clean662,make662,cap662,cartDay662,huts662,hutMap662,fits662,score662,spot662,can662,free662,house662,movers662,pack662,moveOut662,found662,day662,html662,open662,draw662,gov662,adults662,info662,hutsN662};
 }catch(e){ try{ console.warn('Parte 662',e); }catch(_){} } })();
 
+// ===== Parte 663: você cuida da vila filha — no painel dela (na fogueira de lá ou no Governo) você escolhe quais famílias se mudam para lá e quais voltam para a vila, e manda construir cabanas (mais gente), depósito (guarda mais até a carroça) e oficina (cada uma faz o povoado render metade a mais); a vila filha aparece no mapa e nos lugares para ir =====
+// Mandar ou trazer uma família leva todos juntos (casal e filhos pequenos). Quem volta chega perto do centro e procura casa como qualquer morador.
+// As obras gastam do armazém da vila principal: cabana 15 tábuas e 10 madeiras; depósito 30 pedras e 10 tábuas; oficina 20 tábuas, 20 pedras e 2 ferramentas.
+// Quem hospeda decide; o convidado com permissão de ajudar manda o pedido e vê igual.
+(function(){ try{
+  const U=window.__vila.u662; if(!U) throw new Error('precisa da Parte 662');
+  var K663={per:2,base:6,max:16,
+    ob:{cab:{n:'Cabana',max:6,cost:{tabuas:15,madeira:10},d:'+2 lugares para morar'},dep:{n:'Depósito',max:3,cost:{pedra:30,tabuas:10},d:'guarda 60 a mais até a carroça'},ofi:{n:'Oficina',max:3,cost:{tabuas:20,pedra:20,ferramentas:2},d:'o povoado faz metade a mais'}}};
+  // pura: quantas pessoas cabem
+  const room663=cab=>Math.min(K663.max,K663.base+(cab|0)*K663.per);
+  // pura: dá para construir?
+  function canOb663(k,ob,stock){ const D=K663.ob[k]; if(!D) return 'Obra desconhecida.'; if(((ob&&ob[k])|0)>=D.max) return `${D.n}: já está no máximo.`; for(const r in D.cost) if(((stock&&stock[r])|0)<D.cost[r]) return 'Faltam materiais no armazém.'; return null; }
+  function build663(k,who){ const a=U.vf662(); if(!a) return 'Não há vila filha.'; const w=canOb663(k,a.ob,S.stock); if(w) return w; pay(S.stock,K663.ob[k].cost); a.ob[k]=(a.ob[k]|0)+1; try{ U.hutMap662(); }catch(e){}
+    if(k==='cab'){ // a cabana nova precisa caber; se não couber, devolve
+      const hs=U.huts662(a), [x,y]=hs[hs.length-1]; let fit=true; for(let yy=0;yy<2&&fit;yy++) for(let xx=0;xx<2&&fit;xx++){ const i=idx(x+xx,y+yy); if(!inb(x+xx,y+yy)||bldAt(x+xx,y+yy)||(S.ground[i]!==G.GRASS&&S.ground[i]!==G.PATH&&S.ground[i]!==G.SAND)) fit=false; }
+      if(!fit){ a.ob.cab--; for(const r in K663.ob.cab.cost) S.stock[r]=(S.stock[r]|0)+K663.ob.cab.cost[r]; return 'Não há espaço para mais uma cabana lá.'; }
+      for(let yy=0;yy<2;yy++) for(let xx=0;xx<2;xx++){ const i=idx(x+xx,y+yy); if(S.obj[i]===O.FLOWER) S.obj[i]=O.NONE; } try{ redrawArea(x-1,y-2,x+3,y+3); }catch(e){} }
+    addLog(`${who?who.name+' mandou':'A vila mandou'} construir ${K663.ob[k].n.toLowerCase()} em ${a.n}.`); return null; }
+  // famílias que podem ir
+  function candidates663(){ const seen=new Set(), out=[]; for(const e of S.ents){ if(!PROF[e.prof]||PROF[e.prof].child||(e.age|0)<18||seen.has(e.id)) continue; const hh=U.house662(e); hh.forEach(o=>seen.add(o.id)); if(hh.every(U.free662)) out.push(hh); } return out; }
+  function send663(id,who){ const a=U.vf662(); if(!a) return 'Não há vila filha.'; const e=S.ents.find(o=>o.id===(id|0)); if(!e||!PROF[e.prof]||PROF[e.prof].child) return 'Essa pessoa não está na vila.'; const hh=U.house662(e); if(!hh.every(U.free662)) return 'Essa família não pode se mudar (alguém é jogador ou prefeito).';
+    if(a.ppl.length+hh.length>room663(a.ob.cab)) return `Não cabe: ${a.n} tem lugar para ${room663(a.ob.cab)}. Construa mais cabanas.`; U.moveOut662(hh,a); addLog(`${hh.map(o=>o.name).join(', ')} se ${hh.length>1?'mudaram':'mudou'} para ${a.n}.`); return null; }
+  // família de quem mora lá (pelos dados guardados)
+  function homeHH663(a,id){ const e=a.ppl.find(o=>o.id===(id|0)); if(!e) return []; const L=[e]; const pt=e.partner?a.ppl.find(o=>o.id===e.partner):null; if(pt) L.push(pt); a.ppl.forEach(o=>{ if(!L.includes(o)&&Array.isArray(o.par)&&(o.par.includes(e.id)||(pt&&o.par.includes(pt.id)))&&PROF[o.prof]&&PROF[o.prof].child) L.push(o); }); return L; }
+  function back663(id,who){ const a=U.vf662(); if(!a) return 'Não há vila filha.'; const L=homeHH663(a,id); if(!L.length) return 'Essa pessoa não mora lá.'; const c=S.center;
+    for(const o of L){ if(S.ents.some(e=>e.id===o.id)) continue; const p=nearestWalk(c.x+1,c.y+2); const e=Object.assign({},o,{x:p.x,y:p.y,fx:p.x,fy:p.y,path:[],job:null,state:'idle',timer:1+Math.random(),moveP:1,face:[0,1],carry:{type:null,n:0}}); delete e.homeId; if(!e.bag) e.bag=emptyBag(); S.ents.push(e); }
+    a.ppl=a.ppl.filter(o=>!L.includes(o)); addLog(`${L.map(o=>o.name).join(', ')} ${L.length>1?'voltaram':'voltou'} de ${a.n} para a vila.`); return null; }
+  function act663(s,p){ const go=()=>{ const w=s[1]==='ob'?build663(s[2],p):s[1]==='send'?send663(s[2]|0,p):s[1]==='back'?back663(s[2]|0,p):'?'; if(w) toast(w); else { try{ sfx('craft'); }catch(e){} } };
+    if(role==='guest'){ if(permOf89(p.id)<1){ toast('Só quem ajuda a cuidar da vila decide isso.'); return; } reqQ.push(['vf662',s[1],s[2]]); toast('Pedido enviado para quem hospeda a vila.'); return; } go(); }
+  function req663(o,g){ if(o[1]==='ob') build663(String(o[2]),g); else if(o[1]==='send') send663(o[2]|0,g); else if(o[1]==='back') back663(o[2]|0,g); }
+  function panel663(p){ const a=U.vf662(); if(!a) return ''; const can=!!p&&(role!=='guest'||permOf89(p.id)>=1); let h='';
+    h+=`<div class="sec">Obras em ${esc(a.n)}</div>`+Object.keys(K663.ob).map(k=>{ const D=K663.ob[k], n=a.ob[k]|0, w=canOb663(k,a.ob,S.stock); return `<div class="row"><div class="grow"><b>${D.n} (${n} de ${D.max})</b><small>${D.d}.</small>${costHTML(D.cost,S.stock)}</div>${can?`<button class="small-btn" data-b="vf662:ob:${k}"${w?' disabled':''}>Construir</button>`:''}</div>`; }).join('');
+    const room=room663(a.ob.cab); h+=`<div class="sec">Quem mora lá (${a.ppl.length} de ${room})</div>`;
+    const heads=a.ppl.filter(o=>PROF[o.prof]&&!PROF[o.prof].child&&!(o.partner&&a.ppl.some(q=>q.id===o.partner&&q.id<o.id)));
+    h+=heads.map(o=>{ const L=homeHH663(a,o.id); return `<div class="row"><div class="grow"><b>Família de ${esc(o.name)}</b><small>${L.map(x=>esc(x.name)).join(', ')}</small></div>${can?`<button class="small-btn ghost" data-b="vf662:back:${o.id}">Trazer de volta</button>`:''}</div>`; }).join('')||'<p class="hint">Ninguém mora lá agora; o povoado não produz.</p>';
+    if(can){ const C=candidates663().filter(hh=>a.ppl.length+hh.length<=room).slice(0,8); h+=`<div class="sec">Mandar uma família</div>`+(C.map(hh=>`<div class="row"><div class="grow"><b>Família de ${esc(hh[0].name)}</b><small>${hh.map(x=>esc(x.name)+(PROF[x.prof]?` (${esc((PROF[x.prof].n||x.prof))})`:'' )).join(', ')}</small></div><button class="small-btn" data-b="vf662:send:${hh[0].id}">Mandar</button></div>`).join('')||'<p class="hint">Nenhuma família cabe ou pode ir agora.</p>'); }
+    return h; }
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); if(b&&b.type==='vf662'){ try{ return h+panel663(p); }catch(e){} } return h; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const a=U.vf662(); if(a) h+=`<div class="row"><div class="grow"><small>Para mandar famílias e construir em ${esc(a.n)}, abra o painel dela.</small></div><button class="small-btn ghost" data-b="vf663open">Abrir ${esc(a.n)}</button></div>`; }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(act,p){ if(act==='vf663open'){ try{ U.open662(); }catch(e){} return; } return ba.apply(this,arguments); };
+  // mapa e lugares para ir
+  try{ const pl0=places218; places218=function(p){ const L=pl0.apply(this,arguments); try{ const a=U.vf662(); if(a&&S.explored[idx(a.x,a.y)]) L.push({n:a.n,tiles:[[a.x+1,a.y+1]]}); }catch(e){} return L; }; }catch(e){}
+  try{ const ml0=mlabels289; mlabels289=function(){ const r=ml0.apply(this,arguments); try{ const a=U.vf662(), Gm=MAPG145, cv=$('mapCanvas'); if(a&&Gm&&cv&&a.x>=Gm.ox&&a.y>=Gm.oy&&a.x<Gm.ox+Gm.sz&&a.y<Gm.oy+Gm.sz){ const c=cv.getContext('2d'), Z=Gm.Z; c.save(); c.setTransform(1,0,0,1,-Gm.ox*Z,-Gm.oy*Z); const X=(a.x+.5)*Z, Y=(a.y+.5)*Z; c.fillStyle='#c8463a'; c.beginPath(); c.arc(X,Y,Math.max(4,Z*.6),0,Math.PI*2); c.fill(); c.font='700 12px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.75)'; c.strokeText(a.n,X,Y-Math.max(8,Z)); c.fillStyle='#f4e8cf'; c.fillText(a.n,X,Y-Math.max(8,Z)); c.restore(); } }catch(e){} return r; }; }catch(e){}
+  // terreno: não mexer nas cabanas
+  try{ if(typeof prot559==='function'){ const p0=prot559; prot559=function(x,y){ if(p0.apply(this,arguments)) return true; try{ if(S.vf662&&U.hutMap662().has(idx(x,y))) return true; }catch(e){} return false; }; } }catch(e){}
+  try{ VER214='663'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u663={K663,room663,canOb663,build663,candidates663,send663,homeHH663,back663,act663,req663,panel663};
+}catch(e){ try{ console.warn('Parte 663',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
