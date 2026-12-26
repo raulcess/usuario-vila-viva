@@ -29275,6 +29275,17 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u687={solid687,count687,fix687};
 }catch(e){ try{ console.warn('Parte 687',e); }catch(_){} } })();
 
+// ===== Parte 688: Tainá chega pela praia de verdade — conserto do capítulo 1: às vezes a Velha do Caixote aparecia num pedaço de areia longe da água (com rios, coqueiros e marés a ilha mudou) e o caixote não tinha onde boiar; agora ela sempre chega numa areia com água a até 6 casas, e só se a ilha não tiver nenhuma ela aparece onde aparecia antes =====
+(function(){ try{
+  if(typeof spot405!=='function') throw new Error('precisa da Parte 405');
+  var K688={r:6};
+  // pura: tem água (rasa ou funda) perto?
+  function wet688(x,y,r){ for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ const X=x+dx, Y=y+dy; if(X<0||Y<0||X>=W||Y>=H) continue; if(S.ground[Y*W+X]<=G.WATER) return true; } return false; }
+  const s0=spot405; spot405=function(cx,cy,r0,r1,ok,tries){ try{ if(S&&S.center&&cx===S.center.x&&cy===S.center.y&&r0===6&&r1===30&&tries===800&&typeof ok==='function'){ const r=s0.call(this,cx,cy,r0,r1,(x,y)=>ok(x,y)&&wet688(x,y,K688.r),tries*2); if(r) return r; } }catch(e){} return s0.apply(this,arguments); };
+  try{ VER214='688'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u688={K688,wet688};
+}catch(e){ try{ console.warn('Parte 688',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
