@@ -29703,6 +29703,52 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u696={K696,SL696,lib696,clean696,best696,isVil696,lent696,donatable696,give696,borrow696,day696,spot696,plan696,draw696};
 }catch(e){ try{ console.warn('Parte 696',e); }catch(_){} } })();
 
+// ===== Parte 697: estaleiro — do Vilarejo em diante, com cais pronto, a vila constrói o Estaleiro na beira da água; com ele os barcos dos pescadores ficam maiores (cada saída traz 2 peixes a mais), o barco de carga da vila busca todo dia o que a vila filha fez (se ela fica perto da água) e o que as ilhotas descobertas dão (madeira, frutas e conchas), e no painel você transforma o seu barco em barco de carga (+20 de carga enquanto rema, e rema mais rápido) =====
+// O barco de carga da vila filha só vai se ela tiver água a até 8 casas; senão continua a carroça de 2 em 2 dias. Cada ilhota descoberta (até 3) manda 2 madeiras, 1 fruta e 1 concha por dia.
+// Quem hospeda conta as viagens; o seu barco de carga é seu (p.bc697), então o convidado faz igual.
+(function(){ try{
+  var K697={era:3,fish:2,coast:8,isle:3,cargo:20,fast:.8,cost:{tabuas:24,madeira:20,barras:4},up:{tabuas:20,tecido:4,barras:2},keep:6,every:30};
+  BD.estaleiro={n:'Estaleiro',w:2,h:2,cost:K697.cost,need:14,vila:true,d:'Onde a vila faz e conserta barcos: pescadores com barcos maiores, barco de carga para a vila filha e as ilhotas.'};
+  try{ NO_UPG.add('estaleiro'); BLD_LABEL.estaleiro='Estaleiro'; MIC289.estaleiro='⛵'; BIC144.estaleiro='⛵'; MKEY289.add('estaleiro'); BCAT341.estaleiro='comercio'; }catch(e){}
+  [typeof PFIELDS!=='undefined'?PFIELDS:null,typeof OWN!=='undefined'?OWN:null,typeof SV372!=='undefined'?SV372:null].forEach(L=>{ if(L&&!L.includes('bc697')) L.push('bc697'); });
+  const has697=()=>blds().some(b=>b.type==='estaleiro'&&b.done&&!b.st);
+  const sailing697=e=>{ try{ return !!(e&&e.bt132&&!DG&&!S.inside&&isWater(Math.round(e.x),Math.round(e.y))); }catch(x){ return false; } };
+  // pescadores: barco maior traz mais
+  try{ const c0=catch531; catch531=function(lvl,dist,r){ const o=c0.apply(this,arguments); try{ if(has697()) o.peixe=(o.peixe|0)+K697.fish; }catch(e){} return o; }; }catch(e){}
+  // barco de carga do jogador: mais carga enquanto rema e passo mais rápido na água
+  try{ const bo0=bonus; bonus=function(e,k){ let v=bo0.apply(this,arguments); try{ if(k==='carry'&&e&&e.bc697&&sailing697(e)) v+=K697.cargo; }catch(x){} return v; }; }catch(e){}
+  try{ const st0=stepTo; stepTo=function(e,nx,ny,speed){ try{ if(e&&S&&e.id===S.ctrl&&e.bc697&&e.bt132&&speed!=null&&!DG&&!S.inside&&isWater(nx,ny)) speed*=K697.fast; }catch(x){} return st0.call(this,e,nx,ny,speed); }; }catch(e){}
+  function up697(p){ if(!p) return 'Sem personagem.'; if(!has697()) return 'A vila ainda não tem estaleiro.'; if(!p.bt132) return 'Faça uma canoa primeiro (no Personagem).'; if(p.bc697) return 'Seu barco já é de carga.'; if(!has(p.bag,K697.up)) return 'Faltam materiais: 20 tábuas, 4 tecidos e 2 barras.'; pay(p.bag,K697.up); p.bc697=1; try{ sfx('craft'); addLog(`${p.name} transformou o barco num barco de carga no estaleiro.`); }catch(e){} return null; }
+  // barco de carga da vila: vila filha perto da água e ilhotas descobertas
+  function coast697(a){ if(!a) return false; for(let y=a.y-K697.coast;y<=a.y+K697.coast;y++) for(let x=a.x-K697.coast;x<=a.x+K697.coast;x++){ if(inb(x,y)&&S.ground[idx(x,y)]<=G.WATER&&Math.hypot(x-a.x,y-a.y)<=K697.coast) return true; } return false; }
+  // pura: o que as ilhotas mandam
+  function isles697(n){ n=Math.max(0,Math.min(K697.isle,n|0)); return n?{madeira:2*n,frutas:n,concha:n}:{}; }
+  function day697(){ if(!S||role==='guest'||S.praca||!has697()) return null; const out={vf:0,is:0};
+    try{ const V=window.__vila.u662, a=V&&V.vf662(); if(a&&coast697(a)&&(a.cd|0)!==(S.day|0)){ const got=[]; for(const k in a.st){ const n=a.st[k]|0; if(n<=0) continue; S.stock[k]=(S.stock[k]|0)+n; a.tot[k]=(a.tot[k]|0)+n; got.push(`${n} ${(LABEL[k]||k).toLowerCase()}`); out.vf+=n; } a.st={}; a.cd=S.day|0; if(got.length) addLog(`O barco de carga voltou de ${a.n} com ${got.join(', ')}.`); } }catch(e){}
+    try{ const n=(S.isle132||[]).filter(i=>i&&i.f).length; const g=isles697(n); const parts=[]; for(const k in g){ if(!LABEL[k]) continue; S.stock[k]=(S.stock[k]|0)+g[k]; out.is+=g[k]; parts.push(`${g[k]} ${(LABEL[k]||k).toLowerCase()}`); } if(parts.length&&(S.day|0)%3===0) addLog(`O barco de carga voltou das ilhotas com ${parts.join(', ')}.`); }catch(e){}
+    return out; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day697(); }catch(e){} return r; };
+  // a vila constrói perto do cais, encostado na água
+  function water697(x,y,w,h){ for(let yy=y-1;yy<=y+h;yy++) for(let xx=x-1;xx<=x+w;xx++){ if(xx>=x&&xx<x+w&&yy>=y&&yy<y+h) continue; if(inb(xx,yy)&&S.ground[idx(xx,yy)]<=G.WATER) return true; } return false; }
+  function spot697(){ const cs=blds().filter(b=>b.type==='cais'&&b.done); if(!cs.length) return null; let best=null, bd=1e9; for(const c of cs){ for(let y=c.y-8;y<=c.y+8;y++) for(let x=c.x-8;x<=c.x+8;x++){ const d=Math.hypot(x-c.x,y-c.y); if(d>=bd) continue; if(!fits(x,y,2,2,false)||!water697(x,y,2,2)) continue; best={x,y}; bd=d; } } return best; }
+  function plan697(){ if(!S||role==='guest'||lobby||S.praca||!S.center) return null; if((S.era|0)<K697.era) return null; if(!blds().some(b=>b.type==='cais'&&b.done)) return null; if(blds().some(b=>b.type==='estaleiro')) return null; for(const k in K697.cost) if((S.stock[k]|0)<K697.cost[k]+K697.keep) return null;
+    const sp=spot697(); if(!sp) return null; pay(S.stock,K697.cost); try{ clear282(sp.x,sp.y,2,2); }catch(e){} const b=addBld('estaleiro',sp.x,sp.y,false,'vila'); addLog('A vila começou a construir um estaleiro perto do cais.'); return b||true; }
+  // desenho: rampa de madeira com um casco em obra
+  function draw697(c,b,X,Y){ R(c,X+1,Y+28,30,3,'rgba(0,0,0,.2)'); R(c,X+2,Y+20,28,9,'#9a7a52'); for(let k=0;k<7;k++) R(c,X+3+k*4,Y+20,1,9,'#6a4a2a'); R(c,X+2,Y+20,28,1,'#b8946a');
+    R(c,X+6,Y+12,20,6,'#7a4a24'); R(c,X+8,Y+18,16,2,'#5a3418'); R(c,X+5,Y+11,22,2,'#a8784a'); for(let k=0;k<4;k++) R(c,X+9+k*4,Y+13,1,4,'#5a3418');
+    R(c,X+15,Y+1,2,11,'#6a4a2a'); R(c,X+17,Y+3,7,6,'#e8e0c8'); R(c,X+17,Y+3,7,1,'#f4ecd8'); }
+  try{ const d0=drawBld0; drawBld0=function(c,b){ if(b&&b.done&&b.type==='estaleiro'){ draw697(c,b,b.x*T,b.y*T); return; } return d0.apply(this,arguments); }; }catch(e){}
+  const bp0=bldPanel; bldPanel=function(b,p){ if(!(b&&b.done&&b.type==='estaleiro')) return bp0.apply(this,arguments); let a=null; try{ a=window.__vila.u662.vf662(); }catch(e){} const ni=(S.isle132||[]).filter(i=>i&&i.f).length;
+    let h=`<p class="hint">${esc(BD.estaleiro.d)}</p><div class="sec">Barcos da vila</div><div class="row"><div class="grow"><b>Pescadores</b><small>Barcos maiores: cada saída traz ${K697.fish} peixes a mais.</small></div></div>`;
+    h+=`<div class="row"><div class="grow"><b>Barco de carga</b><small>${a?(coast697(a)?`Vai todo dia a ${esc(a.n)} buscar o que fizeram.`:`${esc(a.n)} fica longe da água: lá continua a carroça.`):'Sem vila filha ainda.'} ${ni?`Traz todo dia madeira, frutas e conchas de ${Math.min(ni,K697.isle)} ${Math.min(ni,K697.isle)===1?'ilhota descoberta':'ilhotas descobertas'}.`:'Nenhuma ilhota descoberta ainda.'}</small></div></div>`;
+    if(p){ h+=`<div class="sec">Seu barco</div>`; if(p.bc697) h+='<p class="hint">Seu barco é de carga: +20 de carga enquanto você rema, e rema mais rápido.</p>'; else h+=`<div class="row"><div class="grow"><b>Transformar em barco de carga</b><small>${p.bt132?'+20 de carga enquanto você rema, e rema mais rápido.':'Faça uma canoa primeiro (no Personagem).'}</small>${typeof costHTML==='function'?costHTML(K697.up,p.bag):''}</div><button class="small-btn" data-bc697="1"${p.bt132&&has(p.bag,K697.up)?'':' disabled'}>Transformar</button></div>`; }
+    return h; };
+  document.addEventListener('click',ev=>{ const el=ev.target.closest&&ev.target.closest('[data-bc697]'); if(!el) return; ev.stopPropagation(); const w=up697(me()); toast(w||'Pronto! Seu barco agora é de carga.'); try{ renderSheet(); updateHUD(); }catch(e){} },true);
+  setInterval(()=>{ try{ plan697(); }catch(e){} },K697.every*1000);
+  try{ VER214='697'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u697={K697,has697,sailing697,up697,coast697,isles697,day697,spot697,plan697,draw697,water697};
+}catch(e){ try{ console.warn('Parte 697',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
