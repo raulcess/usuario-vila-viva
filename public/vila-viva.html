@@ -28573,6 +28573,66 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u673={K673,wroute673,lamps673,day673,cartRoad673};
 }catch(e){ try{ console.warn('Parte 673',e); }catch(_){} } })();
 
+// ===== Parte 674: irrigação de verdade — da Vila em diante, os moradores cavam valas de irrigação do rio, lago ou mar mais perto até as fazendas da vila (até 14 casas de distância); a água corre pela vala, que aparece no chão como um rego azul; fazenda irrigada cresce mais rápido e continua crescendo na seca =====
+// A vala só leva água se estiver ligada à água (direto ou por outras valas). Dá para andar por cima, mas não se constrói em cima dela.
+// Quem hospeda decide e cava; o convidado vê as valas pelo save (S.ir674) e o chão é redesenhado sozinho.
+(function(){ try{
+  var K674={era:2,far:14,every:6,max:600};
+  try{ if(!META.includes('ir674')) META.push('ir674'); }catch(e){}
+  const vala674=i=>!!(S&&S.ir674&&S.ir674[i]);
+  const isW=i=>S.ground[i]<=G.WATER;
+  // água chega a quais valas (ligadas à água por outras valas)
+  let WK674='', WS674=new Set();
+  function wet674(){ const V=S.ir674||{}; const key=Object.keys(V).length+':'+Object.keys(V).slice(0,3).join(','); if(key===WK674) return WS674; WK674=key; const out=new Set(), q=[];
+    for(const k in V){ const i=+k, x=i%W, y=(i/W)|0; if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(x+dx,y+dy)&&isW(idx(x+dx,y+dy)))){ out.add(i); q.push(i); } }
+    while(q.length){ const i=q.shift(), x=i%W, y=(i/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ if(!inb(x+dx,y+dy)) continue; const j=idx(x+dx,y+dy); if(V[j]&&!out.has(j)){ out.add(j); q.push(j); } } }
+    WS674=out; return out; }
+  const wetVala674=i=>wet674().has(i);
+  // a construção tem água do lado? (água de verdade ou vala molhada)
+  function irrig674(b){ if(!b) return false; for(let y=b.y-1;y<=b.y+b.h;y++) for(let x=b.x-1;x<=b.x+b.w;x++){ if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h) continue; if(!inb(x,y)) continue; const i=idx(x,y); if(isW(i)||wetVala674(i)) return true; } return false; }
+  // pura: crescimento da fazenda no dia (amt de 0 a 3)
+  function grow674(amt,winter,drought,wet,irrigated){ if(winter||amt>=3) return amt; if(drought) return irrigated?Math.min(3,amt+1):amt; let a=amt+1; if((wet||irrigated)&&a<3) a++; return Math.min(3,a); }
+  // a vila já faz amt++ (e +1 na chuva) quando não é inverno nem seca; aqui só soma o que a irrigação dá a mais
+  function day674(){ if(!S||role==='guest'||S.praca) return; const winter=S.season===3; let wetDay=false; try{ wetDay=isWet(); }catch(e){}
+    blds().forEach(b=>{ if(b.type!=='fazenda'||!b.done||b.amt>=3||winter) return; if(!irrig674(b)) return; if(S.drought){ b.amt=Math.min(3,b.amt+1); } else if(!wetDay){ b.amt=Math.min(3,b.amt+1); } try{ redrawArea(b.x,b.y,b.x+1,b.y+1); }catch(e){} }); }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day674(); }catch(e){} return r; };
+  // planejar: da fazenda sem água até a água mais perto, por grama livre
+  function okTile674(i){ const x=i%W, y=(i/W)|0; if(bldAt(x,y)) return false; const g=S.ground[i], o=S.obj[i]; if(g!==G.GRASS&&g!==G.SAND) return false; if(o!==O.NONE&&o!==O.FLOWER&&o!==O.STUMP) return false; if(S.dec136&&S.dec136[i]) return false; return true; }
+  function route674(b){ const start=[]; for(let y=b.y-1;y<=b.y+b.h;y++) for(let x=b.x-1;x<=b.x+b.w;x++){ if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h) continue; if(!inb(x,y)) continue; const i=idx(x,y); if(okTile674(i)||vala674(i)) start.push(i); }
+    const prev=new Map(), dist=new Map(), q=[]; start.forEach(i=>{ prev.set(i,-1); dist.set(i,0); q.push(i); });
+    while(q.length){ const i=q.shift(), d=dist.get(i), x=i%W, y=(i/W)|0; if(d>K674.far) continue;
+      if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(x+dx,y+dy)&&(isW(idx(x+dx,y+dy))||wetVala674(idx(x+dx,y+dy))))){ const P=[]; for(let j=i;j>=0;j=prev.get(j)) P.push(j); return P.filter(j=>!vala674(j)); }
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+dx,Y=y+dy; if(!inb(X,Y)) continue; const j=idx(X,Y); if(prev.has(j)) continue; if(!okTile674(j)&&!vala674(j)) continue; prev.set(j,i); dist.set(j,d+1); q.push(j); } }
+    return null; }
+  function plan674(){ if(!S||role==='guest'||S.praca||(S.era|0)<K674.era) return null; if(S.pl674&&Array.isArray(S.pl674.t)&&S.pl674.t.some(i=>!vala674(i))) return S.pl674;
+    for(const b of blds()){ if(b.type!=='fazenda'||!b.done||irrig674(b)) continue; const P=route674(b); if(P&&P.length&&P.length<=K674.far){ // da água para a fazenda
+        S.pl674={b:b.id,t:P.reverse()}; addLog(`Os moradores vão cavar uma vala de irrigação até uma fazenda (${P.length} ${P.length===1?'casa':'casas'}).`); return S.pl674; } }
+    S.pl674=null; return null; }
+  function put674(i){ if(!okTile674(i)) return false; const V=S.ir674||(S.ir674={}); if(Object.keys(V).length>=K674.max) return false; V[i]=1; if(S.obj[i]===O.FLOWER||S.obj[i]===O.STUMP) S.obj[i]=O.NONE; WK674=''; const x=i%W, y=(i/W)|0; try{ redrawArea(x-1,y-1,x+1,y+1); }catch(e){} return true; }
+  var PEND674=null;
+  function tick674(){ if(!S||role==='guest'||lobby||S.praca||!S.center) return; if(typeof night51==='function'&&night51()) return;
+    if(PEND674){ const e=S.ents.find(o=>o.id===PEND674.eid); if(!e||!e.job||e.job.kind!=='p674'||Date.now()-PEND674.t>90000){ if(e&&e.job&&e.job.kind==='p674'){ e.job=null; e.state='idle'; e.path=[]; } PEND674=null; } else return; }
+    const pl=plan674(); if(!pl) return; const i=pl.t.find(j=>!vala674(j)); if(i==null){ S.pl674=null; return; } if(!okTile674(i)){ pl.t=pl.t.filter(j=>j!==i); return; }
+    const X=i%W, Y=(i/W)|0; const W5=window.__vila.u525; const e=W5?W5.worker525(X,Y):null; if(!e) return; const r=bfs(e.x,e.y,nbGoal((x,y)=>x===X&&y===Y),W*H); if(!r) return; release(e); setPath(e,r,{kind:'p674',i}); PEND674={eid:e.id,t:Date.now()}; }
+  const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='p674'){ PEND674=null; const X=j.i%W, Y=(j.i/W)|0; if(adjacent(e,X,Y)||(e.x===X&&e.y===Y)){ faceTo(e,X,Y); e.swing=.3; if(put674(j.i)){ try{ if(Math.random()<.25) npcSay(e,pick(['Água para a plantação!','Vala bem cavada não seca.','Agora a seca não pega a fazenda.'])); }catch(x){} } } e.job=null; e.state='idle'; e.timer=1+Math.random(); return; } return a0.apply(this,arguments); };
+  // não se constrói em cima da vala
+  const cp0=canPlace; canPlace=function(x,y){ try{ if(inb(x,y)&&vala674(idx(x,y))) return false; }catch(e){} return cp0.apply(this,arguments); };
+  try{ const U2=window.__vila.u672; if(U2&&U2.can672){ const c2=U2.can672; U2.can672=function(x){ if(x&&!x.w&&vala674(x.i)) return false; return c2.apply(this,arguments); }; } }catch(e){}
+  // desenho: rego azul ligando as vizinhas
+  function draw674(c,x,y){ const X=x*T, Y=y*T, i=idx(x,y), wet=wetVala674(i), col=wet?'#4a8ac8':'#7a6040', edge=wet?'#2a5a8a':'#5a4630';
+    const nb=(dx,dy)=>{ if(!inb(x+dx,y+dy)) return false; const j=idx(x+dx,y+dy); return vala674(j)||isW(j); };
+    R(c,X+6,Y+6,4,4,col); if(nb(1,0)) R(c,X+8,Y+6,8,4,col); if(nb(-1,0)) R(c,X,Y+6,8,4,col); if(nb(0,1)) R(c,X+6,Y+8,4,8,col); if(nb(0,-1)) R(c,X+6,Y,4,8,col);
+    R(c,X+6,Y+10,4,1,edge); if(wet){ const a=hash2(x,y,S.seed+74); R(c,X+7+((a*9)|0)%2,Y+7,1,1,'#b8e0f8'); } }
+  const d0=drawGround; drawGround=function(x,y){ const r=d0.apply(this,arguments); try{ if(vala674(idx(x,y))) draw674(gctx,x,y); }catch(e){} return r; };
+  // convidado: vala nova no save é redesenhada
+  let K0=''; setInterval(()=>{ try{ if(!S||!gctx) return; const V=S.ir674||{}, key=Object.keys(V).sort().join(','); if(key===K0) return; const old=new Set(K0?K0.split(','):[]); K0=key; WK674=''; Object.keys(V).forEach(k=>{ if(!old.has(k)){ const i=+k; try{ redrawArea(i%W-1,((i/W)|0)-1,i%W+1,((i/W)|0)+1); }catch(e){} } }); }catch(e){} },1500);
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.ir674&&Object.keys(S.ir674).length) d.ir674=Object.assign({},S.ir674); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw), src=(d&&d.ir674)||{}, V={}; let n=0; for(const k in src){ const i=+k; if(Number.isInteger(i)&&i>=0&&i<W*H&&n<K674.max){ V[i]=1; n++; } } S.ir674=V; S.pl674=null; WK674=''; K0=''; } }catch(e){} return ok; }; }catch(e){}
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const F=blds().filter(b=>b.type==='fazenda'&&b.done); if(F.length&&(S.era|0)>=K674.era){ const n=F.filter(irrig674).length; h+=`<div class="sec">Irrigação</div><div class="row"><div class="grow"><b>${n} de ${F.length} ${F.length===1?'fazenda irrigada':'fazendas irrigadas'}</b><small>Os moradores cavam valas da água mais perto (até ${K674.far} casas) até as fazendas. Fazenda irrigada cresce mais rápido e não para na seca.${S.pl674?' Agora estão cavando uma vala.':''}</small></div></div>`; } }catch(e){} return h; };
+  setInterval(()=>{ try{ tick674(); }catch(e){} },K674.every*1000);
+  try{ VER214='674'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u674={K674,vala674,wet674,wetVala674,irrig674,grow674,day674,route674,plan674,put674,tick674,draw674,okTile674};
+}catch(e){ try{ console.warn('Parte 674',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
