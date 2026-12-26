@@ -29492,6 +29492,48 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u692={K692,line692,list692,clean692,end692,can692,build692,strike692,zipTarget692,ride692,step692,draw692,html692,riding:()=>Z692};
 }catch(e){ try{ console.warn('Parte 692',e); }catch(_){} } })();
 
+// ===== Parte 693: bancada e baú no acampamento — perto do seu acampamento (Parte 682) o Personagem ganha a bancada de campo: consertar a ferramenta ou arma mais gasta até 60% (1 madeira e 1 pedra), assar peixe e carne na fogueira (peixe na brasa e carne na brasa matam mais a fome e esquentam) e fazer flechas (1 madeira e 1 pedra dão 4); e o baú do acampamento guarda até 20 de peso, longe da vila =====
+// O baú é seu e fica no acampamento: mudar o acampamento de lugar leva o baú junto; desmontar o acampamento não perde o que está guardado (volta quando você montar de novo). Virado para a barraca, a ação abre o acampamento.
+// Tudo mexe só na sua mochila e no seu baú (p.bx693), então o convidado faz igual a quem hospeda.
+(function(){ try{
+  const A=window.__vila.u682; if(!A) throw new Error('precisa da Parte 682');
+  var K693={near:3,box:20,fix:.6,fixCost:{madeira:1,pedra:1},arrows:{madeira:1,pedra:1},arrowN:4,cook:5};
+  [typeof PFIELDS!=='undefined'?PFIELDS:null,typeof OWN!=='undefined'?OWN:null,typeof SV372!=='undefined'?SV372:null].forEach(L=>{ if(L&&!L.includes('bx693')) L.push('bx693'); });
+  mat346('peixe_brasa','Peixe na brasa','peixe','#d89a5a','#8a5a2a',5,.8); mat346('carne_brasa','Carne na brasa','carne','#a8583a','#6a2e1e',6,.9);
+  try{ NUT62.peixe_brasa=[24,0,10]; NUT62.carne_brasa=[28,0,10]; FOODV.peixe_brasa=2; FOODV.carne_brasa=2; }catch(e){}
+  const COOK693={peixe:'peixe_brasa',carne:'carne_brasa'};
+  function near693(p){ const c=A.camp682(p); if(!c||!p||DG||S.inside) return false; return Math.hypot(p.x-c.x,p.y-c.y)<=K693.near; }
+  const box693=p=>p.bx693&&typeof p.bx693==='object'?p.bx693:(p.bx693={});
+  // pura: peso guardado
+  function boxW693(b){ let w=0; for(const k in b) w+=(b[k]|0)*(WEIGHT[k]!=null?WEIGHT[k]:.4); return Math.round(w*10)/10; }
+  function clean693(b){ const o={}; if(!b||typeof b!=='object') return o; let w=0; for(const k in b){ if(!RES.includes(k)||k==='moedas') continue; const n=Math.max(0,Math.min(999,b[k]|0)); if(!n) continue; const wt=WEIGHT[k]!=null?WEIGHT[k]:.4; if(w+n*wt>K693.box+.01) continue; w+=n*wt; o[k]=n; } return o; }
+  function put693(p){ if(!near693(p)) return 'Chegue perto do seu acampamento.'; const b=box693(p); let w=boxW693(b), n=0; for(const k of Object.keys(p.bag)){ if(k==='moedas'||!RES.includes(k)) continue; const have=p.bag[k]|0; if(have<=0) continue; const wt=WEIGHT[k]!=null?WEIGHT[k]:.4; const fit=wt>0?Math.floor((K693.box-w+1e-6)/wt):have; const m=Math.min(have,fit); if(m<=0) continue; p.bag[k]-=m; b[k]=(b[k]|0)+m; w+=m*wt; n+=m; }
+    if(!n) return boxW693(b)>=K693.box-.05?'O baú do acampamento está cheio.':'Nada para guardar.'; return null; }
+  function take693(p){ if(!near693(p)) return 'Chegue perto do seu acampamento.'; const b=box693(p); let n=0; const cap=carryCap(p); for(const k of Object.keys(b)){ const wt=WEIGHT[k]!=null?WEIGHT[k]:.4; let m=b[k]|0; if(wt>0) m=Math.min(m,Math.floor((cap-bagWeight(p)+1e-6)/wt)); if(m<=0) continue; p.bag[k]=(p.bag[k]|0)+m; b[k]-=m; if(!b[k]) delete b[k]; n+=m; }
+    if(!n) return Object.keys(b).length?'Sua mochila está cheia.':'O baú está vazio.'; return null; }
+  // a ferramenta ou arma mais gasta (abaixo de 60%)
+  function worst693(p){ let best=null, bp=K693.fix; for(const s in (p.equip||{})){ const id=p.equip[s]; if(!id||!hasDur(id)) continue; const f=durOf(p,id)/durMax(id); if(f<bp){ bp=f; best=id; } } return best; }
+  function fix693(p){ if(!near693(p)) return 'Chegue perto do seu acampamento.'; const id=worst693(p); if(!id) return 'Nada para consertar aqui: o que você usa está acima de 60%.'; if(!has(p.bag,K693.fixCost)) return 'Falta material: 1 madeira e 1 pedra.'; pay(p.bag,K693.fixCost); if(!p.dur) p.dur={}; p.dur[id]=Math.max(durOf(p,id),Math.round(durMax(id)*K693.fix)); try{ sfx('craft'); }catch(e){} toast(`${ITEMS[id].n} consertado até ${Math.round(K693.fix*100)}%. Na forja dá para deixar novo.`); return null; }
+  function cook693(p){ if(!near693(p)) return 'Chegue perto do seu acampamento.'; let n=0; for(const k in COOK693){ while(n<K693.cook&&(p.bag[k]|0)>0){ p.bag[k]--; p.bag[COOK693[k]]=(p.bag[COOK693[k]]|0)+1; n++; } } if(!n) return 'Sem peixe ou carne crua na mochila.'; try{ sfx('craft'); gainXP(p,'chef',n); }catch(e){} toast(`Você assou ${n} na fogueira do acampamento.`); return null; }
+  function arrows693(p){ if(!near693(p)) return 'Chegue perto do seu acampamento.'; if(!has(p.bag,K693.arrows)) return 'Falta material: 1 madeira e 1 pedra.'; pay(p.bag,K693.arrows); p.bag.flecha=(p.bag.flecha|0)+K693.arrowN; try{ sfx('craft'); }catch(e){} toast(`+${K693.arrowN} flechas.`); return null; }
+  function html693(p){ if(!near693(p)) return ''; const b=box693(p), w=boxW693(b), id=worst693(p), raw=Object.keys(COOK693).reduce((a,k)=>a+(p.bag[k]|0),0); const L=Object.keys(b).map(k=>`${b[k]} ${(LABEL[k]||k).toLowerCase()}`);
+    return `<div class="sec">Bancada do acampamento</div>
+      <div class="row"><div class="grow"><b>Consertar</b><small>${id?`${esc(ITEMS[id].n)} está em ${Math.round(durOf(p,id)/durMax(id)*100)}%: volta para ${Math.round(K693.fix*100)}% (1 madeira e 1 pedra).`:'O que você usa está acima de 60%.'}</small></div><button class="small-btn" data-c693="fix"${id?'':' disabled'}>Consertar</button></div>
+      <div class="row"><div class="grow"><b>Assar na fogueira</b><small>Peixe e carne crus viram peixe na brasa e carne na brasa (até ${K693.cook} de cada vez): matam mais a fome e esquentam.${raw?` Você tem ${raw}.`:''}</small></div><button class="small-btn" data-c693="cook"${raw?'':' disabled'}>Assar</button></div>
+      <div class="row"><div class="grow"><b>Fazer flechas</b><small>1 madeira e 1 pedra dão ${K693.arrowN} flechas.</small></div><button class="small-btn" data-c693="arr"${has(p.bag,K693.arrows)?'':' disabled'}>Fazer</button></div>
+      <div class="row"><div class="grow"><b>Baú do acampamento: ${w} de ${K693.box} de peso</b><small>${L.length?esc(L.join(', ')):'Vazio.'}</small><div class="xpbar"><i style="width:${Math.min(100,w/K693.box*100)}%"></i></div></div><button class="small-btn" data-c693="put">Guardar tudo</button><button class="small-btn ghost" data-c693="take"${L.length?'':' disabled'}>Pegar tudo</button></div>`; }
+  try{ const ph0=pessoaHTML; pessoaHTML=function(p){ const r=ph0.apply(this,arguments); try{ const e=me(); if(e&&p&&p.id===e.id) return r+html693(e); }catch(x){} return r; }; }catch(e){}
+  document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-c693]'); if(!b) return; ev.stopPropagation(); const p=me(), k=b.dataset.c693; const w=k==='fix'?fix693(p):k==='cook'?cook693(p):k==='arr'?arrows693(p):k==='put'?put693(p):take693(p); if(w) toast(w); else if(k==='put'||k==='take') toast(k==='put'?'Guardado no baú do acampamento.':'Você pegou o que estava no baú.'); try{ renderSheet(); updateHUD(); }catch(e){} },true);
+  // virado para a barraca: abrir o acampamento
+  function tgt693(p){ const c=A.camp682(p); if(!c||!p||DG||S.inside) return null; const fx=p.x+p.face[0], fy=p.y+p.face[1]; if(fx===c.x&&fy===c.y) return {kind:'camp693',label:'Abrir acampamento',x:c.x,y:c.y}; return null; }
+  const pt0=playerTarget; playerTarget=function(p){ try{ const c=tgt693(p); if(c) return c; }catch(e){} return pt0.apply(this,arguments); };
+  const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!sheetOpen&&!placing&&!S.inside&&!DG&&!work){ const t=playerTarget(p); if(t&&t.kind==='camp693'){ openSheet('perso'); return; } } }catch(e){} return da0.apply(this,arguments); };
+  // save: o baú passa pela limpeza
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S&&S.ents) S.ents.forEach(e=>{ if(e.bx693) e.bx693=clean693(e.bx693); }); }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='693'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u693={K693,near693,boxW693,clean693,put693,take693,worst693,fix693,cook693,arrows693,html693,tgt693};
+}catch(e){ try{ console.warn('Parte 693',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
