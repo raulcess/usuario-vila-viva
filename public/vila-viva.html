@@ -27810,6 +27810,72 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u659={K659,list659,credits659,roll659,cr659,trees659,seaPt659};
 }catch(e){ try{ console.warn('Parte 659',e); }catch(_){} } })();
 
+// ===== Parte 660: dinheiro dos moradores — cada morador adulto ganha moedas todo dia pelo ofício (quem tem mais nível ganha mais), paga as refeições ao cofre da vila e à tarde vai ao mercado comprar um agrado (pão doce, mel, queijo, tecido, ferramentas…); compra primeiro nas barracas dos jogadores, e o dono da barraca recebe as moedas; o resto sai do armazém e paga o cofre =====
+// As moedas ficam na mochila do próprio morador (e.bag.moedas). Quem é vivido por um jogador, ou fica reservado para uma conta, não recebe salário nem gasta sozinho.
+// Comida comum continua vindo do armazém como antes; o morador só paga por ela (1 moeda por dia). O agrado da tarde sai mesmo do armazém (ou da barraca), um por dia.
+// Quem hospeda roda o dinheiro e as compras; o convidado vê tudo pelo mesmo caminho (moradores, barracas e cofre já vão para todos).
+(function(){ try{
+  var K660={cap:400,meal:1,h0:14,h1:18.5,keep:5,mark:1.25,barMax:1.6,every:5,per:2,last:5};
+  // agrados do dia a dia (a Parte 661 troca por classe)
+  var WANT660=['pao_doce','mel','queijo','cerveja','cha','tecido','ferramentas','frutas','bolacha'];
+  try{ if(!META.includes('mo660')) META.push('mo660'); ['mo660','sh660'].forEach(k=>{ if(!PFIELDS.includes(k)) PFIELDS.push(k); }); if(typeof SV372!=='undefined'&&!SV372.includes('mo660')) SV372.push('mo660'); }catch(e){}
+  // pura: salário do dia pelo nível do ofício e pela era
+  function wage660(lv,era,cls){ return Math.max(1,Math.min(14,2+Math.floor(((lv|0)-1)/12)+Math.floor((era|0)/2)+(cls|0)*2)); }
+  // pura: preço de um agrado no armazém
+  function price660(k){ const v=(typeof VALUE!=='undefined'&&VALUE[k])||2; return Math.max(1,Math.ceil(v*K660.mark)); }
+  // pura: a oferta da barraca vale a pena? (não paga mais que 1,6× o valor)
+  function fair660(k,pr){ const v=(typeof VALUE!=='undefined'&&VALUE[k])||2; return pr<=Math.max(2,Math.ceil(v*K660.barMax)); }
+  // pura: a refeição que dá para pagar
+  function meal660(coins,cls){ return Math.max(0,Math.min(coins|0,K660.meal+(cls|0))); }
+  function ai660(e){ try{ if(!e||!PROF[e.prof]||PROF[e.prof].child||(e.age|0)<16) return false; if(e.id===S.ctrl||remoteCtrl.has(e.id)) return false; if(typeof taken410==='function'&&taken410(e.id)) return false; if(typeof away440==='function'&&away440(e.id)) return false; return true; }catch(x){ return false; } }
+  const U={};
+  U.cls660=e=>0;
+  U.wants660=e=>WANT660;
+  U.bought660=(e,k)=>{};
+  function led660(){ const L=S.mo660&&typeof S.mo660==='object'?S.mo660:(S.mo660={}); if(L.d!==(S.day|0)){ L.y={ref:L.ref|0,cmp:L.cmp|0,bar:L.bar|0,sal:L.sal|0}; L.d=S.day|0; L.ref=0; L.cmp=0; L.bar=0; L.sal=0; } return L; }
+  function rec660(e){ const r=e.mo660&&typeof e.mo660==='object'?e.mo660:(e.mo660={}); if(!Array.isArray(r.b)) r.b=[]; return r; }
+  function cofre660(n){ if(!(n>0)) return; try{ const u=window.__vila.u650; if(u&&u.addCofre650){ u.addCofre650(n,'mor'); return; } }catch(x){} S.stock.moedas=(S.stock.moedas|0)+n; }
+  // fim do dia: salário e refeições
+  function day660(){ if(!S||role==='guest'||S.praca) return; const L=led660(); let n=0;
+    for(const e of S.ents){ if(!ai660(e)) continue; const b=e.bag||(e.bag=emptyBag()), cls=U.cls660(e), w=wage660(lvlOf(e,e.prof),S.era,cls); b.moedas=Math.min(K660.cap,(b.moedas|0)+w); L.sal+=w;
+      const m=meal660(b.moedas,cls); if(m){ b.moedas-=m; cofre660(m); L.ref+=m; } const r=rec660(e); r.w=w; r.m=m; n++; }
+    return n; }
+  // onde se compra: mercado, depois praça, depois armazém
+  const isShop660=(x,y)=>{ const b=bldAt(x,y); return !!(b&&b.done&&(b.type==='mercado'||b.type==='praca'||b.type==='armazem')); };
+  function hasShop660(){ return blds().some(b=>b.done&&(b.type==='mercado'||b.type==='praca'||b.type==='armazem')); }
+  // a compra em si (pura sobre o estado do jogo; devolve o que comprou ou null)
+  function buy660(e){ if(!e||!e.bag) return null; const coins=e.bag.moedas|0; if(coins<1) return null; const r=rec660(e), wants=U.wants660(e).filter(k=>LABEL[k]);
+    const recent=new Set(r.b.slice(-2)); const order=wants.filter(k=>!recent.has(k)).concat(wants.filter(k=>recent.has(k)));
+    let B=null; try{ B=typeof st330==='function'?st330():null; }catch(x){}
+    for(const k of order){
+      // barraca de jogador
+      if(B&&Array.isArray(B.l)){ const L=B.l.filter(x=>x.k===k&&x.q>0&&x.pr<=coins&&fair660(k,x.pr)).sort((a,b)=>a.pr-b.pr)[0];
+        if(L){ L.q-=1; if(L.q<=0) B.l.splice(B.l.indexOf(L),1); B.g[L.o]=(B.g[L.o]||0)+L.pr; e.bag.moedas-=L.pr; const lg=led660(); lg.bar+=L.pr; lg.cmp+=L.pr; r.b.push(k); if(r.b.length>K660.last) r.b.shift(); r.lt={k,p:L.pr,o:L.on,d:S.day|0}; U.bought660(e,k);
+          try{ const p=me(); if(p&&L.o===p.id) toast(`${e.name} comprou 1 ${LABEL[k]} na sua barraca por ${L.pr} moedas.`); }catch(x){} return {k,pr:L.pr,from:'bar',o:L.o}; } }
+      // armazém da vila
+      const pr=price660(k); if((S.stock[k]|0)>K660.keep&&pr<=coins){ S.stock[k]-=1; e.bag.moedas-=pr; cofre660(pr); const lg=led660(); lg.cmp+=pr; r.b.push(k); if(r.b.length>K660.last) r.b.shift(); r.lt={k,p:pr,d:S.day|0}; U.bought660(e,k); return {k,pr,from:'vila'}; } }
+    return null; }
+  // à tarde, alguns moradores vão às compras
+  function tick660(){ if(!S||role==='guest'||lobby||S.praca||!S.center||!hasShop660()) return; const h=hour(); if(h<K660.h0||h>K660.h1) return; let go=0;
+    for(const e of S.ents){ if(go>=K660.per) break; if(!ai660(e)||e.sh660===(S.day|0)||(e.bag&&(e.bag.moedas|0))<2) continue; if(e.state!=='idle'||e.job||e.inHome||(typeof isHurt==='function'&&isHurt(e))) continue; if(Math.random()<.6) continue;
+      e.sh660=S.day|0; const res=bfs(e.x,e.y,nbGoal(isShop660),6000); if(!res){ buy660(e); continue; } release(e); setPath(e,res,{kind:'c660'}); go++; } }
+  const SAY660=['Fui às compras!','Hoje eu me dei um agrado.','Com o que ganhei, comprei uma coisinha.','Dinheiro bem gasto.'];
+  const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='c660'){ const r=buy660(e); try{ if(r&&Math.random()<.35) npcSay(e,pick(SAY660)); }catch(x){} e.job=null; e.state='idle'; e.timer=1.5+Math.random()*2; return; } return a0.apply(this,arguments); };
+  // quem não foi às compras de tarde ainda pode comprar ao fim do dia
+  function late660(){ if(!S||role==='guest'||S.praca) return; for(const e of S.ents){ if(!ai660(e)||e.sh660===(S.day|0)) continue; if((e.bag&&(e.bag.moedas|0))>=6&&Math.random()<.35){ e.sh660=S.day|0; buy660(e); } } }
+  const nd0=newDay; newDay=function(){ try{ late660(); }catch(e){} const r=nd0.apply(this,arguments); try{ day660(); }catch(e){} return r; };
+  // ficha do morador
+  const f0=famHTML; famHTML=function(e){ let h=f0.apply(this,arguments); try{ if(e&&!PROF[e.prof].child&&(e.age|0)>=16){ const r=e.mo660||{}, c=(e.bag&&e.bag.moedas)|0; const lt=r.lt&&LABEL[r.lt.k]?` Última compra: ${esc(LABEL[r.lt.k])} (${r.lt.p} moedas${r.lt.o?', na barraca de '+esc(r.lt.o):''}).`:'';
+      h=`<p class="hint">Moedas: ${c}${r.w?` · ganha ${r.w} por dia`:''}${r.m?` · paga ${r.m} de refeição`:''}.${lt}</p>`+h; } }catch(x){} return h; };
+  // governo
+  function stats660(){ let t=0,n=0; for(const e of S.ents){ if(!PROF[e.prof]||PROF[e.prof].child||(e.age|0)<16) continue; if(!ai660(e)) continue; t+=(e.bag&&e.bag.moedas)|0; n++; } return {t,n,avg:n?Math.round(t/n):0}; }
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const s=stats660(), L=led660(), y=L.y||{};
+    h+=`<div class="sec">Dinheiro dos moradores</div><div class="row"><div class="grow"><b>${s.t} moedas no bolso de ${s.n} moradores</b><small>Média de ${s.avg} cada. Todo dia cada um ganha pelo ofício (mais nível, mais moedas), paga as refeições ao cofre e, à tarde, compra um agrado no mercado, primeiro nas barracas dos jogadores. Ontem: ${y.sal|0} em salários, ${y.ref|0} de refeições e ${y.cmp|0} em compras (${y.bar|0} nas barracas dos jogadores).</small></div></div>`; }catch(e){} return h; };
+  setInterval(()=>{ try{ tick660(); }catch(e){} },K660.every*1000);
+  try{ VER214='660'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u660=Object.assign(U,{K660,WANT660,wage660,price660,fair660,meal660,ai660,day660,buy660,tick660,late660,stats660,led660});
+}catch(e){ try{ console.warn('Parte 660',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
