@@ -26757,6 +26757,56 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   try{ VER214='640'; VERD214='26/12/2026'; }catch(e){}
 }catch(e){ try{ console.warn('Parte 640',e); }catch(_){} } })();
 
+// ===== Parte 641: ruas de pedra — a vila calça sozinha as ruas mais usadas: primeiro com cascalho, depois (do Vilarejo em diante) com pedra; rua calçada é mais rápida, não vira barro na chuva e alegra a vila =====
+// Antes só o jogador punha piso de cascalho ou estrada de pedra (Parte 136). Agora a vila conta por onde as pessoas mais passam e, de dia, um morador (de preferência construtor ou pedreiro) calça aquela casa de rua.
+// Cascalho gasta 1 cascalho do armazém (ou 1 pedra se não tiver); pedra gasta 2 pedras. O armazém sempre guarda uma reserva (como nos enfeites da Parte 525).
+// Rua de terra sem calçamento perde a pressa na chuva e na tempestade (vira barro). O piso calçado fica como piso da vila (dono B525.own), igual aos enfeites da vila.
+// Só quem hospeda decide e calça; o convidado vê o piso pelo mesmo caminho dos enfeites.
+(function(){ try{
+  var K641={every:6,need1:18,need2:55,max:3000,era2:3,keep:12,joyEach:25,joyMax:4,decay:.6};
+  try{ if(!META.includes('tr641')) META.push('tr641'); if(!META.includes('pv641')) META.push('pv641'); }catch(e){}
+  const OWN641=()=>(typeof B525!=='undefined'?B525.own:-525);
+  // pura: que piso a casa tem (0 nada/jogador, 1 cascalho da vila, 2 pedra da vila)
+  function lvl641(r,own){ if(!r||!r.f) return 0; if(r.f[2]!==own) return -1; return r.f[0]==='cascalho'?1:r.f[0]==='estrada_pedra'?2:-1; }
+  // pura: próximo piso pedido pelo movimento e pela era (0 = nada a fazer)
+  function want641(lv,tr,era){ if(lv<0) return 0; if(lv===0&&tr>=K641.need1) return 1; if(lv===1&&tr>=K641.need2&&(era|0)>=K641.era2) return 2; return 0; }
+  // pura: custo do piso
+  function cost641(to,stock){ if(to===2) return {pedra:2}; return (stock&&(stock.cascalho|0)>=1+K641.keep)?{cascalho:1}:{pedra:1}; }
+  // pura: o piso deixa a chuva fazer barro? (terra sem calçamento)
+  function mud641(wx,ground,floor){ return (wx==='chuva'||wx==='tempestade')&&ground===G.PATH&&!floor; }
+  // pura: alegria das ruas calçadas
+  function joy641(n){ return Math.min(K641.joyMax,Math.floor((n|0)/K641.joyEach)); }
+  function canPay641(c){ for(const k in c) if((S.stock[k]||0)<c[k]+K641.keep) return false; return true; }
+  function count641(){ const D=S.dec136||{}, own=OWN641(); let a=0, b=0; for(const k in D){ const l=lvl641(D[k],own); if(l===1) a++; else if(l===2) b++; } return {c:a,p:b,n:a+b}; }
+  // movimento: cada passo numa rua de terra ou calçada conta (só fora das cavernas)
+  const f0=footstep; footstep=function(x,y){ try{ if(!DG&&S&&inb(x,y)){ const i=idx(x,y); if(S.ground[i]===G.PATH&&!br159i(i)){ const T=S.tr641||(S.tr641={}); T[i]=Math.min(999,(T[i]|0)+1); } } }catch(e){} return f0.apply(this,arguments); };
+  // melhor casa para calçar agora
+  function spot641(){ if(!S||!S.center||!S.tr641) return null; const D=S.dec136||{}, own=OWN641(), era=S.era|0, R=Math.min(40,10+era*4), c=S.center; let best=null, bs=-1;
+    for(const k in S.tr641){ const i=+k, tr=S.tr641[k]|0; if(tr<K641.need1) continue; const x=i%W, y=Math.floor(i/W); if(Math.abs(x-c.x)>R||Math.abs(y-c.y)>R) continue; if(S.ground[i]!==G.PATH||br159i(i)||bldAt(x,y)) continue;
+      const to=want641(lvl641(D[i],own),tr,era); if(!to) continue; const s=tr+(to===1?20:0); if(s>bs){ bs=s; best={x,y,i,to}; } }
+    return best; }
+  function put641(x,y,to){ if(!inb(x,y)) return false; const i=idx(x,y); if(S.ground[i]!==G.PATH||br159i(i)) return false; const D=S.dec136||(S.dec136={}), own=OWN641(), lv=lvl641(D[i],own); if(lv<0||(to===1&&lv!==0)||(to===2&&(lv!==1||(S.era|0)<K641.era2))) return false;
+    const c=cost641(to,S.stock); if(!canPay641(c)) return false; pay(S.stock,c); const r=D[i]||(D[i]={f:null,s:[]}); r.f=[to===2?'estrada_pedra':'cascalho',0,own];
+    S.decV=(S.decV|0)+1; dec136Rebuild(); S.pv641=(S.pv641|0)+1; const n=count641().n; if(n===1) addLog('A vila calçou o primeiro pedaço de rua com cascalho.'); else if(n===50||n===150||n===300) addLog(`A vila já tem ${n} casas de rua calçadas.`); return true; }
+  var PEND641=null;
+  function tick641(){ if(!S||!S.stock||role==='guest'||lobby||S.praca||!S.center) return; if(typeof night51==='function'&&night51()) return;
+    if(PEND641){ const e=S.ents.find(o=>o.id===PEND641.eid); if(!e||!e.job||e.job.kind!=='p641'||Date.now()-PEND641.t>90000){ if(e&&e.job&&e.job.kind==='p641'){ e.job=null; e.state='idle'; e.path=[]; } PEND641=null; } else return; }
+    const sp=spot641(); if(!sp||!canPay641(cost641(sp.to,S.stock))) return; const W5=window.__vila.u525; const e=W5?W5.worker525(sp.x,sp.y):null; if(!e) return;
+    const r=bfs(e.x,e.y,nbGoal((x,y)=>x===sp.x&&y===sp.y),6000); if(!r) return; release(e); setPath(e,r,{kind:'p641',x:sp.x,y:sp.y,to:sp.to}); PEND641={eid:e.id,t:Date.now()}; }
+  // de noite o movimento antigo vai esfriando (rua abandonada não pede calçamento)
+  function daily641(){ if(!S||!S.tr641||role==='guest') return; const T=S.tr641, out={}; let n=0; const L=Object.keys(T).sort((a,b)=>T[b]-T[a]); for(const k of L){ const v=Math.floor(T[k]*K641.decay); if(v>=3&&n<K641.max){ out[k]=v; n++; } } S.tr641=out; }
+  const SAY641=['Rua calçada não vira barro.','Cascalho novo na rua!','Agora dá para passar com a carroça.','Mais um pedaço de rua de pedra.'];
+  const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='p641'){ PEND641=null; if(adjacent(e,j.x,j.y)||(e.x===j.x&&e.y===j.y)){ faceTo(e,j.x,j.y); e.swing=.3; if(put641(j.x,j.y,j.to)){ try{ if(Math.random()<.35) npcSay(e,pick(SAY641)); }catch(x){} } } e.job=null; e.state='idle'; e.timer=1+Math.random(); return; } return a0.apply(this,arguments); };
+  // chuva: rua de terra vira barro e perde a pressa
+  const r0=road159; road159=function(x,y){ const v=r0.apply(this,arguments); try{ if(inb(x,y)){ const i=idx(x,y), r=S.dec136&&S.dec136[i]; if(mud641(S.weather,S.ground[i],r&&r.f)&&!br159i(i)) return Math.max(v,1); } }catch(e){} return v; };
+  const j0=joy53; joy53=function(add){ const r=j0.apply(this,arguments); try{ const n=joy641(count641().n); if(n) add(n,'Ruas calçadas'); }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const c=count641(), sp=spot641(); h+=`<div class="sec">Ruas calçadas</div><div class="row"><div class="grow"><b>${c.n} ${c.n===1?'casa':'casas'} de rua calçadas</b><small>${c.c} de cascalho e ${c.p} de pedra. A vila calça sozinha as ruas mais usadas (pedra a partir do Vilarejo), com material do armazém. Rua calçada é mais rápida e não vira barro na chuva.${sp?` Próxima: ${sp.to===2?'pedra':'cascalho'} perto de onde mais se passa.`:' Por enquanto nenhuma rua pede calçamento.'}</small></div></div>`; }catch(e){} return h; };
+  setInterval(()=>{ try{ tick641(); }catch(e){} },K641.every*1000);
+  let lastD641=-1; setInterval(()=>{ try{ if(S&&role!=='guest'&&S.day!==lastD641){ if(lastD641>=0) daily641(); lastD641=S.day; } }catch(e){} },5000);
+  try{ VER214='641'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u641={K641,lvl641,want641,cost641,mud641,joy641,count641,spot641,put641,tick641,daily641};
+}catch(e){ try{ console.warn('Parte 641',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
