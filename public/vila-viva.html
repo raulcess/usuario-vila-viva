@@ -3757,7 +3757,7 @@ function pessoaHTML(p){ const e=entOf(sheetPid); if(!e) return '<p class="hint">
   h+=apHTML99(p,e);
   const td=talked.get(e.id)===S.day;
   h+='<div class="sec">Conversar</div>'+prow('Puxar papo',td?'Vocês já conversaram hoje.':'Um papo por dia aproxima vocês.',null,'rtalk','Conversar',td,p);
-  if(e.ds&&e.ds.s===S.season) h+=`<div class="row"><div class="grow"><b>Desejo desta ${SEASON_N97[S.season]}</b><small>${e.ds.d?`Já ganhou ${dsLbl97(e.ds.k)}. Ficou feliz da vida.`:`Sonha com ${dsLbl97(e.ds.k)}. Dar isso vale o dobro de afinidade.`}</small></div></div>`;
+  if(e.ds&&e.ds.s===S.season) h+=`<div class="row"><div class="grow"><b>Desejo ${S.season===0?'desta':'deste'} ${SEASON_N97[S.season]}</b><small>${e.ds.d?`Já ganhou ${dsLbl97(e.ds.k)}. Ficou feliz da vida.`:`Sonha com ${dsLbl97(e.ds.k)}. Dar isso vale o dobro de afinidade.`}</small></div></div>`;
   const dsK97=e.ds&&!e.ds.d&&e.ds.s===S.season?e.ds.k:null;
   const gc=giftN.get(e.id), gl=gc&&gc[0]===S.day?gc[1]:0, fav=favOf(e);
   h+=`<div class="sec">Presentear · ${Math.max(0,2-gl)} por hoje</div><p class="hint">${v>=30?`${esc(e.name)} adora ${giftLbl(fav,2)}: vale o dobro.`:'Fiquem mais próximos para descobrir o presente preferido.'} O presente vai para o armazém da vila.</p>`;
@@ -7241,7 +7241,7 @@ function stepFrame(now,vis){
     animalGrid=new Map(); S.animals.forEach(a=>animalGrid.set(idx(a.x,a.y),a));
     tick61(dt,h,dayN,sim);
     const night=h>=20||h<5.5, p=me();
-    if(!lobby&&!auto&&!sheetOpen&&!placing&&!work&&now-lastInput>idleMs()){ if(DG) dgExit(); if(S.inside) exitInside(); auto=true; p.state='idle'; p.timer=0; toast(`${p.name} está vivendo sozinho. Toque na tela ou aperte uma tecla para voltar.`); hudCache=''; }
+    if(!lobby&&!auto&&!sheetOpen&&!placing&&!work&&!(cw46&&cw46.path&&cw46.path.length)&&!nav66&&!FOL215&&now-lastInput>idleMs()){ if(DG) dgExit(); if(S.inside) exitInside(); auto=true; p.state='idle'; p.timer=0; toast(`${p.name} está vivendo sozinho. Toque na tela ou aperte uma tecla para voltar.`); hudCache=''; }
     for(const e of S.ents){ if(e.moveP<1){ const np=e.moveP+dt/e.speed; if(np>=1&&e.id===S.ctrl) e.over=Math.min(.05,(np-1)*e.speed); e.moveP=Math.min(1,np); } if(e.swing>0) e.swing=Math.max(0,e.swing-dt); if(e.bowT>0) e.bowT=Math.max(0,e.bowT-dt); if(e.id===S.ctrl&&!auto) (DG?dgUpdate(e,dt):S.inside?insideUpdate(e,dt):playerUpdate(e,dt)); else if(sim&&!remoteCtrl.has(e.id)) aiStep(e,dt,night); }
     for(const a of S.animals.slice()){ if(a.moveP<1){ a.moveP=Math.min(1,a.moveP+dt/a.speed); continue; } if(!sim) continue; if(a.kind==='lobo') wolfStep(a,dt); else if(MON[a.kind]) monStep(a,dt); else if(a.kind==='ovelha') sheepStep(a,dt); else if(GAME[a.kind]) gameStep(a,dt,p); else deerStep(a,dt,p); }
     towerT-=dt; if(towerT<=0){ towerT=1.5; if(night&&sim) towersShoot(); }
@@ -27245,6 +27245,61 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   try{ VER214='650'; VERD214='26/12/2026'; }catch(e){}
   window.__vila.u650={K650,tax650,buy650,book650,addCofre650,daily650,html650};
 }catch(e){ try{ console.warn('Parte 650',e); }catch(_){} } })();
+
+// ===== Parte 651: capítulo 1 sem trava — comida do armazém conta para Tainá, ela espera na fogueira à noite, andar pelo mapa não vira “vivendo sozinho”, dicas não cobrem conversa e a volta conta se a história andou =====
+// No ensaio de 26/12, quem chega sem comida travava em “Dê comida de presente a Tainá”: a ficha dela só oferecia moedas, que não contam.
+// Agora, enquanto essa meta está aberta, a ficha de Tainá tem “Levar comida do armazém”: tira 1 pão, peixe, carne ou mel (ou 3 frutas) do armazém e conta como presente (máximo 2 por dia, como os outros presentes).
+// Das 18h30 às 21h30, até alguém ouvir a história dela, Tainá vai para a fogueira e fica acordada lá, longe dos bichos da mata.
+// Andar até um lugar pelo mapa, seguir alguém ou andar até o alvo do clique não conta como ficar parado: o personagem não passa a “viver sozinho” no meio do caminho.
+// As dicas de canto esperam a conversa aberta acabar. Na volta depois de um tempo fora, se a história andou sozinha, o jogo avisa e aponta a Crônica.
+(function(){ try{
+  var K651={foods:['pao','peixe','carne','mel','frutas'],win:[18.5,21.5],near:3};
+  const c1i651=()=>CH403.findIndex(c=>c.id==='c1');
+  // pura: o que tirar do armazém (frutas valem em trio, como no presente comum)
+  function pick651(st){ for(const k of K651.foods){ const n=k==='frutas'?3:1; if((st[k]|0)>=n) return {k,n}; } return null; }
+  // a meta de comida do capítulo 1 está aberta?
+  function open651(){ const H=S&&S.hs403; if(!H||H.off||!H.st||H.c!==c1i651()) return false; const C=CH403[H.c], g=C&&C.g.find(x=>x.k==='comida'); return !!g&&(H.d.comida|0)<hsNeed403(H,g); }
+  function giftsToday651(e){ const gc=giftN.get(e.id); return gc&&gc[0]===S.day?gc[1]:0; }
+  // anfitrião (ou sozinho): tira do armazém e conta para quem levou
+  function give651(pid){ const H=S.hs403, t=tai405(), p=entOf(pid); if(!open651()||!t||!p) return 'fechado'; if(Math.hypot(t.x-p.x,t.y-p.y)>4) return 'longe';
+    const f=pick651(S.stock); if(!f) return 'vazio'; S.stock[f.k]-=f.n; hsAdd403(H,'comida',1,p.id); return f; }
+  function act651(p){ const t=tai405(); if(!t||!p) return; if(giftsToday651(t)>=2){ toast('Tainá já ganhou dois presentes hoje. Volte amanhã.'); return; }
+    if(Math.hypot(t.x-p.x,t.y-p.y)>4){ toast('Tainá se afastou. Chegue mais perto.'); return; }
+    if(role==='guest'){ if(!pick651(S.stock)){ toast('O armazém está sem comida.'); return; } reqQ.push(['hs651']); giftN.set(t.id,[S.day,giftsToday651(t)+1]); toast('Você levou comida do armazém para Tainá.'); return; }
+    const r=give651(p.id); if(r==='vazio'){ toast('O armazém está sem comida.'); return; } if(typeof r!=='object') return;
+    giftN.set(t.id,[S.day,giftsToday651(t)+1]); try{ faceTo(t,p.x,p.y); say(t,'Pão quentinho de verdade... Fazia anos. Obrigada.','npc'); }catch(e){} toast(`Você levou ${r.n} ${(LABEL[r.k]||r.k).toLowerCase()} do armazém para Tainá.`); }
+  function row651(p,e){ if(!open651()||e!==tai405()) return ''; const f=pick651(S.stock), gl=giftsToday651(e);
+    let h='<div class="sec">Para a Crônica da Ilha</div>';
+    if(f) h+=prow('Levar comida do armazém',`Tira ${f.n} ${(LABEL[f.k]||f.k).toLowerCase()} do armazém da vila e conta como presente para Tainá.`,null,'hs651',gl>=2?'Amanhã':'Levar',gl>=2,p);
+    else h+='<p class="hint">O armazém está sem comida. Pesque no rio ou no mar, colha na horta ou faça pão, e volte aqui.</p>';
+    return h+'<p class="hint">Moedas e gemas não contam para a história: ela quer comida.</p>'; }
+  // Tainá na fogueira à noite, até alguém ouvir a história
+  function want651(e){ const H=S&&S.hs403; if(!H||H.off||!H.st||H.c!==c1i651()||H.f.c1h||e!==tai405()) return false; const h=hour(); return h>=K651.win[0]&&h<K651.win[1]&&!e.inHome; }
+  function steer651(e){ const fr=fire405(), d=Math.hypot(e.x-fr.x,e.y-fr.y);
+    if(d<=K651.near){ if(e.state==='go'&&e.job&&e.job.kind==='wander') return false; e.state='idle'; e.timer=Math.max(e.timer||0,2); return true; }
+    if(e.state==='go'&&e.job&&e.job.k651) return false;
+    const fb=bldAt(fr.x,fr.y); const r=bfs(e.x,e.y,fb?nbGoal((x,y)=>bldAt(x,y)===fb):((x,y)=>Math.hypot(x-fr.x,y-fr.y)<=2&&walk(x,y)?{x,y}:null),9000);
+    if(r){ release(e); setPath(e,r,{kind:'wander',k651:1}); } return false; }
+  // na volta: depois que a vila andou sozinha, compara a história de antes com a de agora e avisa uma vez
+  var PRE651=null;
+  function check651(force){ const P=PRE651; if(!P||!S||lobby) return null; if(!force&&performance.now()-P.at<5000) return null; PRE651=null; const H=S.hs403; if(!H||H.off) return null;
+    const q=S.hs404q||[], n=q.filter(x=>(x.n|0)>P.q).length, done=H.c-P.c; if(!(done>0||n>0)) return null; const nm=done>0?(CH403[H.c-1]||{}).t:'';
+    const msg=done>0?`A história andou enquanto você estava fora: “${nm}” terminou.`:`A história andou enquanto você estava fora: ${n} ${n>1?'cenas novas':'cena nova'}.`;
+    addLog(msg+' Reveja em Vila › Mundo e ajuda › Crônica da Ilha.'); toast(msg+' Veja na Crônica da Ilha.'); return msg; }
+  (function(){
+    const c=CH403[c1i651()]; if(c){ const g=c.g.find(x=>x.k==='comida'); if(g) g.h='Na ficha dela: em Presentear, ou “Levar comida do armazém”. Vale pão, peixe, frutas, carne ou mel.'; const g2=c.g.find(x=>x.k==='historia'); if(g2) g2.h='Chegue perto dela depois das 19h. Até as 21h30 ela espera na fogueira.'; }
+    const ph0=pessoaHTML; pessoaHTML=function(p){ let h=ph0.apply(this,arguments); try{ const e=entOf(sheetPid); if(e) h+=row651(p,e); }catch(x){} return h; };
+    const ba0=bldAction; bldAction=function(a,p){ if(a==='hs651'){ act651(p); try{ updateHUD(); }catch(x){} try{ renderSheet(); }catch(x){} return; } return ba0.apply(this,arguments); };
+    const ra0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='hs651'){ if(!entOf(gid)||!opRate89(gid)) return; give651(gid); return; } return ra0.apply(this,arguments); };
+    const ai0=aiStep; aiStep=function(e,dt,night){ try{ if(want651(e)){ steer651(e); return ai0.call(this,e,dt,false); } }catch(x){} return ai0.apply(this,arguments); };
+    const tp0=tips144; tips144=function(dt){ if(DLG404||document.querySelector('#jr71')) return; return tp0.apply(this,arguments); };
+    const cu0=catchUp71; catchUp71=function(){ const H=S&&S.hs403, a0=S&&S.cu71, pre={c:H?H.c:0,q:((S&&S.hs404q)||[]).length?S.hs404q[S.hs404q.length-1].n|0:0,at:performance.now()}; const r=cu0.apply(this,arguments);
+      try{ if(S&&S.cu71&&S.cu71!==a0) PRE651=pre; }catch(x){} return r; };
+    setInterval(()=>{ try{ check651(); }catch(x){} },4000);
+  })();
+  try{ VER214='651'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u651={K651,pick651,open651,give651,act651,row651,want651,steer651,check651,setPre:o=>{ PRE651=o; }};
+}catch(e){ try{ console.warn('Parte 651',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
