@@ -28300,6 +28300,61 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u667={K667,better667,switch667,fix667,rows667};
 }catch(e){ try{ console.warn('Parte 667',e); }catch(_){} } })();
 
+// ===== Parte 668: guarda e justiça, as ocorrências — quando a vila anda triste, cheia demais (gente sem cama) ou com muita gente sem moedas, começam a aparecer brigas e pequenos furtos entre os moradores (do armazém ou do bolso de outro morador); os guardas investigam todo dia e descobrem quem foi, e o que foi furtado volta; o Governo mostra como está a ordem e por quê =====
+// Furto nunca mexe na mochila nem no baú de jogador. Briga para o trabalho dos dois por um tempo e estraga a amizade deles.
+// Cada guarda (e o Posto da Guarda) acalma a vila e investiga mais rápido. A lei Toque de recolher também acalma. Sem guarda, o caso fica aberto e some depois de 7 dias.
+// Quem hospeda roda as ocorrências; o convidado vê tudo igual. O julgamento e a cadeia vêm na Parte 669.
+(function(){ try{
+  var K668={max:2,keep:20,need:2,old:7,joy:40,guard:.15,post:.2,curfew:.3,cap:.8,steal:[3,8],coins:[2,10],stop:8};
+  try{ if(!META.includes('cr668')) META.push('cr668'); }catch(e){}
+  // pura: chance de ocorrência no dia
+  function unrest668(joy,homeless,pop,broke,adults,guards,post,curfew){ let u=0; if((joy|0)<K668.joy) u+=((K668.joy-(joy|0))*.02); if(pop>0) u+=(homeless/pop)*.5; if(adults>0) u+=(broke/adults)*.3; u*=Math.pow(1-K668.guard,guards|0); if(post) u*=1-K668.post; if(curfew) u*=1-K668.curfew; return Math.max(0,Math.min(K668.cap,u)); }
+  // pura: o nome do nível
+  const level668=u=>u<.08?'Calma':u<.25?'Agitada':u<.5?'Tensa':'Perigosa';
+  // pura: investigação anda quanto por dia
+  const prog668=(guards,post)=>(guards|0)+((post&&guards)?1:0);
+  const L668=()=>{ const C=S.cr668&&typeof S.cr668==='object'?S.cr668:(S.cr668={L:[],n:0}); if(!Array.isArray(C.L)) C.L=[]; return C; };
+  function clean668(o){ const C={L:[],n:0}; if(!o||typeof o!=='object') return C; C.n=Math.max(0,o.n|0); (Array.isArray(o.L)?o.L:[]).slice(-K668.keep).forEach(x=>{ if(!x||typeof x!=='object'||!['furto','briga'].includes(x.k)) return;
+      const it={}; if(x.it&&typeof x.it==='object') for(const k in x.it){ if(/^[a-z_0-9]{1,24}$/.test(k)) it[k]=Math.max(0,Math.min(999,x.it[k]|0)); }
+      C.L.push(Object.assign({},x,{id:x.id|0,d:x.d|0,k:x.k,c:x.c|0,cn:String(x.cn||'').replace(/[<>&"]/g,'').slice(0,40),v:x.v==='vila'?'vila':(x.v|0),vn:String(x.vn||'').replace(/[<>&"]/g,'').slice(0,40),it,st:['aberto','achado','julgado','arquivado'].includes(x.st)?x.st:'aberto',p:Math.max(0,x.p|0)})); }); return C; }
+  function guards668(){ return S.ents.filter(e=>e.prof==='guarda'&&!e.sick).length; }
+  const post668=()=>blds().some(b=>b.done&&b.type==='quartel');
+  function stats668(){ const ad=S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child&&(e.age|0)>=16); const ai=window.__vila.u660?ad.filter(e=>window.__vila.u660.ai660(e)):ad; const broke=ai.filter(e=>((e.bag&&e.bag.moedas)|0)<2).length;
+    let homeless=0; try{ homeless=Math.max(0,housing282().short|0); }catch(x){} let curfew=false; try{ curfew=on527('recolher'); }catch(x){}
+    const g=guards668(), p=post668(); return {u:unrest668(S.joy==null?50:S.joy,homeless,S.ents.length,broke,ai.length,g,p,curfew),homeless,broke,adults:ai.length,g,p,curfew}; }
+  // quem pode aprontar: morador de IA adulto, nunca guarda nem prefeito
+  function cand668(){ const M=window.__vila.u660; return S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child&&(e.age|0)>=16&&e.prof!=='guarda'&&e.id!==S.mayor&&(!M||M.ai660(e))&&!(e.jail669&&(e.jail669|0)>=(S.day|0))); }
+  function rnd668(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+  function steal668(c){ const C=L668(); const vic=S.ents.filter(e=>e!==c&&PROF[e.prof]&&!PROF[e.prof].child&&((e.bag&&e.bag.moedas)|0)>=4&&window.__vila.u660&&window.__vila.u660.ai660(e));
+    let rec=null; if(vic.length&&Math.random()<.5){ const v=pick(vic), n=Math.min(v.bag.moedas|0,rnd668(K668.coins[0],K668.coins[1])); v.bag.moedas-=n; c.bag.moedas=(c.bag.moedas|0)+n; rec={k:'furto',v:v.id,vn:v.name,it:{moedas:n}}; }
+    else { const L=Object.keys(S.stock).filter(k=>k!=='moedas'&&LABEL[k]&&(S.stock[k]|0)>=12&&(VALUE[k]||1)>=2); if(!L.length) return null; const k=pick(L), n=Math.min((S.stock[k]|0)-10,rnd668(K668.steal[0],K668.steal[1])); if(n<1) return null; S.stock[k]-=n; c.bag[k]=(c.bag[k]|0)+n; rec={k:'furto',v:'vila',vn:'armazém',it:{[k]:n}}; }
+    C.n++; const r=Object.assign({id:C.n,d:S.day|0,c:c.id,cn:c.name,st:'aberto',p:0},rec); C.L.push(r); while(C.L.length>K668.keep) C.L.shift();
+    const what=Object.keys(r.it).map(k=>`${r.it[k]} ${k==='moedas'?'moedas':LABEL[k]}`).join(', '); addLog(`Furto na vila: sumiram ${what} ${r.v==='vila'?'do armazém':'de '+r.vn}. A guarda vai investigar.`); return r; }
+  function fight668(c){ const C=L668(); const others=S.ents.filter(e=>e!==c&&PROF[e.prof]&&!PROF[e.prof].child&&(e.age|0)>=16&&e.prof!=='guarda'&&window.__vila.u660&&window.__vila.u660.ai660(e)); if(!others.length) return null; const o=others.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];
+    try{ relAdd(c,o,-15); relAdd(o,c,-15); }catch(x){} [c,o].forEach(e=>{ release(e); e.job=null; e.path=[]; e.state='idle'; e.timer=K668.stop; }); try{ npcSay(c,pick(['Isso não fica assim!','Você me paga!','Sai da minha frente!'])); npcSay(o,pick(['Foi você que começou!','Me deixa em paz!'])); }catch(x){} try{ floatText('briga!',c.x,c.y-1,{col:'240,120,90'}); }catch(x){}
+    C.n++; const r={id:C.n,d:S.day|0,k:'briga',c:c.id,cn:c.name,v:o.id,vn:o.name,it:{},st:'aberto',p:0}; C.L.push(r); while(C.L.length>K668.keep) C.L.shift(); addLog(`Briga na vila entre ${c.name} e ${o.name}. A guarda vai ouvir os dois.`); return r; }
+  // um dia de ordem: novas ocorrências e investigação
+  function day668(){ if(!S||role==='guest'||S.praca) return null; const s=stats668(), C=L668(); let made=0;
+    for(let k=0;k<K668.max;k++){ if(Math.random()>=s.u) break; const L=cand668(); if(!L.length) break; const c=pick(L); const r=Math.random()<.6?steal668(c):fight668(c); if(r) made++; }
+    // investigação
+    const pr=prog668(s.g,s.p); for(const r of C.L){ if(r.st!=='aberto') continue; if((S.day|0)-r.d>=K668.old){ r.st='arquivado'; continue; } if(r.d===(S.day|0)) continue; r.p+=pr; if(r.p>=K668.need) found668(r); }
+    return {made,u:s.u}; }
+  // a guarda descobre: o que foi furtado volta (se o culpado ainda tem)
+  function found668(r){ r.st='achado'; const c=S.ents.find(e=>e.id===r.c); let back='';
+    if(r.k==='furto'&&c){ const got={}; for(const k in r.it){ const n=Math.min(r.it[k]|0,(c.bag[k]|0)); if(n<=0) continue; c.bag[k]-=n; got[k]=n; if(r.v==='vila') S.stock[k]=(S.stock[k]|0)+n; else { const v=S.ents.find(e=>e.id===r.v); if(v) v.bag[k]=(v.bag[k]|0)+n; } } back=Object.keys(got).length?' O que foi levado voltou.':''; }
+    addLog(r.k==='furto'?`A guarda descobriu: ${r.cn} fez o furto ${r.v==='vila'?'no armazém':'de '+r.vn}.${back}`:`A guarda ouviu os dois: ${r.cn} começou a briga com ${r.vn}.`); }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day668(); }catch(e){} return r; };
+  const j0=joy53; joy53=function(add){ const r=j0.apply(this,arguments); try{ const C=S.cr668; if(C&&Array.isArray(C.L)){ const open=C.L.filter(x=>x.st==='aberto'&&(S.day|0)-x.d<=3).length; if(open) add(-Math.min(4,open),'Furtos e brigas sem solução'); } }catch(e){} return r; };
+  function html668(){ const s=stats668(), C=L668(); const why=[]; if((S.joy==null?50:S.joy)<K668.joy) why.push('vila triste'); if(s.homeless) why.push(`${s.homeless} sem cama`); if(s.broke) why.push(`${s.broke} sem moedas`);
+    let h=`<div class="sec">Guarda e justiça</div><div class="row"><div class="grow"><b>Ordem: ${level668(s.u)}</b><small>${why.length?'O que agita: '+why.join(', ')+'. ':'Nada agita a vila agora. '}${s.g} ${s.g===1?'guarda':'guardas'}${s.p?' e Posto da Guarda':''}${s.curfew?' e toque de recolher':''} acalmam e investigam.${!s.g?' Sem guarda, ninguém investiga.':''}</small></div></div>`;
+    const R=C.L.slice(-5).reverse(); if(R.length) h+=R.map(r=>{ const what=r.k==='furto'?`Furto ${r.v==='vila'?'no armazém':'de '+esc(r.vn)} (${Object.keys(r.it).map(k=>`${r.it[k]} ${esc(k==='moedas'?'moedas':LABEL[k]||k)}`).join(', ')})`:`Briga com ${esc(r.vn)}`; const st=r.st==='aberto'?'investigando':r.st==='achado'?`foi ${esc(r.cn)}`:r.st==='julgado'?`${esc(r.cn)} julgado${r.j?': '+esc(r.j):''}`:'sem solução'; return `<div class="row"><div class="grow"><small>Dia ${r.d}: ${what} · ${st}</small></div></div>`; }).join('');
+    return h; }
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html668(); }catch(e){} return h; };
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.cr668) d.cr668=clean668(S.cr668); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.cr668=clean668(d&&d.cr668); } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='668'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u668={K668,unrest668,level668,prog668,clean668,stats668,cand668,steal668,fight668,day668,found668,html668,L668};
+}catch(e){ try{ console.warn('Parte 668',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
