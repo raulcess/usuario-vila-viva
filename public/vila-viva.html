@@ -26502,6 +26502,34 @@ function want633(){ try{ const p=me(); if(!p||S.inside||DG||!trOn566(p)) return 
   window.__vila.u633={K633,edge633,want633};
 }catch(e){ try{ console.warn('Parte 633',e); }catch(_){} } })();
 
+// ===== Parte 634: alvo travado — clicar num bicho trava nele (um anel vermelho fica no chão embaixo dele e acompanha); com o alvo travado, o Espaço sempre bate nele quando ele está no alcance da arma (também na diagonal) e, se ele se afastou, o boneco anda até ele sozinho; destrava quando ele cai, foge para longe (14 casas), você clica no chão ou passa 20 segundos sem bater =====
+// Pedido: dar alvo em monstro ficar fácil e o golpe não cair na árvore ou no bicho do lado. Vale igual para quem hospeda e para convidados (a escolha do alvo é do próprio aparelho; o golpe vai pelo caminho de sempre).
+const P634=1;
+var K634={far:14,idle:20000};
+var LK634=null; // {a, t}
+// pura: alcance da arma em casas (corpo a corpo 1 com diagonal; lança 2; arco de mão 5)
+function reach634(cat){ return cat==='arco'?5:cat==='lanca'?2:1; }
+// pura: o bicho está no alcance? (corpo a corpo conta a diagonal)
+function inReach634(px,py,ax,ay,r){ if(r<=1) return Math.max(Math.abs(ax-px),Math.abs(ay-py))<=1&&!(ax===px&&ay===py); return Math.hypot(ax-px,ay-py)<=r+.01; }
+function cat634(p){ try{ return window.__vila.u458.wcat458(p); }catch(e){ return null; } }
+function alive634(){ const L=LK634; if(!L) return null; const a=L.a; if(!a||a.hp<=0||!S.animals.includes(a)){ LK634=null; return null; } const p=me(); if(!p||Math.hypot(a.x-p.x,a.y-p.y)>K634.far||performance.now()-L.t>K634.idle||S.inside||DG){ LK634=null; return null; } return a; }
+function lock634(a){ LK634=a?{a,t:performance.now()}:null; }
+(function(){ try{
+  // clicar num bicho trava; clicar no chão destrava
+  const ck0=click46; click46=function(tx,ty){ try{ const h=hover46(tx,ty); if(h&&h.kind==='hunt'){ const a=S.animals.find(x=>x&&x.x===h.x&&x.y===h.y&&x.hp>0); if(a) lock634(a); } else if(!h) lock634(null); }catch(e){} return ck0.apply(this,arguments); };
+  // Espaço: o alvo travado ganha de tudo quando está no alcance
+  const pt0=playerTarget; playerTarget=function(p){ const t=pt0.apply(this,arguments); try{ const a=alive634(); if(!a||!p||S.inside||DG) return t; const r=reach634(cat634(p)); if(!inReach634(p.x,p.y,a.x,a.y,r)) return t; if(r>1&&window.__vila.u622&&!window.__vila.u622.clear622(p.x,p.y,a.x,a.y)) return t; const u=targetAt(a.x,a.y); if(u&&u.kind==='hunt'){ if(r>1) u.far458=Math.max(1,Math.round(Math.hypot(a.x-p.x,a.y-p.y))); return u; } }catch(e){} return t; };
+  // Espaço com o alvo longe: anda até ele
+  const da0=doAction; doAction=function(){ try{ const p=me(); const a=alive634(); if(p&&a&&!sheetOpen&&!placing&&!S.inside&&!DG&&p.moveP>=1&&!work){ const r=reach634(cat634(p)); if(!inReach634(p.x,p.y,a.x,a.y,r)){ const rr=path46(p,[[a.x,a.y]],false); if(rr){ cw46={path:rr.path,tgt:targetAt(a.x,a.y)||{kind:'hunt',x:a.x,y:a.y},tiles:[[a.x,a.y]],retry:0}; return; } } else LK634.t=performance.now(); } }catch(e){ console.warn('Parte 634',e); } return da0.apply(this,arguments); };
+  // anel no chão embaixo do alvo
+  function draw634(c){ const a=alive634(); if(!a) return; const [ex,ey]=entPos(a), now=performance.now(), big=!!(a.boss||a.mboss||a.dragon||a.big279), rx=big?9:6.5, ry=big?3.6:2.6;
+    c.save(); c.strokeStyle=`rgba(255,80,70,${.75+.2*Math.sin(now/150)})`; c.lineWidth=1.4; c.beginPath(); c.ellipse(ex*T+8,ey*T+14.5,rx,ry,0,0,6.283); c.stroke();
+    for(let k=0;k<4;k++){ const an=now/600+k*Math.PI/2; c.fillStyle='rgba(255,120,100,.9)'; c.fillRect(Math.round(ex*T+8+Math.cos(an)*rx)-1,Math.round(ey*T+14.5+Math.sin(an)*ry)-1,2,2); } c.restore(); }
+  const dg0=drawGraves; drawGraves=function(c){ const r=dg0.apply(this,arguments); try{ draw634(c); }catch(e){ if(!drawGraves.w634){ drawGraves.w634=1; console.warn('Parte 634',e); } } return r; };
+  addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&LK634&&!sheetOpen) lock634(null); });
+  window.__vila.u634={K634,reach634,inReach634,alive634,lock634,get LK(){ return LK634; }};
+}catch(e){ try{ console.warn('Parte 634',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
