@@ -26597,6 +26597,32 @@ function spots636(a){ const key=a.k+':'+a.x+':'+a.y; let L=WS636.get(key); if(L)
   window.__vila.u636={K636,field636,worker636,spots636,WS636};
 }catch(e){ try{ console.warn('Parte 636',e); }catch(_){} } })();
 
+// ===== Parte 637: área protegida da vila — no mapa grande aparece a borda tracejada da área onde bicho solto e bicho de caça não nascem; cada torre de vigia pronta protege mais 9 casas em volta dela e cada poste de luz mais 4, e a área cresce junto =====
+// Pedido: ver no mapa até onde a vila está protegida e poder aumentar essa área. A área é a da Parte 624 (tamanho da vila + margem) mais os círculos das torres e dos postes.
+// Ataques de verdade (lobos da noite, investidas, chefes, invasões) continuam vindo como antes. Quem hospeda decide onde o bicho nasce; o mapa é desenhado em cada aparelho.
+const P637=1;
+var K637={torre:9,poste:4};
+var CV637={t:-1,L:[]};
+// pura: raio extra de proteção de um prédio
+function rad637(type){ return K637[type]||0; }
+// círculos de proteção das torres e postes prontos (guardado por 4 s)
+function circles637(){ const now=performance.now(); if(now-CV637.t<4000) return CV637.L; const L=[]; try{ for(const b of blds()){ if(!b||!b.done) continue; const r=rad637(b.type); if(r) L.push([b.x+b.w/2-.5,b.y+b.h/2-.5,r]); } }catch(e){} CV637={t:now,L}; return L; }
+// pura: o ponto está dentro de algum círculo?
+function inCircles637(x,y,L){ for(const [cx,cy,r] of L) if(Math.hypot(x-cx,y-cy)<=r) return true; return false; }
+(function(){ try{
+  if(typeof bad624!=='function') throw new Error('precisa da Parte 624');
+  const b0=bad624; bad624=function(x,y){ if(b0.apply(this,arguments)) return true; try{ return inCircles637(x,y,circles637()); }catch(e){ return false; } };
+  const s0=spot624; spot624=function(a){ let sp=null; for(let k=0;k<6;k++){ sp=s0.apply(this,arguments); if(!sp) return sp; if(!inCircles637(sp.x,sp.y,circles637())) return sp; } return sp; };
+  // desenho no mapa grande: círculo da vila e círculos das torres e postes
+  function mapDraw637(){ const G2=MAPG145, cv=$('mapCanvas'); if(!G2||!cv||!S||!S.center||lobby) return; const c=cv.getContext('2d'), Z=G2.Z; c.save(); c.setTransform(1,0,0,1,-G2.ox*Z,-G2.oy*Z);
+    c.strokeStyle='rgba(120,210,140,.85)'; c.fillStyle='rgba(120,210,140,.07)'; c.lineWidth=Math.max(1,Z*.35); c.setLineDash&&c.setLineDash([Z*1.2,Z*.8]);
+    const R=typeof vr624==='function'?vr624():18; c.beginPath(); c.arc((S.center.x+.5)*Z,(S.center.y+.5)*Z,R*Z,0,6.283); c.fill(); c.stroke();
+    for(const [cx,cy,r] of circles637()){ if(Math.hypot(cx-S.center.x,cy-S.center.y)+r<=R) continue; c.beginPath(); c.arc((cx+.5)*Z,(cy+.5)*Z,r*Z,0,6.283); c.fill(); c.stroke(); }
+    c.setLineDash&&c.setLineDash([]); c.font=`700 ${Math.max(9,Math.round(Z*2.2))}px system-ui,sans-serif`; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.7)'; c.fillStyle='#bff0c8'; const ty=(S.center.y+.5-R)*Z-4; c.strokeText('Área protegida',(S.center.x+.5)*Z,ty); c.fillText('Área protegida',(S.center.x+.5)*Z,ty); c.restore(); }
+  const m0=mlabels289; mlabels289=function(){ try{ mapDraw637(); }catch(e){ if(!mlabels289.w637){ mlabels289.w637=1; console.warn('Parte 637',e); } } return m0.apply(this,arguments); };
+  window.__vila.u637={K637,rad637,circles637,inCircles637,mapDraw637};
+}catch(e){ try{ console.warn('Parte 637',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
