@@ -29345,6 +29345,42 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u689={K689,lvl689,list689,gain689,farm689,near689,rain689,day689,needy689,spot689,plan689,draw689,reach689};
 }catch(e){ try{ console.warn('Parte 689',e); }catch(_){} } })();
 
+// ===== Parte 690: gelo do lago — com o lago congelado (Parte 686), quem tem picareta e está na margem, virado para o gelo, corta blocos de gelo (até 12 por dia); os moradores também cortam gelo nos dias de lago congelado; blocos de gelo doados ao armazém fazem a comida estragar menos (cada 10 blocos tiram 10%, até 30%, somando com a caixa de gelo); fora do inverno o gelo derrete aos poucos (mais devagar com caixa de gelo no armazém) =====
+// De cima do gelo continua sendo pesca no buraco; da margem, com picareta, a ação vira “Cortar gelo”. O armazém mostra quanto gelo tem e quanto ele ajuda.
+// Quem hospeda conta o gelo do armazém e o corte dos moradores; o convidado corta para a própria mochila.
+(function(){ try{
+  const G686=window.__vila.u686; if(!G686) throw new Error('precisa da Parte 686');
+  var K690={day:12,per:10,step:.1,max:3,cap:60,vil:6,melt:.15,meltSun:.25,box:.5};
+  mat346('bloco_gelo','Bloco de gelo','caixa','#d8f0fa','#6a9ab8',6,1.5);
+  const CUT690={}; // jogador -> {d:dia, n:quantos}
+  // pura: quanto a comida estraga a mais ou a menos com N blocos de gelo (1 = normal)
+  function spoil690(n){ return 1-K690.step*Math.max(0,Math.min(K690.max,Math.floor((n|0)/K690.per))); }
+  // pura: quantos blocos derretem no dia (estação, quantos, tem caixa de gelo?)
+  function melt690(season,n,box){ n=n|0; if(season===3||n<=0) return 0; let f=season===1?K690.meltSun:K690.melt; if(box) f*=K690.box; return Math.min(n,Math.max(1,Math.round(n*f))); }
+  const pick690=p=>!!(p&&p.equip&&p.equip.picareta);
+  const onIce690=p=>{ try{ const x=Math.round(p.x), y=Math.round(p.y); return inb(x,y)&&S.ground[idx(x,y)]===G.WATER&&G686.frozen686(idx(x,y)); }catch(e){ return false; } };
+  function left690(p){ const c=CUT690[p.id]; return c&&c.d===S.day?Math.max(0,K690.day-c.n):K690.day; }
+  // da margem, com picareta, virado para o gelo
+  function target690(p){ if(!p||S.inside||DG||onIce690(p)||!pick690(p)) return null; const fx=p.x+p.face[0], fy=p.y+p.face[1]; if(!inb(fx,fy)) return null; const i=idx(fx,fy); if(S.ground[i]!==G.WATER||!G686.frozen686(i)) return null; return {kind:'gelo690',label:left690(p)?'Cortar gelo':'Gelo: amanhã tem mais',x:fx,y:fy}; }
+  function cut690(p,t){ if(!left690(p)){ toast(`Você já cortou ${K690.day} blocos de gelo hoje. Amanhã tem mais.`); return false; } if(typeof bagFull==='function'&&bagFull(p)){ try{ full167(p,'Mochila cheia. Doe no armazém antes de cortar gelo.'); }catch(e){ toast('Mochila cheia.'); } return false; }
+    try{ faceTo(p,t.x,t.y); }catch(e){} p.swing=.3; p.bag.bloco_gelo=(p.bag.bloco_gelo|0)+1; const c=CUT690[p.id]&&CUT690[p.id].d===S.day?CUT690[p.id]:(CUT690[p.id]={d:S.day,n:0}); c.n++;
+    try{ sfx('pick',t.x,t.y); floatText('+1 bloco de gelo',t.x,t.y-.4); gainXP(p,'mineiro',1); }catch(e){} if(c.n===1) toast('Doe os blocos de gelo no armazém: a comida estraga menos.'); return true; }
+  const pt0=playerTarget; playerTarget=function(p){ try{ const g=target690(p); if(g){ const t=pt0.apply(this,arguments); if(!t||t.kind==='fish'||t.kind==='none') return g; return t; } }catch(e){} return pt0.apply(this,arguments); };
+  const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!sheetOpen&&!placing&&!S.inside&&!DG&&!work){ const t=playerTarget(p); if(t&&t.kind==='gelo690'){ cut690(p,t); return; } } }catch(e){} return da0.apply(this,arguments); };
+  // a comida estraga menos com gelo no armazém
+  const s0=stockDaily62; stockDaily62=function(){ const m=spoil690(S.stock&&S.stock.bloco_gelo), keep={}; if(m<1) for(const k in SPOIL62){ keep[k]=SPOIL62[k]; SPOIL62[k]*=m; } try{ return s0.apply(this,arguments); } finally{ for(const k in keep) SPOIL62[k]=keep[k]; } };
+  // virada do dia: moradores cortam gelo (inverno, lago congelado); fora do inverno o gelo derrete
+  function day690(){ if(!S||role==='guest'||S.praca) return {cut:0,melt:0}; let cut=0, mt=0; const st=S.stock;
+    if(S.season===3){ let L=0; try{ const I=G686.inner686(); for(const i of I.L){ if(G686.frozen686(i)){ L++; if(L>40) break; } } }catch(e){} if(L>=4&&(st.bloco_gelo|0)<K690.cap){ cut=Math.min(K690.vil,K690.cap-(st.bloco_gelo|0),Math.ceil(L/4)); st.bloco_gelo=(st.bloco_gelo|0)+cut; addLog(`Os moradores cortaram ${cut} ${cut===1?'bloco':'blocos'} de gelo do lago congelado e guardaram no armazém.`); } }
+    else { mt=melt690(S.season,st.bloco_gelo,(st.caixa_gelo|0)>0); if(mt){ st.bloco_gelo-=mt; if(!st.bloco_gelo) delete st.bloco_gelo; } }
+    return {cut,melt:mt}; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day690(); }catch(e){} return r; };
+  // armazém mostra o gelo
+  const bp0=bldPanel; bldPanel=function(b,p){ let h=bp0.apply(this,arguments); try{ if(b&&b.done&&b.type==='armazem'){ const n=(S.stock.bloco_gelo|0), m=spoil690(n); h=`<p class="hint">${n?`Gelo no armazém: ${n} ${n===1?'bloco':'blocos'}${m<1?`, a comida estraga ${Math.round((1-m)*100)}% menos`:` (a partir de ${K690.per} a comida estraga menos)`}. Fora do inverno ele derrete aos poucos${(S.stock.caixa_gelo|0)>0?', mais devagar com a caixa de gelo':''}.`:'Sem gelo no armazém. No inverno, com o lago congelado, dá para cortar blocos de gelo com a picareta (da margem) e doar aqui: a comida estraga menos.'}</p>`+h; } }catch(e){} return h; };
+  try{ VER214='690'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u690={K690,spoil690,melt690,target690,cut690,day690,left690};
+}catch(e){ try{ console.warn('Parte 690',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
