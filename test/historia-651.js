@@ -23,7 +23,8 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`S.hs403.d.comida=0; S.stock.pao=2; reqApply(['hs651'],__p.id);`);
   ok('pedido do convidado conta no anfitrião', E(`S.hs403.d.comida===1&&S.stock.pao===1`), E(`[S.hs403.d,S.stock.pao]`));
   // Tainá na fogueira à noite
-  E(`const fr=fire405(); __t.x=fr.x+14; __t.y=fr.y; __t.state='idle'; __t.timer=0; __t.inHome=false; __t.path=[]; __t.job=null; __setH(19.5); __p.x=fr.x-12; __p.y=fr.y-12; window.__d0=Math.hypot(__t.x-fr.x,__t.y-fr.y);`);
+  E(`S.hs403.f.rt_c1a=1; S.rt654=null;`); // a cena de chegada (Parte 654) já passou
+  E(`const fr=fire405(); const sp=window.__vila.u405.spot405(fr.x,fr.y,9,13,(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y)&&!!bfs(x,y,(a,b)=>Math.hypot(a-fr.x,b-fr.y)<=2&&walk(a,b)?{x:a,y:b}:null,9000),600)||{x:fr.x+10,y:fr.y}; __t.x=sp.x; __t.y=sp.y; __t.state='idle'; __t.timer=0; __t.inHome=false; __t.path=[]; __t.job=null; __setH(19.5); __p.x=fr.x-12; __p.y=fr.y-12; window.__d0=Math.hypot(__t.x-fr.x,__t.y-fr.y);`);
   ok('às 19h30 ela quer ir para a fogueira', E(`${U}.want651(__t)`));
   step(20);
   ok('Tainá anda até a fogueira e fica acordada', E(`(()=>{ const fr=fire405(); return Math.hypot(__t.x-fr.x,__t.y-fr.y)<__d0&&__t.state!=='sleep'; })()`), E(`[__d0,Math.hypot(__t.x-fire405().x,__t.y-fire405().y),__t.state]`));

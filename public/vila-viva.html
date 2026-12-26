@@ -27493,6 +27493,63 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u655={K655,waters655,ring655,tree655,horizon655,held655,ash655};
 }catch(e){ try{ console.warn('Parte 655',e); }catch(_){} } })();
 
+// ===== Parte 656: papéis por traço e a história na memória dos moradores — nas cenas, “um vizinho” vira alguém de verdade da sua vila (o mais curioso, a mais corajosa, o mais velho, a criança mais velha, quem plantou mudas…), e quem viu uma cena grande lembra dela e comenta dias depois; a fofoca espalha =====
+// O papel escolhe um morador acordado com o traço pedido, de preferência perto de você; se ninguém serve, volta a ser um vizinho qualquer. O nome e o papel aparecem na caixa de fala.
+// Cenas que ficam na memória: a chegada de Tainá, as pegadas, o Curupira, o farol aceso, a Lua de Olhos Vermelhos, a despedida de Tainá, o dragão, o primeiro tremor, a vigília e o Despertar.
+// Quem viu conta “eu vi”; quem só ouviu conta “disseram que…”. Cada morador comenta uma vez com cada jogador, entre 1 e 14 dias depois.
+(function(){ try{
+  var K656={near:12,days:14,talk:.45,max:8,spread:1};
+  const ROLES656={curioso:['Curioso','o mais curioso','a mais curiosa'],corajoso:['Corajoso','o mais corajoso','a mais corajosa'],alegre:['Alegre','o mais alegre','a mais alegre'],calado:['Calado','o mais calado','a mais calada'],trabalhador:['Trabalhador','o que mais trabalha','a que mais trabalha'],romantico:['Romântico','o mais romântico','a mais romântica']};
+  // quem fala cada fala de vizinho: [cena, começo da fala, papel]
+  const MAP656=[['p1','Viu isso?','curioso'],['p1','Minha avó','velho'],['p2','Engraçado.','trabalhador'],['p2','Essa ilha é generosa','alegre'],['c2a','Quem andou de costas','crianca'],['m1','É a Matinta.','velho'],['c10a','E os Filhos','curioso'],['sx3','Isso é coisa do Saci','crianca'],['c16d','Ele olhou','corajoso'],['c16e','Ele olhou','corajoso'],['c16f','Ele olhou','corajoso'],['c21b','São nomes de Lumiar','calado']];
+  const adult656=e=>e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&PROF[e.prof]&&!PROF[e.prof].child&&e.state!=='sleep'&&!e.inHome&&e!==tai405();
+  // pura: escolhe o morador do papel (estável: mesmo papel, mesma pessoa, enquanto ela estiver acordada)
+  function cast656(role,near){ const p=near||me(); let L=S.ents.filter(adult656);
+    if(ROLES656[role]) L=L.filter(e=>{ const t=traitOf(e); return t&&t.n===ROLES656[role][0]; });
+    else if(role==='velho') L=L.slice().sort((a,b)=>(b.age||0)-(a.age||0)).slice(0,1);
+    else if(role==='crianca') L=S.ents.filter(e=>e&&PROF[e.prof]&&PROF[e.prof].child&&e.state!=='sleep'&&!e.inHome).sort((a,b)=>(b.age||0)-(a.age||0)).slice(0,1);
+    else if(role==='casal') L=L.filter(e=>e.partner&&entOf(e.partner)).sort((a,b)=>(a.id)-(b.id)).slice(0,1);
+    else if(role==='plantou'){ const H=S.hs403, i=CH403.findIndex(c=>c.id==='c2'); const ids=(H&&H.w&&H.w[i])||[]; L=L.filter(e=>ids.includes(e.id)); }
+    if(!L.length) return null; if(p) L=L.slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id-b.id); return L[0]; }
+  function title656(role,e){ const R=ROLES656[role]; if(R) return e.fem?R[2]:R[1]; if(role==='velho') return e.fem?'a mais velha da vila':'o mais velho da vila'; if(role==='crianca') return e.fem?'a criança mais velha':'a criança mais velha'; if(role==='casal') return 'do casal mais antigo'; if(role==='plantou') return e.fem?'que plantou mudas':'que plantou mudas'; return ''; }
+  ['curioso','corajoso','alegre','calado','trabalhador','romantico','velho','crianca','casal','plantou'].forEach(r=>{ SPK404['p_'+r]=()=>{ const e=cast656(r); return e?{e,title:title656(r,e)}:SPK404.viz(); }; });
+  // a história na memória
+  Object.assign(TXT653,{
+    mem_c1a:['Você estava lá quando a Tainá chegou boiando, né, {nome}? Eu vi da praia.','Disseram que uma velha chegou boiando num caixote. Você viu, {nome}?'],
+    mem_c2a:['{nome}, você viu aquelas pegadas viradas? Até hoje me arrepio.','Ouvi falar de pegadas de costas até a fogueira. É verdade, {nome}?'],
+    mem_c2b:['Você viu o menino de cabelo de fogo no galho, {nome}? Eu vi. Não durmo mais de janela aberta.','Dizem que o dono da mata apareceu num galho. Você acredita, {nome}?'],
+    mem_c3b:['Você estava lá quando o farol acendeu, né, {nome}? Eu vi da janela. O mar parou.','Disseram que o mar parou quando o farol acendeu. Você viu, {nome}?'],
+    mem_c11b:['Aquela lua vermelha olhando pra gente... você também sentiu, {nome}?','Contaram que a lua abriu um olho vermelho. Eu dormi e perdi. Você viu, {nome}?'],
+    mem_c13b:['Eu vi você levando a Tainá até o farol, {nome}. Foi bonito. Foi triste.','Disseram que a Tainá foi se despedir na porta do farol. Você estava lá, {nome}?'],
+    mem_c16d:['O dragão olhou pro vulcão antes de cair. Você viu, {nome}? Eu não paro de pensar nisso.','Dizem que o dragão olhou pro vulcão. Por que será, {nome}?'],
+    mem_c16e:['O dragão rugiu pro vulcão, não pra gente. Você viu, {nome}?','Disseram que o dragão rugiu pro vulcão. Estranho, né, {nome}?'],
+    mem_c16f:['Três voltas no vulcão, {nome}. Eu contei. Você também viu?','Contaram que o dragão rodou o vulcão três vezes. Você viu, {nome}?'],
+    mem_c21a:['As galinhas pararam e olharam pro mar, {nome}. Você viu? Eu nunca vi bicho fazer isso.','Dizem que os bichos pararam e olharam pro mar. Você viu, {nome}?'],
+    mem_c24b:['Que noite, a da vigília, {nome}. Eu ainda sei a cantiga de cor.','Perdi a vigília. Disseram que a vila inteira cantou em roda. Foi bonito, {nome}?'],
+    mem_c25a:['Eu vi a cabeça dela no horizonte, {nome}. Do tamanho de uma montanha. Você viu também?','Contaram que a ilha abriu os olhos. Você viu, {nome}?']});
+  const MEMIDS656=['c1a','c2a','c2b','c3b','c11b','c13b','c16d','c16e','c16f','c21a','c24b','c25a'];
+  function mark656(e,id,d,f,pl){ const L=e.hm656||(e.hm656=[]); if(L.some(m=>m.id===id)) return false; L.push({id,d,f,p:pl||[],s:[]}); while(L.length>K656.max) L.shift(); return true; }
+  // quem estava perto quando a cena aconteceu (at = lugar; sem lugar = a vila toda)
+  function witness656(id,at){ if(role==='guest'||!S||!MEMIDS656.includes(id)) return 0; const d=S.day|0; const near=(o)=>!at||Math.hypot(o.x-at.x,o.y-at.y)<=K656.near;
+    const pl=hsOn403().filter(near).map(p=>p.id); let n=0; S.ents.filter(e=>e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&e.state!=='sleep'&&!e.inHome&&near(e)).slice(0,14).forEach(e=>{ if(mark656(e,id,d,'vi',pl)) n++; }); return n; }
+  var QN656=null;
+  function queue656(){ if(role==='guest'||!S) return; const q=S.hs404q||[]; const top=q.length?q[q.length-1].n|0:0; if(QN656===null){ QN656=top; return; } if(top<=QN656) return;
+    q.filter(x=>(x.n|0)>QN656).forEach(x=>{ if(!MEMIDS656.includes(x.id)) return; let at=x.x>=0?{x:x.x,y:x.y}:null; if(x.id==='c25a') at=null; witness656(x.id,at); }); QN656=top; }
+  // a fala na conversa: uma vez por morador e jogador, de 1 a 14 dias depois
+  function line656(e,p){ const L=e&&e.hm656; if(!L||!L.length||!p) return null; const d=S.day|0; const m=L.filter(m=>d-m.d>=1&&d-m.d<=K656.days&&!(m.s||[]).includes(p.id)).sort((a,b)=>b.d-a.d)[0]; if(!m) return null;
+    const T=TXT653['mem_'+m.id]; if(!T) return null; (m.s||(m.s=[])).push(p.id); const t=m.f==='vi'?T[0]:T[1]; return String(t).replace(/\{nome\}/g,p.name); }
+  // fofoca: quem viu conta para um amigo por dia
+  function spread656(){ if(role==='guest'||!S) return 0; const d=S.day|0; let n=0; S.ents.forEach(e=>{ (e.hm656||[]).filter(m=>m.f==='vi'&&d-m.d<=7).forEach(m=>{ const fr=S.ents.filter(o=>o!==e&&o.id!==S.ctrl&&!remoteCtrl.has(o.id)&&!(o.hm656||[]).some(x=>x.id===m.id)&&relOf(e,o)>=20); const o=fr[(hash2(e.id,d,m.id.length)*fr.length)|0]; if(o&&mark656(o,m.id,m.d,'ou')) n++; }); }); return n; }
+  (function(){
+    const tl0=talkLine; talkLine=function(e,p){ try{ if(Math.random()<K656.talk){ const l=line656(e,p); if(l) return l; } }catch(x){} return tl0.apply(this,arguments); };
+    const sl0=scLines404; scLines404=function(id,n){ const L=sl0.apply(this,arguments); try{ const M=MAP656.filter(m=>m[0]===id); if(!M.length) return L; return L.map(([w,t])=>{ if(w!=='viz') return [w,t]; const m=M.find(m=>String(t).startsWith(m[1])); return m?['p_'+m[2],t]:[w,t]; }); }catch(x){ return L; } };
+    const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ spread656(); }catch(e){} return r; };
+    setInterval(()=>{ try{ queue656(); }catch(e){} },1000);
+  })();
+  try{ VER214='656'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u656={K656,ROLES656,MAP656,cast656,title656,witness656,line656,spread656,queue656,mark656,resetQ:()=>{ QN656=null; }};
+}catch(e){ try{ console.warn('Parte 656',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
