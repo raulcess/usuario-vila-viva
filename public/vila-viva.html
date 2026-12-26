@@ -28633,6 +28633,30 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u674={K674,vala674,wet674,wetVala674,irrig674,grow674,day674,route674,plan674,put674,tick674,draw674,okTile674};
 }catch(e){ try{ console.warn('Parte 674',e); }catch(_){} } })();
 
+// ===== Parte 675: irrigação na sua horta — nas obras de terreno (Construir › Cercas e caminhos) entra a Vala de irrigação: grama ou areia livre vira vala (de graça); ligada à água, ela molha a terra em volta; todo canteiro da sua horta a até 2 casas de água ou de vala molhada é regado sozinho toda manhã; a janela da horta mostra quantos canteiros a irrigação rega =====
+// Usar a Vala de novo numa vala desmonta. As valas são as mesmas da Parte 674 (as da vila também regam a horta de quem estiver perto).
+// Quem hospeda rega as hortas de todos ao virar o dia, convidados incluídos; o convidado cava a vala pelo pedido de sempre.
+(function(){ try{
+  const I=window.__vila.u674; if(!I) throw new Error('precisa da Parte 674'); if(typeof TOOLS559==='undefined') throw new Error('precisa da Parte 559');
+  var K675={r:2};
+  TOOLS559.vala={n:'Vala de irrigação',d:'Grama ou areia livre vira vala. Ligada à água, rega sozinha a horta em volta (2 casas). Numa vala, desmonta.'};
+  function can675(x,y){ if(!inb(x,y)) return 'Fora do mapa.'; const i=idx(x,y); if(I.vala674(i)) return null; if(prot559(x,y)) return 'Aqui não dá: tem algo no caminho.'; if(!I.okTile674(i)) return 'Só em grama ou areia livre.'; return null; }
+  function put675(x,y){ const w=can675(x,y); if(w) return {err:w}; const i=idx(x,y); if(I.vala674(i)){ delete S.ir674[i]; try{ redrawArea(x-1,y-1,x+1,y+1); }catch(e){} return {out:{}}; } if(!I.put674(i)) return {err:'A vila já tem valas demais.'}; return {out:{}}; }
+  const c0=can559; can559=function(k,x,y){ if(k==='vala') return can675(x,y); return c0.apply(this,arguments); };
+  const co0=cost559; cost559=function(k){ if(k==='vala') return {}; return co0.apply(this,arguments); };
+  const ap0=apply559; apply559=function(k,x,y,who){ if(k==='vala'){ const r=put675(x,y); if(!r.err&&who){ try{ const C2=S.tm559c||(S.tm559c={}); const q=C2[who.id]||(C2[who.id]={n:who.name,k:{}}); q.n=who.name; q.k.vala=(q.k.vala|0)+1; }catch(e){} } return r; } return ap0.apply(this,arguments); };
+  // a casa tem água perto? (água de verdade ou vala molhada)
+  function wetNear675(x,y,r){ for(let yy=y-r;yy<=y+r;yy++) for(let xx=x-r;xx<=x+r;xx++){ if(!inb(xx,yy)) continue; const i=idx(xx,yy); if(S.ground[i]<=G.WATER||I.wetVala674(i)) return true; } return false; }
+  // pura: o canteiro precisa de rega hoje?
+  const needs675=(pl,day)=>!!pl&&!!pl.c&&!pl.m&&!pl.d&&pl.lw!==day;
+  function irrigated675(b){ if(!b||!b.plots) return []; const L=[]; for(const k in b.plots){ const pl=b.plots[k], i=+k; if(!pl||!pl.c||pl.m||pl.d) continue; if(wetNear675(i%W,(i/W)|0,K675.r)) L.push(pl); } return L; }
+  function day675(){ if(!S||role==='guest'||S.praca) return 0; let n=0; for(const b of blds()){ if(b.type!=='horta'||!b.plots) continue; for(const pl of irrigated675(b)){ if(!needs675(pl,S.day)) continue; try{ if(waterPlot(pl)) n++; }catch(e){} } } return n; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ const n=day675(); if(n){ try{ const p=me(), b=p&&typeof hortaOf==='function'?hortaOf(p):null; if(b&&irrigated675(b).length) toast('A irrigação regou sua horta.'); }catch(e){} } }catch(e){} return r; };
+  try{ const h0=hortaHTML; hortaHTML=function(p,tab){ let h=h0.apply(this,arguments); try{ if(tab==='canteiros'){ const b=hortaOf(p); if(b){ const n=irrigated675(b).length; h=h.replace(/(<\/div><\/div>)/,`$1<p class="hint">${n?`Irrigação: ${n} ${n===1?'canteiro plantado é regado':'canteiros plantados são regados'} sozinhos toda manhã.`:'Sem irrigação: cave uma Vala de irrigação (Construir › Cercas e caminhos) ligando a horta à água, a até 2 casas dos canteiros.'}</p>`); } } }catch(e){} return h; }; }catch(e){}
+  try{ VER214='675'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u675={K675,can675,put675,wetNear675,needs675,irrigated675,day675};
+}catch(e){ try{ console.warn('Parte 675',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
