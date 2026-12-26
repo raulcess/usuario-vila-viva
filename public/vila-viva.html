@@ -28459,6 +28459,36 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u670={K670,PW670,mul670,sources670,power670,spot670,plan670,waterNb670,open670,drawRoda670,drawMoinho670};
 }catch(e){ try{ console.warn('Parte 670',e); }catch(_){} } })();
 
+// ===== Parte 671: manufaturas — da Cidade em diante, a oficina reformada (nível 2 ou mais) que tem força de água ou de vento (Parte 670) e onde 3 ou mais moradores trabalham vira manufatura: cada vez que alguém trabalha nela sai uma peça a mais e a chance de sair dobrado cresce; ela solta fumaça da chaminé e gasta 1 carvão por dia do armazém (sem carvão, para de render a mais naquele dia) =====
+// O painel da oficina mostra quanto falta para virar manufatura; o Governo lista as manufaturas. Quem hospeda decide; o convidado vê igual.
+(function(){ try{
+  const F=window.__vila.u670; if(!F) throw new Error('precisa da Parte 670');
+  var K671={era:5,lvl:2,workers:3,days:2,plus:1,dbl:.1,coal:1};
+  const WK671={}; // oficina -> {morador: dia em que trabalhou}
+  function seen671(b){ const M=WK671[b.id]||{}, d=S.day|0; return Object.keys(M).filter(k=>d-M[k]<=K671.days).length; }
+  // pura: a oficina é manufatura?
+  function is671(era,lvl,powered,workers,coalOk){ return (era|0)>=K671.era&&(lvl|0)>=K671.lvl&&!!powered&&(workers|0)>=K671.workers&&coalOk!==false; }
+  function coalOk671(b){ return !(b.mfOff671===(S.day|0)); }
+  function mf671(b){ return !!b&&b.done&&WS.includes(b.type)&&is671(S.era,b.lvl||1,!!F.power670(b),seen671(b),coalOk671(b)); }
+  // quem trabalha na oficina fica anotado
+  const wt0=workTime; workTime=function(e,base,sk){ try{ if(e&&e.job&&e.job.kind==='smith'&&S.blds[e.job.id]){ const M=WK671[e.job.id]||(WK671[e.job.id]={}); M[e.id]=S.day|0; } }catch(x){} return wt0.apply(this,arguments); };
+  const at671=e=>{ try{ return e&&e.job&&e.job.kind==='smith'?S.blds[e.job.id]:null; }catch(x){ return null; } };
+  const bp0=batchPlus; batchPlus=function(e,sk,L){ const r=bp0.apply(this,arguments); try{ if(mf671(at671(e))) return r+K671.plus; }catch(x){} return r; };
+  const dc0=dblChance; dblChance=function(e,sk,L){ const r=dc0.apply(this,arguments); try{ if(mf671(at671(e))) return Math.min(.85,r+K671.dbl); }catch(x){} return r; };
+  // por dia: carvão e o aviso quando vira manufatura
+  function day671(){ if(!S||role==='guest'||S.praca) return; for(const b of blds()){ if(!b.done||!WS.includes(b.type)) continue; const can=is671(S.era,b.lvl||1,!!F.power670(b),seen671(b),true);
+      if(can){ if((S.stock.carvao|0)>=K671.coal){ S.stock.carvao-=K671.coal; delete b.mfOff671; } else b.mfOff671=S.day|0; if(!b.mf671){ b.mf671=1; addLog(`${BD[b.type].n} virou manufatura: com força e ${seen671(b)} pessoas trabalhando, rende mais.`); } }
+      else if(b.mf671){ delete b.mf671; } } }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day671(); }catch(e){} return r; };
+  // fumaça
+  try{ const d0=drawBld0; drawBld0=function(c,b){ const r=d0.apply(this,arguments); try{ if(b&&b.mf671&&b.done&&coalOk671(b)){ const X=b.x*T, Y=b.y*T, t=performance.now()/800; R(c,X+b.w*T-9,Y-8,4,10,'#6a5a4e'); for(let k=0;k<3;k++){ const ph=(t+k/3)%1; c.fillStyle=`rgba(200,196,190,${(.5*(1-ph)).toFixed(2)})`; c.fillRect(X+b.w*T-9+Math.sin((t+k)*2)*2,Y-12-ph*14,4+ph*3,4+ph*3); } } }catch(e){} return r; }; }catch(e){}
+  const bp1=bldPanel; bldPanel=function(b,p){ let h=bp1.apply(this,arguments); try{ if(b&&b.done&&WS.includes(b.type)){ if(mf671(b)) h=`<p class="hint">Manufatura: ${seen671(b)} pessoas trabalham aqui com força ${F.power670(b).k==='agua'?'da água':'do vento'}. Cada trabalho rende uma peça a mais. Gasta 1 carvão por dia.</p>`+h;
+        else { const L=[]; if((S.era|0)<K671.era) L.push('a vila virar Cidade'); if((b.lvl||1)<K671.lvl) L.push('reformar a oficina'); if(!F.power670(b)) L.push('força de água ou de vento'); if(seen671(b)<K671.workers) L.push(`${K671.workers} pessoas trabalhando (agora ${seen671(b)})`); if(!L.length&&!coalOk671(b)) L.push('carvão no armazém'); if(L.length) h=`<p class="hint">Para virar manufatura falta: ${L.join(', ')}.</p>`+h; } } }catch(e){} return h; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const M=blds().filter(b=>b.mf671); if(M.length||(S.era|0)>=K671.era) h+=`<div class="sec">Manufaturas</div><div class="row"><div class="grow"><b>${M.length?M.map(b=>esc(BD[b.type].n)).join(', '):'Nenhuma ainda'}</b><small>Da Cidade em diante, oficina reformada, com força e 3 pessoas trabalhando vira manufatura e rende mais. Cada uma gasta 1 carvão por dia.</small></div></div>`; }catch(e){} return h; };
+  try{ VER214='671'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u671={K671,is671,mf671,seen671,day671,WK671};
+}catch(e){ try{ console.warn('Parte 671',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
