@@ -26974,6 +26974,40 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u644={K644,SP644,stage644,inSeason644,yield644,want644,next644k,trees644,spot644,plant644,tick644,daily644,draw644};
 }catch(e){ try{ console.warn('Parte 644',e); }catch(_){} } })();
 
+// ===== Parte 645: estufa na sua horta — na janela da horta dá para cobrir a horta com vidro; debaixo da estufa toda semente cresce em qualquer estação, inclusive no inverno =====
+// Antes cada planta só crescia na sua época (a semente fora de época não deixava plantar e a regada não fazia crescer).
+// A estufa custa 6 vidros, 10 tábuas e 2 barras e precisa de fazendeiro nível 8. Ela fica na horta mesmo quando a horta é ampliada.
+// Debaixo do vidro a chuva não molha: na estufa é preciso regar. A horta ganha um telhado de vidro desenhado por cima dos canteiros.
+// A horta é de cada jogador e guarda a estufa nos dados da própria horta (b.gh645), igual para quem hospeda e para o convidado.
+(function(){ try{
+  var K645={lv:8,cost:{vidro:6,tabuas:10,barras:2}};
+  let GH645=false;
+  // pura: a planta cresce agora? (época da planta, estação, estufa)
+  function grows645(s,se,gh){ return !!gh||(s||[]).includes(se); }
+  // as listas de estação das plantas passam a respeitar a estufa da horta que está sendo usada
+  function wrapS645(){ for(const k in CROPS){ const a=CROPS[k].s; if(!a||a.gh645) continue; const b=Array.from(a); Object.defineProperty(b,'gh645',{value:1}); b.includes=function(v){ if(GH645&&v===S.season) return true; return Array.prototype.includes.call(this,v); }; CROPS[k].s=b; } }
+  wrapS645();
+  const isGh=b=>!!(b&&b.type==='horta'&&b.gh645);
+  function within645(b,f){ const was=GH645; GH645=isGh(b); try{ return f(); } finally{ GH645=was; } }
+  function hortaOfPlot645(pl){ return blds().find(b=>b.type==='horta'&&b.plots&&Object.values(b.plots).includes(pl))||null; }
+  // plantar (farmAct), regar e a chuva passam a saber da estufa
+  const fa0=farmAct; farmAct=function(p,t){ return within645(t&&t.b,()=>fa0.apply(this,arguments)); };
+  const wp0=waterPlot; waterPlot=function(pl){ return within645(hortaOfPlot645(pl),()=>wp0.apply(this,arguments)); };
+  const ft0=farmTick; farmTick=function(p,dt){ const b=hortaOf(p); if(isGh(b)){ try{ crowTick(p,dt); }catch(e){} return; } return ft0.apply(this,arguments); };
+  const hh0=hortaHTML; hortaHTML=function(p,tab){ const b=hortaOf(p); let h=within645(b,()=>hh0.apply(this,arguments));
+    try{ if(tab==='canteiros'&&b){ if(b.gh645) h+=`<div class="sec">Estufa</div><p class="hint">Sua horta está debaixo de vidro: toda semente cresce em qualquer estação. A chuva não entra, então regue.</p>`;
+      else { const L=fzLv(p), ok=L>=K645.lv&&has(p.bag,K645.cost); h+=`<div class="sec">Estufa</div><div class="row"><div class="grow"><small>Cobre a horta com vidro: as plantas crescem em qualquer estação, até no inverno. Precisa de fazendeiro nível ${K645.lv} (você: ${L}). Debaixo do vidro a chuva não rega.</small>${costHTML(K645.cost,p.bag)}</div><button class="small-btn" data-f="gh645" ${ok?'':'disabled'}>Cobrir com vidro</button></div>`; } } }catch(e){}
+    return h; };
+  function build645(p){ const b=hortaOf(p); if(!b) return 'Você ainda não tem horta.'; if(b.gh645) return 'Sua horta já é estufa.'; if(fzLv(p)<K645.lv) return `Precisa de fazendeiro nível ${K645.lv}.`; if(!has(p.bag,K645.cost)) return 'Faltam recursos.'; pay(p.bag,K645.cost); b.gh645=1; try{ addLog(`${p.name} cobriu a horta com vidro: agora é uma estufa.`); }catch(e){} return null; }
+  const fc0=farmCmd; farmCmd=function(p,a){ if(String(a)==='gh645'){ const w=build645(p); toast(w||'Pronto! Sua horta virou estufa: planta de qualquer época cresce aqui.'); if(!w) try{ sfx('done'); }catch(e){} try{ updateHUD(); renderSheet(); }catch(e){} return; } return fc0.apply(this,arguments); };
+  // telhado de vidro por cima dos canteiros
+  function draw645(c){ const L=blds().filter(isGh); if(!L.length) return; for(const b of L){ const X=b.x*T, Y=b.y*T, w=b.w*T, h=b.h*T; c.fillStyle='rgba(190,230,255,.16)'; c.fillRect(X,Y,w,h); c.fillStyle='rgba(120,90,60,.85)'; c.fillRect(X,Y,w,1); c.fillRect(X,Y+h-1,w,1); c.fillRect(X,Y,1,h); c.fillRect(X+w-1,Y,1,h);
+    c.fillStyle='rgba(120,90,60,.55)'; for(let x=X+8;x<X+w-1;x+=8) c.fillRect(x,Y,1,h); for(let y=Y+16;y<Y+h-1;y+=16) c.fillRect(X,y,w,1); c.fillStyle='rgba(255,255,255,.35)'; for(let x=X+2;x<X+w-4;x+=16) c.fillRect(x,Y+2,3,1); } }
+  const dg0=drawGraves; drawGraves=function(c){ const r=dg0.apply(this,arguments); try{ draw645(c); }catch(e){} return r; };
+  try{ VER214='645'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u645={K645,grows645,build645,isGh,within645,wrapS645,draw645,get on(){ return GH645; }};
+}catch(e){ try{ console.warn('Parte 645',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
