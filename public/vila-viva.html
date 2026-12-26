@@ -27550,6 +27550,155 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u656={K656,ROLES656,MAP656,cast656,title656,witness656,line656,spread656,queue656,mark656,resetQ:()=>{ QN656=null; }};
 }catch(e){ try{ console.warn('Parte 656',e); }catch(_){} } })();
 
+// ===== Parte 657: o banco de falas que reage — 120 falas curtas de morador que dependem do que a vila viveu na história (capítulo, votação, humor da ilha, quem herdou o diário, noite, chuva, era) =====
+// Elas aparecem na conversa (Puxar papo) e, de vez em quando, um morador perto de você comenta sozinho. Cada jogador ouve cada fala uma vez. Algumas são só de criança, de quem é mais velho ou de um traço (Corajoso, Alegre, Calado).
+(function(){ try{
+  var K657={talk:.32,amb:45,ambR:5,keep:160};
+  const ix=id=>CH403.findIndex(c=>c.id===id);
+  function ctx657(e,p){ const H=S.hs403||{f:{},k:{}}, F=H.f||{}, C=CH403[H.c]; const d=id=>{ const i=ix(id); return i>=0&&(H.k[i]|0)>0; }; const at=id=>!!(C&&C.id===id&&H.st);
+    let mood='Inquieta'; try{ mood=hsMood403().st; }catch(x){} const t=e&&traitOf(e);
+    return {H,F,d,at,act:C?C.act|0:6,c:H.c|0,mood,night:(()=>{ const h=hour(); return h>=19||h<5; })(),rain:/chuva|tempest/.test(String(S.weather||'')),winter:S.season===3,era:S.era|0,tai:!!tai405(),heir:!!p&&+F.e3===p.id,e3:+F.e3||0,
+      kid:!!(e&&PROF[e.prof]&&PROF[e.prof].child),old:!!e&&(e.age|0)>=55,tr:t?t.n:'',santu:(()=>{ try{ return !!gdB170(); }catch(x){ return false; } })()}; }
+  // [id, quando, fala]  (quando recebe o contexto X)
+  const L657=[
+   ['f1',X=>X.c<=1,'Essa fogueira não apaga nem com chuva. Já reparou, {nome}?'],
+   ['f2',X=>X.c<=2,'Plantei uma muda ontem e hoje ela já está da minha altura. Que terra é essa?'],
+   ['f3',X=>X.d('c1')&&X.tai&&X.c<=6,'A Tainá anda pela praia contando passos. Diz que é para o mapa.'],
+   ['f4',X=>X.tai&&X.c<=6,'A velha do caixote come pouco e escreve muito. Já viu o diário dela?'],
+   ['f5',X=>X.at('c1'),'Uma senhora chegou boiando! Alguém já levou comida para ela?'],
+   ['f6',X=>X.at('c2'),'Não corte árvore à toa, {nome}. Dizem que a mata tem dono.'],
+   ['f7',X=>X.d('c2'),'Desde as pegadas, ninguém aqui corta árvore sem plantar outra.'],
+   ['f8',X=>X.d('c2')&&X.kid,'Eu vi o menino de cabelo de fogo! Ninguém acredita em mim.'],
+   ['f9',X=>X.at('c3'),'Dizem que tem um farol velho na costa. Quem acender vai ver coisa.'],
+   ['f10',X=>X.d('c3'),'Desde que o farol acendeu, os peixes ficaram mansos.'],
+   ['f11',X=>X.at('c4')&&X.night,'Se ouvir um assobio fino de noite, não responda. É a Matinta.'],
+   ['f12',X=>X.d('c4'),'Pagaram a Matinta direitinho? Melhor pagar. Ela não esquece.'],
+   ['f13',X=>X.d('c4'),'Meu chapéu sumiu de novo. Esse Saci não tem jeito.'],
+   ['f14',X=>X.at('c5'),'Pedra pintada nas serras? Leva arma, {nome}. Lá tem bicho.'],
+   ['f15',X=>X.F.e1==='contar','Agora a Torre de Vidro sabe de tudo. Espero que a gente não se arrependa.'],
+   ['f16',X=>X.F.e1==='segredo','Guardar segredo foi certo. Tem coisa que é só da gente.'],
+   ['f17',X=>X.d('c5'),'“Aqui dorme a que sonha.” Eu repito isso antes de dormir.'],
+   ['f18',X=>X.mood==='Agitada','Essa noite o chão roncou de novo.'],
+   ['f19',X=>X.mood==='Agitada','Muito toco perto das casas. A ilha sente, {nome}. Planta umas mudas.'],
+   ['f20',X=>X.mood==='Calma','Que paz. Até o mar parece que respira devagar hoje.'],
+   ['f21',X=>X.mood==='Inquieta'&&X.c>=2,'Sei lá, {nome}. Hoje a terra está meio arisca.'],
+   ['f22',X=>X.rain,'Chuva aqui tem gosto doce. Já reparou?'],
+   ['f23',X=>X.night&&X.c>=1,'De noite, se encostar o ouvido no chão, dá pra ouvir um coração.'],
+   ['f24',X=>X.old&&X.c>=3,'Na minha terra, a gente dizia que toda ilha é um bicho dormindo. Eu ria disso.'],
+   ['f25',X=>X.winter,'Inverno aqui é manso. A ilha esquenta a gente por baixo.'],
+   ['f26',X=>X.at('c6'),'Acampamento de gente antiga numa caverna? Vou junto, se tiver luz.'],
+   ['f27',X=>X.d('c6'),'A fogueira do Olavo ainda acesa depois de quarenta anos... me dá arrepio.'],
+   ['f28',X=>X.d('c6'),'Lumiar. Cidade das luzes. Até o nome é bonito.'],
+   ['f29',X=>X.at('c7'),'Tem um menino na lagoa que de tarde vira velho. Coitado.'],
+   ['f30',X=>X.d('c7'),'O Caetano me contou da irmã dele. Eu chorei escondido.'],
+   ['f31',X=>X.d('c7')&&X.kid,'O Caetano brinca comigo de manhã. De noite ele só conta história triste.'],
+   ['f32',X=>X.at('c8'),'Ruínas afundadas, Guardião de Pedra... isso é coisa para os corajosos.'],
+   ['f33',X=>X.d('c8')&&X.tr==='Corajoso','Eu teria ido nas Ruínas Afundadas sozinho. Quase.'],
+   ['f34',X=>X.at('c9'),'Apagaram o farol! Quem faria uma coisa dessas?'],
+   ['f35',X=>X.d('c9'),'Os Filhos da Maré parecem gente boa. Menos aquele Tibúrcio.'],
+   ['f36',X=>X.d('c9'),'A menina dos Filhos perguntou se aqui tem pão. Eu levei dois.'],
+   ['f37',X=>X.F.e2==='mao','Estender a mão aos Filhos foi bonito. A Corina até sorriu.'],
+   ['f38',X=>X.F.e2==='mao','Os Filhos vieram ajudar na colheita. Gente trabalhadeira.'],
+   ['f39',X=>X.F.e2==='dist','Manter distância dos Filhos... não foi duro demais, {nome}?'],
+   ['f40',X=>X.F.e2==='dist','O acampamento dos Filhos fechou o portão para a gente. Faz sentido, depois do que decidimos.'],
+   ['f41',X=>X.d('c10'),'A ilha é uma cobra. Uma cobra, {nome}. E a gente faz horta nas costas dela.'],
+   ['f42',X=>X.d('c10'),'Quando a boca achar o rabo, o chão treme. Eu durmo de sapato agora.'],
+   ['f43',X=>X.d('c10')&&X.tr==='Alegre','Se a ilha é uma cobra, pelo menos é uma cobra que gosta da gente!'],
+   ['f44',X=>X.era>=3&&X.c>=2,'Agora com prefeitura a vila vai pra frente. A ilha que se cuide.'],
+   ['f45',X=>X.d('c8'),'Dizem que a capela da maré canta sozinha na lua cheia.'],
+   ['f46',X=>X.at('c10'),'Conselho na praça à tarde. Vai ter muita gente falando ao mesmo tempo.'],
+   ['f47',X=>X.tai&&X.act===2,'A Tainá anda tossindo. Mas não larga o diário.'],
+   ['f48',X=>X.at('c11'),'A lua vai abrir um olho vermelho. Quem tem casa forte, reforça.'],
+   ['f49',X=>X.d('c11'),'Depois daquela lua, minha filha só dorme de luz acesa.'],
+   ['f50',X=>X.d('c11'),'Lutamos com a lua, {nome}. Contando, ninguém acredita.'],
+   ['f51',X=>X.at('c12'),'Roubaram os sonhos das crianças. A Rainha do Ninho tem que devolver.'],
+   ['f52',X=>X.d('c12')&&X.kid,'Meu sonho voltou! Era com um peixe que falava.'],
+   ['f53',X=>X.at('c13')&&X.tai,'A Tainá pediu para ver o farol de novo. Ela sabe, né?'],
+   ['f54',X=>X.d('c13'),'A lanterna da Tainá continua acesa na porta do farol. Ninguém precisa abastecer.'],
+   ['f55',X=>X.d('c13'),'Toda manhã alguém deixa uma flor na pedra do farol.'],
+   ['f56',X=>X.d('c13')&&X.heir,'Ela ia gostar de ver você com esse caderno, {nome}.'],
+   ['f57',X=>X.d('c13')&&X.heir,'Você herdou o diário. Escreve bonito nele, viu?'],
+   ['f58',X=>X.d('c13')&&X.e3&&!X.heir,'Quem herdou o diário da Tainá anda com ele debaixo do braço o dia inteiro.'],
+   ['f59',X=>X.at('c14'),'Uma mula sem cabeça cuspindo fogo! E dizem que dá pra salvar.'],
+   ['f60',X=>X.d('c14'),'A moça que era mula está bem? Merecia uma casa e um banho quente.'],
+   ['f61',X=>X.at('c15'),'Sonhar o sonho da Dormente... dá medo de não acordar.'],
+   ['f62',X=>X.d('c15'),'Eu sonhei com Lumiar a noite toda. Tinha sino em cada esquina.'],
+   ['f63',X=>X.F.e4==='guardar','Os elos estão guardados. Espero que ninguém tenha ideia ruim com eles.'],
+   ['f64',X=>X.F.e4==='devolver','Devolvemos os elos ao mar. O mar ficou mais quieto desde então.'],
+   ['f65',X=>X.era>=5,'Virou cidade, {vila}! Quem diria, depois de seis pioneiros e uma fogueira.'],
+   ['f66',X=>X.d('c11')&&X.old,'Na minha idade, ver a lua sangrar foi novidade. Não quero ver de novo.'],
+   ['f67',X=>X.act===3&&X.mood==='Agitada','A Dormente está se virando. Sente o chão, {nome}?'],
+   ['f68',X=>X.d('c12'),'A Rainha do Ninho guardava sonhos em vidrinhos. Que coisa triste.'],
+   ['f69',X=>X.d('c13')&&X.tr==='Calado','...Sinto falta dela.'],
+   ['f70',X=>X.at('c16'),'Três noites de enxofre. Tranca o galinheiro, {nome}.'],
+   ['f71',X=>X.d('c16'),'O dragão olhou pro vulcão. Bicho não olha à toa.'],
+   ['f72',X=>X.at('c16')&&X.kid,'Eu vi a sombra do dragão passar em cima da escola!'],
+   ['f73',X=>X.at('c17'),'Um Marechal do Norte quer as nossas serras. Não gostei do bigode dele.'],
+   ['f74',X=>X.F.e5==='vender','Mineiros do Norte nas serras... a ilha não vai gostar disso.'],
+   ['f75',X=>X.F.e5==='vender','Pelo menos agora tem aço de sobra na ferraria.'],
+   ['f76',X=>X.F.e5==='recusar','Recusamos o Marechal. Gente orgulhosa, essa nossa.'],
+   ['f77',X=>X.F.e5==='comida','Mandamos comida pro Norte. Lá eles comiam casca de árvore, sabia?'],
+   ['f78',X=>X.F.e5==='comida','Ajudar quem passa fome não é fraqueza, {nome}. É vizinhança.'],
+   ['f79',X=>X.at('c18'),'Pântano das Névoas e Deserto do Sol Velho... leva água e coragem.'],
+   ['f80',X=>X.d('c18'),'Seu Lodo do pântano é educado, dizem. Para um monstro.'],
+   ['f81',X=>X.at('c19'),'O Grande Vulcão tem um Titã de Magma. E um Boitatá. Que semana.'],
+   ['f82',X=>X.d('c19')&&X.mood!=='Agitada','O Boitatá perguntou da mata. Ainda bem que a gente plantou.'],
+   ['f83',X=>X.d('c19')&&X.mood==='Agitada','O Boitatá viu nossos tocos. Que vergonha, {nome}.'],
+   ['f84',X=>X.at('c20'),'Uma mina onde ninguém devia cavar. E alguém martela lá de noite.'],
+   ['f85',X=>X.d('c20'),'Mestre Brás pediu para a gente fazer melhor. Vamos fazer, {nome}.'],
+   ['f86',X=>X.d('c20'),'O martelo do Brás é quente até hoje. Ninguém segura muito tempo.'],
+   ['f87',X=>X.act===4,'Cinco elos, sete irmãos... minha cabeça não guarda tanto nome.'],
+   ['f88',X=>X.era>=6,'Grande cidade! Tem gente aqui que eu nem sei o nome ainda.'],
+   ['f89',X=>X.d('c16')&&X.tr==='Corajoso','Se o dragão voltar, eu fico na frente. Juro.'],
+   ['f90',X=>X.act===4&&X.night,'O vulcão brilha de noite. Parece que está vigiando a gente.'],
+   ['f91',X=>X.F.e5==='vender'&&X.night,'Ouvi picareta nas serras de madrugada. A terra gemeu.'],
+   ['f92',X=>X.at('c21'),'As galinhas pararam de comer e olharam pro mar. Todas juntas.'],
+   ['f93',X=>X.d('c21'),'A Ilha que Some apareceu! E sumiu de novo antes do almoço.'],
+   ['f94',X=>X.at('c22'),'Chamar o Boto com uma concha... e eu achando que já tinha visto de tudo.'],
+   ['f95',X=>X.d('c22'),'O Boto guiou o veleiro até Lumiar. Boto educado, esse.'],
+   ['f96',X=>X.d('c22')&&X.kid,'Quando eu crescer vou ser barqueira e conversar com boto.'],
+   ['f97',X=>X.at('c23'),'Lumiar debaixo d’água... será que tem pão lá embaixo?'],
+   ['f98',X=>X.d('c23'),'Tocaram os pilares na ordem da cantiga! A vila inteira sabe cantar agora.'],
+   ['f99',X=>X.d('c23')&&X.F.e2==='mao','A Corina chorou em Lumiar. Depois agradeceu a gente.'],
+   ['f100',X=>X.d('c23')&&X.F.e2==='dist','O Tibúrcio quase afogou todo mundo. Ainda bem que vocês foram.'],
+   ['f101',X=>X.at('c24'),'Hoje à noite tem vigília na praça. Ninguém dorme!'],
+   ['f102',X=>X.at('c24'),'A quarta frase da cantiga tem que ser nossa. Já pensou na sua, {nome}?'],
+   ['f103',X=>X.d('c24'),'Ainda estou rouco da vigília. Valeu cada nota.'],
+   ['f104',X=>X.d('c25'),'Ela abriu os olhos e olhou pra gente. E a gente continuou aqui.'],
+   ['f105',X=>X.d('c25'),'Agora a ilha está acordada. Bom dia, ilha!'],
+   ['f106',X=>X.d('c25')&&X.old,'Eu vivi para ver a ilha acordar. Posso ir tranquilo.'],
+   ['f107',X=>X.d('c25')&&X.kid,'A ilha piscou pra mim! Eu juro!'],
+   ['f108',X=>X.d('c25'),'Seis pioneiros e uma fogueira, {nome}. Olha onde a gente chegou.'],
+   ['f109',X=>X.d('c25'),'Contam que a Tainá sonhou com esse dia. Ela tinha razão.'],
+   ['f110',X=>X.d('c25')&&!X.tai,'Queria que a Tainá visse a ilha acordada.'],
+   ['f111',X=>X.era>=7,'Metrópole! Agora tem até fila de carroça na ponte.'],
+   ['f112',X=>X.act===5,'Dizem que a cobra tem irmãs. Será que elas também sonham?'],
+   ['f113',X=>X.d('c21')&&X.night,'O mar está mais alto de noite. Ou é impressão minha?'],
+   ['f114',X=>X.c>=2&&X.santu,'O Guardião anda mais brilhante. Alguém deixou oferenda?'],
+   ['f115',X=>X.santu,'Passei pelo santuário e o Guardião piscou para mim.'],
+   ['f116',X=>X.c>=4,'Eu escrevo o que acontece aqui num caderninho. Um dia alguém vai querer ler.'],
+   ['f117',X=>X.tai&&X.d('c1'),'A Tainá corrigiu meu mapa da vila. Três vezes.'],
+   ['f118',X=>X.c>=6,'Você leu a Crônica da Ilha, {nome}? Tem coisa lá que eu nem lembrava.'],
+   ['f119',X=>X.c>=3,'O Bardo fez um cordel sobre nós. Eu apareço na terceira estrofe!'],
+   ['f120',X=>X.d('c2')&&X.tr==='Alegre','Plantei uma muda com o nome de cada vizinho. Uma é sua, {nome}.']];
+  function heard657(p){ return Array.isArray(p.hb657)?p.hb657:(p.hb657=[]); }
+  // pura o bastante: as falas que valem agora para esse morador e esse jogador (sem as já ouvidas)
+  function pool657(e,p){ if(!S||!S.hs403||S.hs403.off||!e||!p) return []; const X=ctx657(e,p), H=heard657(p); return L657.filter(([id,c])=>{ if(H.includes(id)) return false; try{ return !!c(X); }catch(x){ return false; } }); }
+  function say657(e,p){ const L=pool657(e,p); if(!L.length) return null; const it=L[(hash2(e.id,(S.day|0)+H657(p),p.id)*L.length)|0]||L[0]; const H=heard657(p); H.push(it[0]); while(H.length>K657.keep) H.shift();
+    return String(it[2]).replace(/\{nome\}/g,p.name||'você').replace(/\{vila\}/g,S.name||'a vila'); }
+  function H657(p){ return heard657(p).length; }
+  var AMB657=0;
+  function amb657(){ if(!S||lobby||DLG404||document.hidden) return null; const p=me(); if(!p||S.inside||DG) return null; const t=performance.now(); if(t-AMB657<K657.amb*1000) return null;
+    const e=S.ents.filter(o=>o&&o.id!==p.id&&!remoteCtrl.has(o.id)&&PROF[o.prof]&&o.state!=='sleep'&&!o.inHome&&Math.hypot(o.x-p.x,o.y-p.y)<=K657.ambR)[0]; if(!e) return null; const l=say657(e,p); if(!l) return null; AMB657=t; try{ say(e,l,'npc'); }catch(x){} return l; }
+  (function(){
+    const tl0=talkLine; talkLine=function(e,p){ try{ if(Math.random()<K657.talk){ const l=say657(e,p); if(l) return l; } }catch(x){} return tl0.apply(this,arguments); };
+    setInterval(()=>{ try{ amb657(); }catch(e){} },5000);
+    try{ if(typeof PFIELDS!=='undefined'&&!PFIELDS.includes('hb657')) [PFIELDS,typeof OWN!=='undefined'?OWN:[]].forEach(L=>{ if(Array.isArray(L)&&!L.includes('hb657')) L.push('hb657'); }); }catch(e){}
+  })();
+  try{ VER214='657'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u657={K657,L657,ctx657,pool657,say657,amb657,resetAmb:()=>{ AMB657=0; }};
+}catch(e){ try{ console.warn('Parte 657',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
