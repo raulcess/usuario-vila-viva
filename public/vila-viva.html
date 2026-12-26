@@ -29251,6 +29251,30 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u686={K686,level686,lvNow686,inner686,frozen686,push686,tick686,draw686,reset:()=>{ IC686=null; was686=null; }};
 }catch(e){ try{ console.warn('Parte 686',e); }catch(_){} } })();
 
+// ===== Parte 687: margem livre — conserto da Parte 679: a argila que o rio deixou na margem às vezes fechava uma passagem estreita entre o rio e o mar ou a serra, e um pedaço da ilha ficava sem caminho a pé; agora a vila confere a margem uma vez e tira a argila que fecha passagem (a que não atrapalha continua lá para colher); se algum pedaço ainda ficar sem caminho a pé do outro lado do rio, ganha um vau de pedras =====
+// A conferência conta só chão de verdade, vaus e píeres (sem o baixio da maré nem o gelo), para valer em qualquer hora e estação.
+(function(){ try{
+  const I=window.__vila.u679; if(!I) throw new Error('precisa da Parte 679');
+  // anda só por chão de verdade (sem maré e sem gelo)
+  function solid687(x,y){ if(!walk(x,y)) return false; const i=idx(x,y); if(S.ground[i]!==G.WATER) return true; if(I.ford679(i)) return true; if(S.pf664&&S.pf664[i]) return true; return false; }
+  function count687(){ bfs(S.center.x,S.center.y+2,()=>null,N,solid687); return lastBfsCount; }
+  function fix687(){ if(!S||!S.rv679||S.rv679.cl687||role==='guest'||S.praca||lobby) return null; const T=new Set(); for(const r of S.rv679.R) r.t.forEach(i=>T.add(i));
+    const bank=[]; for(const i of T){ const x=i%W, y=(i/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+dx, Y=y+dy; if(!inb(X,Y)) continue; const j=idx(X,Y); if(S.obj[j]===O.CLAY&&!bank.includes(j)) bank.push(j); } }
+    let base=count687(), n=0;
+    for(const j of bank){ const a=S.amt[j]; S.obj[j]=O.NONE; S.amt[j]=0; const c=count687(); if(c>base+2){ base=c; n++; try{ redrawArea(j%W,(j/W)|0,j%W,(j/W)|0); }catch(e){} } else { S.obj[j]=O.CLAY; S.amt[j]=a; } }
+    // se ainda sobrou pedaço sem caminho do outro lado do rio, um vau onde ele encosta nos dois lados
+    for(let rep=0;rep<12;rep++){ count687(); const st=bfsStamp; let add=null;
+      for(const r of S.rv679.R){ for(const i of r.t){ if(r.f.includes(i)) continue; const x=i%W, y=(i/W)|0; let a=false, b=false; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+dx, Y=y+dy; if(!inb(X,Y)) continue; const j=idx(X,Y); if(visit[j]===st) a=true; else if(solid687(X,Y)&&S.ground[j]!==G.WATER) b=true; } if(a&&b){ add=[r,i]; break; } } if(add) break; }
+      if(!add) break; add[0].f.push(add[1]); S.rv679=Object.assign({},S.rv679); n++; try{ redrawArea(add[1]%W,(add[1]/W)|0,add[1]%W,(add[1]/W)|0); }catch(e){} }
+    S.rv679.cl687=1; return n; }
+  setInterval(()=>{ try{ fix687(); }catch(e){} },3000);
+  // o marcador também vai no save
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(d.rv679&&S.rv679&&S.rv679.cl687) d.rv679.cl687=1; }catch(e){} return d; }; }catch(e){}
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S&&S.rv679){ const d=checkSave(raw); if(d&&d.rv679&&d.rv679.cl687) S.rv679.cl687=1; } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='687'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u687={solid687,count687,fix687};
+}catch(e){ try{ console.warn('Parte 687',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
