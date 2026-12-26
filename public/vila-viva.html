@@ -26481,6 +26481,27 @@ function cand632(p){ const U=window.__vila.u473, V=window.__vila.u622; if(!p||!V
   window.__vila.u632={K632,reach632,cand632};
 }catch(e){ try{ console.warn('Parte 632',e); }catch(_){} } })();
 
+// ===== Parte 633: o Guardião no minimapa e na borda da tela — com a missão cumprida, o minimapa marca onde ele está (estrela dentro, seta na borda quando longe) e, se ele estiver fora da tela, uma seta amarela na beirada da tela aponta para ele com a distância em casas =====
+// Pedido: achar fácil o Guardião depois de terminar a missão, já que agora ele espera na fogueira (Parte 620). Durante a missão o minimapa segue mostrando o alvo da missão, como antes.
+// Só desenho, em cada aparelho (vale igual para convidados).
+const P633=1;
+var K633={pad:1.2};
+// pura: ponto na borda do retângulo visível na direção do alvo (em casas); null se o alvo está dentro
+function edge633(px,py,tx,ty,hw,hh,pad){ const dx=tx-px, dy=ty-py; if(Math.abs(dx)<=hw-pad&&Math.abs(dy)<=hh-pad) return null; const sx=(hw-pad)/Math.max(1e-6,Math.abs(dx)), sy=(hh-pad)/Math.max(1e-6,Math.abs(dy)), s=Math.min(sx,sy); return {x:px+dx*s,y:py+dy*s,ang:Math.atan2(dy,dx),d:Math.hypot(dx,dy)}; }
+function want633(){ try{ const p=me(); if(!p||S.inside||DG||!trOn566(p)) return null; const T=tr566(p); if(T.s<1||!done620(trProg566(p))) return null; const [hx,hy]=home566(); return {x:Math.round(hx-.5),y:Math.round(hy)}; }catch(e){ return null; } }
+(function(){ try{
+  if(typeof done620!=='function') throw new Error('precisa da Parte 620');
+  // minimapa: o objetivo da seta vira o Guardião quando a missão está cumprida
+  const gt0=goalTarget; goalTarget=function(g){ try{ if(g&&g.g144==='tr566'){ const w=want633(); if(w) return w; } }catch(e){} return gt0.apply(this,arguments); };
+  // seta na beirada da tela
+  function draw633(c){ const w=want633(); if(!w) return; const p=me(); const tp=tilePx(); const hw=VW/2/tp, hh=VH/2/tp; const cx=cam.x-.5, cy=cam.y-.5; const E=edge633(cx,cy,w.x,w.y,hw,hh,K633.pad); if(!E) return;
+    const X=(E.x+.5)*T, Y=(E.y+.5)*T, a=E.ang, now=performance.now(), bob=Math.sin(now/180)*1.5; c.save(); c.translate(X+Math.cos(a)*bob,Y+Math.sin(a)*bob); c.rotate(a);
+    c.fillStyle='#ffd45a'; c.strokeStyle='#3a2408'; c.lineWidth=1.2; c.beginPath(); c.moveTo(7,0); c.lineTo(-4,-5); c.lineTo(-2,0); c.lineTo(-4,5); c.closePath(); c.fill(); c.stroke(); c.restore();
+    c.save(); c.font='700 6px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=2; c.strokeStyle='rgba(0,0,0,.75)'; c.fillStyle='#fff3c0'; const tx=X-Math.cos(a)*11, ty=Y-Math.sin(a)*11+2; const s=`Guardião · ${Math.round(E.d)}`; c.strokeText(s,tx,ty); c.fillText(s,tx,ty); c.restore(); }
+  const dd0=drawDanger206; drawDanger206=function(c){ const r=dd0.apply(this,arguments); try{ draw633(c); }catch(e){ if(!drawDanger206.w633){ drawDanger206.w633=1; console.warn('Parte 633',e); } } return r; };
+  window.__vila.u633={K633,edge633,want633};
+}catch(e){ try{ console.warn('Parte 633',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
