@@ -27876,6 +27876,65 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u660=Object.assign(U,{K660,WANT660,wage660,price660,fair660,meal660,ai660,day660,buy660,tick660,late660,stats660,led660});
 }catch(e){ try{ console.warn('Parte 660',e); }catch(_){} } })();
 
+// ===== Parte 661: classes dos moradores — com o dinheiro da Parte 660, cada morador vira Lavrador, Artesão ou Burguês: quem compra roupa e bebida e guarda algumas moedas sobe a Artesão; quem ainda mora em casa de tijolo e compra coisas finas (vidro, tapete, perfume, queijo) sobe a Burguês; quem fica sem o que precisa por uns dias desce; classe alta ganha mais, paga mais ao cofre e deixa a vila mais alegre =====
+// Cada classe tem o que precisa: Lavrador só a comida; Artesão também roupa (a cada 4 dias) e bebida (a cada 3); Burguês também uma coisa fina (a cada 4).
+// As compras da tarde (Parte 660) passam a buscar primeiro o que falta para a classe de cima; as barracas dos jogadores vendem para eles do mesmo jeito.
+// A ficha do morador mostra a classe e o que falta; o Governo mostra quantos há de cada e o que anda faltando no armazém. Quem hospeda decide; o convidado vê igual.
+(function(){ try{
+  const U=window.__vila.u660; if(!U) throw new Error('precisa da Parte 660');
+  var K661={up:3,dn:3,save1:20,save2:60,house2:2,joyArt:5,joyBur:3,joyMax:5};
+  var CAT661={
+    roupa:{n:'roupa',every:4,k:['tecido','couro_curtido','la','seda']},
+    bebida:{n:'bebida',every:3,k:['cerveja','vinho','cha','cafe','hidromel','cha_camomila','cha_hortela']},
+    fino:{n:'coisa fina',every:4,k:['vidro','tapete','perfume','queijo','garrafa_vidro','seda_fina','colar_concha','anel_perola']}};
+  var CLS661=[{n:'Lavrador',fn:'Lavradora',need:[]},{n:'Artesão',fn:'Artesã',need:['roupa','bebida']},{n:'Burguês',fn:'Burguesa',need:['roupa','bebida','fino']}];
+  const catOf661=k=>{ for(const c in CAT661) if(CAT661[c].k.includes(k)) return c; return null; };
+  // pura: a necessidade está em dia? (comprou dentro do prazo)
+  function ok661(last,day,every){ return last!=null&&(day|0)-(last|0)<every; }
+  // pura: o que falta para uma classe (lista de categorias)
+  function miss661(nd,day,c){ const L=(CLS661[c]||CLS661[0]).need; return L.filter(k=>!ok661(nd&&nd[k],day,CAT661[k].every)); }
+  // pura: pode subir para a classe c?
+  function canUp661(c,miss,coins,houseLv){ if(c<=0||c>2||miss.length) return false; if(c===1) return (coins|0)>=K661.save1; return (coins|0)>=K661.save2&&(houseLv|0)>=K661.house2; }
+  // pura: um dia a mais na classe (devolve a nova ficha)
+  function step661(r,canUp,keep){ const o={c:r.c|0,up:r.up|0,dn:r.dn|0}; if(canUp){ o.up++; o.dn=0; if(o.up>=K661.up&&o.c<2){ o.c++; o.up=0; return Object.assign(o,{ch:1}); } } else o.up=0;
+    if(!keep&&o.c>0){ o.dn++; if(o.dn>=K661.dn){ o.c--; o.dn=0; o.up=0; return Object.assign(o,{ch:-1}); } } else if(keep) o.dn=0; return o; }
+  const cls661=e=>{ const r=e&&e.cl661; return r&&typeof r==='object'?Math.max(0,Math.min(2,r.c|0)):0; };
+  const nm661=e=>{ const C=CLS661[cls661(e)]; return e&&e.fem?C.fn:C.n; };
+  function houseLv661(e){ try{ const b=e&&e.homeId!=null?S.blds[e.homeId]:null; return b&&b.type==='casa'?(b.lvl||1):0; }catch(x){ return 0; } }
+  function rec661(e){ const r=e.mo660&&typeof e.mo660==='object'?e.mo660:(e.mo660={b:[]}); if(!r.nd||typeof r.nd!=='object') r.nd={}; return r; }
+  // classe muda o salário e a refeição (Parte 660)
+  U.cls660=e=>cls661(e);
+  // o que comprar: primeiro o que falta para a classe de cima, depois o da classe atual, depois agrados
+  const w0=U.wants660; U.wants660=function(e){ try{ const day=S.day|0, nd=rec661(e).nd, c=cls661(e), tgt=Math.min(2,c+1), L=[];
+      miss661(nd,day,tgt).forEach(k=>CAT661[k].k.forEach(x=>{ if(!L.includes(x)) L.push(x); }));
+      (w0.apply(this,arguments)||[]).forEach(x=>{ if(!L.includes(x)) L.push(x); }); return L; }catch(x){ return w0.apply(this,arguments); } };
+  const b0=U.bought660; U.bought660=function(e,k){ try{ const c=catOf661(k); if(c) rec661(e).nd[c]=S.day|0; }catch(x){} return b0.apply(this,arguments); };
+  // fim do dia: sobe, fica ou desce
+  function day661(){ if(!S||role==='guest'||S.praca) return; const day=S.day|0; let up=0, dn=0;
+    for(const e of S.ents){ if(!U.ai660(e)) continue; const r=rec661(e), c=cls661(e), coins=(e.bag&&e.bag.moedas)|0;
+      const keep=!miss661(r.nd,day,c).length, tgt=c+1, can=tgt<=2&&canUp661(tgt,miss661(r.nd,day,tgt),coins,houseLv661(e));
+      const o=step661(e.cl661||{c:0},can,keep); e.cl661={c:o.c,up:o.up,dn:o.dn};
+      if(o.ch===1){ up++; addLog(`${e.name} agora é ${nm661(e).toLowerCase()}: tem do que precisa e guardou suas moedas.`); }
+      else if(o.ch===-1){ dn++; addLog(`${e.name} voltou a ser ${nm661(e).toLowerCase()}: faltou ${miss661(r.nd,day,o.c+1).map(k=>CAT661[k].n).join(' e ')||'o que precisava'} por uns dias.`); } }
+    return {up,dn}; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day661(); }catch(e){} return r; };
+  function count661(){ const n=[0,0,0]; for(const e of S.ents){ if(!PROF[e.prof]||PROF[e.prof].child||(e.age|0)<16) continue; n[cls661(e)]++; } return n; }
+  function joyN661(n){ return Math.min(K661.joyMax,Math.floor((n[1]|0)/K661.joyArt)+Math.floor((n[2]|0)/K661.joyBur)*2); }
+  const j0=joy53; joy53=function(add){ const r=j0.apply(this,arguments); try{ const v=joyN661(count661()); if(v) add(v,'Moradores prósperos'); }catch(e){} return r; };
+  // ficha do morador
+  const f0=famHTML; famHTML=function(e){ let h=f0.apply(this,arguments); try{ if(e&&PROF[e.prof]&&!PROF[e.prof].child&&(e.age|0)>=16){ const r=rec661(e), c=cls661(e), day=S.day|0, m=miss661(r.nd,day,Math.min(2,c+1)), mc=miss661(r.nd,day,c);
+      const txt=mc.length?`Está sem ${mc.map(k=>CAT661[k].n).join(' e ')} e pode descer de classe.`:c<2?(m.length?`Para subir precisa de ${m.map(k=>CAT661[k].n).join(' e ')}${c===1?', casa de tijolo':''} e moedas guardadas.`:`Tem o que precisa para subir; falta ${c===0?K661.save1:K661.save2} moedas guardadas${c===1?' e casa de tijolo':''}.`):'Vive bem.';
+      h=`<p class="hint">Classe: <b>${nm661(e)}</b>. ${txt}</p>`+h; } }catch(x){} return h; };
+  // governo
+  function short661(){ const day=S.day|0, need={}; for(const e of S.ents){ if(!U.ai660(e)) continue; const c=cls661(e); miss661(rec661(e).nd,day,Math.min(2,c+1)).forEach(k=>{ need[k]=(need[k]|0)+1; }); }
+    return Object.keys(need).filter(k=>!CAT661[k].k.some(x=>(S.stock[x]|0)>U.K660.keep)); }
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const n=count661(), sh=short661();
+    h+=`<div class="sec">Classes dos moradores</div><div class="row"><div class="grow"><b>${n[0]} lavradores · ${n[1]} artesãos · ${n[2]} burgueses</b><small>Artesão precisa de roupa e bebida e guarda ${K661.save1} moedas; burguês também precisa de uma coisa fina (vidro, tapete, perfume, queijo), ${K661.save2} moedas e casa de tijolo. Classe alta ganha mais, paga mais refeição ao cofre e alegra a vila.${sh.length?` Falta no armazém: ${sh.map(k=>CAT661[k].n).join(', ')}. Pôr isso na sua barraca vende bem.`:''}</small></div></div>`; }catch(e){} return h; };
+  try{ ['cl661'].forEach(k=>{ if(!PFIELDS.includes(k)) PFIELDS.push(k); }); if(typeof SV372!=='undefined'&&!SV372.includes('cl661')) SV372.push('cl661'); }catch(e){}
+  try{ VER214='661'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u661={K661,CAT661,CLS661,catOf661,ok661,miss661,canUp661,step661,cls661,nm661,houseLv661,day661,count661,joyN661,short661};
+}catch(e){ try{ console.warn('Parte 661',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
