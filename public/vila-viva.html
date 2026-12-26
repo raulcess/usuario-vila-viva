@@ -28816,6 +28816,98 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u678={K678,KN678,CW678,CH678,ocean678,classes678,build678,data678,at678,tick678,clean678,st678};
 }catch(e){ try{ console.warn('Parte 678',e); }catch(_){} } })();
 
+// ===== Parte 679: rios da serra ao mar — a ilha ganha um ou dois rios de verdade, que nascem no pé da serra mais alta e descem pelo terreno até o mar ou um lago (nas ilhas sem serra, do morro mais alto); cada rio tem nome (Rio das Pedras, Rio Manso…), aparece no mapa e numa faixa quando você chega na margem; de tanto em tanto há um vau de pedras por onde todos atravessam a pé, e onde o rio corta um caminho o caminho vira vau; perto do rio se pescam trutas e salmões, como nos rios de montanha =====
+// Nas vilas que já existem o rio abre sozinho uma vez (“Depois das chuvas, a água das serras abriu o Rio…”), desviando de casas, plantações, cercas, estradas, túmulos, cavernas e da área da vila. O rio fica no save (S.rv679) e o chão novo chega aos convidados como qualquer obra.
+// Pontes e píeres das Partes 664 e 673 funcionam sobre o rio, que tem uma casa de largura, a água conta para poço, roda d'água e irrigação, e as margens ganham um pouco de argila.
+(function(){ try{
+  var K679={n:2,far:20,center:10,maxLen:110,minLen:10,rises:14,ford:11,gap:30,clay:.08};
+  const NM679=['Rio das Pedras','Rio Manso','Rio do Peixe','Rio Claro','Rio da Serra','Rio das Lontras','Rio Ligeiro','Rio do Sabiá'];
+  try{ if(!META.includes('rv679')) META.push('rv679'); }catch(e){}
+  // pura: altura do terreno (a mesma conta que fez a ilha)
+  function elev679(x,y,seed){ const nx=x/W-.5, ny=y/H-.5, d=Math.sqrt(nx*nx+ny*ny)*2; return fbm(x/26,y/26,seed,5)+.16-.75*Math.pow(d,2.4); }
+  // o rio pode passar por esta casa?
+  function free679(x,y){ if(!inb(x,y)||x<1||y<1||x>=W-1||y>=H-1) return false; const i=idx(x,y), g=S.ground[i]; if(g!==G.GRASS&&g!==G.SAND&&g!==G.PATH) return false;
+    if(S.center&&Math.hypot(x-S.center.x,y-S.center.y)<K679.center) return false;
+    const o=S.obj[i]; if(!(o===O.NONE||o===O.TREE||o===O.PINE||o===O.BUSH||o===O.BUSHE||o===O.ROCK||o===O.STUMP||o===O.FLOWER||o===O.HERB||o===O.WILDP||o===O.CLAY)) return false;
+    for(let yy=y-1;yy<=y+1;yy++) for(let xx=x-1;xx<=x+1;xx++){ if(!inb(xx,yy)) continue; const j=idx(xx,yy); if(S.obj[j]===O.BLD||S.obj[j]===O.CAVE||S.obj[j]===O.CHEST||S.obj[j]===O.FARM||S.obj[j]===O.BOARD||S.obj[j]===O.HIVE) return false; if(S.decB&&S.decB[j]) return false; }
+    try{ if(typeof WL533!=='undefined'&&WL533&&WL533[i]) return false; }catch(e){} try{ if(typeof hutMap557==='function'&&S.nb557&&hutMap557().has(i)) return false; }catch(e){} try{ if(typeof graveAt==='function'&&graveAt(x,y)) return false; }catch(e){}
+    try{ if(S.dec136&&S.dec136[i]) return false; }catch(e){} try{ if(S.pf664&&S.pf664[i]) return false; }catch(e){} try{ if(S.ir674&&S.ir674[i]) return false; }catch(e){}
+    try{ if(S.mi676&&S.mi676.L.some(o=>Math.abs(o.x-x)<=1&&Math.abs(o.y-y)<=1)) return false; }catch(e){}
+    return true; }
+  // pura sobre o mapa: onde nascem os rios
+  function sources679(seed){ const c=S.center, L=[];
+    for(let y=2;y<H-2;y++) for(let x=2;x<W-2;x++){ if(!free679(x,y)||S.ground[idx(x,y)]===G.PATH) continue; if(c&&Math.hypot(x-c.x,y-c.y)<K679.far) continue; let m=0; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const g=S.ground[idx(x+dx,y+dy)]; if(g===G.MOUNT||g===G.SNOW) m++; } L.push([elev679(x,y,seed)+(m>=3?.5:0)+hash2(x,y,seed+679)*.01,x,y]); }
+    L.sort((a,b)=>b[0]-a[0]); return L; }
+  // pura: o caminho da água descendo
+  function trace679(sx,sy,seed,taken){ const path=[[sx,sy]], seen=new Set([idx(sx,sy)]); let x=sx, y=sy, rises=0, end='';
+    const R=mulberry32((seed>>>0)+sx*131+sy);
+    for(let s=0;s<K679.maxLen;s++){ let best=null, bv=1e9;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+dx, Y=y+dy; if(!inb(X,Y)) continue; const j=idx(X,Y);
+        if(S.ground[j]<=G.WATER&&!(taken&&taken.has(j))&&path.length>=3){ end='agua'; best=null; break; }
+        if(seen.has(j)||(taken&&taken.has(j))||!free679(X,Y)) continue;
+        let near=0; for(const [px,py] of path.slice(-6,-1)) if(Math.abs(px-X)+Math.abs(py-Y)<=1) near++; if(near) continue; // não encosta nele mesmo
+        const v=elev679(X,Y,seed)+R()*.012; if(v<bv){ bv=v; best=[X,Y]; } }
+      if(end) break; if(!best){ end='preso'; break; }
+      if(bv>elev679(x,y,seed)) rises++; if(rises>K679.rises){ end='preso'; break; }
+      x=best[0]; y=best[1]; seen.add(idx(x,y)); path.push(best); }
+    return {path,end}; }
+  function make679(){ if(!S||S.rv679||role==='guest'||S.praca||lobby) return null; const seed=S.seed|0, R=[], taken=new Set();
+    const land=(x,y)=>inb(x,y)&&S.ground[idx(x,y)]>=G.SAND&&S.ground[idx(x,y)]<=G.PATH;
+    const cross=i=>{ const x=i%W, y=(i/W)|0; return (land(x-1,y)&&land(x+1,y))||(land(x,y-1)&&land(x,y+1)); };
+    const addF=(r,gap)=>{ let last=-99; r.t.forEach((i,k)=>{ if(r.f.includes(i)){ last=k; return; } if(k-last>=gap&&cross(i)){ r.f.push(i); last=k; } }); };
+    S.rv679={R,v:1}; FS679=null; let tried=0;
+    for(const [,x,y] of sources679(seed)){ if(R.length>=K679.n||tried>40) break; if(R.some(r=>{ const s=r.t[0]; return Math.hypot(s%W-x,((s/W)|0)-y)<K679.gap; })) continue; if(taken.has(idx(x,y))) continue; tried++;
+      const T=trace679(x,y,seed,taken); if(T.path.length<K679.minLen) continue; if(T.end!=='agua'&&T.path.length<20) continue;
+      const before=(bfs(S.center.x,S.center.y+2,()=>null,N), lastBfsCount); const reach0=new Uint8Array(N); for(let i=0;i<N;i++) if(visit[i]===bfsStamp) reach0[i]=1;
+      const t=[], f=[]; T.path.forEach(([X,Y])=>{ const i=idx(X,Y); t.push(i); if(S.ground[i]===G.PATH) f.push(i); });
+      if(T.end==='preso'){ const [ex,ey]=T.path[T.path.length-1]; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const i=idx(ex+dx,ey+dy); if(free679(ex+dx,ey+dy)&&!t.includes(i)) t.push(i); } }
+      const old=t.map(i=>[i,S.ground[i],S.obj[i],S.amt[i]]);
+      for(const i of t){ S.ground[i]=G.WATER; S.obj[i]=O.NONE; S.amt[i]=0; }
+      const r={n:NM679[(Math.abs(seed)+R.length*3)%NM679.length],t,f,e:T.end}; R.push(r); FS679=null;
+      addF(r,K679.ford); if(!r.f.length){ const c=r.t.find(cross); r.f.push(c!=null?c:r.t[Math.floor(r.t.length/2)]); } FS679=null;
+      // o rio separou um pedaço da ilha? mais vaus; se não resolver, a água volta para onde estava
+      const lost=()=>{ bfs(S.center.x,S.center.y+2,()=>null,N); const wet=r.t.filter(i=>reach0[i]&&!r.f.includes(i)).length; return before-wet-lastBfsCount; };
+      for(const g of [5,3]){ if(lost()<=15) break; addF(r,g); FS679=null; }
+      for(let rep=0;rep<10&&lost()>15;rep++){ const st=bfsStamp; let added=0;
+        for(const i of r.t){ if(r.f.includes(i)) continue; const x=i%W, y=(i/W)|0; let a=false, b=false;
+          for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+dx, Y=y+dy; if(!inb(X,Y)) continue; const j=idx(X,Y); if(visit[j]===st) a=true; else if(reach0[j]&&walk(X,Y)) b=true; }
+          if(a&&b){ r.f.push(i); added++; break; } }
+        FS679=null; if(!added) break; }
+      if(lost()>15){ for(const [i,g,o,am] of old){ S.ground[i]=g; S.obj[i]=o; S.amt[i]=am; } R.pop(); FS679=null; continue; }
+      t.forEach(i=>taken.add(i)); }
+    // margens com um pouco de argila
+    const RB=mulberry32((seed>>>0)+6790); for(const r of R) for(const i of r.t){ const x=i%W, y=(i/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+dx, Y=y+dy; if(!inb(X,Y)) continue; const j=idx(X,Y); if((S.ground[j]===G.GRASS||S.ground[j]===G.SAND)&&S.obj[j]===O.NONE&&!bldAt(X,Y)&&RB()<K679.clay){ S.obj[j]=O.CLAY; S.amt[j]=NODE_AMT[O.CLAY]||0; } } }
+    try{ redrawArea(0,0,W-1,H-1); }catch(e){}
+    if(R.length&&S.day>1){ try{ addLog(`Depois das chuvas, a água das serras abriu caminho: ${R.map(r=>r.n).join(' e ')} ${R.length>1?'descem':'desce'} até ${R.some(r=>r.e==='agua')?'o mar':'a lagoa'}. Há vaus de pedra para atravessar.`); }catch(e){} }
+    return R; }
+  var FS679=null, FK679=null;
+  function fords679(){ if(!S||!S.rv679) return null; if(FS679&&FK679===S.rv679) return FS679; const F=new Set(), Tt=new Set(); for(const r of S.rv679.R){ r.f.forEach(i=>F.add(i)); r.t.forEach(i=>Tt.add(i)); } FS679={F,T:Tt}; FK679=S.rv679; return FS679; }
+  const ford679=i=>{ const f=fords679(); return !!(f&&f.F.has(i)); };
+  const river679=i=>{ const f=fords679(); return !!(f&&f.T.has(i)); };
+  const wk=walk; walk=function(x,y){ if(wk(x,y)) return true; try{ if(inb(x,y)){ const i=idx(x,y); if(S.ground[i]===G.WATER&&ford679(i)&&!(S.decB&&S.decB[i])){ const o=S.obj[i]; return o===O.NONE||o===O.FLOWER||o===O.STUMP; } } }catch(e){} return false; };
+  // desenho do vau: pedras chatas na água
+  function draw679(c,x,y){ const X=x*T, Y=y*T; const P=[[2,3,5,4],[9,2,5,4],[4,9,6,4],[11,9,4,5]]; for(const [a,b,w,h] of P){ R(c,X+a,Y+b+1,w,h,'rgba(0,0,0,.25)'); R(c,X+a,Y+b,w,h,'#9c958a'); R(c,X+a+1,Y+b,w-2,1,'#c2bbae'); } }
+  const d0=drawGround; drawGround=function(x,y){ const r=d0.apply(this,arguments); try{ const i=idx(x,y); if(S.ground[i]===G.WATER&&ford679(i)) draw679(gctx,x,y); }catch(e){} return r; };
+  // peixe de rio de montanha
+  try{ const fc0=fishCtx; fishCtx=function(p,x,y){ const c=fc0.apply(this,arguments); try{ if(c&&c.hab!=='fundo'){ for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) if(inb(x+dx,y+dy)&&river679(idx(x+dx,y+dy))){ c.hab='frio'; c.rio=1; return c; } } }catch(e){} return c; }; }catch(e){}
+  // o rio na margem: nome numa faixa (uma vez a cada minuto e meio por rio)
+  const sh679={};
+  function riverNear679(x,y){ if(!S||!S.rv679) return null; x=Math.round(x); y=Math.round(y); for(const r of S.rv679.R){ for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ if(!inb(x+dx,y+dy)) continue; if(r.t.includes(idx(x+dx,y+dy))) return r; } } return null; }
+  function banner679(t){ try{ let el=document.getElementById('nm678'); if(!el){ el=document.createElement('div'); el.id='nm678'; el.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:40;pointer-events:none;text-align:center;color:#f4e8cf;text-shadow:0 2px 4px rgba(0,0,0,.85);font:700 20px Georgia,serif;letter-spacing:.06em;opacity:0;transition:opacity .8s;padding:6px 26px;background:linear-gradient(90deg,transparent,rgba(30,20,10,.55),transparent)'; document.body.appendChild(el); }
+      el.innerHTML=`${esc(t)}<div style="font:500 12px system-ui,sans-serif;letter-spacing:0;opacity:.85">rio</div>`; el.style.opacity='1'; clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.opacity='0'; },3200); }catch(e){} }
+  function tick679(now){ now=now||performance.now(); if(!S||lobby) return null; if(!S.rv679&&role!=='guest'){ make679(); return null; } const p=me(); if(!p||DG||S.inside||S.praca) return null; const r=riverNear679(p.x,p.y); if(!r) return null; if(sh679[r.n]&&now-sh679[r.n]<90000) return null; sh679[r.n]=now; banner679(r.n); return r.n; }
+  setInterval(()=>{ try{ tick679(); }catch(e){} },700);
+  // mapa: nome do rio no meio dele
+  try{ const ml0=mlabels289; mlabels289=function(){ const r=ml0.apply(this,arguments); try{ if(typeof mfOn294==='function'&&!mfOn294('nomes')) return r; const Gm=MAPG145, cv=$('mapCanvas'); if(S&&S.rv679&&Gm&&cv){ const c=cv.getContext('2d'), Z=Gm.Z; c.save(); c.setTransform(1,0,0,1,-Gm.ox*Z,-Gm.oy*Z); c.textAlign='center'; c.font=`italic 600 ${Math.max(10,Math.min(14,Z*1.4))}px Georgia,serif`;
+      for(const rv of S.rv679.R){ const i=rv.t[Math.floor(rv.t.length*.4)]; if(i==null||!S.explored[i]) continue; const x=i%W, y=(i/W)|0; if(x<Gm.ox||y<Gm.oy||x>=Gm.ox+Gm.sz||y>=Gm.oy+Gm.sz) continue; const X=(x+.5)*Z, Y=(y+.5)*Z-Z; c.lineWidth=3; c.strokeStyle='rgba(10,30,50,.6)'; c.strokeText(rv.n,X,Y); c.fillStyle='#bfe3f2'; c.fillText(rv.n,X,Y); }
+      c.restore(); } }catch(e){} return r; }; }catch(e){}
+  function clean679(src){ if(!src||!Array.isArray(src.R)) return null; const ok=i=>Number.isInteger(i)&&i>=0&&i<W*H; return {v:1,R:src.R.slice(0,4).filter(r=>r&&Array.isArray(r.t)).map((r,k)=>({n:String(r.n||NM679[k]).replace(/[<>]/g,'').slice(0,30),t:r.t.filter(ok).slice(0,400),f:Array.isArray(r.f)?r.f.filter(ok).slice(0,300):[],e:r.e==='agua'?'agua':'preso'}))}; }
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const m=clean679(S.rv679); if(m) d.rv679=m; }catch(e){} return d; }; }catch(e){}
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); const m=clean679((d&&d.rv679)||S.rv679); if(m) S.rv679=m; else delete S.rv679; FS679=null; } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='679'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u679={K679,NM679,elev679,free679,sources679,trace679,make679,fords679,ford679,river679,riverNear679,tick679,clean679};
+}catch(e){ try{ console.warn('Parte 679',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
