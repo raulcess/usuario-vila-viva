@@ -28908,6 +28908,34 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u679={K679,NM679,elev679,free679,sources679,trace679,make679,fords679,ford679,river679,riverNear679,tick679,clean679};
 }catch(e){ try{ console.warn('Parte 679',e); }catch(_){} } })();
 
+// ===== Parte 680: o rio corre — a água dos rios da Parte 679 anda: risquinhos de luz descem pela correnteza na direção do mar, mais rápidos perto da nascente; cada rio tem a sua nascente marcada com pedras e bolhas no pé da serra, que entra em “Andar até” como “Nascente do Rio …” quando você já a viu; beber na nascente (a mesma ação de comer e beber) mata quase toda a sede e devolve um pouco de vida =====
+// A correnteza só é desenhada nas casas de rio que estão na tela, sem pesar no resto. O vau continua parado (as pedras ficam por cima).
+(function(){ try{
+  const I=window.__vila.u679; if(!I) throw new Error('precisa da Parte 679');
+  var K680={drink:60,hp:1,near:1.6};
+  // pura: direção da água em cada casa do rio (para a próxima casa do leito)
+  function dirs680(rv){ const D=new Map(); if(!rv) return D; for(const r of rv.R){ for(let k=0;k<r.t.length;k++){ const i=r.t[k], j=r.t[Math.min(r.t.length-1,k+1)]; let dx=(j%W)-(i%W), dy=((j/W)|0)-((i/W)|0); if(k===r.t.length-1&&k>0){ const h=r.t[k-1]; dx=(i%W)-(h%W); dy=((i/W)|0)-((h/W)|0); } if(Math.abs(dx)+Math.abs(dy)!==1){ dx=0; dy=1; } D.set(i,[dx,dy,k/Math.max(1,r.t.length-1)]); } } return D; }
+  let DC680=null, DK680=null;
+  function dir680(i){ if(!S||!S.rv679) return null; if(DK680!==S.rv679){ DC680=dirs680(S.rv679); DK680=S.rv679; } return DC680.get(i)||null; }
+  // desenho a cada quadro: risquinhos andando com a água
+  function flow680(c,time,x0,y0,x1,y1){ if(!S||!S.rv679||S.inside||DG) return 0; let n=0; const xa=Math.max(0,x0), ya=Math.max(0,y0), xb=Math.min(W-1,x1), yb=Math.min(H-1,y1);
+    for(let y=ya;y<=yb;y++) for(let x=xa;x<=xb;x++){ const i=y*W+x; if(S.ground[i]!==G.WATER) continue; const d=dir680(i); if(!d) continue; if(I.ford679(i)) continue; const [dx,dy,f]=d, sp=1.1-f*.6;
+      for(let q=0;q<2;q++){ const ph=(time*sp+hash2(x,y+q*7,77))%1, X=x*T+8+dx*(ph-.5)*T+(dy?((q?4:-4)):0), Y=y*T+8+dy*(ph-.5)*T+(dx?((q?4:-4)):0), a=.35*Math.sin(ph*Math.PI);
+        c.fillStyle=`rgba(220,240,255,${a.toFixed(3)})`; c.fillRect(X-(dx?2:0),Y-(dy?2:0),dx?4:1,dy?4:1); n++; } }
+    return n; }
+  try{ const lw0=life48w; life48w=function(c,time){ const r=lw0.apply(this,arguments); try{ flow680(c,time,arguments[2],arguments[3],arguments[4],arguments[5]); }catch(e){} return r; }; }catch(e){}
+  // nascente: pedras em volta e bolhas
+  const src680=r=>r&&r.t&&r.t.length?r.t[0]:null;
+  function drawSrc680(c,x,y){ const X=x*T, Y=y*T; R(c,X+1,Y+1,4,3,'#8a857c'); R(c,X+11,Y+2,4,3,'#7a756c'); R(c,X+2,Y+12,4,3,'#7a756c'); R(c,X+11,Y+11,4,3,'#8a857c'); R(c,X+6,Y+6,4,4,'rgba(230,248,255,.55)'); R(c,X+7,Y+5,2,1,'rgba(255,255,255,.8)'); }
+  const d0=drawGround; drawGround=function(x,y){ const r=d0.apply(this,arguments); try{ if(S&&S.rv679){ const i=idx(x,y); for(const rv of S.rv679.R) if(src680(rv)===i){ drawSrc680(gctx,x,y); break; } } }catch(e){} return r; };
+  function nearSrc680(p){ if(!p||!S||!S.rv679||S.inside||DG) return null; for(const r of S.rv679.R){ const i=src680(r); if(i==null) continue; if(Math.hypot(p.x-i%W,p.y-((i/W)|0))<=K680.near) return r; } return null; }
+  // beber na nascente
+  try{ const e0=eat62; eat62=function(){ try{ const p=me(); if(p&&!lobby&&!sheetOpen){ const r=nearSrc680(p); if(r&&100-thi62(p)>=15){ feed62(p,0,K680.drink,0); try{ if(typeof hpOf==='function'&&typeof hpMax==='function') p.hp=Math.min(hpMax(p),hpOf(p)+K680.hp); }catch(x){} try{ sfx('splash'); }catch(x){} toast(`Você bebeu da nascente do ${r.n}: água gelada e limpa.`); try{ updateHUD(); }catch(x){} return; } } }catch(e){} return e0.apply(this,arguments); }; }catch(e){}
+  try{ const pl0=places218; places218=function(p){ const L=pl0.apply(this,arguments); try{ if(S&&S.rv679) for(const r of S.rv679.R){ const i=src680(r); if(i==null||!S.explored[i]) continue; const x=i%W, y=(i/W)|0; const t=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].map(([dx,dy])=>[x+dx,y+dy]).filter(([a,b])=>walk(a,b)); if(t.length) L.push({n:`Nascente do ${r.n}`,tiles:t}); } }catch(e){} return L; }; }catch(e){}
+  try{ VER214='680'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u680={K680,dirs680,dir680,flow680,nearSrc680,src680};
+}catch(e){ try{ console.warn('Parte 680',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
