@@ -22,7 +22,7 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  // motor: o cordel toca quando o prólogo fecha, e o narrador quando um ato abre
  S.hs403=null; S.stock.madeira=0; S.stock.pedra=0; U3.hsTick403(); S.stock.madeira=30; S.stock.pedra=30; U3.hsTick403(); await H.sleep(1800);
  T((S.hs404q||[]).some(x=>x.id==='cord_pro'),'o Bardo canta quando o capítulo fecha',S.hs404q);
- U3.open('vila','cronica'); const htm=D.getElementById('sheetBody').innerHTML; T(/Cordéis do Bardo/.test(htm)&&/Cenas para rever/.test(htm),'a Crônica guarda o cordel e as cenas');
+ U3.open('vila','cronica'); const htm=D.getElementById('sheetBody').innerHTML; T(/Cordéis do Bardo/.test(htm)&&/Rever a história/.test(htm)&&!/Cenas para rever/.test(htm),'a Crônica guarda o cordel e as cenas');
  U3.CH403.push({id:'t1',act:1,t:'Ato 1 teste',x:'x',m:1,g:[{k:'k',n:1,t:'t',ty:'c',c:['zz']}]}); S.era=1; U3.hsTick403(); T((S.hs404q||[]).some(x=>x.id==='narr1'),'o narrador abre o ato novo',S.hs404q.map(x=>x.id));
  // manchete
  const J=U.jn(0,S.day+1,1); T(/Fogueira acesa/.test(J.head),'capítulo fechado vira manchete da Gazeta',J.head);

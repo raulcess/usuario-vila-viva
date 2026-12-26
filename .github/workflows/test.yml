@@ -18,6 +18,11 @@ jobs:
           node --check shim.js
           node -e "const s=require('fs').readFileSync('public/vila-viva.html','utf8');const m=s.match(/<script>([\s\S]*)<\/script>/);require('fs').writeFileSync('/tmp/jogo.js',m[1]);"
           node --check /tmp/jogo.js
+      - name: Revisor do texto e testes da história (jsdom)
+        run: |
+          node test/revisor-historia.js public/vila-viva.html
+          node test/historia-651.js public/vila-viva.html
+          node test/historia-652.js public/vila-viva.html
       - name: Servidor de teste
         run: |
           PORT=3111 DATA_DIR=/tmp/vdata node server.js &

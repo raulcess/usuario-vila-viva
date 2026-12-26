@@ -17549,7 +17549,7 @@ function scHTML404(){ const L=scSeen404(); if(!L.length) return ''; return `<div
   scBuild404();
   const st=document.createElement('style'); st.textContent=`#dlg404{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:61;width:min(94vw,560px);display:flex;gap:12px;align-items:flex-start;background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:2px solid #8a6a3a;border-radius:6px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}#dlg404[hidden]{display:none}.dl404p{flex:0 0 64px;height:64px;border:2px solid #7a4a12;border-radius:4px;background:#e9d6a8;display:flex;align-items:center;justify-content:center;overflow:hidden}.dl404p img{width:64px;height:64px;image-rendering:pixelated}.dl404i{font-size:34px}.dl404t{flex:1;min-width:0}.dl404t b{display:block;color:#7a4a12;font-size:14px}.dl404t p{margin:4px 0 8px;font-size:16px;line-height:1.35}.dl404b{display:flex;gap:10px;align-items:center;justify-content:flex-end}.dl404b small{margin-right:auto;opacity:.7}.dl404b button[data-dlg404="pular"]{background:none;border:0;color:#7a4a12;text-decoration:underline;font:inherit;cursor:pointer;padding:8px 4px}.sc404l{list-style:none;margin:0 0 8px;padding:0}.sc404l li{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:4px 0;border-top:1px solid rgba(138,106,58,.3)}.hscd404{white-space:pre-line;font-style:italic;margin:4px 0 0}`; document.head.appendChild(st);
   // cordel dos capítulos vividos e cenas para rever, dentro da Crônica
-  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const H=hs403(); const done=Math.min(H.c,CH403.length); const cd=CH403.slice(0,done).filter(c=>CORD404[c.id]); if(cd.length) h+=`<div class="sec">Cordéis do Bardo</div>${cd.map(c=>`<details class="lv401"><summary>${esc(c.t)}</summary><p class="hscd404">${esc(CORD404[c.id])}</p></details>`).join('')}`; h+=scHTML404(); }catch(e){} return h; };
+  const h0=hsHTML403; hsHTML403=function(){ let h=h0.apply(this,arguments); try{ const H=hs403(); const done=Math.min(H.c,CH403.length); const cd=CH403.slice(0,done).filter(c=>CORD404[c.id]); /* Parte 653: cordéis e cenas ficam só em “Rever a história” (Parte 429) */ void cd; }catch(e){} return h; };
   document.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('[data-sc404]'); if(!b) return; ev.stopPropagation(); dlgOpen404(b.dataset.sc404); },true);
   HSEV403.push(scOnHs404);
   // manchete da Gazeta: capítulo fechado na semana vira a manchete
@@ -18055,7 +18055,7 @@ Object.assign(SPK404,{dita:()=>({name:'Dita, mensageira dos Filhos',ic:'🐚'}),
 Object.assign(SC404,{
   narr3:{t:'Ato III: A Lua de Olhos Vermelhos',get l(){ const k=narr97(), T={serio:'{vila} virou cidade. Cresceu o bastante para que a ilha, enfim, reparasse nela.',bobo:'Parabéns, {vila}: agora vocês são uma cidade! E cidade grande, como todo mundo sabe, tem noites esquisitas.',drama:'Mais casas, mais vozes, mais luz. E, no fundo do sono, um olho cansado começa a se abrir.'}; return [['narr',T[k]||T.serio]]; }},
   c11p:{t:'Ele não fala por nós',l:[['narr','Na véspera, alguém subiu no farol velho por dentro e apagou a luz.'],['corina','(num recado trazido pela praia) Foi um dos do Tibúrcio, infiltrado entre nós. Ele não fala por nós.']]},
-  c11a:{t:'O olho vermelho',l:[['guardiao','Ela está se virando no sono... logo ela abre o olho.'],['tai','Que olho?'],['guardiao','O vermelho. Eu não gosto quando ela abre.'],['narr','Logo: a Lua de Olhos Vermelhos. Quem manda na vila marca a Lua de Sangue no painel, e esta será a noite da história.']]},
+  c11a:{t:'O olho vermelho',l:[['guardiao','Ela está se virando no sono... logo ela abre o olho.'],['tai','Que olho?'],['guardiao','O vermelho. Eu não gosto quando ela abre.'],['narr','Logo vem a Lua de Olhos Vermelhos. Quando ela subir, esta será a noite da história.']]},
   c11b:{t:'De madrugada',get l(){ const F=(S.hs403&&S.hs403.f)||{}; return F.olho===2?[['narr','A pupila se fecha devagar. A lua fica branca.'],['tai','Ela abriu o olho e a gente não aguentou. Mas a gente viu. Agora a gente sabe.'],['caen','(de longe) Agora vocês viram o que eu vi.']]:[['narr','A pupila se fecha devagar. A lua fica branca.'],['tai','Aquilo não era uma lua. Era um olho.'],['caen','(de longe) Agora vocês viram o que eu vi.']]; }},
   c12a:{t:'Pedaços que voltaram',l:[['guardiao','(mais brilhante) Voltaram uns pedaços... eu lembro de uma coisa agora.'],['guardiao','Antes da vila, antes da cidade de pedra, ela era só mar e sono. Aí alguém amarrou o rabo dela. Doía.']]},
   c12c:{t:'O martelo no vulcão',l:[['caen','A corrente foi o Brás que fez. O ferreiro. Eu ouço o martelo dele de noite, lá no vulcão, onde Lumiar jurou que nunca ia cavar. Se alguém sabe refazer aquilo, ou desfazer, é ele.']]},
@@ -18459,7 +18459,7 @@ try{ Object.assign(ITEMS,{lamina_brasa:{n:'Lâmina de brasa',slot:'arma',b:{dmg:
 try{ OPI392.forja=['Peça da forja de Brás','arma',0,[{dmg:4,stone:1},{dmg:6,stone:2},{dmg:7,stone:2,luck:1}],'#5a3a2a']; OPI392.forja[3].forEach((b,q)=>{ const n=OPI392.forja[0]; Object.defineProperty(ITEMS,`op_forja_${q}`,{value:{n:q?`${n} (${OPQ392[q].toLowerCase()})`:n,slot:'arma',b,rare:true,op392:q,col:'#5a3a2a'},enumerable:false,configurable:true,writable:true}); }); }catch(e){}
 Object.assign(SPK404,{boitata:()=>({name:'Boitatá',ic:'🔥'}),ferreiro:()=>({name:'Ferreiro de Cinzas',ic:'⚒️'}),mbras:()=>({name:'Mestre Brás',ic:'🔨'})});
 Object.assign(SC404,{
-  boi1:{t:'A Câmara do Boitatá',get l(){ let n=0; try{ n=stumps364(S.obj,O.STUMP); }catch(e){} return [['narr','Uma serpente de chamas azuis e laranja se desenrola de uma rocha. Os olhos dele são duas brasas do tamanho de rodas de carroça.'],['boitata','A água dorme. O fogo vigia. Eu vi vocês chegarem.'],['boitata',`O dono da mata me contou dos seus tocos. São ${n} perto da vila.`],['boitata','Diga: o que vocês querem do fogo?']]; }},
+  boi1:{t:'A Câmara do Boitatá',get l(){ let n=0; try{ n=stumps364(S.obj,O.STUMP); }catch(e){} return [['narr','Uma serpente de chamas azuis e laranja se desenrola de uma rocha. Os olhos dele são duas brasas do tamanho de rodas de carroça.'],['boitata','A água dorme. O fogo vigia. Eu vi vocês chegarem.'],['boitata',n>1?`O dono da mata me contou dos seus tocos. São ${n} perto da vila.`:n===1?'O dono da mata me contou dos seus tocos. Só um perto da vila.':'O dono da mata me contou da vila. Nenhum toco perto das casas. A mata agradece.'],['boitata','Diga: o que vocês querem do fogo?']]; }},
   c20a:{t:'Mestre Brás',l:[['narr','As chamas do corpo dele baixam. Embaixo da cinza aparece um velho de avental, com as mãos pretas de carvão.'],['mbras','Foi o Conselho dos Sinos que pediu. "Mais ouro, Brás. Aperta mais." E eu apertei. Eu era o melhor ferreiro de Lumiar. Eu não sabia dizer não.'],['mbras','Ela gemeu a noite inteira, a última noite. Eu ouvi e continuei batendo.'],['mbras','Depois eu fugi pra cá, pro único lugar onde a gente tinha jurado não cavar. Achei que, se eu refizesse a corrente, consertava tudo. Toda vez que eu fechava um elo, ele rachava. Ela não deixava.'],['mbras','(tira do peito um elo incandescente) O último. Eu prendi no peito pra não esquecer. Leva. E leva o meu martelo. Com ele dá pra refazer a corrente... ou derreter tudo e fazer outra coisa.'],['mbras','Eu fiz uma corrente. Vocês façam melhor.'],['narr','Ele vira cinza fria e se desfaz num sopro.']]},
   m6:{t:'A Matinta volta',l:[['narr','Fiiiiiiit... o assobio passa por cima dos telhados.'],['matinta','Três luzes no mar, uma voz em cada casa; quando a cobra abrir os olhos, quem canta não se atrasa.']]}
 });
@@ -27338,6 +27338,25 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   try{ VER214='652'; VERD214='26/12/2026'; }catch(e){}
   window.__vila.u652={K652,era652,jump652,clock652,panel652,ask652,sala652};
 }catch(e){ try{ console.warn('Parte 652',e); }catch(_){} } })();
+
+// ===== Parte 653: texto da história revisado — fala longa vira duas caixas, “São 0 perto da vila” some, a cena da Lua não dá mais instrução de botão, cenas parecidas ganham títulos próprios e a Crônica não repete as listas; um revisor automático (test/revisor-historia.js) confere tudo no GitHub =====
+// Falas com mais de 180 letras são divididas num ponto final, mantendo quem fala. Títulos repetidos (variantes da mesma cena) ganham um complemento para não confundir em “Rever a história”.
+// As falas novas da história, das próximas partes em diante, ficam no bloco TXT653, separado do código, para revisar sem caçar texto no meio da lógica.
+var TXT653={};
+(function(){ try{
+  var K653={max:180};
+  // pura: divide uma fala longa em pedaços de até max letras, cortando em fim de frase (ou em vírgula, ou em espaço)
+  function split653(t,max){ max=max||K653.max; t=String(t); if(t.length<=max) return [t]; const out=[]; let r=t;
+    while(r.length>max){ let cut=-1; const win=r.slice(0,max+1);
+      for(const re of [/[.!?…]["”)]?\s/g,/[;:]\s/g,/,\s/g,/\s/g]){ let m, last=-1; re.lastIndex=0; while((m=re.exec(win))) if(m.index+m[0].length-1>=max*.35) last=m.index+m[0].length; if(last>0){ cut=last; break; } }
+      if(cut<0) cut=max; out.push(r.slice(0,cut).trim()); r=r.slice(cut).trim(); }
+    if(r) out.push(r); return out; }
+  const TT653={m4:'A Matinta volta: os sete irmãos',m5:'A Matinta volta: o fogo que vigia',m6:'A Matinta volta: as três luzes',c16d:'O dragão cai olhando o vulcão',c16e:'O dragão ruge para o vulcão',c16f:'O dragão circula o vulcão',lm5d:'O último pilar: Corina',lm5m:'O último pilar: Tibúrcio',ct3a:'Um dia inteiro: de manhã',ct3b:'Um dia inteiro: à tarde',ct3c:'Um dia inteiro: à noite',c24a:'No santuário, antes da vigília'};
+  for(const id in TT653){ try{ if(SC404[id]){ const d=Object.getOwnPropertyDescriptor(SC404[id],'t'); if(!d||d.writable) SC404[id].t=TT653[id]; } }catch(e){} }
+  (function(){ const sl0=scLines404; scLines404=function(id,n){ const L=sl0.apply(this,arguments); try{ const out=[]; L.forEach(([w,t])=>split653(t).forEach(x=>out.push([w,x]))); return out; }catch(e){ return L; } }; })();
+  try{ VER214='653'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u653={K653,split653,TT653,TXT653};
+}catch(e){ try{ console.warn('Parte 653',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
