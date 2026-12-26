@@ -27057,6 +27057,51 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u646={K646,y646,plant646,ratCh646,pestSeason646,pestDay646,ratDay646,cats646,draw646};
 }catch(e){ try{ console.warn('Parte 646',e); }catch(_){} } })();
 
+// ===== Parte 647: sino da vila e brigada de incêndio — a partir da Pequena vila, os moradores penduram um sino perto da praça; ele toca quando pega fogo (chama mais gente para apagar e cada um apaga mais rápido) e quando bicho bravo entra na vila (crianças, idosos e quem está ferido correm para casa) =====
+// Antes no máximo 3 moradores iam apagar um incêndio e ninguém avisava a vila toda. O sino custa 2 barras e 4 tábuas do armazém (com reserva).
+// Fogo: o sino chama até 3 moradores a mais que estejam acordados e livres por perto, e cada morador apagando junto tira mais fogo (a brigada leva baldes). Bicho bravo dentro da área da vila: o sino toca no máximo uma vez por minuto.
+// O sino fica guardado como enfeite da vila (barril com a cor 6, dono B525.own) e balança quando toca. Só quem hospeda toca e chama; o convidado vê o aviso pelo diário.
+(function(){ try{
+  var K647={ci:6,every:1,extra:3,near:40,boost:.12,cd:60000,cost:{barras:2,tabuas:4},keep:6};
+  try{ if(!META.includes('sn647')) META.push('sn647'); }catch(e){}
+  let RING647=0, LAST647={fire:0,mon:0};
+  const OWN647=()=>(typeof B525!=='undefined'?B525.own:-525);
+  // pura: o sino toca? (o que aconteceu, quando tocou da última vez, agora)
+  function ring647(kind,last,now){ if(kind==='fire') return now-(last.fire||0)>=20000; if(kind==='mon') return now-(last.mon||0)>=K647.cd; return false; }
+  // pura: quanto fogo a brigada tira por segundo (n moradores apagando)
+  function douse647(n,has){ return has?Math.min(6,n|0)*K647.boost:0; }
+  function has647(){ const s=S.sn647; if(!s) return false; const r=(S.dec136||{})[idx(s.x,s.y)]; return !!(r&&(r.s||[]).some(pc=>pc[0]==='barril'&&pc[1]===K647.ci&&pc[2]===OWN647())); }
+  function canPay647(){ for(const k in K647.cost) if((S.stock[k]||0)<K647.cost[k]+K647.keep) return false; return true; }
+  function spot647(){ const W5=window.__vila.u525; if(!W5||!S.center) return null; const pr=blds().find(b=>b.type==='praca'&&b.done), o=pr?{x:pr.x+pr.w,y:pr.y}:{x:S.center.x+2,y:S.center.y-2};
+    for(let r=1;r<=10;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=o.x+dx, y=o.y+dy; if(W5.free525(x,y,true)) return {x,y}; } return null; }
+  function put647(x,y){ const W5=window.__vila.u525; if(!W5||has647()||!W5.free525(x,y,true)||!canPay647()) return false; pay(S.stock,K647.cost); const i=idx(x,y), D=S.dec136||(S.dec136={}); const r=D[i]||(D[i]={f:null,s:[]}); r.s.push(['barril',K647.ci,OWN647()]); S.sn647={x,y,d:S.day|0}; S.decV=(S.decV|0)+1; dec136Rebuild(); addLog('A vila pendurou um sino perto da praça. Ele toca quando pega fogo ou quando bicho bravo entra na vila.'); return true; }
+  var PEND647=null;
+  function build647(){ if(!S||!S.stock||role==='guest'||lobby||S.praca||!S.center||(S.era|0)<1||has647()) return; if(typeof night51==='function'&&night51()) return;
+    if(PEND647){ const e=S.ents.find(o=>o.id===PEND647.eid); if(!e||!e.job||e.job.kind!=='s647'||Date.now()-PEND647.t>90000){ if(e&&e.job&&e.job.kind==='s647'){ e.job=null; e.state='idle'; e.path=[]; } PEND647=null; } else return; }
+    if(!canPay647()) return; const sp=spot647(); if(!sp) return; const W5=window.__vila.u525, e=W5&&W5.worker525(sp.x,sp.y); if(!e) return; const r=bfs(e.x,e.y,nbGoal((x,y)=>x===sp.x&&y===sp.y),6000); if(!r) return; release(e); setPath(e,r,{kind:'s647',x:sp.x,y:sp.y}); PEND647={eid:e.id,t:Date.now()}; }
+  function free647(e){ const P=PROF[e.prof]; return !!P&&!P.child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!e.sick&&e.state!=='sleep'&&!(e.job&&e.job.kind==='fire')&&(e.age|0)<70; }
+  function call647(b){ let n=0; const L=S.ents.filter(free647).map(e=>[e,Math.abs(e.x-b.x)+Math.abs(e.y-b.y)]).filter(a=>a[1]<=K647.near).sort((a,q)=>a[1]-q[1]);
+    for(const [e] of L){ if(n>=K647.extra) break; const r=bfs(e.x,e.y,nbGoal((x,y)=>bldAt(x,y)===b),9000); if(!r) continue; release(e); setPath(e,r,{kind:'fire',id:b.id}); n++; } return n; }
+  function ring(kind,txt){ RING647=performance.now(); LAST647[kind]=Date.now(); try{ const s=S.sn647; sfx('bells',s?s.x:undefined,s?s.y:undefined); }catch(e){} try{ toast(txt); }catch(e){} }
+  function tick647(){ if(!S||role==='guest'||lobby||S.praca) return; build647(); if(!has647()) return; const now=Date.now();
+    const B=burning(); if(B.length){ if(ring647('fire',LAST647,now)){ ring('fire',`O sino tocou: fogo ${BD[B[0].type].n.toLowerCase().match(/^(casa|taverna|ferraria|serraria|padaria|olaria|capela|escola|prefeitura|torre|alfaiataria|tenda)/)?'na':'no'} ${BD[B[0].type].n.toLowerCase()}!`); const n=call647(B[0]); if(n) addLog(`O sino tocou e ${n} ${n===1?'morador correu':'moradores correram'} para ajudar a apagar o fogo.`); }
+      B.forEach(b=>{ const n=S.ents.filter(e=>e.job&&e.job.kind==='fire'&&e.job.id===b.id&&e.state==='work').length; const d=douse647(n,true)*K647.every; if(d>0) b.fire=Math.max(0,b.fire-d); }); }
+    let mon=null; try{ mon=S.animals.find(a=>window.__vila.u595.scary595(a)&&bad624(a.x,a.y)); }catch(e){}
+    if(mon&&ring647('mon',LAST647,now)){ ring('mon','O sino tocou: bicho bravo dentro da vila!'); let n=0; S.ents.forEach(e=>{ try{ if(e.id===S.ctrl||remoteCtrl.has(e.id)||e.state==='sleep') return; if(!window.__vila.u595.weak595(e)) return; release(e); if(goHome(e)) n++; }catch(x){} }); addLog(`O sino tocou: ${typeof monName==='function'?monName(mon):'um bicho bravo'} entrou na vila.${n?` ${n} ${n===1?'pessoa correu':'pessoas correram'} para casa.`:''}`); } }
+  // desenho do sino (balança quando toca)
+  function drawBell647(c,X,b,t){ const Rr=(x,y,w,h,cc)=>{ c.fillStyle=cc; c.fillRect(X+x,y,w,h); }; const age=(performance.now()-RING647)/1000, sw=age<6?Math.round(Math.sin(age*9)*2*(1-age/6)):0;
+    Rr(2,b-20,2,20,'#6a4424'); Rr(12,b-20,2,20,'#6a4424'); Rr(1,b-21,14,2,'#8a5a32'); Rr(4,b-2,8,2,'rgba(0,0,0,.18)');
+    Rr(6+sw,b-18,4,1,'#8a6a1a'); Rr(5+sw,b-17,6,5,'#d8a830'); Rr(4+sw,b-12,8,2,'#c89020'); Rr(6+sw,b-16,1,3,'#f4d878'); Rr(7+sw*2,b-10,2,2,'#6a4a10'); }
+  (function(){
+    const p0=piece136; piece136=function(c,k,ci,X,Y,t,yo){ if(ci===K647.ci&&k==='barril'){ try{ const s=S.sn647; if(s&&Math.round(X/T)===s.x&&Math.round(Y/T)===s.y){ drawBell647(c,X,Y+16-(yo|0),t); return; } }catch(e){} } return p0.apply(this,arguments); };
+    const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='s647'){ PEND647=null; if(adjacent(e,j.x,j.y)){ faceTo(e,j.x,j.y); e.swing=.3; if(put647(j.x,j.y)) try{ npcSay(e,'Pronto, a vila tem sino!'); }catch(x){} } e.job=null; e.state='idle'; e.timer=1+Math.random(); return; } return a0.apply(this,arguments); };
+    const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=`<div class="sec">Sino e brigada</div><div class="row"><div class="grow"><b>${has647()?'A vila tem sino':'A vila ainda não tem sino'}</b><small>${has647()?'O sino toca quando pega fogo (chama até 3 moradores a mais e a brigada apaga mais rápido) e quando bicho bravo entra na vila (crianças, idosos e feridos correm para casa).':(S.era|0)<1?'O sino chega na Pequena vila.':'Os moradores penduram o sino perto da praça quando o armazém tiver 2 barras e 4 tábuas sobrando.'}</small></div></div>`; }catch(e){} return h; };
+    setInterval(()=>{ try{ tick647(); }catch(e){} },K647.every*1000);
+  })();
+  try{ VER214='647'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u647={K647,ring647,douse647,has647,spot647,put647,call647,tick647,build647,drawBell647,get last(){ return LAST647; }};
+}catch(e){ try{ console.warn('Parte 647',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
