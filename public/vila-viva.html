@@ -28715,6 +28715,41 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u676={K676,NM676,score676,okTile676,pick676,list676,found676,near676,mark676,visit676,tick676,clean676,draw676,reset676:()=>seen676.clear()};
 }catch(e){ try{ console.warn('Parte 676',e); }catch(_){} } })();
 
+// ===== Parte 677: frio na serra, calor na praia — o corpo passa a sentir o lugar onde você está: perto da neve dos picos esfria bastante e na serra esfria um pouco (mais à noite); na areia, de dia no verão, esquenta; a sombra de três ou mais árvores refresca no calor e corta o vento no frio; a beira da água refresca no verão =====
+// Um aviso aparece uma vez por subida (ou por praia) dizendo o que o lugar faz, e a ficha do Personagem mostra o que o lugar está fazendo com a temperatura agora.
+// Roupa quente, fogueira, casa e bebidas quentes continuam valendo como antes; dentro das cavernas, ilhas e regiões nada muda.
+(function(){ try{
+  if(typeof tgtTmp62!=='function') throw new Error('precisa da Parte 62');
+  var K677={r:3,snow:-14,mount:-7,night:1.4,sand:9,shadeHot:-7,shadeCold:4,water:-4};
+  // pura: o que o chão em volta faz com a temperatura (graus da barra, de -20 a +12) e por quê
+  function terr677(gr,ob,x,y,sea,night){ x=Math.round(x); y=Math.round(y); let sn=0, mt=0, tr=0, wt=0;
+    for(let dy=-K677.r;dy<=K677.r;dy++) for(let dx=-K677.r;dx<=K677.r;dx++){ const X=x+dx, Y=y+dy; if(X<0||Y<0||X>=W||Y>=H) continue; const i=Y*W+X, g=gr[i];
+      if(g===G.SNOW) sn++; else if(g===G.MOUNT) mt++;
+      if(Math.abs(dx)<=1&&Math.abs(dy)<=1){ const o=ob[i]; if(o===O.TREE||o===O.PINE||o===O.OAK) tr++; if(g<=G.WATER) wt++; } }
+    let d=0; const why=[];
+    if(sn) { const v=K677.snow*Math.min(1,sn/10)*(night?K677.night:1); d+=v; why.push(['neve',v]); }
+    else if(mt>=6){ const v=K677.mount*Math.min(1,mt/20)*(night?K677.night:1); d+=v; why.push(['serra',v]); }
+    const hot=sea===1&&!night;
+    const g0=(x>=0&&y>=0&&x<W&&y<H)?gr[y*W+x]:G.GRASS;
+    if(hot&&g0===G.SAND&&tr<3){ d+=K677.sand; why.push(['areia',K677.sand]); }
+    if(tr>=3){ if(hot){ d+=K677.shadeHot; why.push(['sombra',K677.shadeHot]); } else if(sea===3||night){ d+=K677.shadeCold; why.push(['abrigo',K677.shadeCold]); } }
+    if(hot&&wt){ d+=K677.water; why.push(['agua',K677.water]); }
+    d=Math.max(-20,Math.min(12,Math.round(d))); return {d,why}; }
+  function here677(p){ if(!p||!S||DG||S.inside||S.praca) return {d:0,why:[]}; return terr677(S.ground,S.obj,p.x,p.y,S.season,darkness()>.3); }
+  const t0=tgtTmp62; tgtTmp62=function(p){ let t=t0.apply(this,arguments); try{ if(DG||S.inside) return t; const f=blds().find(b=>b.done&&b.type==='fogueira'); if(f&&Math.hypot(p.x-(f.x+f.w/2),p.y-(f.y+f.h/2))<5) return t; const h=here677(p); if(h.d) t=Math.max(0,Math.min(100,t+h.d)); }catch(e){} return t; };
+  // aviso uma vez por lugar (volta a valer depois de sair dele)
+  const TXT677={neve:'Perto da neve o vento corta: o corpo esfria rápido. Roupa quente ajuda.',serra:'Na serra o ar é mais frio, ainda mais à noite.',areia:'A areia está quente no sol do verão: a sombra ou a beira da água refrescam.',sombra:'A sombra das árvores refresca.',abrigo:'Entre as árvores o vento frio pega menos.'};
+  const LB677={neve:'neve perto',serra:'serra',areia:'areia no sol',sombra:'sombra das árvores',abrigo:'abrigo das árvores',agua:'beira da água'};
+  let last677='';
+  function tick677(){ const p=me(); if(!p||lobby) return null; const h=here677(p); const k=(h.why.find(w=>TXT677[w[0]]&&(w[0]==='neve'||w[0]==='serra'||w[0]==='areia'))||[])[0]||''; if(k&&k!==last677){ last677=k; try{ toast(TXT677[k]); }catch(e){} return k; } if(!k) last677=''; return null; }
+  setInterval(()=>{ try{ tick677(); }catch(e){} },1500);
+  // ficha do personagem: o que o lugar faz agora
+  function line677(p){ const h=here677(p); if(!h.why.length) return ''; return `<p class="hint">Lugar: ${h.why.map(([k,v])=>`${LB677[k]} ${v>0?'+':''}${Math.round(v)}`).join(' · ')} na temperatura.</p>`; }
+  try{ const ph0=pessoaHTML; pessoaHTML=function(p){ const r=ph0.apply(this,arguments); try{ const e=me(); if(e&&p&&p.id===e.id){ const l=line677(e); if(l) return r+l; } }catch(x){} return r; }; }catch(e){}
+  try{ VER214='677'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u677={K677,terr677,here677,tick677,line677};
+}catch(e){ try{ console.warn('Parte 677',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
