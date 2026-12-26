@@ -29644,6 +29644,65 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u695={K695,FISH695,tank695,adults695,fry695,clean695,day695v,most695,harvest695,day695,put695,take695,spot695,plan695,draw695,water695};
 }catch(e){ try{ console.warn('Parte 695',e); }catch(_){} } })();
 
+// ===== Parte 696: ferramentaria — com a forja pronta e 14 moradores, a vila constrói a Ferramentaria; lá você doa as ferramentas que sobraram na mochila (machado, picareta, foice, pá, enxada, vara e regador que não estão em uso); os moradores trabalham com a melhor ferramenta guardada de cada tipo (cortam, quebram e colhem mais rápido), e qualquer jogador pega uma emprestada por um dia, quando ela é melhor do que a sua =====
+// Até 20 ferramentas. As guardadas gastam um pouco por dia (uso dos moradores) e somem quando acabam. Cada uma é emprestada para uma pessoa por dia; a emprestada vale até a virada do dia e não gasta a sua.
+// Quem hospeda guarda a lista (S.fr696); o convidado doa e pega emprestado pelo pedido de sempre (o empréstimo fica com a pessoa: p.ln696).
+(function(){ try{
+  var K696={max:20,wear:1,pop:14,era:2,cost:{tabuas:14,pedra:10,barras:2},keep:6,every:30};
+  const SL696=['machado','picareta','foice','pa','enxada','vara','regador'];
+  BD.ferramentaria={n:'Ferramentaria',w:2,h:2,cost:K696.cost,need:12,vila:true,d:'Guarda as ferramentas doadas: os moradores trabalham com a melhor de cada tipo e os jogadores pegam emprestado.'};
+  try{ NO_UPG.add('ferramentaria'); BLD_LABEL.ferramentaria='Ferramentaria'; MIC289.ferramentaria='🧰'; BIC144.ferramentaria='🧰'; MKEY289.add('ferramentaria'); BCAT341.ferramentaria='oficina'; }catch(e){}
+  try{ (window.__vila.fem689||(window.__vila.fem689=new Set())).add('Ferramentaria'); }catch(e){}
+  [typeof PFIELDS!=='undefined'?PFIELDS:null,typeof OWN!=='undefined'?OWN:null,typeof SV372!=='undefined'?SV372:null].forEach(L=>{ if(L&&!L.includes('ln696')) L.push('ln696'); });
+  try{ if(!META.includes('fr696')) META.push('fr696'); }catch(e){}
+  const has696=()=>blds().some(b=>b.type==='ferramentaria'&&b.done&&!b.st);
+  const lib696=()=>{ const o=S.fr696&&typeof S.fr696==='object'?S.fr696:(S.fr696={L:[]}); if(!Array.isArray(o.L)) o.L=[]; return o; };
+  function clean696(o){ const L=(o&&Array.isArray(o.L)?o.L:[]).filter(t=>t&&ITEMS[t.id]&&SL696.includes(ITEMS[t.id].slot)).slice(0,K696.max).map(t=>({id:t.id,d:Math.max(0,Math.min(durMax(t.id),t.d==null?durMax(t.id):t.d|0)),u:t.u|0,w:t.w!=null?String(t.w).slice(0,24):''})); return {L}; }
+  const tierOf696=id=>{ const it=ITEMS[id]; return it?(it.tier||1):0; };
+  // pura: melhor ferramenta guardada daquele tipo
+  function best696(L,slot){ let b=null; for(const t of L){ const it=ITEMS[t.id]; if(!it||it.slot!==slot||t.d<=0) continue; if(!b||tierOf696(t.id)>tierOf696(b.id)) b=t; } return b; }
+  const isVil696=e=>!!e&&S&&e.id!==S.ctrl&&!(typeof remoteCtrl!=='undefined'&&remoteCtrl.has(e.id))&&!(PROF[e.prof]&&PROF[e.prof].child);
+  const lent696=e=>{ const l=e&&e.ln696; return l&&l.d===(S.day|0)&&ITEMS[l.id]?l:null; };
+  // moradores usam a melhor guardada; o jogador usa a emprestada se for melhor
+  try{ const tt0=toolTier; toolTier=function(e,slot){ const t=tt0.apply(this,arguments); try{ if(!S||!e) return t; if(isVil696(e)&&has696()){ const b=best696(lib696().L,slot); if(b) return Math.max(t,tierOf696(b.id)); } const l=lent696(e); if(l&&ITEMS[l.id].slot===slot) return Math.max(t,tierOf696(l.id)); }catch(x){} return t; }; }catch(e){}
+  try{ const nt0=noTool61; noTool61=function(e,o){ const r=nt0.apply(this,arguments); try{ if(r){ const l=lent696(e); if(l&&ITEMS[l.id].slot===NODE_SLOT[o]) return false; } }catch(x){} return r; }; }catch(e){}
+  try{ const bo0=bonus; bonus=function(e,k){ let v=bo0.apply(this,arguments); try{ const l=e&&e.ln696; if(l&&l.d===(S.day|0)){ const it=ITEMS[l.id]; if(it&&it.b&&it.b[k]){ const own=(e.equip||{})[it.slot], oi=ITEMS[own]; const ownOk=oi&&!worn(e,own); if(!ownOk||tierOf696(own)<tierOf696(l.id)) v+=it.b[k]-(ownOk&&oi.b[k]?oi.b[k]:0); } } }catch(x){} return v; }; }catch(e){}
+  // doar
+  function donatable696(p){ const eq=new Set(Object.values(p.equip||{})); return (p.items||[]).filter(id=>ITEMS[id]&&SL696.includes(ITEMS[id].slot)&&!eq.has(id)); }
+  function give696(p,id){ if(!has696()) return 'A vila ainda não tem ferramentaria.'; if(!donatable696(p).includes(id)) return 'Essa ferramenta não está sobrando na sua mochila.'; const L=lib696().L; if(L.length>=K696.max) return 'A ferramentaria está cheia.';
+    const d=durOf(p,id); if(d<=0) return 'Essa está gasta: conserte antes de doar.'; p.items=p.items.filter(x=>x!==id); if(p.dur) delete p.dur[id]; const t={id,d,u:0,w:p.name}; if(role==='guest') try{ reqQ.push(['fr696','give',id,d]); }catch(e){} L.push(t); try{ addLog(`${p.name} doou ${ITEMS[id].n.toLowerCase()} para a ferramentaria.`); sfx('coin'); }catch(e){} return null; }
+  // pegar emprestada por um dia
+  function borrow696(p,i){ if(!has696()) return 'A vila ainda não tem ferramentaria.'; const L=lib696().L, t=L[i]; if(!t||t.d<=0) return 'Essa ferramenta não está mais aqui.'; if((t.u|0)===(S.day|0)+1) return 'Essa já foi emprestada hoje.'; if(lent696(p)) return 'Você já pegou uma emprestada hoje. Amanhã de novo.';
+    t.u=(S.day|0)+1; p.ln696={id:t.id,d:S.day|0}; if(role==='guest') try{ reqQ.push(['fr696','lend',i,t.id]); }catch(e){} return null; }
+  try{ const ra0=reqApply; reqApply=function(o,gid){ try{ if(Array.isArray(o)&&o[0]==='fr696'){ const p=entOf(gid); if(!p||!opRate89(gid)||!has696()) return; const L=lib696().L;
+        if(o[1]==='give'){ const id=String(o[2]); if(ITEMS[id]&&SL696.includes(ITEMS[id].slot)&&L.length<K696.max) L.push({id,d:Math.max(1,Math.min(durMax(id),o[3]|0)),u:0,w:p.name}); }
+        else if(o[1]==='lend'){ const t=L[o[2]|0]; if(t&&t.id===o[3]) t.u=(S.day|0)+1; } return; } }catch(e){} return ra0.apply(this,arguments); }; }catch(e){}
+  // virada do dia: as guardadas gastam um pouco
+  function day696(){ if(!S||role==='guest'||S.praca||!has696()) return 0; const L=lib696().L; const gone=[]; L.forEach(t=>{ t.d=Math.max(0,(t.d|0)-K696.wear); if(t.d<=0) gone.push(t); }); if(gone.length){ S.fr696.L=L.filter(t=>t.d>0); addLog(`Na ferramentaria, ${gone.length===1?ITEMS[gone[0].id].n.toLowerCase()+' gastou de tanto uso':gone.length+' ferramentas gastaram de tanto uso'}.`); } return gone.length; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day696(); }catch(e){} return r; };
+  // a vila constrói perto da forja
+  function spot696(){ const f=blds().find(b=>b.type==='ferraria'&&b.done); const c=f?{x:f.x+1,y:f.y+1}:S.center; let best=null, bd=1e9; for(let y=c.y-8;y<=c.y+8;y++) for(let x=c.x-8;x<=c.x+8;x++){ const d=Math.hypot(x-c.x,y-c.y); if(d>=bd) continue; if(!fits(x,y,2,2,true)) continue; best={x,y}; bd=d; } return best||findSpot(2,2); }
+  function plan696(){ if(!S||role==='guest'||lobby||S.praca||!S.center) return null; if((S.era|0)<K696.era||pop()<K696.pop) return null; if(!blds().some(b=>b.type==='ferraria'&&b.done)) return null; if(blds().some(b=>b.type==='ferramentaria')) return null; for(const k in K696.cost) if((S.stock[k]|0)<K696.cost[k]+K696.keep) return null;
+    const sp=spot696(); if(!sp) return null; pay(S.stock,K696.cost); try{ clear282(sp.x,sp.y,2,2); }catch(e){} const b=addBld('ferramentaria',sp.x,sp.y,false,'vila'); addLog('A vila começou a construir uma ferramentaria, onde as ferramentas doadas ficam para todos.'); return b||true; }
+  // desenho: oficina com painel de ferramentas na parede
+  function draw696(c,b,X,Y){ R(c,X+1,Y+28,30,3,'rgba(0,0,0,.2)'); R(c,X+3,Y+12,26,17,'#9a7a52'); R(c,X+3,Y+12,26,2,'#b8946a'); for(let k=0;k<7;k++) R(c,X+2+k,Y+12-k,28-k*2,1,k%2?'#6a4a7a':'#5a3e6a'); R(c,X+13,Y+20,6,9,'#4a3420');
+    R(c,X+5,Y+15,7,8,'#7a5a3a'); R(c,X+6,Y+16,1,6,'#c8c8d0'); R(c,X+6,Y+16,3,2,'#9a9aa2'); R(c,X+9,Y+16,1,6,'#8a6a3e'); R(c,X+9,Y+21,2,1,'#c8c8d0');
+    R(c,X+21,Y+15,7,8,'#7a5a3a'); R(c,X+22,Y+16,5,1,'#9a9aa2'); R(c,X+24,Y+16,1,6,'#8a6a3e'); R(c,X+26,Y+18,1,4,'#c8c8d0'); }
+  try{ const d0=drawBld0; drawBld0=function(c,b){ if(b&&b.done&&b.type==='ferramentaria'){ draw696(c,b,b.x*T,b.y*T); return; } return d0.apply(this,arguments); }; }catch(e){}
+  // painel
+  const bp0=bldPanel; bldPanel=function(b,p){ if(!(b&&b.done&&b.type==='ferramentaria')) return bp0.apply(this,arguments); const L=lib696().L; const l=p?lent696(p):null;
+    let h=`<p class="hint">${esc(BD.ferramentaria.d)}</p><div class="sec">Guardadas (${L.length} de ${K696.max})</div>`;
+    h+=L.length?L.map((t,i)=>{ const it=ITEMS[t.id], used=(t.u|0)===(S.day|0)+1; return `<div class="row"><div class="grow"><b>${esc(it.n)}</b><small>Durabilidade ${t.d}/${durMax(t.id)}${t.w?` · doada por ${esc(t.w)}`:''}${used?' · emprestada hoje':''}</small></div><button class="small-btn ghost" data-fr696="lend:${i}"${used||l?' disabled':''}>Pegar hoje</button></div>`; }).join(''):'<p class="hint">Nenhuma ainda. Doe as ferramentas que sobraram na sua mochila.</p>';
+    if(l) h+=`<p class="hint">Hoje você está com ${esc(ITEMS[l.id].n.toLowerCase())} emprestado: vale até a virada do dia e não gasta a sua.</p>`;
+    if(p){ const D=donatable696(p); h+=`<div class="sec">Doar</div>`+(D.length?D.map(id=>`<div class="row"><div class="grow"><b>${esc(ITEMS[id].n)}</b><small>Durabilidade ${durOf(p,id)}/${durMax(id)}</small></div><button class="small-btn" data-fr696="give:${id}"${L.length>=K696.max?' disabled':''}>Doar</button></div>`).join(''):'<p class="hint">Nenhuma ferramenta sobrando: as que você usa ficam com você.</p>'); }
+    const by={}; SL696.forEach(s=>{ const t=best696(L,s); if(t) by[s]=ITEMS[t.id].n.toLowerCase(); }); if(Object.keys(by).length) h+=`<p class="hint">Os moradores trabalham com: ${esc(Object.values(by).join(', '))}.</p>`; return h; };
+  document.addEventListener('click',ev=>{ const el=ev.target.closest&&ev.target.closest('[data-fr696]'); if(!el) return; ev.stopPropagation(); const [a,v]=el.dataset.fr696.split(':'); const p=me(); const w=a==='give'?give696(p,v):borrow696(p,v|0); if(w) toast(w); else toast(a==='give'?'Ferramenta doada para a ferramentaria.':'Emprestada até a virada do dia.'); try{ renderSheet(); updateHUD(); }catch(e){} },true);
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.fr696) d.fr696=clean696(S.fr696); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.fr696=clean696(d&&d.fr696); } }catch(e){} return ok; }; }catch(e){}
+  setInterval(()=>{ try{ plan696(); }catch(e){} },K696.every*1000);
+  try{ VER214='696'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u696={K696,SL696,lib696,clean696,best696,isVil696,lent696,donatable696,give696,borrow696,day696,spot696,plan696,draw696};
+}catch(e){ try{ console.warn('Parte 696',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
