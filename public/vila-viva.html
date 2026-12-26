@@ -27699,6 +27699,61 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u657={K657,L657,ctx657,pool657,say657,amb657,resetAmb:()=>{ AMB657=0; }};
 }catch(e){ try{ console.warn('Parte 657',e); }catch(_){} } })();
 
+// ===== Parte 658: o ato IV com gente conhecida — quem herdou o diário lê uma página da Tainá no começo de cada capítulo do ato, Caetano aparece com medo do dragão, o Guardião comenta cada elo que volta, o Irmão Tibúrcio é visto antes (de longe no acampamento dos Filhos no ato II, discutindo com Corina no ato III, num bilhete pregado na prefeitura no ato IV) e o Boitatá passa de verdade sobre a mata na noite depois da conversa =====
+// As cenas só disparam no capítulo a que pertencem, então um save que já passou do ato IV não recebe uma fila de cenas atrasadas. O que Tibúrcio e Corina dizem muda com a escolha dos Filhos (mão ou distância) e com a venda das serras.
+(function(){ try{
+  const ix=id=>CH403.findIndex(c=>c.id===id);
+  Object.assign(SPK404,{cae658:()=>{ try{ return SPK404['cae'+caeAge407(hour())](); }catch(e){ return {name:'Caetano',ic:'⛵'}; } }});
+  const F0=()=>(S.hs403&&S.hs403.f)||{};
+  Object.assign(SC404,{
+    tn17:{t:'Uma página da Tainá: gente de longe',l:[['herdeiro','"Gente de longe chega com fome de comida ou com fome de terra. Pergunta qual das duas antes de responder." Letra da Tainá, sublinhada duas vezes.']]},
+    tn18:{t:'Uma página da Tainá: ferro espera',l:[['herdeiro','"O que cai no brejo, o brejo guarda. O que cai na areia, o sol vigia. Ferro não apodrece, só espera." Uma página da Tainá, com o desenho de uma bota.']]},
+    tn19:{t:'Uma página da Tainá: o dono do fogo',get l(){ let n=0; try{ n=stumps364(S.obj,O.STUMP); }catch(e){} return [['herdeiro','"O fogo do vulcão tem dono, e o dono tem memória. Ele não conta gente. Conta árvore." Letra da Tainá, ao lado de uma serpente desenhada.'],['viz',n>20?`Hoje a ilha tem ${n} tocos. Talvez seja bom plantar antes de descer.`:'A mata anda bem cuidada. A página parece até mais leve.']]; }},
+    tn20:{t:'A última página da Tainá',l:[['herdeiro','"Se um dia acharem quem fez a corrente, não odeiem. Quem prende alguém também fica preso." É a última página escrita do diário. O resto está em branco.'],['narr','Embaixo, uma linha em letra diferente, recente: o nome de quem herdou o diário.']]},
+    cae16:{t:'Caetano olha o céu',get l(){ return [['narr','Na primeira noite de enxofre, Caetano não sai da beira da praia. Ele olha para o céu e não pisca.'],['cae658','Eu vi esse bicho na noite em que Lumiar afundou. Ele passou baixinho, olhando a água.'],['cae658','Se ele voltou, é porque ela está se virando de novo. Fiquem perto de mim hoje, tá?']]; }},
+    tba:{t:'Um homem de martelo',l:[['narr','Perto do acampamento dos Filhos, um homem enorme conserta uma canoa a marteladas. Ele vê a vila chegar e não para de bater.'],['tiburcio','Vocês plantam em cima de quem dorme. Um dia ela cobra o aluguel.'],['menina','(cochichando) É o Irmão Tibúrcio. Ele consertava o farol de Lumiar. Não liga, ele fala assim com todo mundo.']]},
+    tbb:{t:'Corina e Tibúrcio discutem',get l(){ const F=F0(); return F.e2==='mao'?[['narr','No acampamento dos Filhos, Corina e Tibúrcio discutem alto. Ninguém finge que não está ouvindo.'],['tiburcio','Eles trazem pão e você esquece tudo! Lumiar está lá embaixo esperando!'],['corina','Lumiar está lá embaixo porque alguém quis mandar na água, Tibúrcio. Eu não quero ser esse alguém.'],['tiburcio','Então eu vou sozinho.'],['narr','Ele pega o martelo e some na mata. Corina fica olhando o mar por muito tempo.']]
+      :[['narr','No acampamento dos Filhos, Corina e Tibúrcio discutem alto. O portão está fechado para a vila.'],['tiburcio','Viu? Fecharam a porta na nossa cara. Eles nunca vão ajudar.'],['corina','...Talvez você tenha razão. Talvez a gente tenha que fazer sozinho.'],['narr','Corina não olha para a vila quando fecha a janela.']]; }},
+    tbc:{t:'Um bilhete na porta da prefeitura',get l(){ const F=F0(); const L=[['narr','Amanhece um bilhete pregado na porta da prefeitura, com um prego torto e letra grossa.']];
+      L.push(['tiburcio',F.e5==='vender'?'"Vocês venderam as costas dela para o Norte. Juntem os elos se quiserem. No último pilar, quem canta sou eu."':'"Juntem os elos se quiserem. No último pilar, quem canta sou eu."']);
+      L.push(F.e2==='mao'?['narr','Embaixo, com outra letra, mais fina: "Ele foi sozinho. Os Filhos estão com vocês. C."']:['narr','Embaixo, desenhada a carvão, uma cobra mordendo o próprio rabo.']); return L; }},
+    gel4:{t:'O Guardião e o 4º elo',l:[['guardiao','Esse veio da lama. Senti ela se mexer no sono quando ele saiu. Quatro de sete.']]},
+    gel5:{t:'O Guardião e o 5º elo',l:[['guardiao','O sol do deserto soltou o quinto. A corrente está mais leve. Ela também.']]},
+    gel6:{t:'O Guardião e o 6º elo',l:[['guardiao','O sexto saiu do fogo. Cuidado: quanto menos corrente, mais alto ela sonha.']]},
+    gel7:{t:'O Guardião e o 7º elo',l:[['guardiao','Os sete estão com vocês. Agora a pergunta não é como. É quando.']]},
+    boi658:{t:'O Boitatá passa pela mata',get l(){ const F=F0(), o=F.boiLast; let n=0; try{ n=stumps364(S.obj,O.STUMP); }catch(e){}
+      const a=['narr','Na noite seguinte, uma luz azul e laranja passa rente às copas da mata. A vila inteira sai na porta para ver.'];
+      if(o==='mata') return [a,['narr','Ela para em cada toco perto das casas.'],['boitata',`Contei ${n}. Volto para contar de novo.`]];
+      if(o==='olho'||o==='ambos') return [a,['boitata','A mata está bem cuidada. A chama que eu dei não apaga. Durmam.']];
+      if(o==='escama') return [a,['boitata','Guardem a escama. E guardem a mata.']];
+      return [a,['boitata','Vieram só me conhecer. Faz trezentos anos que ninguém faz isso.']]; }}
+  });
+  Object.assign(TXT653,{boi658_1:'Uma luz passou nas copas!',boi658_2:'É o Boitatá olhando a mata.'});
+  // o Boitatá na mata: chamas sobre os tocos perto da vila (ou sobre as árvores, se não houver toco)
+  function spots658(n){ const c=S.center, L=[], T2=[O.TREE,O.OAK,O.PINE]; for(let r=2;r<=22&&L.length<n;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=c.x+dx,y=c.y+dy; if(inb(x,y)&&S.obj[idx(x,y)]===O.STUMP) L.push({x,y}); }
+    if(L.length) return L.slice(0,n); for(let r=4;r<=30&&L.length<n;r+=2) for(let a=0;a<8;a++){ const x=Math.round(c.x+Math.cos(a/8*Math.PI*2)*r), y=Math.round(c.y+Math.sin(a/8*Math.PI*2)*r); if(inb(x,y)&&T2.includes(S.obj[idx(x,y)])) L.push({x,y}); } return L.slice(0,n); }
+  EXT654.chamas=(R,s)=>{ spots658(s.n||8).forEach(p=>R.props.push({k:'boi_chama',x0:p.x,y0:p.y,x1:p.x,y1:p.y,t0:+S.t,d:.0001,ttl:(s.s||20)/DAY})); return true; };
+  RT654.boi658=[{a:'camera'},{a:'chamas',n:8,s:22},{a:'texto',t:'boi658_1'},{a:'espera',s:5},{a:'texto',t:'boi658_2'},{a:'espera',s:6}];
+  AT654.boi658=()=>{ const L=spots658(1); return L[0]||fire405(); };
+  DRAW654.boi_chama=(c,o,x,y)=>{ const f=.5+.5*Math.sin((+S.t)*DAY*.02+o.x0); c.save(); c.globalAlpha=.25; c.fillStyle='#4aa8ff'; c.beginPath(); c.arc(x+8,y+6,T*.9,0,Math.PI*2); c.fill(); c.globalAlpha=.85; R(c,x+6,y+2+(f*2|0),4,7,'#ff9a3a'); R(c,x+7,y+(f*2|0),2,4,'#ffe08a'); R(c,x+5,y+6,6,3,'#3a8aff'); c.restore(); };
+  // quando cada cena dispara: só no capítulo a que pertence
+  const TN658={c17:'tn17',c18:'tn18',c19:'tn19',c20:'tn20'};
+  const EL658={4:'c18',5:'c18',6:'c19',7:'c20'};
+  function night658(){ const h=hour(); return h>=19||h<5; }
+  function tick658(){ if(role==='guest'||!S||lobby||!S.hs403) return []; const H=S.hs403; if(H.off) return []; const C=CH403[H.c]; if(!C||!H.st) return []; const F=H.f, out=[], go=(id,at)=>{ if(hsScene404(id,at||null)) out.push(id); };
+    if(TN658[C.id]&&(F.e3||ix('c13')<H.c)) go(TN658[C.id]);
+    if(C.id==='c16'&&night658()) go('cae16');
+    if((C.id==='c9'&&(S.day|0)>=(H.st|0)+1)||C.id==='c10') go('tba');
+    if(C.act===3&&F.e2) go('tbb');
+    if(C.id==='c18') go('tbc');
+    for(const n of [4,5,6,7]) if(F['el'+n]&&EL658[n]===C.id) go('gel'+n);
+    if((C.id==='c19'||C.id==='c20')&&('boiLast' in F)&&F.boiT!==undefined&&night658()&&!DG){ if(F.boD658==null){ F.boD658=S.day|0; } else if((S.day|0)>F.boD658) go('boi658'); }
+    return out; }
+  setInterval(()=>{ try{ tick658(); }catch(e){} },4000);
+  try{ VER214='658'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u658={tick658,spots658,TN658,EL658};
+}catch(e){ try{ console.warn('Parte 658',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

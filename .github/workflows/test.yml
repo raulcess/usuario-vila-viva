@@ -27,6 +27,7 @@ jobs:
           node test/historia-655.js public/vila-viva.html
           node test/historia-656.js public/vila-viva.html
           node test/historia-657.js public/vila-viva.html
+          node test/historia-658.js public/vila-viva.html
       - name: Servidor de teste
         run: |
           PORT=3111 DATA_DIR=/tmp/vdata node server.js &
