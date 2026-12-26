@@ -26852,6 +26852,68 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u642={K642,orphan642,pick642,parN642,adopt642,sweep642,adultsFor642};
 }catch(e){ try{ console.warn('Parte 642',e); }catch(_){} } })();
 
+// ===== Parte 643: quintal das casas — cada casa pronta ganha um quintal do lado ou atrás, conforme a família: horta, varal, galinhas ou flores; a horta e as galinhas dão um pouco de comida para o armazém todo dia =====
+// Quem mora na casa (ou, se ninguém, um morador livre) monta o quintal de dia, com material do armazém. Cabana tem 1 pedaço de quintal; casa de tijolo em diante, 2; casarão, 3.
+// Horta: família com fazendeiro ou coletor (ou sorteio). Varal: família com criança. Galinhas: a vila já tem galinheiro (ou sorteio). Flores: o resto, e famílias românticas.
+// Horta dá 1 verdura por dia (menos no inverno) e galinhas dão 1 ovo por dia. Flores contam beleza como os enfeites da Parte 525.
+// As peças do quintal ficam guardadas como enfeites da vila (dono B525.own) com a cor 8, não fecham a passagem (Parte 627) e o convidado vê igual.
+(function(){ try{
+  var K643={ci:8,every:9,keep:10,veg:['cenoura','alface','batata','rabanete','cebola','tomate']};
+  const STORE643={horta:'arbusto',varal:'cerca_branca',galinhas:'caixote',flores:'mesa_praca'};
+  const KIND643={arbusto:'horta',cerca_branca:'varal',caixote:'galinhas',mesa_praca:'flores'};
+  const NAME643={horta:'Horta',varal:'Varal',galinhas:'Galinhas',flores:'Canteiro de flores'};
+  const COST643={horta:{madeira:1},varal:{madeira:1},galinhas:{tabuas:2},flores:{frutas:1}};
+  const OWN643=()=>(typeof B525!=='undefined'?B525.own:-525);
+  // pura: o pedaço é do quintal? devolve o tipo
+  function kindOf643(pc,own){ return pc&&pc[1]===K643.ci&&pc[2]===own&&KIND643[pc[0]]||null; }
+  // pura: quantos pedaços cabem no quintal da casa
+  function slots643(lvl){ return (lvl|0)>=4?3:(lvl|0)>=2?2:1; }
+  // pura: o que a família quer no próximo pedaço (f = {farm,kids,rom,coop}, have = tipos já postos, h = sorteio fixo da casa)
+  function want643(f,have,h){ const L=[]; if(f.farm) L.push('horta'); if(f.kids) L.push('varal'); if(f.coop) L.push('galinhas'); if(f.rom) L.push('flores'); ['horta','flores','galinhas','varal'].forEach(k=>{ if(!L.includes(k)) L.push(k); });
+    const pre=L.slice(0,Math.max(1,[f.farm,f.kids,f.coop,f.rom].filter(Boolean).length)); const rot=Math.floor((h||0)*4)%4; const rest=L.slice(pre.length); const ord=pre.concat(rest.slice(rot).concat(rest.slice(0,rot)));
+    return ord.find(k=>!have.includes(k))||null; }
+  // pura: o que o quintal dá num dia (inverno: horta não dá)
+  function yield643(kinds,winter,r){ const out={}; kinds.forEach((k,j)=>{ if(k==='horta'&&!winter){ const v=K643.veg[Math.floor(((r&&r[j])||0)*K643.veg.length)%K643.veg.length]; out[v]=(out[v]|0)+1; } else if(k==='galinhas'){ out.ovo=(out.ovo|0)+1; } }); return out; }
+  function hash643(b){ try{ return hash2(b.x,b.y,S.seed+643); }catch(e){ return ((b.x*7+b.y*13)%10)/10; } }
+  function family643(b){ return S.ents.filter(e=>e.homeId===b.id||(b.owner&&e.id===b.owner)||(b.own&&e.id===b.own)); }
+  function facts643(b){ const F=family643(b); return {farm:F.some(e=>e.prof==='fazendeiro'||e.prof==='coletor'),kids:F.some(e=>PROF[e.prof]&&PROF[e.prof].child),rom:F.some(e=>{ try{ return traitOf(e).n==='Romântico'||traitOf(e).n==='Romântica'; }catch(x){ return false; } }),coop:hasDone('galinheiro')}; }
+  // os pedaços do quintal em volta da casa (anel de 1 a 2 casas, nunca na frente)
+  function yardTiles643(b){ const own=OWN643(), D=S.dec136||{}, out=[]; for(let y=b.y-2;y<=b.y+b.h+1;y++) for(let x=b.x-2;x<=b.x+b.w+1;x++){ if(!inb(x,y)) continue; if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h) continue; const r=D[idx(x,y)]; if(r&&(r.s||[]).some(pc=>kindOf643(pc,own))) out.push({x,y,k:(r.s.map(pc=>kindOf643(pc,own)).find(Boolean))}); } return out; }
+  function spot643(b){ const W5=window.__vila.u525; if(!W5) return null; const c=[]; const add=(x,y,w)=>c.push({x,y,w});
+    for(let y=b.y;y<b.y+b.h;y++){ add(b.x-1,y,2); add(b.x+b.w,y,2); add(b.x-2,y,1); add(b.x+b.w+1,y,1); } for(let x=b.x-1;x<=b.x+b.w;x++){ add(x,b.y-1,3); add(x,b.y-2,1); }
+    c.sort((a,q)=>q.w-a.w); for(const s of c){ if(!inb(s.x,s.y)) continue; if(S.ground[idx(s.x,s.y)]===G.PATH) continue; if(W5.free525(s.x,s.y,false)) return s; } return null; }
+  function canPay643(c){ for(const k in c) if((S.stock[k]||0)<c[k]+K643.keep) return false; return true; }
+  function next643(){ const H=blds().filter(b=>b.type==='casa'&&b.done&&!b.st); let best=null;
+    for(const b of H){ const have=yardTiles643(b); if(have.length>=slots643(b.lvl)) continue; const k=want643(facts643(b),have.map(t=>t.k),hash643(b)); if(!k||!canPay643(COST643[k])) continue; const sp=spot643(b); if(!sp) continue; const sc=-have.length; if(!best||sc>best.sc) best={b,k,x:sp.x,y:sp.y,sc}; }
+    return best; }
+  function put643(x,y,k){ const W5=window.__vila.u525; if(!W5||!inb(x,y)||!STORE643[k]||!W5.free525(x,y,false)) return false; const c=COST643[k]; if(!canPay643(c)) return false; pay(S.stock,c);
+    const i=idx(x,y), D=S.dec136||(S.dec136={}); const r=D[i]||(D[i]={f:null,s:[]}); r.s.push([STORE643[k],K643.ci,OWN643()]); if(S.obj[i]===O.FLOWER){ S.obj[i]=O.NONE; try{ redrawArea(x,y,x,y); }catch(e){} }
+    S.decV=(S.decV|0)+1; dec136Rebuild(); S.n643=(S.n643|0)+1; if(S.n643===1) addLog('A primeira casa da vila ganhou quintal.'); return true; }
+  var PEND643=null;
+  function worker643(b,x,y){ const F=family643(b).filter(e=>!PROF[e.prof].child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!e.sick&&e.state!=='sleep'&&(e.state==='idle'||(e.job&&e.job.kind==='wander'))&&!(e.carry&&e.carry.n>0)); if(F.length) return F[0]; const W5=window.__vila.u525; return W5?W5.worker525(x,y):null; }
+  function tick643(){ if(!S||!S.stock||role==='guest'||lobby||S.praca||!S.center) return; if(typeof night51==='function'&&night51()) return;
+    if(PEND643){ const e=S.ents.find(o=>o.id===PEND643.eid); if(!e||!e.job||e.job.kind!=='q643'||Date.now()-PEND643.t>90000){ if(e&&e.job&&e.job.kind==='q643'){ e.job=null; e.state='idle'; e.path=[]; } PEND643=null; } else return; }
+    const n=next643(); if(!n) return; const e=worker643(n.b,n.x,n.y); if(!e) return; const r=bfs(e.x,e.y,nbGoal((x,y)=>x===n.x&&y===n.y),6000); if(!r) return; release(e); setPath(e,r,{kind:'q643',x:n.x,y:n.y,k:n.k}); PEND643={eid:e.id,t:Date.now()}; }
+  function allYards643(){ const own=OWN643(), D=S.dec136||{}, L=[]; for(const k in D) (D[k].s||[]).forEach(pc=>{ const t=kindOf643(pc,own); if(t) L.push(t); }); return L; }
+  function daily643(){ if(!S||role==='guest') return null; const L=allYards643(); if(!L.length) return null; const got=yield643(L,season()===3,L.map(()=>Math.random())); const parts=[]; for(const k in got){ S.stock[k]=(S.stock[k]||0)+got[k]; parts.push(`${got[k]} ${(LABEL[k]||k).toLowerCase()}`); } if(parts.length&&Math.random()<.35) addLog(`Os quintais das casas deram ${parts.join(', ')} para o armazém.`); return got; }
+  const SAY643={horta:['Plantei uma horta no quintal.','Verdura fresquinha do quintal!'],varal:['Varal novo: roupa limpa secando no sol.'],galinhas:['Agora tem galinha no quintal. Ovo todo dia!'],flores:['Flores no quintal deixam a casa mais alegre.']};
+  // desenho das peças do quintal
+  function draw643(c,k,X,b,t){ const Rr=(x,y,w,h,cc)=>{ c.fillStyle=cc; c.fillRect(X+x,y,w,h); }; let wn=false; try{ wn=season()===3; }catch(e){}
+    if(k==='horta'){ Rr(1,b-9,14,8,'#6a4428'); Rr(1,b-9,14,1,'#8a5a32'); for(let r=0;r<3;r++){ Rr(2,b-7+r*2,12,1,'#4a2e18'); if(!wn) for(let q=0;q<4;q++){ Rr(3+q*3,b-8+r*2,1,1,'#5aa848'); Rr(3+q*3+((r+q)%2),b-9+r*2,1,1,'#7ac85a'); } } if(!wn){ Rr(4,b-9,1,1,'#e07a2a'); Rr(10,b-7,1,1,'#d84a3a'); } return; }
+    if(k==='varal'){ Rr(1,b-14,1,14,'#6a4424'); Rr(14,b-14,1,14,'#6a4424'); Rr(1,b-14,14,1,'#d8d0c0'); const sw=Math.round(Math.sin((t||0)*2+X*.1)); const cl=['#e05a4a','#4a8ad8','#f0d050','#ece6da']; for(let q=0;q<3;q++){ Rr(3+q*4+sw*(q%2),b-13,3,q===1?5:4,cl[(q+(X>>4))%4]); } return; }
+    if(k==='galinhas'){ Rr(1,b-11,8,8,'#8a5a32'); Rr(1,b-12,8,2,'#a8482a'); Rr(4,b-7,2,4,'#3a2414'); Rr(1,b-3,15,1,'rgba(0,0,0,.15)'); const ph=((t||0)*1.5)%2; const hen=(hx,hy,f)=>{ Rr(hx,hy-3,4,3,'#f4f0e8'); Rr(hx+(f?3:0),hy-4,1,1,'#e03a2a'); Rr(hx+(f?4:-1),hy-3+(ph<.3?1:0),1,1,'#f0a020'); Rr(hx+1,hy,1,1,'#f0a020'); Rr(hx+2,hy,1,1,'#f0a020'); }; hen(10,b-2,1); hen(12+(ph>1?-1:0),b-6,0); return; }
+    if(k==='flores'){ Rr(1,b-6,14,5,'#5a3a1e'); Rr(1,b-6,14,1,'#7a5230'); const cl=wn?['#c8c4ba','#d8d4ca']:['#e85a8a','#f0d050','#9a6ad8','#f4f4f4','#e88a3a']; for(let q=0;q<7;q++){ const x=2+q*2, h=3+((q*5+X)%3); Rr(x,b-6-h,1,h,wn?'#8a8270':'#3a8a30'); Rr(x-(q%2),b-7-h,2,2,cl[q%cl.length]); } return; } }
+  (function(){
+    const p0=piece136; piece136=function(c,k,ci,X,Y,t,yo){ if(ci===K643.ci&&KIND643[k]){ draw643(c,KIND643[k],X,Y+16-(yo|0),t); return; } return p0.apply(this,arguments); };
+    const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='q643'){ PEND643=null; if(adjacent(e,j.x,j.y)){ faceTo(e,j.x,j.y); e.swing=.3; if(put643(j.x,j.y,j.k)){ try{ if(Math.random()<.5) npcSay(e,pick(SAY643[j.k]||['Quintal arrumado.'])); }catch(x){} } } e.job=null; e.state='idle'; e.timer=1+Math.random(); return; } return a0.apply(this,arguments); };
+    const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const L=allYards643(), cnt={}; L.forEach(k=>cnt[k]=(cnt[k]|0)+1); h+=`<div class="sec">Quintais</div><div class="row"><div class="grow"><b>${L.length} ${L.length===1?'pedaço de quintal':'pedaços de quintal'}</b><small>${L.length?Object.keys(cnt).map(k=>`${cnt[k]} ${NAME643[k].toLowerCase()}`).join(', ')+'. ':''}Cada casa pronta ganha quintal conforme a família. Horta dá verdura (menos no inverno) e galinhas dão ovo para o armazém todo dia.</small></div></div>`; }catch(e){} return h; };
+    const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ daily643(); }catch(e){} return r; };
+    setInterval(()=>{ try{ tick643(); }catch(e){} },K643.every*1000);
+  })();
+  try{ VER214='643'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u643={K643,STORE643,KIND643,COST643,kindOf643,slots643,want643,yield643,facts643,yardTiles643,spot643,next643,put643,tick643,allYards643,daily643,draw643};
+}catch(e){ try{ console.warn('Parte 643',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
