@@ -27215,6 +27215,37 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u649={K649,ch649,joy649,count649,daily649,sweep649,target649,tick649,draw649};
 }catch(e){ try{ console.warn('Parte 649',e); }catch(_){} } })();
 
+// ===== Parte 650: cofre da vila e imposto — as moedas da vila (que já ficavam no armazém) viram o Cofre da vila, com um livro de entradas e saídas dos últimos 7 dias no Governo; a nova lei “Imposto da feira” manda 10% de cada venda no mercado para o cofre, e o cofre compra madeira e pedra quando o armazém fica sem =====
+// O imposto é uma lei como as outras (Parte 527): alguém propõe, a vila vota, e ela ocupa um dos lugares de lei. Moradores costumam não gostar de imposto.
+// Com o imposto valendo, vender colheita, produtos e pratos no mercado manda 10% das moedas para o cofre; você recebe o resto. A mensagem da venda avisa.
+// O cofre compra 10 madeiras ou 10 pedras por dia (2 moedas cada) quando o armazém tem menos de 20 e o cofre tem pelo menos 40 moedas, para as obras não pararem.
+// Só quem hospeda guarda o cofre; a venda de quem joga como convidado manda a parte do cofre pelo pedido ao anfitrião.
+(function(){ try{
+  var K650={tax:.1,low:20,buy:10,price:2,min:40,days:7};
+  try{ if(!META.includes('cf650')) META.push('cf650'); }catch(e){}
+  try{ LAWS527.imposto={n:'Imposto da feira',d:'10% das moedas de cada venda no mercado vão para o cofre da vila. O cofre compra madeira e pedra quando o armazém fica sem.',ap:.4}; TRL527[0]=Object.assign({},TRL527[0],{imposto:.1}); TRL527[1]=Object.assign({},TRL527[1],{imposto:-.15}); }catch(e){}
+  // pura: quanto vai para o cofre de um ganho
+  function tax650(gain,on){ return on&&gain>0?Math.floor(gain*K650.tax):0; }
+  // pura: o que o cofre compra hoje
+  function buy650(stock,coins){ if((coins|0)<K650.min) return null; const k=['madeira','pedra'].filter(k=>(stock[k]|0)<K650.low).sort((a,b)=>(stock[a]|0)-(stock[b]|0))[0]; if(!k) return null; return {k,n:K650.buy,c:K650.buy*K650.price}; }
+  function book650(){ const B=S.cf650||(S.cf650={L:[]}); B.L=B.L||[]; let r=B.L[0]; if(!r||r.d!==(S.day|0)){ r={d:S.day|0,m0:S.stock.moedas|0,tx:0,sp:0,bt:''}; B.L.unshift(r); B.L=B.L.slice(0,K650.days); } return r; }
+  function addCofre650(n,why){ if(!(n>0)) return; S.stock.moedas=(S.stock.moedas|0)+n; const r=book650(); if(why==='tax') r.tx+=n; }
+  // vendas: a parte do imposto sai da mochila e vai para o cofre
+  function wrapSale650(f){ return function(p){ const m0=p&&p.bag?(p.bag.moedas|0):0; const r=f.apply(this,arguments); try{ if(p&&p.bag&&on527('imposto')){ const g=(p.bag.moedas|0)-m0, t=tax650(g,true); if(t>0){ p.bag.moedas-=t; if(role==='guest') reqQ.push(['cf650',t]); else addCofre650(t,'tax'); setTimeout(()=>{ try{ toast(`Imposto da feira: ${t} ${t===1?'moeda foi':'moedas foram'} para o cofre da vila.`); }catch(e){} },350); } } }catch(e){} return r; }; }
+  try{ sell126=wrapSale650(sell126); }catch(e){} try{ dishSell=wrapSale650(dishSell); }catch(e){}
+  function daily650(){ if(!S||role==='guest') return null; const r=book650(); const b=buy650(S.stock,S.stock.moedas|0); if(b){ S.stock.moedas-=b.c; S.stock[b.k]=(S.stock[b.k]|0)+b.n; r.sp+=b.c; r.bt=`${b.n} ${(LABEL[b.k]||b.k).toLowerCase()}`; addLog(`O cofre da vila comprou ${b.n} ${(LABEL[b.k]||b.k).toLowerCase()} por ${b.c} moedas para as obras não pararem.`); } return b; }
+  function html650(){ const B=(S.cf650&&S.cf650.L)||[], c=S.stock.moedas|0; let h=`<div class="sec">Cofre da vila</div><div class="row"><div class="grow"><b>${c} ${c===1?'moeda':'moedas'} no cofre</b><small>Imposto da feira: ${on527('imposto')?'valendo (10% de cada venda vem para cá)':'não está valendo (dá para propor na votação de leis)'}. O cofre compra madeira e pedra quando o armazém tem menos de ${K650.low} e há pelo menos ${K650.min} moedas.</small></div></div>`;
+    if(B.length){ h+='<div class="cost">'; B.forEach((r,i)=>{ const end=i===0?c:((B[i-1]&&B[i-1].m0)|0); const other=end-(r.m0|0)-r.tx+r.sp; h+=`<div>Dia ${r.d}: ${r.tx?`+${r.tx} de imposto`:'sem imposto'}${other>0?` · +${other} de outras entradas`:other<0?` · ${other} de outros gastos`:''}${r.sp?` · −${r.sp} em ${r.bt}`:''}</div>`; }); h+='</div>'; }
+    return h; }
+  (function(){
+    const ra0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='cf650'){ if(!entOf(gid)||!opRate89(gid)||!on527('imposto')) return; addCofre650(Math.max(0,Math.min(500,o[1]|0)),'tax'); return; } return ra0.apply(this,arguments); };
+    const dv0=dailyVillage; dailyVillage=function(){ try{ if(role!=='guest') book650(); }catch(e){} const r=dv0.apply(this,arguments); try{ daily650(); }catch(e){} return r; };
+    const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html650(); }catch(e){} return h; };
+  })();
+  try{ VER214='650'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u650={K650,tax650,buy650,book650,addCofre650,daily650,html650};
+}catch(e){ try{ console.warn('Parte 650',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
