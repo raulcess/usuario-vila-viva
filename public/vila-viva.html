@@ -29117,6 +29117,89 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u683={K683,EX683,kind683,okNew683,make683,clean683,tick683};
 }catch(e){ try{ console.warn('Parte 683',e); }catch(_){} } })();
 
+// ===== Parte 684: marcos naturais — cada ilha ganha lugares únicos para achar: a fonte termal no pé da serra (esquenta como a fogueira e cura quem fica nela), a cachoeira no alto do rio (a pesca ali puxa mais peixe raro), a árvore anciã no fundo da mata (dá madeira mas nunca cai, e uma vez por semana deixa madeira negra, ervas e sementes), o casco de um navio encalhado na praia (tábuas, tecido, moedas e às vezes um mapa do tesouro, e toda semana mais tábuas que o mar solta) e o ninho de águia na serra (uma pena de águia a cada 3 dias, às vezes com ovos) =====
+// Cada marco aparece no mapa e em “Andar até” depois que alguém da vila o acha, e a primeira visita fica no registro. Os presentes são de cada jogador, com o tempo de espera de cada um (S.mk684 na vila, p.mk684 no jogador).
+// Os marcos são sorteados uma vez por ilha, depois dos rios e das árvores novas, sem encostar em construções, caminhos e na área da vila. Numa ilha sem rio não há cachoeira; sem serra, a fonte e o ninho ficam nos morros mais altos.
+(function(){ try{
+  var K684={near:1.6,far:20,gap:12};
+  const MK684={termal:{n:'Fonte termal',ic:'♨'},cachoeira:{n:'Cachoeira',ic:'≋'},anciã:{n:'Árvore anciã',ic:'♣'},naufragio:{n:'Navio encalhado',ic:'⚓'},ninho:{n:'Ninho de águia',ic:'▲'}};
+  try{ if(!META.includes('mk684')) META.push('mk684'); }catch(e){}
+  [typeof PFIELDS!=='undefined'?PFIELDS:null,typeof OWN!=='undefined'?OWN:null,typeof SV372!=='undefined'?SV372:null].forEach(L=>{ if(L&&!L.includes('mk684')) L.push('mk684'); });
+  const elev=(x,y)=>{ try{ return window.__vila.u679.elev679(x,y,S.seed|0); }catch(e){ return 0; } };
+  function free684(x,y){ if(!inb(x,y)||x<2||y<2||x>=W-2||y>=H-2) return false; if(!walk(x,y)) return false; if(bldAt(x,y)) return false; if(S.center&&Math.hypot(x-S.center.x,y-S.center.y)<K684.far) return false;
+    for(let yy=y-1;yy<=y+1;yy++) for(let xx=x-1;xx<=x+1;xx++){ const j=idx(xx,yy); if(S.obj[j]===O.BLD||S.obj[j]===O.CAVE||S.ground[j]===G.PATH) return false; if(S.decB&&S.decB[j]) return false; }
+    try{ if(S.mi676&&S.mi676.L.some(o=>Math.hypot(o.x-x,o.y-y)<5)) return false; }catch(e){} return true; }
+  const ring=(x,y,r,f)=>{ let n=0; for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if((dx||dy)&&inb(x+dx,y+dy)&&f(idx(x+dx,y+dy))) n++; } return n; };
+  // pura sobre o mapa: escolhe os marcos
+  function make684(){ if(!S||S.mk684||role==='guest'||S.praca||lobby) return null; if(window.__vila.u679&&!S.rv679) return null; if(window.__vila.u683&&!S.tk683) return null;
+    const L=[], seed=S.seed|0, used=(x,y)=>L.some(o=>Math.hypot(o.x-x,o.y-y)<K684.gap); const mtn=j=>S.ground[j]===G.MOUNT||S.ground[j]===G.SNOW;
+    const best=(f)=>{ let b=null,bv=-1e9; for(let y=2;y<H-2;y++) for(let x=2;x<W-2;x++){ if(used(x,y)||!free684(x,y)) continue; const v=f(x,y); if(v!=null&&v>bv){ bv=v; b={x,y}; } } return b; };
+    // cachoeira: no alto do rio mais comprido que tiver margem livre (vem primeiro, para não ficar sem lugar)
+    try{ const RS=(S.rv679&&S.rv679.R||[]).slice().sort((a,b)=>b.t.length-a.t.length); for(const R of RS){ if(L.some(o=>o.k==='cachoeira')) break; for(let k=1;k<Math.max(3,Math.ceil(R.t.length*.6))&&!L.some(o=>o.k==='cachoeira');k++){ const i=R.t[k], x=i%W, y=(i/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ if(free684(x+dx,y+dy)){ L.push({k:'cachoeira',x:x+dx,y:y+dy,w:i,f:''}); break; } } } } }catch(e){}
+    // fonte termal: pé da serra (ou morro), perto de pedra
+    let t=best((x,y)=>{ const m=ring(x,y,2,mtn); if(m<3) return null; return m+hash2(x,y,seed+841); }) || best((x,y)=>S.ground[idx(x,y)]===G.GRASS?elev(x,y)+hash2(x,y,seed+842)*.01:null);
+    if(t) L.push(Object.assign({k:'termal',f:''},t));
+    // ninho de águia: o mais cercado de serra e neve
+    let ni=best((x,y)=>{ const m=ring(x,y,2,mtn)+ring(x,y,2,j=>S.ground[j]===G.SNOW); if(m<5) return null; return m+hash2(x,y,seed+843); }) || best((x,y)=>S.ground[idx(x,y)]===G.GRASS?elev(x,y)-(t?.0:0)+hash2(x,y,seed+844)*.01:null);
+    if(ni) L.push(Object.assign({k:'ninho',f:''},ni));
+    // árvore anciã: árvore no meio da mata, longe da vila
+    let an=null, av=-1; for(let y=3;y<H-3;y++) for(let x=3;x<W-3;x++){ const i=idx(x,y); if((S.obj[i]!==O.TREE&&S.obj[i]!==O.OAK)||(S.tk683&&S.tk683[i])||Math.hypot(x-S.center.x,y-S.center.y)<K684.far+6||used(x,y)) continue; const v=ring(x,y,3,j=>S.obj[j]===O.TREE||S.obj[j]===O.OAK||S.obj[j]===O.PINE)+hash2(x,y,seed+845); if(v>av&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>walk(x+dx,y+dy))){ av=v; an={x,y}; } }
+    if(an){ L.push({k:'anciã',x:an.x,y:an.y,f:''}); S.obj[idx(an.x,an.y)]=O.TREE; S.amt[idx(an.x,an.y)]=NODE_AMT[O.TREE]; }
+    // navio encalhado: areia da praia na beira do mar fundo
+    const oc=(window.__vila.u678&&window.__vila.u678.ocean678)?window.__vila.u678.ocean678(S.ground):null;
+    let sh=best((x,y)=>{ if(S.ground[idx(x,y)]!==G.SAND) return null; const d=ring(x,y,3,j=>S.ground[j]===G.DEEP), w=ring(x,y,1,j=>S.ground[j]<=G.WATER&&(!oc||oc[j])); if(!w) return null; return d+hash2(x,y,seed+846); });
+    if(sh) L.push(Object.assign({k:'naufragio',f:''},sh));
+    S.mk684={L}; try{ for(const o of L) redrawArea(o.x-2,o.y-3,o.x+2,o.y+1); }catch(e){} return L; }
+  const list684=()=>S&&S.mk684?S.mk684.L:[];
+  const at684=(k)=>list684().find(o=>o.k===k)||null;
+  function near684(p){ if(!p||!S||DG||S.inside||S.praca) return null; for(const o of list684()){ const r=o.k==='anciã'?2:K684.near; if(Math.hypot(p.x-o.x,p.y-o.y)<=r) return o; } return null; }
+  // presentes de cada marco (por jogador, com espera)
+  const week=d=>Math.floor(((d|0)-1)/7);
+  function gift684(p,o){ const M=p.mk684||(p.mk684={}); const k=o.k, d=S.day|0; const g={}; let msg='';
+    if(k==='anciã'){ if(M.an===week(d)) return null; M.an=week(d); g.madeira_negra=2; g.ervas=2; const cs=Object.keys(CROPS).filter(c=>!CROPS[c].s||CROPS[c].s.includes(S.season)); const c=cs[Math.floor(Math.random()*cs.length)]; if(c){ p.seeds=p.seeds||{}; p.seeds[c]=(p.seeds[c]|0)+2; } msg=`A árvore anciã deixou madeira negra, ervas${c?' e sementes':''} entre as raízes.`; }
+    else if(k==='naufragio'){ if(!M.nf){ M.nf=1; M.nw=week(d); g.tabuas=6; g.tecido=2; g.moedas=25; if(Math.random()<.35) g.mapa_tesouro=1; msg=`No casco do navio você achou tábuas, tecido e moedas${g.mapa_tesouro?', e um mapa do tesouro dentro de uma garrafa':''}.`; } else { if(M.nw===week(d)) return null; M.nw=week(d); g.tabuas=3; msg='O mar soltou mais tábuas do casco do navio.'; } }
+    else if(k==='ninho'){ if(M.ni!=null&&d-M.ni<3) return null; M.ni=d; g.pena_rara=1; if(Math.random()<.4) g.ovo=2; msg=`No ninho de águia há uma pena de águia${g.ovo?' e ovos':''}.`; }
+    else return null;
+    for(const r in g) p.bag[r]=(p.bag[r]|0)+g[r]; try{ sfx('treasure'); }catch(e){} try{ toast(msg); }catch(e){} try{ updateHUD(); }catch(e){} return g; }
+  const PH684={termal:'uma fonte termal','cachoeira':'uma cachoeira','anciã':'a árvore anciã',naufragio:'um navio encalhado na praia',ninho:'um ninho de águia na serra'};
+  function found684(o,who){ if(o.f) return false; o.f=String(who&&who.name||'Alguém').slice(0,30); try{ addLog(`${o.f} achou ${PH684[o.k]} ${dirName(o.x-S.center.x,o.y-S.center.y)} da vila.`); }catch(e){} return true; }
+  const seen684=new Set(); let heal684=0;
+  function tick684(dt){ if(!S||lobby) return null; if(!S.mk684){ make684(); return null; } const p=me(); const o=near684(p); if(!o) return null; let out=null;
+    const key=o.k; if(!seen684.has(key)){ seen684.add(key); setTimeout(()=>seen684.delete(key),30000); if(!o.f){ if(role==='guest'){ try{ reqQ.push(['mk684',o.x,o.y]); }catch(e){} o.f=p.name; } else found684(o,p); try{ toast(`Você achou: ${MK684[o.k].n}!`); }catch(e){} try{ gainXP(p,'explorador',15); }catch(e){} } out=gift684(p,o)||'perto'; }
+    if(o.k==='termal'){ heal684+=dt||1; if(heal684>=3){ heal684=0; if(hpOf(p)<hpMax(p)){ p.hp=Math.min(hpMax(p),hpOf(p)+1); try{ floatText('+1',p.x,p.y-1,{col:'120,220,140'}); updateHUD(); }catch(e){} out=out||'cura'; } } }
+    return out; }
+  setInterval(()=>{ try{ tick684(1); }catch(e){} },1000);
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='mk684'){ const g=entOf(gid); if(!g) return; const m=list684().find(q=>q.x===(o[1]|0)&&q.y===(o[2]|0)); if(m&&Math.hypot(g.x-m.x,g.y-m.y)<=4) found684(m,g); return; } return r0.apply(this,arguments); };
+  // fonte termal esquenta
+  const t0=tgtTmp62; tgtTmp62=function(p){ let t=t0.apply(this,arguments); try{ const o=at684('termal'); if(o&&p&&!DG&&!S.inside&&Math.hypot(p.x-o.x,p.y-o.y)<=2) t=Math.max(t,78); }catch(e){} return t; };
+  // cachoeira: mais peixe raro
+  try{ const fc0=fishCtx; fishCtx=function(p,x,y){ const c=fc0.apply(this,arguments); try{ const o=at684('cachoeira'); if(c&&o&&Math.hypot(x-o.x,y-o.y)<=3) c.cach=1; }catch(e){} return c; }; }catch(e){}
+  try{ const fr0=fishRoll; fishRoll=function(p,c,bt,maxT){ try{ if(c&&c.cach){ bt=Object.assign({},bt||{},{rare:((bt&&bt.rare)||1)*2.2}); return fr0.call(this,p,c,bt,maxT); } }catch(e){} return fr0.apply(this,arguments); }; }catch(e){}
+  // árvore anciã não cai: dá a madeira e continua de pé
+  const hv0=harvest; harvest=function(x,y){ const r=hv0.apply(this,arguments); try{ const o=at684('anciã'); if(o&&o.x===x&&o.y===y){ const i=idx(x,y); if(S.obj[i]!==O.TREE){ S.obj[i]=O.TREE; S.amt[i]=NODE_AMT[O.TREE]; try{ redrawArea(x,y,x,y); }catch(e){} try{ if(me()&&Math.hypot(me().x-x,me().y-y)<2.5) toast('A árvore anciã deu madeira, mas continua de pé.'); }catch(e){} } } }catch(e){} return r; };
+  // desenho no chão
+  function drawG684(c,o){ const X=o.x*T, Y=o.y*T;
+    if(o.k==='termal'){ R(c,X+1,Y+3,14,11,'#7a756c'); R(c,X+2,Y+4,12,9,'#5aa8b8'); R(c,X+3,Y+5,10,2,'#8ad0dc'); R(c,X+5,Y+9,3,1,'#c8eef4'); }
+    else if(o.k==='ninho'){ R(c,X+3,Y+9,10,4,'#6a4a2a'); R(c,X+4,Y+8,8,1,'#8a6a3a'); R(c,X+5,Y+10,6,2,'#3a2a18'); R(c,X+6,Y+10,2,2,'#f0ece0'); R(c,X+9,Y+10,2,2,'#e8e2d0'); }
+    else if(o.k==='naufragio'){ c.fillStyle='rgba(0,0,0,.25)'; c.fillRect(X-8,Y+12,30,3); c.fillStyle='#6a4a2a'; c.beginPath(); c.moveTo(X-8,Y+6); c.lineTo(X+22,Y+2); c.lineTo(X+18,Y+13); c.lineTo(X-5,Y+14); c.closePath(); c.fill(); c.fillStyle='#8a6634'; for(let k=0;k<4;k++) c.fillRect(X-6+k*7,Y+6-k,5,1); c.fillStyle='#3a2a18'; c.fillRect(X+4,Y-10,2,14); c.fillStyle='#d8d0b8'; c.fillRect(X+6,Y-9,6,5); c.fillStyle='#2a1a10'; c.fillRect(X+8,Y+8,4,3); }
+    else if(o.k==='cachoeira'&&o.w!=null){ const x=o.w%W, y=(o.w/W)|0, WX=x*T, WY=y*T; R(c,WX,WY,T,T,'#9ad4ec'); for(let k=0;k<5;k++) R(c,WX+1+k*3,WY,2,T,'#e8f6fc'); R(c,WX,WY+T-3,T,3,'#ffffff'); } }
+  const d0=drawGround; drawGround=function(x,y){ const r=d0.apply(this,arguments); try{ if(S&&S.mk684) for(const o of S.mk684.L){ if(o.k==='anciã') continue; if((o.x===x&&o.y===y)||(o.k==='cachoeira'&&o.w===idx(x,y))) drawG684(gctx,o); } }catch(e){} return r; };
+  // árvore anciã: copa enorme
+  try{ const dt0=drawTree; drawTree=function(c,X,Y,x,y){ try{ const o=at684('anciã'); if(o&&o.x===x&&o.y===y){ R(c,X-6,Y+13,28,3,'rgba(0,0,0,.3)'); R(c,X+5,Y-2,6,16,'#4a321a'); R(c,X+2,Y+11,3,3,'#4a321a'); R(c,X+11,Y+11,3,3,'#4a321a'); c.fillStyle='#2e5e2a'; c.beginPath(); c.arc(X+8,Y-8,13,0,Math.PI*2); c.fill(); c.fillStyle='#3e7a34'; c.beginPath(); c.arc(X+4,Y-11,7,0,Math.PI*2); c.arc(X+13,Y-6,7,0,Math.PI*2); c.fill(); c.fillStyle='#d8f0a0'; c.fillRect(X+2,Y-14,1,1); c.fillRect(X+12,Y-9,1,1); return; } }catch(e){} return dt0.apply(this,arguments); }; }catch(e){}
+  // vapor da fonte e respingo da cachoeira a cada quadro
+  try{ const lw0=life48w; life48w=function(c,time){ const r=lw0.apply(this,arguments); try{ if(S&&S.mk684&&!S.inside&&!DG) for(const o of S.mk684.L){ if(o.k==='termal'){ for(let k=0;k<3;k++){ const ph=(time*.5+k/3)%1; c.fillStyle=`rgba(240,240,240,${(.35*(1-ph)).toFixed(3)})`; c.fillRect(o.x*T+4+k*3+Math.sin(time*2+k)*1.5,o.y*T+4-ph*14,3,3); } } else if(o.k==='cachoeira'&&o.w!=null){ const x=o.w%W, y=(o.w/W)|0; for(let k=0;k<4;k++){ const ph=(time*1.6+k/4)%1; c.fillStyle=`rgba(255,255,255,${(.6*(1-ph)).toFixed(3)})`; c.fillRect(x*T+2+k*4,y*T+T-2-ph*5,2,2); } } } }catch(e){} return r; }; }catch(e){}
+  // mapa e Andar até
+  try{ const ml0=mlabels289; mlabels289=function(){ const r=ml0.apply(this,arguments); try{ const Gm=MAPG145, cv=$('mapCanvas'); if(S&&S.mk684&&Gm&&cv){ const c=cv.getContext('2d'), Z=Gm.Z; c.save(); c.setTransform(1,0,0,1,-Gm.ox*Z,-Gm.oy*Z); c.textAlign='center';
+      for(const o of S.mk684.L){ if(!o.f) continue; if(o.x<Gm.ox||o.y<Gm.oy||o.x>=Gm.ox+Gm.sz||o.y>=Gm.oy+Gm.sz) continue; const X=(o.x+.5)*Z, Y=(o.y+.5)*Z; c.font=`700 ${Math.max(11,Z*1.2)}px system-ui,sans-serif`; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.75)'; c.strokeText(MK684[o.k].ic,X,Y+4); c.fillStyle='#ffe4a8'; c.fillText(MK684[o.k].ic,X,Y+4); c.font='700 11px system-ui,sans-serif'; c.strokeText(MK684[o.k].n,X,Y-Math.max(8,Z)); c.fillStyle='#f4e8cf'; c.fillText(MK684[o.k].n,X,Y-Math.max(8,Z)); }
+      c.restore(); } }catch(e){} return r; }; }catch(e){}
+  try{ const pl0=places218; places218=function(p){ const L=pl0.apply(this,arguments); try{ for(const o of list684()){ if(!o.f) continue; const t=o.k==='anciã'?[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[o.x+dx,o.y+dy]).filter(([a,b])=>walk(a,b)):[[o.x,o.y]]; if(t.length) L.push({n:MK684[o.k].n,tiles:t}); } }catch(e){} return L; }; }catch(e){}
+  function clean684(src){ if(!src||!Array.isArray(src.L)) return null; return {L:src.L.slice(0,8).filter(o=>o&&MK684[o.k]).map(o=>{ const q={k:o.k,x:Math.max(0,Math.min(W-1,o.x|0)),y:Math.max(0,Math.min(H-1,o.y|0)),f:o.f?String(o.f).replace(/[<>]/g,'').slice(0,30):''}; if(o.k==='cachoeira'&&Number.isInteger(o.w)&&o.w>=0&&o.w<W*H) q.w=o.w; return q; })}; }
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const m=clean684(S.mk684); if(m) d.mk684=m; }catch(e){} return d; }; }catch(e){}
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); const m=clean684((d&&d.mk684)||S.mk684); if(m) S.mk684=m; else delete S.mk684; } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='684'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u684={K684,MK684,make684,list684,at684,near684,gift684,found684,tick684,clean684,reset:()=>seen684.clear()};
+}catch(e){ try{ console.warn('Parte 684',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
