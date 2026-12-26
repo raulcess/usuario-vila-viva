@@ -26530,6 +26530,29 @@ function lock634(a){ LK634=a?{a,t:performance.now()}:null; }
   window.__vila.u634={K634,reach634,inReach634,alive634,lock634,get LK(){ return LK634; }};
 }catch(e){ try{ console.warn('Parte 634',e); }catch(_){} } })();
 
+// ===== Parte 635: cada povo vizinho com a sua cara — os pescadores têm telhado azul, casas de pedra e chapéu de aba larga; os mineiros, telhado marrom, casas de pedra e capacete amarelo com lanterna; os lavradores, telhado verde, casas de madeira e chapéu de palha =====
+// Pedido: as aldeias vizinhas com roupa e telhado próprios de cada povo. Também conserta a cor do telhado das cabanas da Parte 623, que ficava sem cor certa (a casa da vila escolhe o telhado por um número que as cabanas não tinham).
+// Só desenho, em cada aparelho (vale igual para convidados).
+const P635=1;
+var K635={v:{pesca:1,mina:3,roca:2},hat:{pesca:'aba',mina:'capacete',roca:'palha'}};
+// pura: tipo de telhado e parede da casa da vila (0 vermelho, 1 azul de pedra, 2 verde de madeira, 3 marrom de pedra)
+function roof635(k){ return K635.v[k]!=null?K635.v[k]:0; }
+// pura: retângulos do chapéu em coordenadas do boneco (x, y, largura, altura, cor)
+function hat635(k){ if(k==='pesca') return [[4,2,9,1,'#2f5f86'],[6,0,5,2,'#3d78a8'],[6,1,5,1,'#e8e0c8']];
+  if(k==='mina') return [[5,0,7,3,'#e2b21a'],[5,2,7,1,'#b88a10'],[8,1,2,1,'#fff6b0']];
+  if(k==='roca') return [[3,2,11,1,'#d8b860'],[6,0,5,2,'#e8cc78'],[6,1,5,1,'#a8442e']]; return []; }
+(function(){ try{
+  if(!window.__vila.u623) throw new Error('precisa da Parte 623');
+  // telhado de cada povo nas cabanas
+  const hb0=hutB623; hutB623=function(a,x,y,i){ const b=hb0.apply(this,arguments); try{ b.v=roof635(a&&a.k); }catch(e){ b.v=0; } return b; };
+  window.__vila.u623.hutB623=hutB623;
+  // chapéu por cima do aldeão
+  const dp0=drawPers54; drawPers54=function(c,e,t){ const r=dp0.apply(this,arguments); try{ if(e&&e.nb623&&e.k635){ for(const [x,y,w,h,col] of hat635(e.k635)){ c.fillStyle=col; c.fillRect(x,y,w,h); } } }catch(x){} return r; };
+  const fe0=folkEnt623; folkEnt623=function(a,f){ const e=fe0.apply(this,arguments); try{ if(e&&a) e.k635=a.k; }catch(x){} return e; };
+  window.__vila.u623.folkEnt623=folkEnt623;
+  window.__vila.u635={K635,roof635,hat635};
+}catch(e){ try{ console.warn('Parte 635',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
