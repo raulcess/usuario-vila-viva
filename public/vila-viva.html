@@ -26435,6 +26435,31 @@ function clear630(f){ const i=idx(f.x,f.y); const g=K630.got[f.o]; if(!g) return
   window.__vila.u630={K630,T630,door630,clearable630,find630,clear630};
 }catch(e){ try{ console.warn('Parte 630',e); }catch(_){} } })();
 
+// ===== Parte 631: contorno no que está embaixo do mouse — o bicho ou o morador sob o cursor ganha cantos brilhantes em volta do desenho, que acompanham ele andando: vermelho para bicho perigoso, amarelo para caça e gente =====
+// Pedido: deixar claro em quem o clique vai cair. Antes o destaque era um quadrado na casa do chão (para bicho) ou uma elipse fraca no pé (para gente), e não seguia quem estava andando.
+// Só desenho, em cada aparelho; vale igual para quem hospeda e para convidados. No celular (sem mouse) nada muda.
+const P631=1;
+var K631={w:15,h:20,arm:4};
+// pura: retângulo do desenho de quem está em (ex,ey) na tela do mundo (em pixels do mapa)
+function box631(ex,ey,big){ const s=big?1.5:1, w=K631.w*s, h=K631.h*s; const cx=ex*T+8, by=ey*T+15; return {x:cx-w/2,y:by-h,w,h}; }
+// pura: cor do contorno
+function col631(kind,hostile){ return hostile?[255,96,80]:kind==='person'?[255,226,120]:[255,236,150]; }
+function who631(h){ if(!h) return null; if(h.kind==='person'&&h.e) return {e:h.e,big:false,host:false};
+  if(h.kind==='hunt'||h.kind==='shear'||h.kind==='tame'){ const a=S.animals.find(x=>x&&x.x===h.x&&x.y===h.y&&x.hp>0); if(a){ const host=!!MON[a.kind]&&!(MON[a.kind]||{}).neutral||a.kind==='lobo'; return {e:a,big:!!(a.boss||a.mboss||a.dragon||a.elite||a.big279),host}; } }
+  return null; }
+(function(){ try{
+  // os cantos ficam no lugar do destaque antigo (quadrado ou elipse) quando é bicho ou gente
+  const hd1=hover46Draw; hover46Draw=function(c,time){ const m=mouse46; let W0=null; try{ W0=m&&m.on&&mouseOK46()?who631(m.h):null; }catch(e){} if(!W0) return hd1.apply(this,arguments);
+    const h=m.h; m.h=null; try{ hd1.call(this,c,time); } finally { m.h=h; }
+    try{ const [ex,ey]=entPos(W0.e); const b=box631(ex,ey,W0.big), [r,g,bl]=col631(h.kind,W0.host), pulse=.7+Math.sin(time*6)*.25, a=K631.arm;
+      c.save(); c.strokeStyle=`rgba(${r},${g},${bl},${pulse})`; c.lineWidth=1.5; c.beginPath();
+      const L=b.x, Tp=b.y, Rr=b.x+b.w, B=b.y+b.h;
+      c.moveTo(L,Tp+a); c.lineTo(L,Tp); c.lineTo(L+a,Tp); c.moveTo(Rr-a,Tp); c.lineTo(Rr,Tp); c.lineTo(Rr,Tp+a);
+      c.moveTo(L,B-a); c.lineTo(L,B); c.lineTo(L+a,B); c.moveTo(Rr-a,B); c.lineTo(Rr,B); c.lineTo(Rr,B-a); c.stroke();
+      c.fillStyle=`rgba(${r},${g},${bl},.10)`; c.fillRect(L,Tp,b.w,b.h); c.restore(); }catch(e){ if(!hover46Draw.w631){ hover46Draw.w631=1; console.warn('Parte 631',e); } } };
+  window.__vila.u631={K631,box631,col631,who631};
+}catch(e){ try{ console.warn('Parte 631',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
