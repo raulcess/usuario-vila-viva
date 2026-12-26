@@ -29586,6 +29586,64 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u694={K694,winter694,gain694,day694,plan694,spot694,target694,cut694,left694,need694,draw694,last:()=>LAST694};
 }catch(e){ try{ console.warn('Parte 694',e); }catch(_){} } })();
 
+// ===== Parte 695: viveiro de peixes — da Vila em diante, a vila cava sozinha um Viveiro (tanque de pedra na beira da água, até 2); no painel dele você solta os peixes de água doce que pescou (peixe, carpa, truta, bagre, salmão, enguia e peixe grande); cada par da mesma espécie dá filhotes, que viram adultos em 3 dias; com o tanque cheio, os pescadores tiram peixe todo dia para o armazém (mais quando o lago congela), e cada jogador pode pegar até 3 peixes por dia =====
+// Cabem 16 adultos e 12 filhotes por viveiro. O viveiro sempre guarda pelo menos 4 adultos para continuar dando filhotes.
+// Quem hospeda conta o tanque (b.vv695, salvo junto com a construção); o convidado solta e pega pelo pedido de sempre.
+(function(){ try{
+  var K695={cap:16,fry:12,grow:3,birth:.5,keep:4,vil:2,vilIce:3,take:3,max:2,era:2,near:22,every:30,cost:{pedra:24,tabuas:8}};
+  const FISH695=['peixe','carpa','truta','bagre','salmao','enguia','peixe_grande'];
+  BD.viveiro={n:'Viveiro de peixes',w:2,h:2,cost:K695.cost,need:12,vila:true,d:'Tanque na beira da água onde os peixes soltos crescem e dão filhotes. Garante peixe mesmo com o lago congelado.'};
+  try{ NO_UPG.add('viveiro'); BLD_LABEL.viveiro='Viveiro'; MIC289.viveiro='🐟'; BIC144.viveiro='🐟'; MKEY289.add('viveiro'); BCAT341.viveiro='fazenda'; }catch(e){}
+  const tank695=b=>{ const v=b.vv695&&typeof b.vv695==='object'?b.vv695:(b.vv695={a:{},f:[]}); if(!v.a||typeof v.a!=='object') v.a={}; if(!Array.isArray(v.f)) v.f=[]; return v; };
+  const adults695=v=>Object.values(v.a||{}).reduce((s,n)=>s+(n|0),0);
+  const fry695=v=>(v.f||[]).reduce((s,o)=>s+(o.n|0),0);
+  function clean695(v){ const o={a:{},f:[]}; if(!v||typeof v!=='object') return o; let n=0; for(const k of FISH695){ const m=Math.max(0,Math.min(K695.cap-n,(v.a&&v.a[k])|0)); if(m){ o.a[k]=m; n+=m; } } let fr=0; (Array.isArray(v.f)?v.f:[]).slice(0,20).forEach(x=>{ if(!x||!FISH695.includes(x.k)) return; const m=Math.max(0,Math.min(K695.fry-fr,x.n|0)); if(m){ o.f.push({k:x.k,n:m,d:x.d|0}); fr+=m; } }); return o; }
+  // pura: um dia no tanque (rnd para o teste); devolve {born, grown}
+  function day695v(v,day,rnd){ rnd=rnd||Math.random; let grown=0, born=0;
+    const keep=[]; for(const o of v.f){ if(day-(o.d|0)>=K695.grow){ const room=K695.cap-adults695(v); const m=Math.min(room,o.n|0); if(m>0){ v.a[o.k]=(v.a[o.k]|0)+m; grown+=m; } if((o.n|0)-m>0) keep.push({k:o.k,n:(o.n|0)-m,d:o.d}); } else keep.push(o); } v.f=keep;
+    for(const k of FISH695){ const pairs=Math.floor((v.a[k]|0)/2); for(let i=0;i<pairs;i++){ if(fry695(v)>=K695.fry) break; if(rnd()<K695.birth){ const last=v.f.find(o=>o.k===k&&o.d===day); if(last) last.n++; else v.f.push({k,n:1,d:day}); born++; } } }
+    return {born,grown}; }
+  // o mais numeroso (para tirar sem acabar com uma espécie)
+  function most695(v){ let k=null, n=0; for(const s in v.a){ if((v.a[s]|0)>n){ n=v.a[s]|0; k=s; } } return k; }
+  function harvest695(v,n){ const out={}; for(let i=0;i<n;i++){ if(adults695(v)<=K695.keep) break; const k=most695(v); if(!k) break; v.a[k]--; if(!v.a[k]) delete v.a[k]; out[k]=(out[k]|0)+1; } return out; }
+  const list695=()=>blds().filter(b=>b.type==='viveiro'&&b.done&&!b.st);
+  function iceNow695(){ try{ const G6=window.__vila.u686; return !!(G6&&G6.lvNow686()); }catch(e){ return false; } }
+  function day695(){ if(!S||role==='guest'||S.praca) return 0; let got=0; const ice=iceNow695(); for(const b of list695()){ const v=tank695(b); day695v(v,S.day|0); if(adults695(v)>=K695.keep*2||ice){ const o=harvest695(v,ice?K695.vilIce:K695.vil); for(const k in o){ S.stock[k]=(S.stock[k]|0)+o[k]; got+=o[k]; } } } if(got&&ice) addLog(`Com o lago congelado, os pescadores tiraram ${got} ${got===1?'peixe':'peixes'} do viveiro.`); return got; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day695(); }catch(e){} return r; };
+  // soltar e pegar
+  function put695(b,p,k){ if(!b||b.type!=='viveiro'||!b.done) return 'Isso não é um viveiro.'; if(!FISH695.includes(k)) return 'Só peixe de água doce vive no viveiro.'; const have=p.bag[k]|0; if(have<=0) return `Você não tem ${(LABEL[k]||k).toLowerCase()}.`; const v=tank695(b); const room=K695.cap-adults695(v); if(room<=0) return 'O viveiro está cheio.'; const n=Math.min(have,room);
+    p.bag[k]-=n; v.a[k]=(v.a[k]|0)+n; if(role==='guest') try{ reqQ.push(['vv695',b.id,'put',k,n]); }catch(e){} try{ sfx('splash',b.x,b.y); gainXP(p,'pescador',n*.5); }catch(e){} return null; }
+  const T695={};
+  function left695(b,p){ const t=T695[b.id+':'+p.id]; return t&&t.d===S.day?Math.max(0,K695.take-t.n):K695.take; }
+  function take695(b,p){ if(!b||b.type!=='viveiro'||!b.done) return 'Isso não é um viveiro.'; const v=tank695(b); if(!left695(b,p)) return `Você já pegou ${K695.take} peixes deste viveiro hoje.`; if(adults695(v)<=K695.keep) return `O viveiro guarda pelo menos ${K695.keep} peixes para dar filhotes.`; if(typeof bagFull==='function'&&bagFull(p)) return 'Mochila cheia.';
+    const k=most695(v); v.a[k]--; if(!v.a[k]) delete v.a[k]; p.bag[k]=(p.bag[k]|0)+1; const key=b.id+':'+p.id; const t=T695[key]&&T695[key].d===S.day?T695[key]:(T695[key]={d:S.day,n:0}); t.n++; if(role==='guest') try{ reqQ.push(['vv695',b.id,'take',k,1]); }catch(e){} try{ sfx('splash',b.x,b.y); }catch(e){} return null; }
+  try{ const ra0=reqApply; reqApply=function(o,gid){ try{ if(Array.isArray(o)&&o[0]==='vv695'){ if(!entOf(gid)||!opRate89(gid)) return; const b=S.blds[o[1]]; if(!b||b.type!=='viveiro'||!b.done) return; const v=tank695(b), k=String(o[3]), n=Math.max(0,Math.min(K695.cap,o[4]|0)); if(!FISH695.includes(k)) return;
+        if(o[2]==='put'){ const m=Math.min(n,K695.cap-adults695(v)); if(m>0) v.a[k]=(v.a[k]|0)+m; } else if(o[2]==='take'){ if((v.a[k]|0)>0&&adults695(v)>K695.keep){ v.a[k]--; if(!v.a[k]) delete v.a[k]; } } return; } }catch(e){} return ra0.apply(this,arguments); }; }catch(e){}
+  // a vila cava o viveiro na beira da água, perto do centro
+  function water695(x,y,w,h){ for(let yy=y-1;yy<=y+h;yy++) for(let xx=x-1;xx<=x+w;xx++){ if(xx>=x&&xx<x+w&&yy>=y&&yy<y+h) continue; if(inb(xx,yy)&&S.ground[idx(xx,yy)]===G.WATER) return true; } return false; }
+  function spot695(){ const c=S.center; if(!c) return null; let best=null, bd=1e9; for(let y=c.y-K695.near;y<=c.y+K695.near;y++) for(let x=c.x-K695.near;x<=c.x+K695.near;x++){ const d=Math.hypot(x+1-c.x,y+1-c.y); if(d>K695.near||d<5||d>=bd) continue; if(!fits(x,y,2,2,false)) continue; if(!water695(x,y,2,2)) continue; best={x,y}; bd=d; } return best; }
+  function canPay695(c){ for(const k in c) if((S.stock[k]|0)<c[k]+6) return false; return true; }
+  function plan695(){ if(!S||role==='guest'||lobby||S.praca||!S.center) return null; if((S.era|0)<K695.era) return null; const n=blds().filter(b=>b.type==='viveiro').length; if(n>=K695.max) return null; if(n>=1&&(S.era|0)<4) return null; if(blds().some(b=>b.type==='viveiro'&&!b.done)) return null; if(!canPay695(K695.cost)) return null;
+    const sp=spot695(); if(!sp) return null; pay(S.stock,K695.cost); try{ clear282(sp.x,sp.y,2,2); }catch(e){} const b=addBld('viveiro',sp.x,sp.y,false,'vila'); try{ if(b) b.vv695={a:{},f:[]}; }catch(e){} addLog('A vila começou a cavar um viveiro de peixes na beira da água.'); return b||true; }
+  // desenho: tanque com borda de pedra e peixinhos
+  function draw695(c,b,X,Y){ const v=tank695(b), n=adults695(v)+fry695(v); R(c,X+1,Y+28,30,3,'rgba(0,0,0,.2)'); R(c,X+2,Y+8,28,20,'#8c8a84'); R(c,X+2,Y+8,28,2,'#a8a6a0'); R(c,X+4,Y+11,24,15,'#3a6a8a'); R(c,X+4,Y+11,24,2,'#5a8aaa');
+    const t=performance.now()/600; const k=Math.min(8,Math.ceil(n/3)); for(let i=0;i<k;i++){ const fx=X+6+((i*7+Math.floor(t*(1+i%3)))%20), fy=Y+14+((i*5)%10); R(c,fx,fy,3,1,i%3?'#e8b060':'#c8d0d8'); R(c,fx-1,fy,1,1,'#2a4a5a'); }
+    R(c,X+4,Y+25,24,1,'#2a4a5a'); R(c,X+26,Y+4,2,7,'#6a4a2a'); R(c,X+22,Y+4,6,2,'#8a6a3e'); }
+  try{ const d0=drawBld0; drawBld0=function(c,b){ if(b&&b.done&&b.type==='viveiro'){ draw695(c,b,b.x*T,b.y*T); return; } return d0.apply(this,arguments); }; }catch(e){}
+  // painel
+  const bp0=bldPanel; bldPanel=function(b,p){ if(!(b&&b.done&&b.type==='viveiro')) return bp0.apply(this,arguments); const v=tank695(b), A=adults695(v), F=fry695(v); const L=Object.keys(v.a).map(k=>`${v.a[k]} ${(LABEL[k]||k).toLowerCase()}`);
+    let h=`<p class="hint">${esc(BD.viveiro.d)}</p><div class="row"><div class="grow"><b>${A} de ${K695.cap} peixes adultos · ${F} ${F===1?'filhote':'filhotes'}</b><small>${L.length?esc(L.join(', ')):'Vazio: solte peixes que você pescou.'} Cada par da mesma espécie dá filhotes, que viram adultos em ${K695.grow} dias.</small><div class="xpbar"><i style="width:${A/K695.cap*100}%"></i></div></div></div>`;
+    if(p){ const have=FISH695.filter(k=>(p.bag[k]|0)>0); h+=`<div class="sec">Soltar</div>`+(have.length?have.map(k=>`<div class="row"><div class="grow"><b>${esc(LABEL[k]||k)}</b><small>Você tem ${p.bag[k]}</small></div><button class="small-btn" data-vv695="put:${b.id}:${k}"${A>=K695.cap?' disabled':''}>Soltar</button></div>`).join(''):'<p class="hint">Você não tem peixe de água doce na mochila.</p>');
+      h+=`<div class="row"><div class="grow"><b>Pegar um peixe</b><small>Até ${K695.take} por dia (sobram ${left695(b,p)} hoje). O viveiro guarda pelo menos ${K695.keep}.</small></div><button class="small-btn ghost" data-vv695="take:${b.id}"${A>K695.keep&&left695(b,p)?'':' disabled'}>Pegar</button></div>`; }
+    return h+`<p class="hint">Com 8 adultos ou mais, os pescadores tiram ${K695.vil} por dia para o armazém (${K695.vilIce} quando o lago congela).</p>`; };
+  document.addEventListener('click',ev=>{ const el=ev.target.closest&&ev.target.closest('[data-vv695]'); if(!el) return; ev.stopPropagation(); const [a,id,k]=el.dataset.vv695.split(':'); const b=S.blds[+id]||S.blds[id], p=me(); const w=a==='put'?put695(b,p,k):take695(b,p); if(w) toast(w); else toast(a==='put'?'Peixes soltos no viveiro.':'Você pegou um peixe do viveiro.'); try{ renderSheet(); updateHUD(); }catch(e){} },true);
+  // save: o tanque passa pela limpeza
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S) blds().forEach(b=>{ if(b.type==='viveiro') b.vv695=clean695(b.vv695); }); }catch(e){} return ok; }; }catch(e){}
+  setInterval(()=>{ try{ plan695(); }catch(e){} },K695.every*1000);
+  try{ VER214='695'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u695={K695,FISH695,tank695,adults695,fry695,clean695,day695v,most695,harvest695,day695,put695,take695,spot695,plan695,draw695,water695};
+}catch(e){ try{ console.warn('Parte 695',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
