@@ -29803,6 +29803,43 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u698={K698,T698,clean698,comps698,dist698,worth698,find698,name698,cur698,workers698,plan698,order698,dug698,cut698,day698,draw698,set698};
 }catch(e){ try{ console.warn('Parte 698',e); }catch(_){} } })();
 
+// ===== Parte 699: túnel no mapa, nas estradas e no Governo — quando um túnel fica pronto, as estradas da vila que ficam bem mais curtas passando por ele são refeitas por dentro do túnel; o túnel aparece no mapa com o nome (cavando ou pronto) e entra em “Andar até”; o Governo mostra cada túnel, quanto falta e quanto atalho ele dá, e quem administra pode mandar procurar o lugar do próximo sem esperar =====
+// Uma estrada só é refeita se o caminho novo encurtar pelo menos 8 casas; o trecho velho continua lá como caminho.
+// Quem hospeda refaz as estradas; o convidado vê o mapa e o Governo pelo save.
+(function(){ try{
+  const TN=window.__vila.u698; if(!TN) throw new Error('precisa da Parte 698');
+  var K699={gain:8};
+  const list699=()=>S&&S.tn698&&Array.isArray(S.tn698.L)?S.tn698.L:[];
+  // pura: refazer a estrada? (tamanho velho, tamanho novo)
+  const redo699=(oldN,newN)=>newN>0&&oldN-newN>=K699.gain;
+  function roads699(){ if(!S||role==='guest') return 0; const R=window.__vila.u672; if(!R||!S.rd672||!Array.isArray(S.rd672.r)) return 0; let n=0;
+    for(const r of S.rd672.r){ try{ const P=R.route672(r.to[0],r.to[1]); if(!P) continue; const C=R.cut672(P,S.center.x,S.center.y,r.to[0],r.to[1],()=>false); if(redo699(r.t.length,C.length)){ r.to=[-1,-1]; r.done=false; n++; } }catch(e){} }
+    if(n) addLog(`Com o túnel pronto, ${n===1?'uma estrada vai ser refeita':n+' estradas vão ser refeitas'} por dentro dele.`); return n; }
+  window.addEventListener('tunel698',()=>{ try{ roads699(); }catch(e){} });
+  // meio do túnel e atalho
+  const mid699=t=>{ const i=t.t[t.t.length>>1]; return [i%W,(i/W)|0]; };
+  const gain699=t=>t.d0>=0&&t.d1>=0&&(t.d0||t.d1)?Math.max(0,Math.abs(t.d0-t.d1)-t.t.length):0;
+  // mapa: nome do túnel
+  try{ const ml0=mlabels289; mlabels289=function(){ const r=ml0.apply(this,arguments); try{ const Gm=MAPG145, cv=$('mapCanvas'); if(S&&Gm&&cv&&list699().length){ const c=cv.getContext('2d'), Z=Gm.Z; c.save(); c.setTransform(1,0,0,1,-Gm.ox*Z,-Gm.oy*Z); c.textAlign='center'; c.font='700 11px system-ui,sans-serif';
+      for(const t of list699()){ const [x,y]=mid699(t); if(!S.explored||!S.explored[idx(x,y)]) continue; if(x<Gm.ox||y<Gm.oy||x>=Gm.ox+Gm.sz||y>=Gm.oy+Gm.sz) continue; const X=(x+.5)*Z, Y=(y+.5)*Z;
+        t.t.forEach(i=>{ c.fillStyle=S.ground[i]===G.PATH?'#c8a060':'rgba(60,50,40,.7)'; c.fillRect((i%W)*Z,((i/W)|0)*Z,Math.max(1,Z),Math.max(1,Z)); });
+        const s=t.done?t.n:`${t.n} (cavando)`; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.75)'; c.strokeText(s,X,Y-Z-3); c.fillStyle='#f4e8cf'; c.fillText(s,X,Y-Z-3); }
+      c.restore(); } }catch(e){} return r; }; }catch(e){}
+  try{ const pl0=places218; places218=function(p){ const L=pl0.apply(this,arguments); try{ list699().filter(t=>t.done).forEach(t=>L.push({n:t.n,tiles:[t.a,t.b]})); }catch(e){} return L; }; }catch(e){}
+  // Governo
+  function can699(p){ return !!p&&(role!=='guest'||(typeof permOf89==='function'&&permOf89(p.id)>=2)||S.mayor===p.id); }
+  function html699(p){ const L=list699(), K=TN.K698; let h='<div class="sec">Túneis</div>';
+    if(!L.length) h+=`<p class="hint">Do Vilarejo em diante, com ${K.pop} moradores e pelo menos ${K.miners} mineiros ou pedreiros, a vila abre um túnel onde ele mais encurta o caminho pela serra (até ${K.max} túneis).</p>`;
+    L.forEach(t=>{ const g=gain699(t), left=t.t.length-t.k, per=Math.max(1,Math.floor(TN.workers698()/K.per)); h+=`<div class="row"><div class="grow"><b>${esc(t.n)}</b><small>${t.done?`Pronto: ${t.t.length} casas por dentro da serra${g?`, encurta o caminho em ${g} casas`:''}.`:`Cavando: faltam ${left} de ${t.t.length} pedaços (${per} por dia, ${K.wood} tábuas de escora cada).`}</small><div class="xpbar"><i style="width:${t.k/t.t.length*100}%"></i></div></div></div>`; });
+    if(can699(p)&&!TN.cur698()&&L.length<K.max&&L.length&&role!=='guest') h+=`<div class="row"><div class="grow"><small>Quer o próximo túnel agora, sem esperar ${K.wait} dias?</small></div><button class="small-btn ghost" data-tn699="1">Procurar lugar</button></div>`;
+    return h; }
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ if((S.era|0)>=TN.K698.era||list699().length) h+=html699(p); }catch(e){} return h; };
+  function now699(p){ if(!can699(p)||role==='guest') return 'Só quem administra pode mandar.'; if(TN.cur698()) return 'Já tem um túnel sendo cavado.'; const O=TN.T698(); O.w=-99; const t=TN.plan698(); if(!t) return 'Não achei agora um lugar onde um túnel valha a pena (ou falta gente: 16 moradores e 2 mineiros ou pedreiros).'; return null; }
+  document.addEventListener('click',ev=>{ const el=ev.target.closest&&ev.target.closest('[data-tn699]'); if(!el) return; ev.stopPropagation(); const w=now699(me()); toast(w||'Os mineiros escolheram o lugar do próximo túnel.'); try{ renderSheet(); }catch(e){} },true);
+  try{ VER214='699'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u699={K699,redo699,roads699,mid699,gain699,html699,now699,can699};
+}catch(e){ try{ console.warn('Parte 699',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
