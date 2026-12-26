@@ -29381,6 +29381,62 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u690={K690,spoil690,melt690,target690,cut690,day690,left690};
 }catch(e){ try{ console.warn('Parte 690',e); }catch(_){} } })();
 
+// ===== Parte 691: subir a serra — no Personagem você monta o seu equipamento de escalada (2 ganchos de escalada e 4 cordas); com ele, a serra e a neve dos picos deixam de ser parede: você anda por elas, mais devagar, e de lá de cima vê longe; no alto de cada ilha há ninhos de águia (penas, ovos e às vezes uma pena de águia, voltam em 3 dias) e veios de cristal que só se alcançam escalando =====
+// Os ganchos saem da forja (Forjar ganchos de escalada) e as cordas da alfaiataria ou do herbário. Só quem escala anda na serra: moradores, bichos e monstros continuam embaixo.
+// Ninhos e veios são sorteados pelo próprio mapa, no meio das serras (longe de qualquer chão), e ficam no save (S.al691). O equipamento é de cada jogador (p.cl691).
+(function(){ try{
+  var K691={cost:{gancho:2,corda:4},slow:1.8,sight:9,nests:6,crys:6,gap:8,regrow:3,deep:2};
+  [typeof PFIELDS!=='undefined'?PFIELDS:null,typeof OWN!=='undefined'?OWN:null,typeof SV372!=='undefined'?SV372:null].forEach(L=>{ if(L&&!L.includes('cl691')) L.push('cl691'); });
+  try{ if(!META.includes('al691')) META.push('al691'); }catch(e){}
+  const mtn691=i=>S.ground[i]===G.MOUNT||S.ground[i]===G.SNOW;
+  // pura: dá para pisar nesta casa escalando?
+  function climbable691(ground,obj,i,bld){ return (ground[i]===G.MOUNT||ground[i]===G.SNOW)&&obj[i]===O.NONE&&!bld; }
+  function canClimb691(p,x,y){ if(!p||!p.cl691||DG||S.inside||S.praca||!inb(x,y)) return false; const i=idx(x,y); return climbable691(S.ground,S.obj,i,bldAt(x,y)); }
+  const onMtn691=p=>{ try{ const x=Math.round(p.x), y=Math.round(p.y); return inb(x,y)&&mtn691(idx(x,y)); }catch(e){ return false; } };
+  // equipamento
+  function make691(p){ if(!p) return 'Sem personagem.'; if(p.cl691) return 'Você já tem o equipamento de escalada.'; if(!has(p.bag,K691.cost)) return 'Faltam materiais: 2 ganchos de escalada e 4 cordas.'; pay(p.bag,K691.cost); p.cl691=1; try{ sfx('craft'); }catch(e){} try{ addLog(`${p.name} montou um equipamento de escalada.`); }catch(e){} return null; }
+  function html691(p){ if(p.cl691) return `<div class="row"><div class="grow"><b>Equipamento de escalada</b><small>Ande para dentro da serra para subir. Lá em cima você anda mais devagar, mas vê longe. No alto há ninhos de águia e veios de cristal.</small></div></div>`;
+    return `<div class="row"><div class="grow"><b>Montar equipamento de escalada</b><small>Para subir na serra e na neve dos picos. Ganchos saem da forja; cordas da alfaiataria ou do herbário.</small>${typeof costHTML==='function'?costHTML(K691.cost,p.bag):''}</div><button class="small-btn" data-cl691="1"${has(p.bag,K691.cost)?'':' disabled'}>Montar</button></div>`; }
+  try{ const ph0=pessoaHTML; pessoaHTML=function(p){ const r=ph0.apply(this,arguments); try{ const e=me(); if(e&&p&&p.id===e.id) return r+html691(e); }catch(x){} return r; }; }catch(e){}
+  document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-cl691]'); if(!b) return; ev.stopPropagation(); const w=make691(me()); if(w) toast(w); else { toast('Equipamento pronto! Ande para dentro da serra para subir.'); try{ renderSheet(); updateHUD(); }catch(e){} } },true);
+  // andar: quem escala pode entrar na serra (o passo pela serra é mais lento)
+  try{ const s0=sail132; sail132=function(p,x,y){ if(s0.apply(this,arguments)) return true; try{ return canClimb691(p,x,y); }catch(e){ return false; } }; }catch(e){}
+  let warned691=false;
+  try{ const st0=stepTo; stepTo=function(e,nx,ny,speed){ try{ if(e&&S&&e.id===S.ctrl&&e.cl691&&!DG&&!S.inside&&inb(nx,ny)&&mtn691(idx(nx,ny))){ if(speed!=null) speed*=K691.slow; const r=st0.call(this,e,nx,ny,speed); try{ reveal(nx,ny,K691.sight); }catch(x){} if(!warned691){ warned691=true; toast('Você está escalando: aqui em cima anda mais devagar, mas vê longe.'); } return r; } }catch(x){} return st0.apply(this,arguments); }; }catch(e){}
+  // ninhos e veios no alto: casas da serra longe de qualquer chão
+  function deep691(gr,x,y,r){ for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(!inb(x+dx,y+dy)) return false; const g=gr[idx(x+dx,y+dy)]; if(g!==G.MOUNT&&g!==G.SNOW) return false; } return true; }
+  function seed691(){ if(!S||!S.ground) return null; if(S.al691&&Array.isArray(S.al691.n)) return S.al691; const L=[], seed=S.seed|0;
+    for(let y=3;y<H-3;y++) for(let x=3;x<W-3;x++){ const i=idx(x,y); if(S.obj[i]!==O.NONE||!deep691(S.ground,x,y,K691.deep)) continue; L.push([hash2(x,y,seed+691),x,y]); }
+    L.sort((a,b)=>a[0]-b[0]); const used=[], n=[], c=[]; const far=(x,y)=>used.every(o=>Math.hypot(o[0]-x,o[1]-y)>=K691.gap);
+    for(const [,x,y] of L){ if(n.length>=K691.nests&&c.length>=K691.crys) break; if(!far(x,y)) continue; used.push([x,y]); if(n.length<=c.length&&n.length<K691.nests) n.push({x,y,d:-99}); else if(c.length<K691.crys) c.push(idx(x,y)); else if(n.length<K691.nests) n.push({x,y,d:-99}); }
+    c.forEach(i=>{ S.obj[i]=O.CRYSTAL; S.amt[i]=NODE_AMT[O.CRYSTAL]; }); S.al691={n,c}; return S.al691; }
+  function clean691(o){ if(!o||typeof o!=='object') return null; const n=(Array.isArray(o.n)?o.n:[]).slice(0,12).filter(s=>s&&inb(s.x|0,s.y|0)).map(s=>({x:s.x|0,y:s.y|0,d:Number.isFinite(+s.d)?+s.d|0:-99})); const c=(Array.isArray(o.c)?o.c:[]).slice(0,12).map(i=>i|0).filter(i=>i>=0&&i<W*H); return {n,c}; }
+  const nestReady691=(s,day)=>!!s&&(day-(s.d|0))>=K691.regrow;
+  function nestAt691(x,y){ const A=S&&S.al691; if(!A) return null; return A.n.find(s=>s.x===x&&s.y===y)||null; }
+  // os veios voltam aos poucos
+  function regrow691(){ const A=S&&S.al691; if(!A||role==='guest') return 0; let k=0; if((S.day|0)%K691.regrow) return 0; A.c.forEach(i=>{ if(S.obj[i]===O.NONE&&mtn691(i)&&!S.ents.some(e=>Math.round(e.x)+Math.round(e.y)*W===i)){ S.obj[i]=O.CRYSTAL; S.amt[i]=NODE_AMT[O.CRYSTAL]; k++; try{ redrawArea(i%W,(i/W)|0,i%W,(i/W)|0); }catch(e){} } }); return k; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ if(!S.al691) seed691(); regrow691(); }catch(e){} return r; };
+  // pegar o ninho
+  function nestTarget691(p){ if(!p||!p.cl691||DG||S.inside) return null; const fx=p.x+p.face[0], fy=p.y+p.face[1]; const s=nestAt691(fx,fy); if(!s) return null; return {kind:'nest691',label:nestReady691(s,S.day|0)?'Pegar ninho de águia':'Ninho vazio (volta em uns dias)',x:fx,y:fy,s}; }
+  function takeNest691(p,t){ const s=t.s; if(!nestReady691(s,S.day|0)){ toast('Esse ninho está vazio. As águias voltam em uns dias.'); return false; } if(typeof bagFull==='function'&&bagFull(p)){ try{ full167(p,'Mochila cheia.'); }catch(e){ toast('Mochila cheia.'); } return false; }
+    s.d=S.day|0; p.bag.pena=(p.bag.pena|0)+2; p.bag.ovo=(p.bag.ovo|0)+1; const rare=Math.random()<.25; if(rare) p.bag.pena_rara=(p.bag.pena_rara|0)+1; if(role==='guest') try{ reqQ.push(['nest691',s.x,s.y]); }catch(e){}
+    try{ p.swing=.25; sfx('rustle',t.x,t.y); floatText(rare?'Pena de águia!':'+2 penas, +1 ovo',t.x,t.y-.4); gainXP(p,'explorador',2); }catch(e){} return true; }
+  try{ if(typeof reqApply==='function'){ const ra0=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='nest691'){ if(!entOf(gid)||!opRate89(gid)) return; const s=nestAt691(r[1]|0,r[2]|0); if(s) s.d=S.day|0; return; } }catch(e){} return ra0.apply(this,arguments); }; } }catch(e){}
+  const pt0=playerTarget; playerTarget=function(p){ try{ const n=nestTarget691(p); if(n) return n; }catch(e){} return pt0.apply(this,arguments); };
+  const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!sheetOpen&&!placing&&!S.inside&&!DG&&!work){ const t=nestTarget691(p); if(t){ takeNest691(p,t); return; } } }catch(e){} return da0.apply(this,arguments); };
+  // desenho: ninho de galhos (com ovos quando cheio) e cordinha no pé de quem escala
+  function draw691(c,time,x0,y0,x1,y1){ if(!S||S.inside||DG||!S.al691) return 0; let n=0; const day=S.day|0;
+    for(const s of S.al691.n){ if(s.x<x0-1||s.x>x1+1||s.y<y0-1||s.y>y1+1) continue; if(!S.explored||!S.explored[s.y*W+s.x]) continue; const X=s.x*T, Y=s.y*T; c.fillStyle='#6a4a2a'; c.fillRect(X+3,Y+9,10,4); c.fillStyle='#8a6a3e'; c.fillRect(X+2,Y+8,12,2); c.fillRect(X+4,Y+12,8,1);
+      if(nestReady691(s,day)){ c.fillStyle='#f4ecd8'; c.fillRect(X+5,Y+7,3,3); c.fillRect(X+8,Y+7,3,3); c.fillStyle='#d8ccb0'; c.fillRect(X+6,Y+9,1,1); } n++; }
+    const p=me(); if(p&&p.cl691&&onMtn691(p)){ const [px,py]=entPos(p); c.fillStyle='#c8a878'; for(let k=0;k<4;k++) c.fillRect(px*T+7+(k%2),py*T+14+k,1,1); }
+    return n; }
+  try{ const lw0=life48w; life48w=function(c,time){ const r=lw0.apply(this,arguments); try{ draw691(c,time,arguments[2],arguments[3],arguments[4],arguments[5]); }catch(e){} return r; }; }catch(e){}
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.al691) d.al691=clean691(S.al691); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.al691=d&&d.al691?clean691(d.al691):null; } }catch(e){} return ok; }; }catch(e){}
+  setTimeout(()=>{ try{ if(S&&!lobby&&role!=='guest'&&!S.al691) seed691(); }catch(e){} },2500);
+  try{ VER214='691'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u691={K691,climbable691,canClimb691,onMtn691,make691,html691,seed691,clean691,nestReady691,nestAt691,regrow691,nestTarget691,takeNest691,draw691,deep691};
+}catch(e){ try{ console.warn('Parte 691',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
