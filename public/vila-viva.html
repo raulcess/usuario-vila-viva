@@ -29286,6 +29286,65 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u688={K688,wet688};
 }catch(e){ try{ console.warn('Parte 688',e); }catch(_){} } })();
 
+// ===== Parte 689: cisterna — da Pequena vila em diante (8 moradores e uma fazenda ou horta), a vila constrói sozinha cisternas de pedra perto das plantações (até 3); quando chove, a cisterna enche (até 40 de água); na seca, toda fazenda até 7 casas de uma cisterna com água continua crescendo (gasta 2 de água por dia), e os canteiros das hortas até 3 casas são regados sozinhos toda manhã (1 de água cada); cisterna com água também conta como água perto das casas e para encher o regador =====
+// A cisterna gasta 16 pedras e 8 tábuas do armazém (guardando uma reserva). O painel mostra quanto de água tem e o que ela rega; o Governo mostra as cisternas.
+// Quem hospeda decide e conta a água (b.c689, salvo junto com a construção); o convidado vê igual.
+(function(){ try{
+  var K689={cap:40,rain:1,storm:2,R:7,Rh:3,Rc:5,farm:2,plot:1,max:3,pop:8,keep:10,every:25,tick:15,cost:{pedra:16,tabuas:8}};
+  BD.cisterna={n:'Cisterna',w:2,h:2,cost:K689.cost,need:10,vila:true,d:'Tanque de pedra que guarda a água da chuva. Na seca, rega as fazendas e hortas em volta.'};
+  try{ NO_UPG.add('cisterna'); BLD_LABEL.cisterna='Cisterna'; MIC289.cisterna='🪣'; BIC144.cisterna='🪣'; MKEY289.add('cisterna'); BCAT341.cisterna='fazenda'; }catch(e){}
+  // gênero certo nos avisos de obra pronta para os prédios novos (a lista FEM_B é fixa); as partes seguintes põem os seus nomes aqui
+  const FEM689=window.__vila.fem689||(window.__vila.fem689=new Set()); FEM689.add('Cisterna');
+  try{ const cb0=completeBld; completeBld=function(b){ const nm=b&&BD[b.type]&&BD[b.type].n; if(!nm||!FEM689.has(nm)||b.st) return cb0.apply(this,arguments); const fx=s=>typeof s==='string'?s.split(nm+' concluído').join(nm+' concluída').split(nm+' pronto!').join(nm+' pronta!'):s; const l0=addLog, t0=toast; addLog=function(s){ return l0.apply(this,[fx(s)].concat([].slice.call(arguments,1))); }; toast=function(s){ return t0.apply(this,[fx(s)].concat([].slice.call(arguments,1))); }; try{ return cb0.apply(this,arguments); } finally{ addLog=l0; toast=t0; } }; }catch(e){}
+  const ctr=b=>[b.x+b.w/2,b.y+b.h/2];
+  const lvl689=b=>Math.max(0,Math.min(K689.cap,(b&&b.c689)|0));
+  const list689=()=>blds().filter(b=>b.type==='cisterna'&&b.done&&!b.st);
+  // pura: quanto a cisterna ganha num tique de chuva
+  function gain689(c,weather){ const g=weather==='tempestade'?K689.storm:weather==='chuva'?K689.rain:0; return Math.min(K689.cap,Math.max(0,c|0)+g); }
+  // pura: na seca, quanto a fazenda cresce e quanto de água sai (cresce só com água suficiente)
+  function farm689(amt,water,winter){ if(winter||amt>=3||water<K689.farm) return {amt,use:0}; return {amt:amt+1,use:K689.farm}; }
+  // a cisterna (com água) mais perto deste ponto, até r casas
+  function near689(x,y,r,min){ let best=null, bd=1e9; for(const b of list689()){ if(lvl689(b)<(min||1)) continue; const [cx,cy]=ctr(b); const d=Math.hypot(cx-x,cy-y); if(d<=r&&d<bd){ bd=d; best=b; } } return best; }
+  function drink689(b,n){ b.c689=Math.max(0,lvl689(b)-n); }
+  function rain689(){ if(!S||role==='guest'||lobby||S.praca) return 0; let w=S.weather; if(w!=='chuva'&&w!=='tempestade') return 0; let n=0; list689().forEach(b=>{ const c=gain689(lvl689(b),w); if(c!==lvl689(b)){ b.c689=c; n++; } }); return n; }
+  // virada do dia: na seca, fazendas sem irrigação bebem da cisterna; canteiros perto são regados
+  function day689(){ if(!S||role==='guest'||S.praca) return {f:0,p:0}; if(!list689().some(b=>lvl689(b)>0)) return {f:0,p:0}; const winter=S.season===3; let f=0, n=0;
+    const I=window.__vila.u674;
+    if(S.drought&&!winter) blds().forEach(b=>{ if(b.type!=='fazenda'||!b.done||b.amt>=3) return; try{ if(I&&I.irrig674(b)) return; }catch(e){} const [x,y]=ctr(b); const c=near689(x,y,K689.R,K689.farm); if(!c) return; const r=farm689(b.amt|0,lvl689(c),winter); if(r.use){ b.amt=r.amt; drink689(c,r.use); f++; try{ redrawArea(b.x,b.y,b.x+1,b.y+1); }catch(e){} } });
+    for(const b of blds()){ if(b.type!=='horta'||!b.plots) continue; for(const k in b.plots){ const pl=b.plots[k], i=+k; if(!pl||!pl.c||pl.m||pl.d||pl.lw===S.day) continue; const c=near689(i%W,(i/W)|0,K689.Rh,K689.plot); if(!c) continue; try{ if(waterPlot(pl)){ drink689(c,K689.plot); n++; } }catch(e){} } }
+    if(f) addLog(`Na seca, ${f===1?'uma fazenda bebeu':f+' fazendas beberam'} da água guardada na cisterna.`);
+    return {f,p:n}; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ const o=day689(); if(o.p){ try{ const p=me(), b=p&&typeof hortaOf==='function'?hortaOf(p):null; if(b&&Object.keys(b.plots||{}).some(k=>near689((+k)%W,((+k)/W)|0,K689.Rh,0))) toast('A cisterna regou sua horta.'); }catch(e){} } }catch(e){} return r; };
+  // casas: cisterna com água conta como água perto (Parte 563)
+  try{ if(typeof sources563==='function'){ const s0=sources563; sources563=function(){ const L=s0.apply(this,arguments); try{ list689().forEach(b=>{ if(lvl689(b)>=5){ const [x,y]=ctr(b); L.push([x-.5,y-.5,K689.Rc]); } }); }catch(e){} return L; }; } }catch(e){}
+  // regador: cisterna com água serve como água por perto
+  try{ const nw0=nearWater; nearWater=function(x,y,r){ if(nw0.apply(this,arguments)) return true; try{ for(const b of list689()){ if(lvl689(b)<1) continue; if(b.x+b.w-1>=x-r&&b.x<=x+r&&b.y+b.h-1>=y-r&&b.y<=y+r) return true; } }catch(e){} return false; }; }catch(e){}
+  // onde pôr: perto de fazendas e hortas que ainda não têm cisterna nem irrigação
+  function needy689(){ const I=window.__vila.u674; return blds().filter(b=>b.done&&(b.type==='fazenda'||b.type==='horta')&&!b.st).filter(b=>{ try{ if(b.type==='fazenda'&&I&&I.irrig674(b)) return false; }catch(e){} const [x,y]=ctr(b); return !list689().concat(blds().filter(c=>c.type==='cisterna'&&!c.done)).some(c=>{ const [cx,cy]=ctr(c); return Math.hypot(cx-x,cy-y)<=K689.R; }); }); }
+  function spot689(){ const L=needy689(); if(!L.length) return null; let best=null, bs=1e9;
+    for(const o of L){ const [cx,cy]=ctr(o); const r=K689.R-1; for(let y=Math.floor(cy-r);y<=cy+r;y++) for(let x=Math.floor(cx-r);x<=cx+r;x++){ if(!fits(x,y,2,2,true)) continue; const d=Math.hypot(x+1-cx,y+1-cy); if(d>K689.R-1) continue; const n=L.filter(w=>{ const [a,b2]=ctr(w); return Math.hypot(x+1-a,y+1-b2)<=K689.R; }).length; const s=d-n*3; if(s<bs){ bs=s; best={x,y}; } } }
+    return best; }
+  function canPay689(c){ for(const k in c) if((S.stock[k]|0)<c[k]+K689.keep) return false; return true; }
+  function plan689(){ if(!S||role==='guest'||lobby||S.praca||!S.center) return null; if(pop()<K689.pop) return null; if(blds().filter(b=>b.type==='cisterna').length>=K689.max) return null; if(blds().some(b=>b.type==='cisterna'&&!b.done)) return null; if(!canPay689(K689.cost)) return null;
+    const sp=spot689(); if(!sp) return null; pay(S.stock,K689.cost); try{ clear282(sp.x,sp.y,2,2); }catch(e){} const b=addBld('cisterna',sp.x,sp.y,false,'vila'); try{ if(b) b.c689=0; }catch(e){} addLog('A vila começou a construir uma cisterna para guardar a água da chuva perto das plantações.'); return b||true; }
+  // desenho: tanque redondo de pedra com a água à vista e uma calha
+  function draw689(c,b,X,Y){ const lv=lvl689(b)/K689.cap; R(c,X+3,Y+28,26,3,'rgba(0,0,0,.2)');
+    R(c,X+4,Y+10,24,18,'#8c8a84'); R(c,X+6,Y+8,20,2,'#9e9c96'); R(c,X+4,Y+10,24,2,'#a8a6a0'); for(let k=0;k<4;k++){ R(c,X+5+k*6,Y+15,1,12,'#6e6c66'); } R(c,X+4,Y+21,24,1,'#6e6c66');
+    R(c,X+7,Y+11,18,5,'#3a4a52'); const h=Math.round(lv*5); if(h>0){ R(c,X+7,Y+16-h,18,h,'#4a8ac8'); R(c,X+9,Y+16-h,4,1,'#b8e0f8'); }
+    R(c,X+24,Y+2,2,9,'#7a5632'); R(c,X+18,Y+2,8,2,'#9a7650'); R(c,X+17,Y+3,2,3,'#7a5632');
+    try{ if(isWet()&&lvl689(b)<K689.cap){ const t=Math.floor(performance.now()/120)%6; R(c,X+18,Y+6+t,1,2,'#b8e0f8'); } }catch(e){} }
+  try{ const d0=drawBld0; drawBld0=function(c,b){ if(b&&b.done&&b.type==='cisterna'){ draw689(c,b,b.x*T,b.y*T); return; } return d0.apply(this,arguments); }; }catch(e){}
+  // painéis
+  function reach689(b){ const [x,y]=ctr(b); const F=blds().filter(o=>o.done&&o.type==='fazenda'&&Math.hypot(ctr(o)[0]-x,ctr(o)[1]-y)<=K689.R).length; const H2=blds().filter(o=>o.done&&o.type==='horta'&&Math.hypot(ctr(o)[0]-x,ctr(o)[1]-y)<=K689.R).length; return {F,H:H2}; }
+  const bp0=bldPanel; bldPanel=function(b,p){ if(b&&b.done&&b.type==='cisterna'){ const r=reach689(b), lv=lvl689(b); return `<p class="hint">${esc(BD.cisterna.d)}</p><div class="row"><div class="grow"><b>Água guardada: ${lv} de ${K689.cap}</b><small>Enche quando chove (mais na tempestade).${S.drought?' Agora é seca: a água vai para as plantações.':''}</small><div class="xpbar"><i style="width:${lv/K689.cap*100}%"></i></div></div></div><p class="hint">${r.F||r.H?`Perto dela: ${r.F} ${r.F===1?'fazenda':'fazendas'} e ${r.H} ${r.H===1?'horta':'hortas'}. Na seca cada fazenda bebe ${K689.farm} por dia; canteiro a até ${K689.Rh} casas é regado toda manhã (${K689.plot} de água cada).`:'Nenhuma plantação perto ainda.'} Com 5 de água ou mais, as casas em volta contam como casas com água.</p>`; }
+    return bp0.apply(this,arguments); };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const L=list689(); if(L.length||pop()>=K689.pop){ const tot=L.reduce((a,b)=>a+lvl689(b),0); h+=`<div class="sec">Cisternas</div><div class="row"><div class="grow"><b>${L.length} ${L.length===1?'cisterna':'cisternas'} · ${tot} de água guardada</b><small>A vila constrói sozinha (até ${K689.max}) perto das fazendas e hortas sem irrigação. A chuva enche; na seca a água rega as plantações em volta.</small></div></div>`; } }catch(e){} return h; };
+  setInterval(()=>{ try{ rain689(); }catch(e){} },K689.tick*1000);
+  setInterval(()=>{ try{ plan689(); }catch(e){} },K689.every*1000);
+  try{ VER214='689'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u689={K689,lvl689,list689,gain689,farm689,near689,rain689,day689,needy689,spot689,plan689,draw689,reach689};
+}catch(e){ try{ console.warn('Parte 689',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
