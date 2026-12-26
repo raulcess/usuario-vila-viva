@@ -26623,6 +26623,38 @@ function inCircles637(x,y,L){ for(const [cx,cy,r] of L) if(Math.hypot(x-cx,y-cy)
   window.__vila.u637={K637,rad637,circles637,inCircles637,mapDraw637};
 }catch(e){ try{ console.warn('Parte 637',e); }catch(_){} } })();
 
+// ===== Parte 638: skills que se veem — cada uma das 33 skills, ao ser usada, abre no chão uma onda na cor do ofício do tamanho do alcance dela; quem foi curado, ensinado ou protegido ganha um ícone por cima; o Passo Leve deixa poeira nos pés e as skills de força deixam uma luz em volta do boneco enquanto duram; três textos foram corrigidos para dizer o que a skill faz de verdade =====
+// Pedido: revisar as skills e dar efeito visível às que só mostravam um número ou um aviso. O efeito de cada skill continua o mesmo; só ficou à vista.
+// Só desenho, em cada aparelho (vale igual para convidados). Dentro das cavernas e ilhas as skills seguem com o desenho que já tinham.
+const P638=1;
+var K638={dur:.7,col:{lenhador:'#e0a050',construtor:'#d8c8a0',forjador:'#ff8a3a',cacador:'#9ac860',guardiao:'#7ed07a',curandeiro:'#9fe0a0',cozinheiro:'#f0c070',contador:'#a8b8ff',fazendeiro:'#b8e070',desbravador:'#8fd0ff',sentinela:'#ffd060'},
+  r:{lenhador:[1.5,1,3],construtor:[2.5,1.5,4],forjador:[12,0,3],cacador:[5,8,0],guardiao:[10,2,3],curandeiro:[2.5,1.5,4],cozinheiro:[0,3,6],contador:[4,4,6],fazendeiro:[1.5,2,3],desbravador:[0,14,0],sentinela:[5,2,5]},
+  mark:{curandeiro:'✚',contador:'📖',sentinela:'🛡',cozinheiro:'🍞',construtor:'🔨'},
+  txt:{cacador:[null,'marca o bicho perigoso mais perto: seus golpes nele batem 25% mais','mostra onde está a fera mais forte do mapa e marca ela por 3 minutos'],desbravador:['corre alguns segundos sem gastar fôlego',null,null]}};
+var FX638=[], MK638=[];
+// pura: raio da onda de uma skill (família, 0 a 2)
+function rad638(k,slot){ const L=K638.r[k]; return L?Math.max(0,+L[slot|0]||0):0; }
+// pura: cor da família
+function col638(k){ return K638.col[k]||'#ffffff'; }
+function add638(p,k,slot){ const now=performance.now(); const r=rad638(k,slot); FX638.push({x:p.x,y:p.y,r:Math.max(1.2,r),c:col638(k),t:now}); if(FX638.length>8) FX638.shift();
+  const ic=K638.mark[k]; if(ic&&r>0){ for(const e of S.ents){ if(!e||e.id===p.id||e.inHome||e.state==='sleep') continue; if(Math.hypot(e.x-p.x,e.y-p.y)<=r){ MK638.push({e,ic,t:now}); } } while(MK638.length>16) MK638.shift(); } }
+(function(){ try{
+  // textos que agora batem com o que a skill faz
+  try{ for(const k in K638.txt){ const L=K638.txt[k]; (FAM254[k].sk||[]).forEach((s,i)=>{ if(L[i]) s[1]=L[i]; }); } }catch(e){}
+  const u0=skUse256; skUse256=function(slot){ const r=u0.apply(this,arguments); try{ if(r&&!DG){ const p=me(); const k=p&&famOf254(p.prof); if(k) add638(p,k,slot|0); } }catch(e){ if(!skUse256.w638){ skUse256.w638=1; console.warn('Parte 638',e); } } return r; };
+  function draw638(c){ if(!S||S.inside||DG) return; const now=performance.now();
+    for(let i=FX638.length-1;i>=0;i--){ const f=FX638[i], a=(now-f.t)/1000/K638.dur; if(a>=1){ FX638.splice(i,1); continue; } const X=f.x*T+8, Y=f.y*T+12, rr=f.r*T*(.25+.75*a);
+      c.save(); c.globalAlpha=(1-a)*.85; c.strokeStyle=f.c; c.lineWidth=2; c.beginPath(); c.ellipse(X,Y,rr,rr*.7,0,0,6.283); c.stroke(); c.globalAlpha=(1-a)*.12; c.fillStyle=f.c; c.fill(); c.restore(); }
+    for(let i=MK638.length-1;i>=0;i--){ const m=MK638[i], a=(now-m.t)/1500; if(a>=1){ MK638.splice(i,1); continue; } const [ex,ey]=entPos(m.e); c.save(); c.globalAlpha=1-a; c.font='8px system-ui,sans-serif'; c.textAlign='center'; c.fillText(m.ic,ex*T+8,ey*T-4-a*6); c.restore(); }
+    // aura das skills que duram
+    const p=me(); if(!p) return; const [px,py]=entPos(p);
+    if(now<(SK257.passo||0)){ c.save(); for(let k=0;k<3;k++){ const ph=((now/300)+k/3)%1; c.globalAlpha=(1-ph)*.6; c.fillStyle='#d8e8ff'; c.fillRect(Math.round(px*T+4+k*3-ph*2),Math.round(py*T+15-ph*2),2,1); } c.restore(); }
+    let buff=false; try{ buff=now<(SKB260.temp||0)||(typeof BF273!=='undefined'&&now<(BF273.until||0)); }catch(e){}
+    if(buff){ c.save(); const g=.25+.15*Math.sin(now/160); c.globalAlpha=g; c.strokeStyle='#ffb050'; c.lineWidth=1.5; c.beginPath(); c.ellipse(px*T+8,py*T+8,8,10,0,0,6.283); c.stroke(); c.restore(); } }
+  const dd0=drawDanger206; drawDanger206=function(c){ const r=dd0.apply(this,arguments); try{ draw638(c); }catch(e){ if(!drawDanger206.w638){ drawDanger206.w638=1; console.warn('Parte 638',e); } } return r; };
+  window.__vila.u638={K638,rad638,col638,add638,get FX(){ return FX638; },get MK(){ return MK638; }};
+}catch(e){ try{ console.warn('Parte 638',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
