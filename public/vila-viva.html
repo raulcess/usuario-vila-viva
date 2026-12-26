@@ -27754,6 +27754,62 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u658={tick658,spots658,TN658,EL658};
 }catch(e){ try{ console.warn('Parte 658',e); }catch(_){} } })();
 
+// ===== Parte 659: o ato V mais cheio — no primeiro tremor os bichos param e olham para o mar e os moradores saem para a praia; a entrada de Lumiar mostra uma rua com o nome das famílias nas portas e o Rei Velho recebe a vila; as visitas da vigília citam o que a vila fez de verdade (as árvores em volta das casas, quem prometeu e pagou a Matinta, quem trouxe o elo do brejo, o Boitatá, Corina); e no fim sobem os créditos com quem ajudou em cada capítulo =====
+// A viagem com o Boto em três trechos, com Caetano mudando de idade, já existia desde a Parte 416 e ficou como estava.
+(function(){ try{
+  var K659={near:25,saem:8,hold:18,roll:32};
+  const U654=window.__vila.u654;
+  const nm659=id=>{ const e=entOf(+id); return e&&e.name?e.name:''; };
+  function list659(ids,max){ const L=[...new Set((ids||[]).map(nm659).filter(Boolean))]; if(!L.length) return ''; const a=L.slice(0,max||4); const rest=L.length-a.length; if(rest>0) return a.join(', ')+` e mais ${rest}`; return a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0]; }
+  // 1) o primeiro tremor: bichos olham para o mar, moradores saem para a praia
+  Object.assign(TXT653,{c21a_1:'Os bichos pararam todos!',c21a_2:'Estão olhando para o mar...'});
+  function seaPt659(ax,ay){ return U654.sea654(ax,ay,8)||U654.sea654(ax,ay,20)||U654.sea654(ax,ay,40); }
+  EXT654.bichos=(R)=>{ const sp=seaPt659(R.ax,R.ay); let n=0; S.animals.forEach(a=>{ if(!a||a.hp<=0||Math.hypot(a.x-R.ax,a.y-R.ay)>K659.near) return; const M=MON[a.kind]; if(M&&!M.neutral) return; a.path=[]; a.cd=Math.max(a.cd||0,K659.hold); if(sp) a.face=Math.sign(sp.x-a.x)||1; a.look659=1; n++; }); R.nb659=n; return true; };
+  EXT654.saem=(R,s)=>{ const sp=seaPt659(R.ax,R.ay); if(!sp) return true; const L=S.ents.filter(e=>e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&PROF[e.prof]&&!e.sick&&e!==tai405()&&!e.inHome&&Math.hypot(e.x-R.ax,e.y-R.ay)<=K659.near).slice(0,s.n||K659.saem); let n=0;
+    L.forEach(e=>{ const r=bfs(e.x,e.y,(x,y)=>walk(x,y)&&!bldAt(x,y)&&Math.hypot(x-sp.x,y-sp.y)<=3.2&&!S.ents.some(o=>o!==e&&o.x===x&&o.y===y)?{x,y}:null,9000); if(!r) return; if(e.state==='sleep') e.state='idle'; e.inHome=false; release(e); e.po160=undefined; setPath(e,r,{kind:'wander',rt659:1}); e.lk659={x:sp.x,y:sp.y,until:(+S.t)+60/DAY}; n++; }); R.ns659=n; return true; };
+  RT654.c21a=[{a:'camera'},{a:'bichos'},{a:'saem',n:8},{a:'texto',t:'c21a_1'},{a:'espera',s:6},{a:'texto',t:'c21a_2'},{a:'espera',s:8}];
+  AT654.c21a=at=>at||fire405();
+  // 2) a entrada de Lumiar
+  Object.assign(SC404,{
+    lm1e:{t:'A rua das famílias',get l(){ const F=(S.hs403||{}).f||{}; return [['narr','A escadaria desce até uma rua de pedra branca. As portas ainda têm o nome das famílias pintado: Casa dos Barreto, Casa da Cantora Iraci, Oficina de Brás.'],['narr','Numa porta azul pequena, duas marcas de altura riscadas na madeira, com dois nomes: Naiá e Caetano.'],['reivelho','Bem-vindos a Lumiar. Faz trezentos anos que ninguém desce esta escada sem ser pela água.'],
+      ['reivelho',F.e2==='mao'?'Os Filhos me contaram que vocês dividiram o pão com eles. Então andem nas minhas ruas como em casa.':'Andem com cuidado. Nem todo mundo aqui embaixo quer visita.']]; }},
+    c25c:{t:'Quem fez esta história',get l(){ return credits659(); }}
+  });
+  // 3) as visitas da vigília citam o que a vila fez
+  function trees659(){ const c=S.center, T2=[O.TREE,O.OAK,O.PINE]; let n=0; for(let dy=-15;dy<=15;dy++) for(let dx=-15;dx<=15;dx++){ const x=c.x+dx,y=c.y+dy; if(inb(x,y)&&T2.includes(S.obj[idx(x,y)])) n++; } return n; }
+  const vs0=visits420; visits420=function(){ let L=[]; try{ L=vs0.apply(this,arguments)||[]; }catch(e){} try{ const H=S.hs403||{}, F=H.f||{};
+      const n=trees659(); L=L.map(l=>l[0]==='curu'?['curu',n>=20?`(na beira da mata, encostado numa árvore que a vila plantou) ${n} árvores em volta das casas. Eu ouço cada uma daqui.`:`(na beira da mata, de braços cruzados) Só ${n} árvores perto das casas. Mas hoje eu vim mesmo assim.`]:l);
+      const i4=CH403.findIndex(c=>c.id==='c4'); const pay=F.mtgBy?nm659(F.mtgBy):'', prom=F.mtp?nm659(F.mtp):'';
+      L=L.map(l=>l[0]==='matinta'&&(prom||pay)?['matinta',`(assobia do muro) Fiiite! ${prom?prom+' prometeu':'Prometeram'}${pay&&pay!==prom?' e '+pay+' pagou':' e pagou'}. Hoje eu não cobro nada, meu bem.`]:l);
+      if(!L.some(l=>l[0]==='matinta')&&F.mtg&&i4>=0&&(H.k||{})[i4]) L.push(['matinta',`(de longe, um assobio curto) Fiiite. ${prom?prom+' cumpriu a promessa.':'Vocês cumpriram a promessa.'} Eu lembro de quem paga.`]);
+      if(F.el4by&&nm659(F.el4by)) L.push(['lodo',`(do brejo, de muito longe) Ô ${nm659(F.el4by)}, o ferro que eu pesquei está bem guardado?`]);
+      if(F.boiLast==='mata') L.push(['narr','No alto do vulcão, uma luz azul pisca devagar. O Boitatá está contando de novo.']);
+      if(F.e2==='mao'&&!L.some(l=>l[0]==='corina')) L.push(['corina','(chega com os Filhos, cada um com uma lanterna) A gente veio cantar junto.']);
+    }catch(e){} return L; };
+  try{ const ph0=payHost406; payHost406=function(p){ const r=ph0.apply(this,arguments); try{ if(r&&p) S.hs403.f.mtgBy=p.id; }catch(e){} return r; }; }catch(e){}
+  // 4) os créditos
+  function credits659(){ const H=S.hs403||{w:{}}, out=[['narr','Esta história foi feita por gente de verdade, um capítulo de cada vez.']]; CH403.forEach((C,i)=>{ const s=list659((H.w||{})[i],4); if(s) out.push(['narr',`${C.t}: ${s}.`]); });
+    const m=S.ents.filter(e=>PROF[e.prof]&&!isHum106(e.id)).length; out.push(['narr',`E ${m} moradores de ${S.name||'a vila'}, que plantaram, pescaram e cantaram junto.`]); return out; }
+  function cr659(){ if(role==='guest'||!S||!S.hs403) return false; const F=S.hs403.f; return !!(F.fin&&F.sc_c25f&&(S.day|0)>=(F.find|0)&&hsScene404('c25c',null)); }
+  function roll659(){ if(document.getElementById('roll659')) return; const L=credits659(); const o=document.createElement('div'); o.id='roll659'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Créditos da história');
+    o.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(6,10,20,.92);color:#f2ead8;overflow:hidden;display:flex;justify-content:center;cursor:pointer;font-family:inherit';
+    const inner=document.createElement('div'); inner.style.cssText=`max-width:520px;text-align:center;padding:0 18px;animation:roll659 ${K659.roll}s linear forwards`; inner.innerHTML=`<h2 style="margin:0 0 18px">A Ilha que Dorme</h2>`+L.map(l=>{ const t=esc(l[1]); const k=t.indexOf(': '); return k>0&&k<60?`<p style="margin:14px 0"><small style="opacity:.7">${t.slice(0,k)}</small><br><b>${t.slice(k+2)}</b></p>`:`<p style="margin:16px 0">${t}</p>`; }).join('')+`<p style="margin-top:28px;opacity:.7">Toque para fechar</p>`;
+    if(!document.getElementById('roll659css')){ const st=document.createElement('style'); st.id='roll659css'; st.textContent='@keyframes roll659{from{transform:translateY(100vh)}to{transform:translateY(-100%)}}'; document.head.appendChild(st); }
+    o.appendChild(inner); o.onclick=()=>o.remove(); document.body.appendChild(o); setTimeout(()=>{ try{ o.remove(); }catch(e){} },(K659.roll+2)*1000); }
+  (function(){
+    // os moradores que saíram ficam olhando o mar por um minuto
+    const ai0=aiStep; aiStep=function(e,dt,night){ try{ const k=e.lk659; if(k){ if((+S.t)>k.until) e.lk659=null; else if(e.state!=='go'&&!(e.path&&e.path.length)){ faceTo(e,k.x,k.y); e.state='idle'; e.timer=Math.max(e.timer||0,1); return; } } }catch(x){} return ai0.apply(this,arguments); };
+    // primeira vez no 1º andar de Lumiar: a rua das famílias
+    const f0=dgFloor; dgFloor=function(n){ try{ return f0.apply(this,arguments); } finally { try{ const p=me(); if(DG&&DG.lm417&&n===1&&p&&!p.lm659){ p.lm659=1; setTimeout(()=>{ try{ if(!DLG404) dlgOpen404('lm1e'); }catch(e){} },600); } }catch(e){} } };
+    // créditos: depois do final, e sobem na tela de quem abrir a cena
+    setInterval(()=>{ try{ cr659(); }catch(e){} },5000);
+    const dd0=dlgDraw404; dlgDraw404=function(){ const r=dd0.apply(this,arguments); try{ const D=DLG404; if(D&&D.id==='c25c'&&!D.rl659){ D.rl659=1; roll659(); } }catch(x){} return r; };
+    try{ if(typeof PFIELDS!=='undefined') ['lm659'].forEach(k=>{ [PFIELDS,typeof OWN!=='undefined'?OWN:[]].forEach(L=>{ if(Array.isArray(L)&&!L.includes(k)) L.push(k); }); }); }catch(e){}
+  })();
+  try{ VER214='659'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u659={K659,list659,credits659,roll659,cr659,trees659,seaPt659};
+}catch(e){ try{ console.warn('Parte 659',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
