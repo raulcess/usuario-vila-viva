@@ -28411,6 +28411,54 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u669={K669,SENT669,fine669,auto669,late669,judge669,day669,jailed669,html669,drawCadeia669};
 }catch(e){ try{ console.warn('Parte 669',e); }catch(_){} } })();
 
+// ===== Parte 670: força da água e do vento — a vila constrói sozinha a Roda d'água (na beira de rio, lago ou mar, perto das oficinas) e, do Vilarejo em diante, o Moinho de vento (em campo aberto); toda oficina até 8 casas de uma delas ganha força: serraria, forja, olaria, curtume, moinho, padaria e alfaiataria trabalham mais rápido (25% com água, 20% com vento, e mais no dia de ventania) =====
+// Precisa de pelo menos 2 oficinas prontas. Até 3 rodas e 3 moinhos de vento. A roda gasta 20 tábuas, 10 pedras e 2 barras; o moinho de vento 24 tábuas, 12 pedras e 4 tecidos (do armazém, guardando uma reserva).
+// No painel da oficina aparece se ela tem força e de onde; no Governo, quantas oficinas têm força. Quem hospeda decide; o convidado vê igual.
+(function(){ try{
+  var K670={R:8,agua:.75,vento:.8,ventania:.65,max:3,minWS:2,keep:10,near:12,every:20};
+  BD.roda_agua={n:"Roda d'água",w:2,h:2,cost:{tabuas:20,pedra:10,barras:2},need:14,vila:true,d:"A correnteza gira a roda e dá força às oficinas em volta (até 8 casas)."};
+  BD.moinho_vento={n:'Moinho de vento',w:2,h:2,cost:{tabuas:24,pedra:12,tecido:4},need:16,vila:true,d:'As pás giram com o vento e dão força às oficinas em volta (até 8 casas).'};
+  try{ NO_UPG.add('roda_agua'); NO_UPG.add('moinho_vento'); Object.assign(BLD_LABEL,{roda_agua:"Roda d'água",moinho_vento:'Moinho de vento'}); Object.assign(MIC289,{roda_agua:'💧',moinho_vento:'🌬️'}); Object.assign(BIC144,{roda_agua:'💧',moinho_vento:'🌬️'}); MKEY289.add('roda_agua'); MKEY289.add('moinho_vento'); Object.assign(BCAT341,{roda_agua:'oficina',moinho_vento:'oficina'}); }catch(e){}
+  const PW670={roda_agua:'agua',moinho_vento:'vento'};
+  const ctr=b=>[b.x+b.w/2,b.y+b.h/2];
+  const dist670=(a,b)=>{ const [ax,ay]=ctr(a),[bx,by]=ctr(b); return Math.hypot(ax-bx,ay-by); };
+  // pura: multiplicador do tempo de trabalho com essa força
+  function mul670(k,weather){ if(k==='agua') return K670.agua; if(k==='vento') return weather==='ventania'||weather==='tempestade'?K670.ventania:K670.vento; return 1; }
+  function sources670(){ return blds().filter(b=>b.done&&!b.st&&PW670[b.type]); }
+  // a oficina tem força? devolve a melhor fonte
+  function power670(b){ if(!b||!b.done||!WS.includes(b.type)) return null; let best=null, bm=1; for(const s of sources670()){ if(dist670(b,s)>K670.R) continue; const m=mul670(PW670[s.type],S.weather); if(m<bm){ bm=m; best=s; } } return best?{s:best,k:PW670[best.type],m:bm}:null; }
+  // trabalho na oficina com força é mais rápido
+  const wt0=workTime; workTime=function(e,base,sk){ const t=wt0.apply(this,arguments); try{ if(e&&e.job&&e.job.kind==='smith'){ const pw=power670(S.blds[e.job.id]); if(pw) return t*pw.m; } }catch(x){} return t; };
+  function waterNb670(x,y,w,h){ for(let yy=y-1;yy<=y+h;yy++) for(let xx=x-1;xx<=x+w;xx++){ if(xx>=x&&xx<x+w&&yy>=y&&yy<y+h) continue; if(inb(xx,yy)&&S.ground[idx(xx,yy)]<=G.WATER) return true; } return false; }
+  function open670(x,y,w,h){ for(let yy=y-2;yy<y+h+2;yy++) for(let xx=x-2;xx<x+w+2;xx++){ if(!inb(xx,yy)) return false; const o=S.obj[idx(xx,yy)]; if(typeof WOODN!=='undefined'&&WOODN.has(o)) return false; } return true; }
+  // onde pôr a fonte de força: perto das oficinas sem força
+  function spot670(type){ const W0=blds().filter(b=>b.done&&WS.includes(b.type)&&!power670(b)); if(!W0.length) return null; let best=null, bs=1e9;
+    for(const o of W0){ const [cx,cy]=ctr(o); const r=type==='roda_agua'?K670.near:K670.R-1; for(let y=Math.floor(cy-r);y<=cy+r;y++) for(let x=Math.floor(cx-r);x<=cx+r;x++){ if(!fits(x,y,2,2,type==='moinho_vento')) continue; if(type==='roda_agua'&&!waterNb670(x,y,2,2)) continue; if(type==='moinho_vento'&&!open670(x,y,2,2)) continue;
+        const d=Math.hypot(x+1-cx,y+1-cy); if(d>K670.R) continue; const n=W0.filter(w=>Math.hypot(x+1-ctr(w)[0],y+1-ctr(w)[1])<=K670.R).length; const s=d-n*3; if(s<bs){ bs=s; best={x,y}; } } }
+    return best; }
+  function canPay670(c){ for(const k in c) if((S.stock[k]|0)<c[k]+K670.keep) return false; return true; }
+  function plan670(){ if(!S||role==='guest'||lobby||S.praca||!S.center) return null; const ws=blds().filter(b=>b.done&&WS.includes(b.type)); if(ws.length<K670.minWS||(S.era|0)<2) return null; if(!ws.some(b=>!power670(b))) return null;
+    if(blds().some(b=>!b.done&&PW670[b.type])) return null; // uma obra de força por vez
+    for(const type of ['roda_agua','moinho_vento']){ if(type==='moinho_vento'&&(S.era|0)<3) continue; if(blds().filter(b=>b.type===type).length>=K670.max) continue; const c=BD[type].cost; if(!canPay670(c)) continue; const sp=spot670(type); if(!sp) continue;
+      pay(S.stock,c); try{ clear282(sp.x,sp.y,2,2); }catch(e){} addBld(type,sp.x,sp.y,false,'vila'); addLog(`A vila começou a construir: ${BD[type].n.toLowerCase()}, para dar força às oficinas.`); return type; }
+    return null; }
+  // desenho
+  function drawRoda670(c,b,X,Y){ R(c,X+2,Y+10,18,20,'#9a7a52'); R(c,X+2,Y+10,18,2,'#b8946a'); for(let k=0;k<6;k++) R(c,X+1+k,Y+10-k,20-k*2,1,k%2?'#7a4a2a':'#6a3e22'); R(c,X+8,Y+20,5,10,'#4a3420');
+    const t=performance.now()/400, cx=X+25, cy=Y+20; R(c,cx-1,cy-1,3,3,'#5a3a1e'); for(let k=0;k<8;k++){ const a=t+k*Math.PI/4; for(let r=2;r<8;r++) R(c,cx+Math.round(Math.cos(a)*r),cy+Math.round(Math.sin(a)*r),1,1,'#7a5632'); R(c,cx+Math.round(Math.cos(a)*8)-1,cy+Math.round(Math.sin(a)*8)-1,2,2,'#5a3e22'); }
+    const sp=Math.floor(t*3)%3; R(c,cx-6+sp*3,cy+8,2,1,'#e8f4fa'); }
+  function drawMoinho670(c,b,X,Y,wx){ R(c,X+9,Y+6,14,24,'#d8d0c0'); R(c,X+9,Y+6,14,2,'#eae2d2'); for(let k=0;k<6;k++) R(c,X+8+k,Y+6-k,16-k*2,1,'#8a4a32'); R(c,X+13,Y+22,6,8,'#4a3420'); R(c,X+14,Y+12,4,4,'#3a3020');
+    const sp=(wx==='ventania'||wx==='tempestade')?260:520, t=performance.now()/sp, cx=X+16, cy=Y+4; for(let k=0;k<4;k++){ const a=t+k*Math.PI/2; for(let r=1;r<13;r++) R(c,cx+Math.round(Math.cos(a)*r),cy+Math.round(Math.sin(a)*r),1,1,'#6a4a2a'); const ex=cx+Math.round(Math.cos(a)*9), ey=cy+Math.round(Math.sin(a)*9); R(c,ex-1,ey-1,3,3,'#f0ece2'); } R(c,cx-1,cy-1,3,3,'#3a2a1a'); }
+  try{ const d0=drawBld0; drawBld0=function(c,b){ if(b&&b.done&&PW670[b.type]){ const X=b.x*T, Y=b.y*T; R(c,X+1,Y+b.h*T-3,b.w*T-2,3,'rgba(0,0,0,.2)'); if(b.type==='roda_agua') drawRoda670(c,b,X,Y); else drawMoinho670(c,b,X,Y,S.weather); return; } return d0.apply(this,arguments); }; }catch(e){}
+  // painéis
+  const bp0=bldPanel; bldPanel=function(b,p){ if(b&&b.done&&PW670[b.type]){ const L=blds().filter(o=>o.done&&WS.includes(o.type)&&dist670(o,b)<=K670.R); return `<p class="hint">${esc(BD[b.type].d)}</p><p class="hint">${L.length?`Dá força a: ${L.map(o=>esc(BD[o.type].n)).join(', ')}.`:'Nenhuma oficina perto ainda.'}${b.type==='moinho_vento'?' Em dia de ventania gira mais forte.':''}</p>`; }
+    let h=bp0.apply(this,arguments); try{ if(b&&WS.includes(b.type)&&b.done){ const pw=power670(b); h=`<p class="hint">${pw?`Com força ${pw.k==='agua'?'da água':'do vento'} (${esc(BD[pw.s.type].n)}): trabalha ${Math.round((1-pw.m)*100)}% mais rápido.`:'Sem força de água nem de vento por perto.'}</p>`+h; } }catch(e){} return h; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const ws=blds().filter(b=>b.done&&WS.includes(b.type)); if(ws.length){ const n=ws.filter(b=>power670(b)).length, r=blds().filter(b=>b.done&&b.type==='roda_agua').length, m=blds().filter(b=>b.done&&b.type==='moinho_vento').length;
+      h+=`<div class="sec">Força da água e do vento</div><div class="row"><div class="grow"><b>${n} de ${ws.length} oficinas com força</b><small>${r} ${r===1?"roda d'água":"rodas d'água"} e ${m} ${m===1?'moinho de vento':'moinhos de vento'}. A vila constrói sozinha (a roda na beira da água, o moinho em campo aberto, do Vilarejo em diante) perto das oficinas sem força. Oficina com força trabalha mais rápido.</small></div></div>`; } }catch(e){} return h; };
+  setInterval(()=>{ try{ plan670(); }catch(e){} },K670.every*1000);
+  try{ VER214='670'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u670={K670,PW670,mul670,sources670,power670,spot670,plan670,waterNb670,open670,drawRoda670,drawMoinho670};
+}catch(e){ try{ console.warn('Parte 670',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
