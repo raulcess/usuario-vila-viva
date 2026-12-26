@@ -28657,6 +28657,64 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u675={K675,can675,put675,wetNear675,needs675,irrigated675,day675};
 }catch(e){ try{ console.warn('Parte 675',e); }catch(_){} } })();
 
+// ===== Parte 676: mirantes nos picos — cada ilha ganha de 3 a 5 mirantes no pé das serras mais altas, marcados com um monte de pedras e uma bandeirinha; quem chega num mirante vê de lá uma área grande da ilha (raio de 24 casas), que sai da névoa do mapa; a primeira visita da vila fica no registro e no mapa, e cada jogador ganha experiência de explorador e 10 moedas no primeiro mirante que visita de cada um =====
+// Os mirantes são sorteados pelo próprio mapa (onde a serra e a neve cercam um pedaço de chão) e ficam no save (S.mi676). Depois de achado, o mirante aparece no mapa com o nome e entra em “Andar até”.
+// A bandeira é vermelha enquanto ninguém da vila subiu e fica branca depois. O convidado vê a área na hora e avisa quem hospeda, que marca o mirante como achado.
+(function(){ try{
+  var K676={r:24,near:1.6,max:5,min:3,gap:20,far:16,score:10,xp:20,coins:10};
+  const NM676=['Mirante do Vento','Mirante da Pedra Alta','Mirante das Nuvens','Mirante do Gavião','Mirante do Sol Nascente','Mirante da Neblina','Mirante do Velho Pico','Mirante das Águas'];
+  try{ if(!META.includes('mi676')) META.push('mi676'); }catch(e){}
+  try{ if(typeof OWN!=='undefined'&&!OWN.includes('mi676')) OWN.push('mi676'); if(typeof SV372!=='undefined'&&!SV372.includes('mi676')) SV372.push('mi676'); }catch(e){}
+  // pura: quanto de serra e neve cerca esta casa (raio 2)
+  function score676(gr,x,y){ let s=0; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ if(!dx&&!dy) continue; const X=x+dx, Y=y+dy; if(X<0||Y<0||X>=W||Y>=H) continue; const g=gr[Y*W+X]; if(g===G.SNOW) s+=2; else if(g===G.MOUNT) s+=1; } return s; }
+  function okTile676(x,y){ if(!inb(x,y)) return false; const i=idx(x,y), g=S.ground[i]; if(g!==G.GRASS&&g!==G.SAND&&g!==G.PATH) return false; if(bldAt(x,y)) return false; const o=S.obj[i]; return o===O.NONE||o===O.FLOWER||o===O.STUMP; }
+  // pura sobre o mapa: escolhe os mirantes
+  function pick676(){ const c=S.center, cand=[];
+    for(let y=3;y<H-3;y++) for(let x=3;x<W-3;x++){ if(Math.hypot(x-c.x,y-c.y)<K676.far) continue; if(!okTile676(x,y)) continue; const s=score676(S.ground,x,y); if(s>=3) cand.push([s+hash2(x,y,S.seed+676)*.5,x,y,s]); }
+    cand.sort((a,b)=>b[0]-a[0]); const L=[];
+    for(const lim of [K676.score,7,5,3]){ for(const [,x,y,s] of cand){ if(L.length>=K676.max) break; if(s<lim) continue; if(L.some(o=>Math.hypot(o.x-x,o.y-y)<K676.gap)) continue; L.push({x,y,n:NM676[L.length],f:'',d:0}); } if(L.length>=K676.min) break; }
+    if(L.length<K676.min&&typeof fbm==='function'){ // ilha sem serra: os morros mais altos do campo
+      const hi=[]; for(let y=3;y<H-3;y++) for(let x=3;x<W-3;x++){ if(Math.hypot(x-c.x,y-c.y)<K676.far||!okTile676(x,y)||S.ground[idx(x,y)]!==G.GRASS) continue; const nx=x/W-.5, ny=y/H-.5, d=Math.sqrt(nx*nx+ny*ny)*2; hi.push([fbm(x/26,y/26,S.seed,5)+.16-.75*Math.pow(d,2.4),x,y]); }
+      hi.sort((a,b)=>b[0]-a[0]); for(const [,x,y] of hi){ if(L.length>=K676.min) break; if(L.some(o=>Math.hypot(o.x-x,o.y-y)<K676.gap)) continue; L.push({x,y,n:NM676[L.length],f:'',d:0}); } }
+    return L; }
+  function list676(){ if(!S) return []; if(!S.mi676&&role!=='guest'&&!S.praca){ S.mi676={L:pick676()}; } return (S.mi676&&S.mi676.L)||[]; }
+  const found676=o=>!!(o&&o.f);
+  // desenho: monte de pedras e bandeirinha (vermelha até alguém subir, branca depois)
+  function draw676(c,x,y,o){ const X=x*T, Y=y*T; R(c,X+3,Y+11,10,4,'#6e6a64'); R(c,X+5,Y+8,7,3,'#8a857c'); R(c,X+6,Y+6,4,2,'#a39d92'); R(c,X+4,Y+14,8,1,'rgba(0,0,0,.25)');
+    R(c,X+10,Y,1,9,'#4a3420'); R(c,X+11,Y,5,3,found676(o)?'#f2efe6':'#c8463a'); R(c,X+11,Y+3,3,1,found676(o)?'#d8d3c6':'#9a2e24'); }
+  const d0=drawGround; drawGround=function(x,y){ const r=d0.apply(this,arguments); try{ if(S&&S.mi676&&!bldAt(x,y)){ const o=S.mi676.L.find(o=>o.x===x&&o.y===y); if(o) draw676(gctx,x,y,o); } }catch(e){} return r; };
+  // achar: o mirante perto de quem está aqui
+  function near676(p){ if(!p||S.inside||DG||S.praca) return null; for(const o of list676()) if(Math.hypot(p.x-o.x,p.y-o.y)<=K676.near) return o; return null; }
+  // quem hospeda (ou joga sozinho) marca o mirante como achado
+  function mark676(o,who){ if(!o) return false; try{ reveal(o.x,o.y,K676.r); }catch(e){} if(found676(o)) return false; o.f=String(who&&who.name||'Alguém').slice(0,30); o.d=S.day; try{ addLog(`${o.f} subiu no ${o.n} e viu longe: um pedaço grande da ilha saiu da névoa.`); }catch(e){} try{ redrawArea(o.x,o.y,o.x,o.y); }catch(e){} return true; }
+  const seen676=new Set();
+  function visit676(p,o){ const k=o.x+','+o.y; if(seen676.has(k)) return false; seen676.add(k); setTimeout(()=>seen676.delete(k),20000);
+    const n=reveal(o.x,o.y,K676.r); const L=p.mi676||(p.mi676=[]); const first=!L.includes(k);
+    if(first){ L.push(k); try{ gainXP(p,'explorador',K676.xp); }catch(e){} p.bag.moedas=(p.bag.moedas|0)+K676.coins; }
+    if(role==='guest'){ try{ reqQ.push(['mi676',o.x,o.y]); }catch(e){} } else mark676(o,p);
+    try{ sfx('achieve'); }catch(e){} try{ toast(first?`${o.n}: dá para ver longe daqui! +${K676.coins} moedas.`:`${o.n}: a vista daqui alcança longe.`); }catch(e){} try{ updateHUD(); }catch(e){}
+    return {n,first}; }
+  function tick676(){ if(!S||lobby) return null; const p=me(); const o=near676(p); if(!o) return null; return visit676(p,o); }
+  setInterval(()=>{ try{ tick676(); }catch(e){} },500);
+  // pedido do convidado
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='mi676'){ const g=entOf(gid); if(!g) return; const x=o[1]|0, y=o[2]|0, m=list676().find(q=>q.x===x&&q.y===y); if(!m||Math.hypot(g.x-x,g.y-y)>4) return; mark676(m,g); return; } return r0.apply(this,arguments); };
+  // mapa: nome dos mirantes achados
+  try{ const ml0=mlabels289; mlabels289=function(){ const r=ml0.apply(this,arguments); try{ const Gm=MAPG145, cv=$('mapCanvas'); if(Gm&&cv&&S&&S.mi676){ const c=cv.getContext('2d'), Z=Gm.Z; c.save(); c.setTransform(1,0,0,1,-Gm.ox*Z,-Gm.oy*Z);
+      for(const o of S.mi676.L){ if(!S.explored[idx(o.x,o.y)]) continue; if(o.x<Gm.ox||o.y<Gm.oy||o.x>=Gm.ox+Gm.sz||o.y>=Gm.oy+Gm.sz) continue; const X=(o.x+.5)*Z, Y=(o.y+.5)*Z;
+        c.fillStyle=found676(o)?'#f2efe6':'#c8463a'; c.beginPath(); c.moveTo(X,Y-Math.max(5,Z*.7)); c.lineTo(X+Math.max(4,Z*.55),Y+Math.max(3,Z*.4)); c.lineTo(X-Math.max(4,Z*.55),Y+Math.max(3,Z*.4)); c.closePath(); c.fill(); c.strokeStyle='rgba(0,0,0,.6)'; c.lineWidth=1; c.stroke();
+        if(found676(o)){ c.font='700 11px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.75)'; c.strokeText(o.n,X,Y-Math.max(8,Z)); c.fillStyle='#f4e8cf'; c.fillText(o.n,X,Y-Math.max(8,Z)); } }
+      c.restore(); } }catch(e){} return r; }; }catch(e){}
+  try{ const pl0=places218; places218=function(p){ const L=pl0.apply(this,arguments); try{ for(const o of list676()) if(found676(o)) L.push({n:o.n,tiles:[[o.x,o.y]]}); }catch(e){} return L; }; }catch(e){}
+  // convidado: a bandeira que muda de cor é redesenhada
+  let K0='';
+  setInterval(()=>{ try{ if(!S||!gctx||!S.mi676) return; const k=S.mi676.L.map(o=>o.x+','+o.y+(o.f?'+':'')).join('|'); if(k===K0) return; K0=k; for(const o of S.mi676.L) redrawArea(o.x,o.y,o.x,o.y); }catch(e){} },1500);
+  function clean676(src){ if(!src||!Array.isArray(src.L)) return null; return {L:src.L.slice(0,K676.max).filter(o=>o&&typeof o==='object').map((o,i)=>({x:Math.max(0,Math.min(W-1,o.x|0)),y:Math.max(0,Math.min(H-1,o.y|0)),n:String(o.n||NM676[i]).replace(/[<>]/g,'').slice(0,40),f:o.f?String(o.f).replace(/[<>]/g,'').slice(0,30):'',d:o.d|0}))}; }
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const m=clean676(S.mi676); if(m) d.mi676=m; }catch(e){} return d; }; }catch(e){}
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.mi676=clean676((d&&d.mi676)||S.mi676); K0=''; } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='676'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u676={K676,NM676,score676,okTile676,pick676,list676,found676,near676,mark676,visit676,tick676,clean676,draw676,reset676:()=>seen676.clear()};
+}catch(e){ try{ console.warn('Parte 676',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
