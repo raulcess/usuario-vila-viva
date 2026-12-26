@@ -27358,6 +27358,73 @@ var TXT653={};
   window.__vila.u653={K653,split653,TT653,TXT653};
 }catch(e){ try{ console.warn('Parte 653',e); }catch(_){} } })();
 
+// ===== Parte 654: roteirinho de cena — as cenas da história podem ter atores que andam, olham, fazem gesto, mudam de pose, falam em balão, esperam, objetos que boiam e câmera; a chegada de Tainá vira cena encenada: o caixote boia até a areia, ela se levanta, se ajoelha para tocar o chão e vai para a fogueira =====
+// O roteiro roda no anfitrião (os moradores andam de verdade e todos veem). Quem está perto e fora de perigo tem a câmera levada para lá; quem está em perigo continua só com a faixa da cena.
+// Comandos: anda (até a fogueira ou a um ponto), olha, gesto (acenar, coracao, risada, uau, triste, festa), pose (sentar, deitar, dancar ou nenhuma), diz (balão), espera (segundos), camera, objeto (boia de um ponto a outro).
+// Novas cenas usam o mesmo roteiro: RT654[id] = [passos]. O texto dos balões fica em TXT653.
+var RT654={}, EXT654={}, DRAW654={}, AT654={};
+(function(){ try{
+  var K654={tick:.25,walkMax:25,near:12,camMs:1600};
+  try{ if(!META.includes('rt654')) META.push('rt654'); }catch(e){}
+  Object.assign(TXT653,{c1a_1:'Terra... terra firme.',c1a_2:'Ela está quente. Como um bicho dormindo.',c1a_3:'Quarenta anos procurando. Eu achei vocês.'});
+  // a chegada de Tainá: âncora = onde ela pisa na areia
+  RT654.c1a=[{a:'camera'},{a:'pose',w:'tai',p:'deitar'},{a:'objeto',k:'caixote',de:'mar',ate:'perto',s:4},{a:'espera',s:1},
+    {a:'pose',w:'tai',p:null},{a:'olha',w:'tai',para:'mar'},{a:'diz',w:'tai',t:'c1a_1'},{a:'espera',s:1.5},
+    {a:'pose',w:'tai',p:'sentar'},{a:'gesto',w:'tai',k:'coracao'},{a:'diz',w:'tai',t:'c1a_2'},{a:'espera',s:2.5},
+    {a:'pose',w:'tai',p:null},{a:'olha',w:'tai',para:'fogueira'},{a:'diz',w:'tai',t:'c1a_3'},{a:'espera',s:1},{a:'anda',w:'tai',para:'fogueira'}];
+  function who654(w){ if(w==='tai') return tai405(); if(typeof w==='number') return entOf(w); return null; }
+  // pura: o ponto de água mais perto da âncora (para o objeto vir do mar)
+  function sea654(ax,ay,r){ let best=null,bd=1e9; for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ const x=ax+dx,y=ay+dy; if(!inb(x,y)) continue; const g=S.ground[idx(x,y)]; if(g!==G.WATER&&g!==G.DEEP) continue; const d=dx*dx+dy*dy; if(d<bd){ bd=d; best={x,y}; } } return best; }
+  function pt654(R,k){ if(k==='mar') return R.sx!=null?{x:R.sx,y:R.sy}:{x:R.ax,y:R.ay}; if(k==='fogueira') return fire405(); if(k==='perto'){ const e=who654(R.w); const s=R.sx!=null?R.sx:R.ax, t=R.sy!=null?R.sy:R.ay; const dx=Math.sign(s-R.ax), dy=Math.sign(t-R.ay); return {x:R.ax+(dx||1),y:R.ay+(dx?0:(dy||0))}; } if(k&&typeof k==='object') return {x:R.ax+(k.dx|0),y:R.ay+(k.dy|0)}; return {x:R.ax,y:R.ay}; }
+  // começa um roteiro (anfitrião). at = âncora; w = ator principal (para 'perto')
+  function start654(id,at,w){ if(role==='guest'||!RT654[id]||!S) return false; const R={id,i:0,wt:0,ax:at.x|0,ay:at.y|0,w:w||'tai',props:(S.rt654&&S.rt654.props||[]).filter(p=>p.stay),cam:1,go:0,t0:+S.t};
+    const sp=sea654(R.ax,R.ay,8); if(sp){ R.sx=sp.x; R.sy=sp.y; } const old=S.rt654; if(old){ R.fx=old.fx||[]; R.q=old.q||[]; if(!old.done&&old.id&&old.id!==id){ old.q=R.q; old.q.push({id,at,w}); return false; } R.props=(old.props||[]).filter(p=>p.stay||(p.ttl&&(+S.t)<p.t0+p.ttl)); } S.rt654=R; return true; }
+  function end654(){ const R=S.rt654; if(!R) return; R.done=1; R.cam=0; const t=+S.t; S.rt654={props:(R.props||[]).filter(p=>p.stay||(p.ttl&&t<p.t0+p.ttl)),fx:R.fx||[],done:1,q:R.q||[]}; const nx=(S.rt654.q||[]).shift(); if(nx) start654(nx.id,nx.at,nx.w); }
+  // um passo do roteiro; devolve true se pode seguir para o próximo
+  function step654(R,s,dt){ const e=s.w?who654(s.w):null;
+    if(s.a==='espera'){ R.wt+=dt; if(R.wt<(s.s||1)) return false; R.wt=0; return true; }
+    if(s.a==='camera'){ R.cam=s.todos?'todos':1; return true; }
+    if(s.a==='pose'){ if(e){ e.po160=s.p||undefined; e.state='idle'; e.timer=Math.max(e.timer||0,3); } return true; }
+    if(s.a==='olha'){ if(e){ const p=pt654(R,s.para); faceTo(e,p.x,p.y); } return true; }
+    if(s.a==='gesto'){ if(e){ try{ showEmote(e,s.k); if(role==='host') netEmit('ch',{e:e.id,em:s.k,n:1}); }catch(x){} } return true; }
+    if(s.a==='diz'){ if(e){ try{ npcSay(e,TXT653[s.t]||s.t); }catch(x){} } return true; }
+    if(s.a==='objeto'){ if(!R.sx&&R.sx!==0) return true; const to=pt654(R,s.ate); R.props.push({k:s.k,x0:R.sx,y0:R.sy,x1:to.x,y1:to.y,t0:+S.t,d:(s.s||4)/DAY,stay:1}); R.wt=0; R._w=s.s||4; return true; }
+    if(s.a==='anda'){ if(!e) return true; const p=pt654(R,s.para); if(!R.go){ R.go=1; R.wt=0; const fb=bldAt(p.x,p.y); const r=bfs(e.x,e.y,fb?nbGoal((x,y)=>bldAt(x,y)===fb):((x,y)=>Math.hypot(x-p.x,y-p.y)<=1.5&&walk(x,y)?{x,y}:null),9000); if(!r) { R.go=0; return true; } release(e); e.po160=undefined; setPath(e,r,{kind:'wander',rt654:1}); return false; }
+      R.wt+=dt; const d=Math.hypot(e.x-p.x,e.y-p.y); if(d<=2||R.wt>K654.walkMax||!(e.state==='go')){ R.go=0; R.wt=0; return true; } return false; }
+    if(EXT654[s.a]) return EXT654[s.a](R,s,dt,e);
+    return true; }
+  function tick654(dt){ if(role==='guest'||!S||lobby&&!S.rt654) return; const R=S.rt654; if(!R||R.done||!RT654[R.id]) return; const L=RT654[R.id]; let guard=0;
+    while(R.i<L.length&&guard++<20){ if(!step654(R,L[R.i],guard===1?dt:0)) break; R.i++; }
+    if(R.i>=L.length) end654(); }
+  // segura o ator parado enquanto o roteiro o usa (menos quando ele está andando)
+  function busy654(e){ const R=S&&S.rt654; if(!R||R.done||!RT654[R.id]) return false; const s=RT654[R.id][R.i]; if(!s||s.a==='anda') return false; return RT654[R.id].some(x=>x.w&&who654(x.w)===e); }
+  // desenho: objetos (o caixote) boiando de um ponto a outro, no tempo do jogo
+  function draw654(c){ const Q=S&&S.rt654; if(!Q||!Q.props||!Q.props.length) return; for(const o of Q.props){ const k=Math.max(0,Math.min(1,((+S.t)-o.t0)/(o.d||.01))), e=1-Math.pow(1-k,2);
+      const x=(o.x0+(o.x1-o.x0)*e)*T, y=(o.y0+(o.y1-o.y0)*e)*T+(k<1?Math.sin((+S.t)*900)*1.2:0), wet=k<1;
+      if(o.ttl&&(+S.t)>o.t0+o.ttl) continue; if(DRAW654[o.k]){ try{ DRAW654[o.k](c,o,x,y,k); }catch(x){} continue; }
+      if(o.k==='caixote'){ R(c,x+2,y+12,12,2,'rgba(0,0,0,.25)'); R(c,x+3,y+5,10,8,wet?'#6a4a2a':'#8a6238'); R(c,x+3,y+5,10,1,'#b08350'); R(c,x+3,y+9,10,1,'#5a3c20'); R(c,x+7,y+5,2,8,'#5a3c20'); if(wet){ R(c,x+1,y+12,14,1,'rgba(200,230,255,.5)'); } } } }
+  // câmera: quem está perto e fora de perigo olha para a cena
+  function cam654(){ const R=S&&S.rt654; if(!R||R.done||!R.cam||lobby) return; const p=me(); if(!p||S.inside||DG) return; if(R.cam!=='todos'&&Math.hypot(p.x-R.ax,p.y-R.ay)>K654.near) return; try{ if(scDanger404(p)) return; }catch(e){} camGo404(R.ax+.5,R.ay+.5,K654.camMs); }
+  // cenas novas da fila que têm roteiro (menos a chegada de Tainá, que tem gatilho próprio) começam sozinhas; AT654[id] diz onde, se a cena não tem lugar
+  var QN654=null;
+  function queue654(){ if(role==='guest'||!S) return; const q=S.hs404q||[]; const top=q.length?q[q.length-1].n|0:0; if(QN654===null){ QN654=top; return; } if(top<=QN654) return;
+    q.filter(x=>(x.n|0)>QN654).forEach(x=>{ if(!RT654[x.id]||x.id==='c1a') return; let at=x.x>=0?{x:x.x,y:x.y}:null; try{ if(AT654[x.id]) at=AT654[x.id](at)||at; }catch(e){} if(!at){ const p=hsOn403()[0]; at=p?{x:p.x,y:p.y}:fire405(); } start654(x.id,at,RT654[x.id].w0||'tai'); }); QN654=top; }
+  // efeitos que cada aparelho mostra por conta própria (textos no chão), na ordem em que o anfitrião registrou
+  var FXN654=0;
+  function fxAdd654(R,o){ const L=R.fx||(R.fx=[]); const n=(L.length?L[L.length-1].n|0:0)+1; L.push(Object.assign({n,t0:+S.t},o)); while(L.length>12) L.shift(); }
+  function fx654(){ const R=S&&S.rt654; if(!R||!R.fx||lobby) return; const top=R.fx.length?R.fx[R.fx.length-1].n|0:0; R.fx.filter(f=>(f.n|0)>FXN654&&(+S.t)-f.t0<20/DAY).forEach(f=>{ if(f.k==='texto') try{ floatText(f.txt,f.x,f.y,{col:f.col||'255,240,210',big:1}); }catch(e){} }); FXN654=Math.max(FXN654,top); }
+  (function(){
+    const dg0=drawGraves; drawGraves=function(c){ const r=dg0.apply(this,arguments); try{ draw654(c); }catch(e){} return r; };
+    const ai0=aiStep; aiStep=function(e,dt,night){ try{ if(busy654(e)){ e.state='idle'; e.timer=Math.max(e.timer||0,1); return ai0.call(this,e,dt,false); } }catch(x){} return ai0.apply(this,arguments); };
+    // a chegada de Tainá dispara o roteiro
+    setInterval(()=>{ try{ if(!S||role==='guest') return; const H=S.hs403; if(H&&!H.off&&H.f.sc_c1a&&!H.f.rt_c1a){ const t=tai405(); if(t){ H.f.rt_c1a=S.day|0; start654('c1a',{x:t.x,y:t.y},'tai'); } } queue654(); tick654(K654.tick); }catch(e){} try{ cam654(); }catch(e){} try{ fx654(); }catch(e){} },K654.tick*1000);
+    // o caixote fica na praia até o capítulo 2 começar
+    HSEV403.push((t,i)=>{ try{ if(t==='open'&&CH403[i]&&CH403[i].id==='c3'&&S.rt654){ S.rt654.props=(S.rt654.props||[]).filter(p=>p.k!=='caixote'); } }catch(e){} });
+  })();
+  try{ VER214='654'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u654={K654,RT654,EXT654,DRAW654,AT654,sea654,start654,step654,tick654,end654,busy654,draw654,cam654,pt654,queue654,fxAdd654,fx654,resetQ:()=>{ QN654=null; }};
+}catch(e){ try{ console.warn('Parte 654',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
