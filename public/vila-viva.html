@@ -28750,6 +28750,72 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u677={K677,terr677,here677,tick677,line677};
 }catch(e){ try{ console.warn('Parte 677',e); }catch(_){} } })();
 
+// ===== Parte 678: lugares com nome — a ilha é dividida nos seus lugares de verdade (matas, serras, picos, praias, lagoas e campos) e cada um ganha um nome próprio sorteado para a sua vila, como Mata dos Ipês, Serra do Vento ou Praia das Conchas; quando você entra num lugar novo, o nome aparece numa faixa no alto da tela, e no mapa os nomes dos lugares que você já viu ficam escritos por cima do terreno =====
+// Os lugares são calculados uma vez pelo mapa da ilha e ficam no save (S.nm678), então os nomes não mudam se o terreno for mexido depois. Perto da vila a faixa mostra o nome da vila.
+// A faixa só aparece quando você fica um pouco no lugar novo e não repete o mesmo nome em menos de um minuto. O mapa tem os nomes no filtro “Nomes”.
+(function(){ try{
+  var K678={cs:8,campoMin:3,stay:1200,again:60000,min:{mata:2,serra:2,praia:2,pico:1,lagoa:1,campo:3}};
+  const CW678=Math.ceil(W/K678.cs), CH678=Math.ceil(H/K678.cs);
+  const KN678={mata:['Mata dos Ipês','Mata do Sabiá','Mata Fechada','Mata das Bromélias','Mata do Bugio','Mata Velha','Mata dos Cipós','Mata do Jequitibá'],
+    serra:['Serra do Vento','Serra Azul','Serra da Onça','Serra das Pedras','Serra do Gavião','Serra Comprida','Serra da Lua'],
+    pico:['Pico da Neblina','Pico Branco','Pico do Frio','Pico da Coroa','Pico Solitário'],
+    praia:['Praia das Conchas','Praia do Sol','Praia Mansa','Praia dos Coqueiros','Praia da Ventania','Praia do Farol','Praia das Gaivotas','Praia Comprida'],
+    lagoa:['Lagoa Dourada','Lagoa Serena','Lagoa das Garças','Lagoa Funda','Lagoa do Boto','Lagoa Verde'],
+    campo:['Campo das Flores','Campo Aberto','Campo do Capim','Campo das Borboletas','Campo dos Ventos','Campo Grande','Campo da Seriema']};
+  const KL678={mata:'mata',serra:'serra',pico:'pico',praia:'praia',lagoa:'lagoa',campo:'campo'};
+  // pura: água ligada ao mar aberto (a partir da borda do mapa)
+  function ocean678(gr){ const oc=new Uint8Array(W*H), q=[]; const push=i=>{ if(!oc[i]&&gr[i]<=G.WATER){ oc[i]=1; q.push(i); } };
+    for(let x=0;x<W;x++){ push(x); push((H-1)*W+x); } for(let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
+    while(q.length){ const i=q.pop(), x=i%W, y=(i/W)|0; if(x>0) push(i-1); if(x<W-1) push(i+1); if(y>0) push(i-W); if(y<H-1) push(i+W); } return oc; }
+  // pura: tipo de cada pedaço de 8×8
+  function classes678(gr,ob,oc){ const C=new Array(CW678*CH678).fill('');
+    for(let cy=0;cy<CH678;cy++) for(let cx=0;cx<CW678;cx++){ let n=0,sea=0,sn=0,mt=0,iw=0,sd=0,tr=0;
+      for(let y=cy*K678.cs;y<Math.min(H,(cy+1)*K678.cs);y++) for(let x=cx*K678.cs;x<Math.min(W,(cx+1)*K678.cs);x++){ const i=y*W+x, g=gr[i]; n++;
+        if(g<=G.WATER){ if(oc[i]) sea++; else iw++; } else if(g===G.SNOW) sn++; else if(g===G.MOUNT) mt++; else if(g===G.SAND) sd++;
+        const o=ob[i]; if(o===O.TREE||o===O.PINE||o===O.OAK) tr++; }
+      let near=sea>0; if(!near) for(let y=Math.max(0,cy*K678.cs-2);y<Math.min(H,(cy+1)*K678.cs+2)&&!near;y++) for(let x=Math.max(0,cx*K678.cs-2);x<Math.min(W,(cx+1)*K678.cs+2);x++) if(oc[y*W+x]){ near=true; break; }
+      const land=n-sea; let k='';
+      if(land<n*.25) k=''; else if(sn>=10) k='pico'; else if(mt+sn>=22) k='serra'; else if(iw>=18) k='lagoa'; else if(sd>=14&&near) k='praia'; else if(tr>=18) k='mata'; else k='campo';
+      C[cy*CW678+cx]=k; }
+    return C; }
+  // pura: junta pedaços vizinhos do mesmo tipo em lugares e dá os nomes
+  function build678(gr,ob,seed){ const oc=ocean678(gr), C=classes678(gr,ob,oc), reg=new Array(C.length).fill(-1), R=[], used={};
+    const R0=mulberry32((seed>>>0)+678);
+    for(let s=0;s<C.length;s++){ if(!C[s]||reg[s]>=0) continue; const k=C[s], id=R.length, cells=[s]; reg[s]=id;
+      for(let q=0;q<cells.length;q++){ const c=cells[q], cx=c%CW678, cy=(c/CW678)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=cx+dx, Y=cy+dy; if(X<0||Y<0||X>=CW678||Y>=CH678) continue; const j=Y*CW678+X; if(reg[j]<0&&C[j]===k){ reg[j]=id; cells.push(j); } } }
+      let sx=0,sy=0; for(const c of cells){ sx+=c%CW678; sy+=(c/CW678)|0; }
+      R.push({k,n:'',c:cells.length,x:Math.round((sx/cells.length+.5)*K678.cs),y:Math.round((sy/cells.length+.5)*K678.cs)}); }
+    const order=R.map((r,i)=>i).sort((a,b)=>R[b].c-R[a].c);
+    for(const i of order){ const r=R[i]; if(r.c<(K678.min[r.k]||2)) continue; const L=KN678[r.k]; const u=used[r.k]||(used[r.k]=[]); if(u.length>=L.length) continue; let j=Math.floor(R0()*L.length); while(u.includes(j)) j=(j+1)%L.length; u.push(j); r.n=L[j]; }
+    return {g:reg.map(v=>v<0?255:v),R:R.map(r=>({k:r.k,n:r.n,x:r.x,y:r.y}))}; }
+  function data678(){ if(!S) return null; if(!S.nm678&&role!=='guest'&&!S.praca){ try{ S.nm678=build678(S.ground,S.obj,S.seed|0); }catch(e){ return null; } } return S.nm678||null; }
+  // o lugar de uma casa do mapa
+  function at678(x,y){ const D=data678(); if(!D) return null; x=Math.round(x); y=Math.round(y); if(!inb(x,y)) return null;
+    if(S.center&&Math.hypot(x-S.center.x,y-S.center.y)<11) return {k:'vila',n:S.name||'Vila'};
+    const c=Math.floor(y/K678.cs)*CW678+Math.floor(x/K678.cs), r=D.g[c]; if(r==null||r===255) return null; const R=D.R[r]; return R&&R.n?{k:R.k,n:R.n,i:r}:null; }
+  // faixa no alto da tela
+  let el678=null;
+  function banner678(t,sub){ try{ if(!el678){ el678=document.createElement('div'); el678.id='nm678'; el678.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:40;pointer-events:none;text-align:center;color:#f4e8cf;text-shadow:0 2px 4px rgba(0,0,0,.85);font:700 20px Georgia,serif;letter-spacing:.06em;opacity:0;transition:opacity .8s;padding:6px 26px;background:linear-gradient(90deg,transparent,rgba(30,20,10,.55),transparent)'; document.body.appendChild(el678); }
+      el678.innerHTML=`${esc(t)}${sub?`<div style="font:500 12px system-ui,sans-serif;letter-spacing:0;opacity:.85">${esc(sub)}</div>`:''}`; el678.style.opacity='1'; clearTimeout(el678._t); el678._t=setTimeout(()=>{ if(el678) el678.style.opacity='0'; },3200); }catch(e){} }
+  const st678={cur:'',since:0,shown:{}};
+  function tick678(now){ now=now||performance.now(); const p=me(); if(!p||lobby||DG||S.inside||S.praca) return null; const a=at678(p.x,p.y); const k=a?a.n:'';
+    if(k!==st678.cur){ st678.cur=k; st678.since=now; return null; }
+    if(!k||st678.shown[k]&&now-st678.shown[k]<K678.again) return null; if(now-st678.since<K678.stay) return null;
+    st678.shown[k]=now; banner678(a.n,a.k==='vila'?'':KL678[a.k]||''); return a.n; }
+  setInterval(()=>{ try{ tick678(); }catch(e){} },400);
+  // mapa: nomes dos lugares já vistos
+  try{ const ml0=mlabels289; mlabels289=function(){ const r=ml0.apply(this,arguments); try{ if(typeof mfOn294==='function'&&!mfOn294('nomes')) return r; const D=S&&S.nm678, Gm=MAPG145, cv=$('mapCanvas'); if(D&&Gm&&cv){ const c=cv.getContext('2d'), Z=Gm.Z; c.save(); c.setTransform(1,0,0,1,-Gm.ox*Z,-Gm.oy*Z); c.textAlign='center'; c.font=`italic 600 ${Math.max(10,Math.min(15,Z*1.6))}px Georgia,serif`;
+      for(const R of D.R){ if(!R.n||!inb(R.x,R.y)||!S.explored[idx(R.x,R.y)]) continue; if(R.x<Gm.ox||R.y<Gm.oy||R.x>=Gm.ox+Gm.sz||R.y>=Gm.oy+Gm.sz) continue; const X=(R.x+.5)*Z, Y=(R.y+.5)*Z; c.lineWidth=3; c.strokeStyle='rgba(20,14,8,.55)'; c.strokeText(R.n,X,Y); c.fillStyle='rgba(244,232,207,.82)'; c.fillText(R.n,X,Y); }
+      c.restore(); } }catch(e){} return r; }; }catch(e){}
+  function clean678(src){ if(!src||!Array.isArray(src.g)||!Array.isArray(src.R)) return null; const R=src.R.slice(0,250).map(r=>({k:KN678[r&&r.k]?r.k:'campo',n:r&&r.n?String(r.n).replace(/[<>]/g,'').slice(0,40):'',x:Math.max(0,Math.min(W-1,(r&&r.x)|0)),y:Math.max(0,Math.min(H-1,(r&&r.y)|0))}));
+    const g=src.g.slice(0,CW678*CH678).map(v=>{ v=v|0; return v>=0&&v<R.length?v:255; }); while(g.length<CW678*CH678) g.push(255); return {g,R}; }
+  try{ if(!META.includes('nm678')) META.push('nm678'); }catch(e){}
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const m=clean678(S.nm678); if(m) d.nm678=m; }catch(e){} return d; }; }catch(e){}
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.nm678=clean678((d&&d.nm678)||S.nm678); st678.cur=''; } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='678'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u678={K678,KN678,CW678,CH678,ocean678,classes678,build678,data678,at678,tick678,clean678,st678};
+}catch(e){ try{ console.warn('Parte 678',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
