@@ -28082,6 +28082,55 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u663={K663,room663,canOb663,build663,candidates663,send663,homeHH663,back663,act663,req663,panel663};
 }catch(e){ try{ console.warn('Parte 663',e); }catch(_){} } })();
 
+// ===== Parte 664: palafitas e píeres — nas obras de terreno (Construir › Cercas e caminhos) entra o Píer de madeira: a água rasa vira um piso de tábuas sobre estacas, por onde todos andam; em cima do píer dá para construir casas e outros prédios, que viram palafitas (a água continua embaixo, boa para pesca e barcos) =====
+// Cada pedaço de píer gasta 3 tábuas e precisa encostar na terra ou em outro píer. Usar o Píer de novo num pedaço vazio desmonta e devolve 2 tábuas.
+// A casa construída toda em cima do píer aparece como palafita na ficha. O píer fica no save (S.pf664) e chega a todos; quem joga como convidado faz a obra pelo pedido de sempre a quem hospeda.
+(function(){ try{
+  if(typeof TOOLS559==='undefined') throw new Error('precisa da Parte 559');
+  var K664={cost:{tabuas:3},back:{tabuas:2},max:1500};
+  TOOLS559.pier={n:'Píer de madeira',d:'Água rasa vira piso de tábuas sobre estacas. Gasta 3 tábuas. Em cima dá para construir (palafitas). Num píer vazio, desmonta.'};
+  try{ if(!META.includes('pf664')) META.push('pf664'); }catch(e){}
+  const deck664=i=>!!(S&&S.pf664&&S.pf664[i]);
+  function n664(){ return S&&S.pf664?Object.keys(S.pf664).length:0; }
+  function nbOk664(x,y){ return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{ const X=x+dx,Y=y+dy; if(!inb(X,Y)) return false; const i=idx(X,Y), g=S.ground[i]; return deck664(i)||g===G.SAND||g===G.GRASS||g===G.PATH; }); }
+  // pura sobre o mapa: pode pôr (ou tirar) píer aqui?
+  function can664(x,y){ if(!inb(x,y)) return 'Fora do mapa.'; if(prot559(x,y)) return 'Aqui não dá: tem algo no caminho.'; const i=idx(x,y);
+    if(deck664(i)) return null; // desmontar
+    if(S.ground[i]!==G.WATER) return 'Só em água rasa.'; if(S.obj[i]!==O.NONE) return 'Tem algo na água.'; if(!nbOk664(x,y)) return 'O píer precisa encostar na terra ou em outro píer.'; if(n664()>=K664.max) return 'A vila já tem píer demais.'; return null; }
+  function put664(x,y){ const w=can664(x,y); if(w) return {err:w}; const i=idx(x,y), P=S.pf664||(S.pf664={}); let out={};
+    if(P[i]){ // só desmonta se não sobrar píer solto sem ligação? (simples: desmonta e pronto)
+      delete P[i]; out=Object.assign({},K664.back); } else P[i]=1;
+    try{ redrawArea(x-1,y-1,x+1,y+1); }catch(e){} return {out}; }
+  const c0=can559; can559=function(k,x,y){ if(k==='pier') return can664(x,y); return c0.apply(this,arguments); };
+  const co0=cost559; cost559=function(k,x,y){ if(k==='pier'){ try{ if(x!=null&&deck664(idx(x,y))) return {}; }catch(e){} return K664.cost; } return co0.apply(this,arguments); };
+  const ap0=apply559; apply559=function(k,x,y,who){ if(k==='pier'){ const r=put664(x,y); if(!r.err&&who){ try{ const C2=S.tm559c||(S.tm559c={}); const q=C2[who.id]||(C2[who.id]={n:who.name,k:{}}); q.n=who.name; q.k.pier=(q.k.pier|0)+1; }catch(e){} } return r; } return ap0.apply(this,arguments); };
+  // a ação: o aviso de material e o que volta ao desmontar
+  const a0=act559; act559=function(p){ try{ const T0=window.__vila.u559&&window.__vila.u559.tm(); if(T0&&T0.k==='pier'&&p){ const [x,y]=tile559(p); const w=can664(x,y); if(w){ toast(w); return true; } const i=idx(x,y);
+        if(!deck664(i)&&!has(p.bag,K664.cost)){ toast('Faltam tábuas: o píer gasta 3.'); return true; }
+        if(deck664(i)){ if(role==='guest') reqQ.push(['tm559','pier',x,y]); else { const r=apply559('pier',x,y,p); if(r.err){ toast(r.err); return true; } } for(const r in K664.back) p.bag[r]=(p.bag[r]|0)+K664.back[r]; p.swing=.3; try{ sfx('chop',x,y); updateHUD(); }catch(e){} return true; } } }catch(e){} return a0.apply(this,arguments); };
+  // andar e construir em cima do píer
+  const wk=walk; walk=function(x,y){ if(wk(x,y)) return true; try{ if(inb(x,y)){ const i=idx(x,y); if(deck664(i)&&S.ground[i]===G.WATER&&!(S.decB&&S.decB[i])){ const o=S.obj[i]; return o===O.NONE||o===O.FLOWER||o===O.STUMP||o===O.FARM; } } }catch(e){} return false; };
+  const cp0=canPlace; canPlace=function(x,y){ if(cp0(x,y)) return true; try{ if(inb(x,y)){ const i=idx(x,y); if(deck664(i)&&S.ground[i]===G.WATER&&S.obj[i]===O.NONE) return !occupied(x,y); } }catch(e){} return false; };
+  // desenho: tábuas, frestas e estacas onde acaba o píer
+  function draw664(c,x,y){ const X=x*T, Y=y*T; R(c,X,Y,T,T,'#9a7448'); for(let r=0;r<4;r++){ const a=hash2(x*4,y*4+r,S.seed+66); R(c,X,Y+r*4,T,1,'#7a5632'); R(c,X+((a*97)|0)%12,Y+r*4+2,2,1,'#b08a5a'); }
+    R(c,X+7,Y,1,T,'rgba(60,40,20,.35)');
+    const below=inb(x,y+1)&&deck664(idx(x,y+1)); if(!below){ R(c,X,Y+T-2,T,2,'#5a3e22'); R(c,X+2,Y+T,2,3,'#4a321a'); R(c,X+T-4,Y+T,2,3,'#4a321a'); }
+    if(!(inb(x-1,y)&&deck664(idx(x-1,y)))) R(c,X,Y,1,T,'#6a4a2a'); if(!(inb(x+1,y)&&deck664(idx(x+1,y)))) R(c,X+T-1,Y,1,T,'#6a4a2a'); }
+  const d0=drawGround; drawGround=function(x,y){ const r=d0.apply(this,arguments); try{ if(deck664(idx(x,y))&&S.ground[idx(x,y)]===G.WATER) draw664(gctx,x,y); }catch(e){} return r; };
+  // a casa sobre o píer é palafita
+  function stilt664(b){ if(!b) return false; for(let y=b.y;y<b.y+b.h;y++) for(let x=b.x;x<b.x+b.w;x++) if(!deck664(idx(x,y))) return false; return true; }
+  try{ const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.id>=0&&stilt664(b)) return `<p class="hint">Construída sobre palafitas: a água passa por baixo.</p>`+h; }catch(e){} return h; }; }catch(e){}
+  // convidado: o píer que muda no save é redesenhado
+  let K0='';
+  function sync664(){ if(!S||!gctx) return; const P=S.pf664||{}, key=Object.keys(P).sort().join(','); if(key===K0) return; const old=new Set(K0?K0.split(','):[]), now=new Set(key?key.split(','):[]); K0=key;
+    const ch=[]; old.forEach(k=>{ if(!now.has(k)) ch.push(+k); }); now.forEach(k=>{ if(!old.has(k)) ch.push(+k); }); if(ch.length>200){ try{ redrawArea(0,0,W-1,H-1); }catch(e){} return; } ch.forEach(i=>{ try{ redrawArea(i%W,(i/W)|0,i%W,(i/W)|0); }catch(e){} }); }
+  setInterval(()=>{ try{ sync664(); }catch(e){} },1500);
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.pf664&&Object.keys(S.pf664).length) d.pf664=Object.assign({},S.pf664); }catch(e){} return d; }; }catch(e){}
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw), src=(d&&d.pf664)||S.pf664||{}; const P={}; let n=0; for(const k in src){ const i=+k; if(Number.isInteger(i)&&i>=0&&i<W*H&&n<K664.max){ P[i]=1; n++; } } S.pf664=P; K0=''; } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='664'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u664={K664,deck664,n664,can664,put664,stilt664,draw664,sync664};
+}catch(e){ try{ console.warn('Parte 664',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
