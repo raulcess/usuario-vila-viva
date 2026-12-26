@@ -27102,6 +27102,73 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u647={K647,ring647,douse647,has647,spot647,put647,call647,tick647,build647,drawBell647,get last(){ return LAST647; }};
 }catch(e){ try{ console.warn('Parte 647',e); }catch(_){} } })();
 
+// ===== Parte 648: correio da vila — no Personagem, a aba Correio tem a caixa de cartas de quem você está vivendo: dá para escrever para qualquer pessoa da vila (um amigo que está fora recebe quando voltar) e mandar junto um pacote com coisas da mochila; os moradores amigos também mandam cartas, às vezes com um presentinho =====
+// Cada pessoa da vila tem caixa de correio. A carta chega na hora. Morador que recebe carta fica mais seu amigo e, no dia seguinte, às vezes responde.
+// Um pacote leva até 20 unidades de um tipo de coisa da mochila. A carta tem até 200 letras. Cada caixa guarda as 30 cartas mais novas.
+// As cartas ficam na vila (S.ml648). Quem joga como convidado manda e pega pelo pedido ao anfitrião, como nas outras partes.
+(function(){ try{
+  var K648={max:30,len:200,pack:20,npc:.35,reply:.5};
+  try{ if(!META.includes('ml648')) META.push('ml648'); if(!META.includes('mp648')) META.push('mp648'); }catch(e){}
+  const SEL648={to:0,k:'',n:0,txt:''};
+  // pura: limpa uma carta
+  function clean648(m){ if(!m||typeof m!=='object') return null; const it={}; if(m.it&&typeof m.it==='object'){ const k=Object.keys(m.it)[0]; const n=Math.max(0,Math.min(K648.pack,m.it[k]|0)); if(k&&n&&/^[a-z0-9_]{1,30}$/.test(k)) it[k]=n; }
+    return {id:String(m.id||'').slice(0,20)||('m'+Math.random().toString(36).slice(2,8)),f:typeof m.f==='number'?m.f:0,fn:String(m.fn||'Alguém').replace(/[<>]/g,'').slice(0,40),t:String(m.t||'').slice(0,K648.len),it,d:Math.max(0,m.d|0),r:m.r?1:0,npc:m.npc?1:0}; }
+  // pura: põe na caixa (a mais nova primeiro, com teto)
+  function push648(box,m){ const L=(box||[]).slice(); L.unshift(m); return L.slice(0,K648.max); }
+  function box648(id){ const B=S.ml648||(S.ml648={}); return B[id]||(B[id]=[]); }
+  function unread648(id){ return ((S.ml648||{})[id]||[]).filter(m=>!m.r).length; }
+  function deliver648(to,m){ const c=clean648(m); if(!c||!entOf(to)) return false; S.ml648=S.ml648||{}; S.ml648[to]=push648(S.ml648[to],c); const e=entOf(to);
+    // morador (não jogador) que recebe: fica mais amigo e às vezes responde
+    try{ const fr=entOf(c.f); if(e&&fr&&!isPl648(e.id)){ relAdd(e,fr,c.it&&Object.keys(c.it).length?6:3); if(Math.random()<K648.reply){ const P=S.mp648||(S.mp648={}); P.q=(P.q||[]).concat([[e.id,fr.id,S.day|0]]).slice(-20); } } }catch(x){}
+    return true; }
+  // quem é jogador (alguém já viveu essa pessoa)
+  function isPl648(id){ return !!((S.mp648||{}).pl||[]).includes(id); }
+  function markPl648(){ try{ const P=S.mp648||(S.mp648={}); const L=P.pl||(P.pl=[]); const add=id=>{ if(id&&!L.includes(id)){ L.push(id); if(L.length>24) L.shift(); } }; add(S.ctrl); remoteCtrl.forEach((v,k)=>add(typeof k==='number'?k:v)); }catch(e){} }
+  // mandar (host faz direto, convidado pede)
+  function send648(p,to,txt,k,n){ const e=entOf(to); if(!p||!e||e.id===p.id) return 'Escolha para quem mandar.'; txt=String(txt||'').trim().slice(0,K648.len); n=Math.max(0,Math.min(K648.pack,n|0)); if(!txt&&!(k&&n)) return 'Escreva alguma coisa ou mande um pacote.';
+    if(k&&n){ if((p.bag[k]|0)<n) return 'Você não tem isso tudo na mochila.'; p.bag[k]-=n; }
+    const m={id:'m'+(S.day|0)+'_'+Math.random().toString(36).slice(2,7),f:p.id,fn:p.name,t:txt,it:k&&n?{[k]:n}:{},d:S.day|0};
+    if(role==='guest') reqQ.push(['ml648','send',to,m]); else deliver648(to,m); try{ cnt('presentes',k&&n?1:0); }catch(x){} return null; }
+  function take648(p,id){ const B=box648(p.id), m=B.find(x=>x.id===id); if(!m) return 'Essa carta não está mais aqui.'; const k=Object.keys(m.it||{})[0]; if(k){ p.bag[k]=(p.bag[k]|0)+m.it[k]; m.it={}; } m.r=1; if(role==='guest') reqQ.push(['ml648','take',p.id,id]); return null; }
+  function del648(p,id){ const B=box648(p.id), i=B.findIndex(x=>x.id===id); if(i<0) return; if(Object.keys(B[i].it||{}).length) take648(p,id); B.splice(i,1); if(role==='guest') reqQ.push(['ml648','del',p.id,id]); }
+  function read648(p){ box648(p.id).forEach(m=>{ if(!Object.keys(m.it||{}).length) m.r=1; }); }
+  // cartas dos moradores
+  const LETTER648={obr:['Obrigado por tudo que você faz pela vila. A gente repara, viu?','Passei para agradecer. Você sempre ajuda quando precisa.','Queria dizer que fico feliz de ter você por perto.'],conv:['Passa lá em casa um dia desses, tem café no fogo.','Que tal pescar comigo no fim da tarde?','Apareça na taverna hoje à noite, vou contar uma história.'],rec:['O armazém está com pouca comida. Se puder, doe um pouco.','Vi bicho rondando perto da cerca. Cuidado na volta.','A obra nova está quase pronta, só falta um empurrão.'],resp:['Recebi sua carta. Fiquei muito contente!','Obrigado pela carta, guardei com carinho.','Que bom receber notícia sua. Volte sempre.']};
+  const GIFT648=[['frutas',2],['pao',1],['mel',1],['peixe',2]];
+  function npcLetter648(pl,R){ R=R||Math.random; const p=entOf(pl); if(!p) return null; const fr=S.ents.filter(e=>e.id!==pl&&!isPl648(e.id)&&!PROF[e.prof].child&&((p.rel||{})[e.id]|0)>=25); if(!fr.length) return null; const e=fr[Math.floor(R()*fr.length)];
+    const kind=!S.fed?'rec':R()<.5?'obr':'conv'; const t=LETTER648[kind][Math.floor(R()*LETTER648[kind].length)]; const g=R()<.3?GIFT648[Math.floor(R()*GIFT648.length)]:null; const gift=g&&(S.stock[g[0]]|0)>=g[1]+5?{[g[0]]:g[1]}:{};
+    if(gift[g&&g[0]]) S.stock[g[0]]-=g[1]; deliver648(pl,{id:'n'+(S.day|0)+'_'+e.id,f:e.id,fn:e.name,t,it:gift,d:S.day|0,npc:1}); return e.id; }
+  function daily648(){ if(!S||role==='guest') return; const P=S.mp648||(S.mp648={}); (P.pl||[]).forEach(id=>{ if(entOf(id)&&Math.random()<K648.npc) npcLetter648(id); });
+    (P.q||[]).forEach(([from,to])=>{ const e=entOf(from); if(e&&entOf(to)) deliver648(to,{id:'r'+(S.day|0)+'_'+from,f:from,fn:e.name,t:LETTER648.resp[Math.floor(Math.random()*3)],it:{},d:S.day|0,npc:1}); }); P.q=[]; }
+  // aba Correio no Personagem
+  function html648(p){ const B=box648(p.id); let h=`<div class="sec">Caixa de correio de ${esc(p.name)}</div>`;
+    if(!B.length) h+='<p class="hint">Nenhuma carta por enquanto. Os moradores amigos escrevem de vez em quando, e quem joga com você pode deixar cartas mesmo quando você está fora.</p>';
+    B.forEach(m=>{ const k=Object.keys(m.it||{})[0]; h+=`<div class="row ml648${m.r?'':' on'}"><div class="grow"><b>${esc(m.fn)}</b><small>dia ${m.d}${m.r?'':' · nova'}</small><p class="ml648t">${esc(m.t)||'<i>(só o pacote)</i>'}</p>${k?`<small>📦 ${m.it[k]} ${esc((LABEL[k]||k).toLowerCase())}</small>`:''}</div><span>${k?`<button class="small-btn" data-ml648="take:${esc(m.id)}">Pegar</button>`:''}<button class="small-btn ghost" data-ml648="del:${esc(m.id)}">Apagar</button></span></div>`; });
+    const P=S.ents.filter(e=>e.id!==p.id&&!PROF[e.prof].child).sort((a,b)=>(isPl648(b.id)?1:0)-(isPl648(a.id)?1:0)||((p.rel||{})[b.id]|0)-((p.rel||{})[a.id]|0)).slice(0,60);
+    const items=RES.filter(k=>(p.bag[k]|0)>0);
+    h+=`<div class="sec">Escrever carta</div><div class="ml648w"><label>Para <select id="ml648to">${P.map(e=>`<option value="${e.id}"${SEL648.to===e.id?' selected':''}>${esc(e.name)}${isPl648(e.id)?' (jogador)':''}</option>`).join('')}</select></label>
+      <textarea id="ml648tx" maxlength="${K648.len}" rows="3" placeholder="Escreva aqui (até ${K648.len} letras)">${esc(SEL648.txt)}</textarea>
+      <label>Pacote <select id="ml648k"><option value="">Nada</option>${items.map(k=>`<option value="${k}"${SEL648.k===k?' selected':''}>${esc(LABEL[k]||k)} (tem ${p.bag[k]|0})</option>`).join('')}</select> <input id="ml648n" type="number" min="0" max="${K648.pack}" value="${SEL648.n||0}" style="width:56px"></label>
+      <button class="btn" data-ml648="send">Enviar carta</button></div>`;
+    return h; }
+  (function(){
+    const st=document.createElement('style'); st.id='css648'; st.textContent='.ml648.on b{color:#ffd77a}.ml648 .ml648t{margin:2px 0;white-space:pre-wrap}.ml648w{display:flex;flex-direction:column;gap:6px}.ml648w textarea{width:100%;box-sizing:border-box;background:#1a120b;color:#f3e6c8;border:1px solid #a8782a;border-radius:6px;padding:6px}.ml648w select,.ml648w input{background:#1a120b;color:#f3e6c8;border:1px solid #a8782a;border-radius:4px}'; document.head.appendChild(st);
+    const r0=renderSheet; renderSheet=function(){ const want=sheetOpen==='perso'&&tab==='correio'; if(want) tab='ficha'; const out=r0.apply(this,arguments); if(want) tab='correio';
+      if(sheetOpen==='perso'){ const T=$('tabs'); const p=me(); const n=p?unread648(p.id):0; if(T){ let b=T.querySelector('[data-tab="correio"]'); if(!b){ b=document.createElement('button'); b.className='tab'; b.setAttribute('role','tab'); b.dataset.tab='correio'; T.appendChild(b); } b.textContent=n?`Correio (${n})`:'Correio'; T.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.tab===tab))); }
+        if(want&&p){ $('sheetBody').innerHTML=html648(p); read648(p); } }
+      return out; };
+    $('sheetBody').addEventListener('click',ev=>{ const b=ev.target.closest('[data-ml648]'); if(!b) return; ev.stopPropagation(); const p=me(); if(!p) return; const [c,id]=b.dataset.ml648.split(':');
+      if(c==='send'){ const to=+($('ml648to')||{}).value, tx=($('ml648tx')||{}).value||'', k=($('ml648k')||{}).value||'', n=+(($('ml648n')||{}).value)||0; const w=send648(p,to,tx,k,k?n:0); if(w){ toast(w); SEL648.to=to; SEL648.txt=tx; SEL648.k=k; SEL648.n=n; } else { const e=entOf(to); toast(`Carta enviada para ${e?e.name:'a pessoa'}.`); try{ sfx('pop'); }catch(x){} SEL648.txt=''; SEL648.k=''; SEL648.n=0; SEL648.to=to; } try{ updateHUD(); renderSheet(); }catch(x){} return; }
+      if(c==='take'){ const w=take648(p,id); toast(w||'Pacote guardado na mochila.'); try{ updateHUD(); renderSheet(); }catch(x){} return; }
+      if(c==='del'){ del648(p,id); try{ updateHUD(); renderSheet(); }catch(x){} return; } },true);
+    const ra0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='ml648'){ const g=entOf(gid); if(!g||!opRate89(gid)) return; try{ if(o[1]==='send'&&o[3]&&typeof o[3]==='object'){ const m=Object.assign({},o[3],{f:g.id,fn:g.name}); deliver648(+o[2],m); } else if((o[1]==='take'||o[1]==='del')&&(+o[2])===g.id){ const B=box648(g.id), i=B.findIndex(x=>x.id===String(o[3])); if(i>=0){ if(o[1]==='del') B.splice(i,1); else { B[i].it={}; B[i].r=1; } } } }catch(e){} return; } return ra0.apply(this,arguments); };
+    const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ daily648(); }catch(e){} return r; };
+    let last648=-1; setInterval(()=>{ try{ if(!S||lobby) return; markPl648(); const p=me(); if(!p) return; const n=unread648(p.id); if(n>last648&&n>0&&last648>=0) toast(`Você tem ${n} ${n===1?'carta nova':'cartas novas'} no correio (Personagem › Correio).`); last648=n; }catch(e){} },3000);
+  })();
+  try{ VER214='648'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u648={K648,clean648,push648,box648,unread648,deliver648,send648,take648,del648,npcLetter648,daily648,html648,isPl648,markPl648};
+}catch(e){ try{ console.warn('Parte 648',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
