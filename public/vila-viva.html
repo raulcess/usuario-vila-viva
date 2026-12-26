@@ -27935,6 +27935,104 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u661={K661,CAT661,CLS661,catOf661,ok661,miss661,canUp661,step661,cls661,nm661,houseLv661,day661,count661,joyN661,short661};
 }catch(e){ try{ console.warn('Parte 661',e); }catch(_){} } })();
 
+// ===== Parte 662: a vila filha — do Vilarejo em diante, no Governo dá para fundar um povoado da sua vila em outro canto da ilha: perto da serra (pedra, minério e carvão), do mar (peixe e areia) ou da mata (madeira, frutas e couro); uma ou duas famílias se mudam para lá, constroem cabanas e uma fogueira, trabalham todo dia e a cada 2 dias uma carroça traz o que fizeram para o armazém =====
+// A vila filha fica no mapa com cabanas, gente andando e o nome dela. Perto da fogueira dá para ver como ela está. Quem se mudou sai da vila principal (a casa fica livre) e volta pela Parte 663.
+// Custa 40 madeiras, 20 pedras e 10 tábuas do armazém. Quem é vivido por um jogador, ou reservado para uma conta, nunca é mandado.
+// Quem hospeda roda a vila filha; o convidado com permissão de ajudar também pode fundar (vai por pedido a quem hospeda) e vê tudo igual.
+(function(){ try{
+  var K662={era:3,pop:16,dmin:20,dmax:44,far:12,cost:{madeira:40,pedra:20,tabuas:10},cart:2,cap:60,near:3,minP:3,maxP:6,
+    huts:[[0,-3],[3,-1],[-3,0],[2,2],[-2,3],[0,4],[-4,-3],[4,-4]]};
+  var VF662={
+    serra:{n:'perto da serra',names:['Pedra Alta','Lapa Nova','Serra Nova','Grota Clara'],make:{pedra:3,minerio:1,carvao:1},roof:'#6a5a4a',d:'pedra, minério e carvão'},
+    mar:{n:'perto do mar',names:['Porto Novo','Prainha','Barra Nova','Enseada Nova'],make:{peixe:3,areia:1},roof:'#4a7a9a',d:'peixe e areia'},
+    mata:{n:'perto da mata',names:['Mata Nova','Clareira','Recanto Verde','Toca do Ipê'],make:{madeira:3,frutas:1,couro:1},roof:'#4a7a3a',d:'madeira, frutas e couro'}};
+  const vf662=()=>S&&S.vf662&&typeof S.vf662==='object'&&VF662[S.vf662.k]?S.vf662:null;
+  const box662=b=>{ const r={}; if(b&&typeof b==='object') for(const k in b){ if(!/^[a-z_0-9]{1,24}$/.test(k)) continue; const n=Math.max(0,Math.min(9999,b[k]|0)); if(n) r[k]=n; } return r; };
+  function clean662(o){ if(!o||typeof o!=='object'||!VF662[o.k]) return null; const ob=o.ob&&typeof o.ob==='object'?o.ob:{};
+    const out={k:o.k,x:o.x|0,y:o.y|0,n:String(o.n||'').replace(/[<>&"]/g,'').slice(0,30),d:Math.max(0,o.d|0),cd:o.cd|0,st:box662(o.st),tot:box662(o.tot),
+      ob:{cab:Math.max(0,Math.min(6,ob.cab|0)),dep:Math.max(0,Math.min(3,ob.dep|0)),ofi:Math.max(0,Math.min(3,ob.ofi|0))},
+      ppl:Array.isArray(o.ppl)?o.ppl.filter(e=>e&&typeof e==='object'&&typeof e.id==='number'&&typeof e.name==='string').slice(0,16):[]};
+    for(const k in o) if(/^x\d{3}$/.test(k)) out[k]=o[k]; return out; }
+  // pura: o que a vila filha faz num dia
+  function make662(k,adults,ofi){ const D=VF662[k]; if(!D) return {}; const r={}, m=1+.5*(ofi|0); for(const x in D.make){ const n=Math.round(D.make[x]*(adults|0)*m); if(n>0) r[x]=n; } return r; }
+  // pura: teto do estoque esperando a carroça
+  const cap662=dep=>K662.cap+(dep|0)*60;
+  // pura: dia de carroça?
+  const cartDay662=(day,cd)=>(day|0)-(cd|0)>=K662.cart;
+  function hutsN662(a){ return Math.min(K662.huts.length,2+(a.ob?a.ob.cab|0:0)); }
+  function huts662(a){ return K662.huts.slice(0,hutsN662(a)).map(([dx,dy])=>[a.x+dx,a.y+dy]); }
+  let HM662=null, HK662='';
+  function hutMap662(){ const a=vf662(); const key=a?a.x+','+a.y+','+hutsN662(a):''; if(key===HK662&&HM662) return HM662; HK662=key; const M=new Set(); if(a) huts662(a).forEach(([x,y])=>{ for(let yy=0;yy<2;yy++) for(let xx=0;xx<2;xx++) M.add(idx(x+xx,y+yy)); }); HM662=M; return M; }
+  function cell662(x,y){ if(!inb(x,y)) return false; const i=idx(x,y), g=S.ground[i]; if(g!==G.GRASS&&g!==G.PATH&&g!==G.SAND) return false; const o=S.obj[i]; if(o!==O.NONE&&o!==O.FLOWER) return false; return !bldAt(x,y); }
+  function fits662(cx,cy){ for(let y=cy-1;y<=cy+1;y++) for(let x=cx-1;x<=cx+1;x++) if(!cell662(x,y)) return false;
+    let n=0; for(const [dx,dy] of K662.huts){ let ok=true; for(let yy=0;yy<2&&ok;yy++) for(let xx=0;xx<2&&ok;xx++) if(!cell662(cx+dx+xx,cy+dy+yy)) ok=false; if(ok) n++; else break; } return n>=5; }
+  // nota do lugar para cada tipo
+  function score662(k,cx,cy){ let w=0,m=0,t=0; for(let y=cy-9;y<=cy+9;y++) for(let x=cx-9;x<=cx+9;x++){ if(!inb(x,y)) continue; const i=idx(x,y), g=S.ground[i]; if(g<=G.WATER) w++; if(g>=G.MOUNT) m++; if(typeof WOODN!=='undefined'&&WOODN.has(S.obj[i])) t++; }
+    return k==='mar'?(w>=20?w:0):k==='serra'?(m>=15?m:0):(t>=10?t:0); }
+  function others662(){ const L=[]; try{ if(S.nb557) L.push([S.nb557.x,S.nb557.y]); }catch(e){} try{ if(S.mn561) L.push([S.mn561.x,S.mn561.y]); }catch(e){} return L; }
+  function spot662(k){ if(!S||!S.center||!VF662[k]) return null; const c=S.center, O2=others662(); let best=null, bs=0;
+    for(let y=6;y<H-6;y+=2) for(let x=6;x<W-6;x+=2){ const d=Math.hypot(x-c.x,y-c.y); if(d<K662.dmin||d>K662.dmax) continue; if(O2.some(([a,b])=>Math.hypot(x-a,y-b)<K662.far)) continue;
+      const s=score662(k,x,y); if(s<=bs) continue; if(!fits662(x,y)) continue; bs=s; best=[x,y]; }
+    return best; }
+  function can662(){ if(!S||S.praca) return 'Aqui não dá.'; if(vf662()) return 'A vila já tem uma vila filha.'; if((S.era|0)<K662.era) return 'A vila filha abre no Vilarejo.'; if(S.ents.length<K662.pop) return `Precisa de ${K662.pop} moradores.`; for(const k in K662.cost) if((S.stock[k]|0)<K662.cost[k]) return 'Faltam materiais no armazém (40 madeiras, 20 pedras e 10 tábuas).'; return null; }
+  function free662(e){ try{ if(!e||e.id===S.ctrl||remoteCtrl.has(e.id)||S.mayor===e.id) return false; if(typeof taken410==='function'&&taken410(e.id)) return false; if(typeof away440==='function'&&away440(e.id)) return false; return true; }catch(x){ return false; } }
+  function house662(e){ const kids=S.ents.filter(o=>o!==e&&Array.isArray(o.par)&&o.par.includes(e.id)&&PROF[o.prof]&&PROF[o.prof].child); const pt=e.partner?S.ents.find(o=>o.id===e.partner):null; const L=[e]; if(pt) L.push(pt); kids.forEach(k=>{ if(!L.includes(k)) L.push(k); }); return L; }
+  // quem se muda: famílias inteiras, de 3 a 6 pessoas, sem jogador nem prefeito
+  function movers662(){ const out=[], seen=new Set(); const adults=S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child&&(e.age|0)>=18&&(e.age|0)<60).sort((a,b)=>(a.homeId==null?0:1)-(b.homeId==null?0:1)||(a.id-b.id));
+    for(const e of adults){ if(out.length>=K662.minP) break; if(seen.has(e.id)) continue; const hh=house662(e); hh.forEach(o=>seen.add(o.id)); if(!hh.every(free662)) continue; if(out.length+hh.length>K662.maxP) continue; out.push(...hh); }
+    return out.length>=2?out:[]; }
+  function pack662(e){ const o=JSON.parse(JSON.stringify(e)); delete o.path; delete o.job; o.state='idle'; o.carry={type:null,n:0}; delete o.inHome; return o; }
+  function moveOut662(list,a){ const kids=list.filter(e=>PROF[e.prof]&&PROF[e.prof].child), ad=list.filter(e=>!kids.includes(e));
+    for(const e of kids.concat(ad)){ if(!S.ents.includes(e)) continue; a.ppl.push(pack662(e)); try{ removeVillager(e); }catch(x){ const i=S.ents.indexOf(e); if(i>=0) S.ents.splice(i,1); } } }
+  function found662(k,who){ if(role==='guest') return 'Só quem hospeda funda.'; const w=can662(); if(w) return w; const at=spot662(k); if(!at) return `Não há lugar bom ${VF662[k].n} longe o bastante da vila.`;
+    const L=movers662(); if(!L.length) return 'Nenhuma família pode se mudar agora.'; pay(S.stock,K662.cost); const D=VF662[k];
+    const a={k,x:at[0],y:at[1],n:D.names[(at[0]*7+at[1]*13+(S.seed|0))%D.names.length],d:S.day|0,cd:S.day|0,st:{},tot:{},ob:{cab:0,dep:0,ofi:0},ppl:[]}; S.vf662=a; moveOut662(L,a); HK662='';
+    addLog(`${who?who.name+' fundou':'A vila fundou'} a vila filha ${a.n}, ${typeof dirName==='function'?dirName(a.x-S.center.x,a.y-S.center.y)+' da vila':'longe da vila'}. Foram para lá: ${a.ppl.map(e=>e.name).join(', ')}.`);
+    try{ save(); }catch(e){} return null; }
+  const adults662=a=>a.ppl.filter(e=>PROF[e.prof]&&!PROF[e.prof].child&&(e.age|0)>=16).length;
+  function day662(){ if(!S||role==='guest'||S.praca) return; const a=vf662(); if(!a) return; const m=make662(a.k,adults662(a),a.ob.ofi), cap=cap662(a.ob.dep);
+    for(const k in m){ if(!LABEL[k]) continue; a.st[k]=Math.min(cap,(a.st[k]|0)+m[k]); }
+    if(cartDay662(S.day,a.cd)){ const got=[]; for(const k in a.st){ const n=a.st[k]|0; if(!n) continue; S.stock[k]=(S.stock[k]|0)+n; a.tot[k]=Math.min(999999,(a.tot[k]|0)+n); got.push(`${n} ${LABEL[k]||k}`); } a.st={}; a.cd=S.day|0; if(got.length) addLog(`A carroça de ${a.n} chegou ao armazém com ${got.join(', ')}.`); } }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day662(); }catch(e){} return r; };
+  // painel da vila filha (perto da fogueira ou pelo Governo)
+  function info662(a){ const D=VF662[a.k], st=Object.keys(a.st).filter(k=>a.st[k]>0).map(k=>`${a.st[k]} ${esc(LABEL[k]||k)}`).join(', ')||'nada ainda', left=Math.max(0,K662.cart-((S.day|0)-(a.cd|0)));
+    return `<p class="hint">${esc(a.n)}, ${D.n}: ${a.ppl.length} ${a.ppl.length===1?'pessoa':'pessoas'} (${adults662(a)} trabalhando), ${hutsN662(a)} cabanas. Faz ${D.d}. Esperando a carroça: ${st}. ${left?`A carroça sai em ${left} ${left===1?'dia':'dias'}.`:'A carroça sai amanhã cedo.'}</p><p class="hint">Moram lá: ${a.ppl.map(e=>esc(e.name)).join(', ')||'ninguém'}.</p>`; }
+  function html662(p){ const a=vf662(); if(!a) return '<p class="hint">Ainda não há vila filha.</p>'; return info662(a); }
+  function open662(){ const a=vf662(); if(!a) return; BD.vf662.n=a.n; openSheet('bld','main',{id:-662,type:'vf662',x:a.x,y:a.y,w:1,h:1,done:true,owner:'vila'}); }
+  function draw662(c){ const a=vf662(); if(!a||!S.explored||!S.explored[idx(a.x,a.y)]) return; const t=performance.now()/1000, D=VF662[a.k], roof=D.roof, night=(hour()>=19||hour()<6);
+    huts662(a).forEach(([x,y],i)=>{ const X=x*T, Y=y*T; R(c,X+1,Y+28,30,4,'rgba(0,0,0,.22)'); R(c,X+3,Y+12,26,18,'#9a7a4e'); R(c,X+3,Y+12,26,2,'#b8946a'); R(c,X+13,Y+20,6,10,'#4a3420'); R(c,X+6,Y+17,4,4,night?'#f0c860':'#2a2018'); R(c,X+22,Y+17,4,4,night?'#f0c860':'#2a2018');
+      for(let k=0;k<8;k++) R(c,X+1+k,Y+12-k,30-k*2,1,k%2?roof:shade111(roof,.85)); });
+    const X=a.x*T, Y=a.y*T; R(c,X+3,Y+10,10,4,'#5a3a1e'); const f=Math.floor(t*8)%3; R(c,X+5,Y+4+f,6,6,'#e8742a'); R(c,X+6,Y+2+f,4,4,'#f0c040');
+    // bandeira da vila mãe
+    R(c,X+20,Y-6,2,18,'#5a3a1e'); R(c,X+22,Y-6,10,6,'#c8463a'); R(c,X+22,Y-3,10,1,'#f4e8cf');
+    c.font='700 6px system-ui,sans-serif'; c.textAlign='center'; c.lineWidth=2; c.strokeStyle='rgba(0,0,0,.7)'; c.strokeText(a.n,X+8,Y-12); c.fillStyle='#f4e8cf'; c.fillText(a.n,X+8,Y-12);
+    if(night) return; const n=Math.min(8,a.ppl.length); for(let k=0;k<n;k++){ const e=a.ppl[k], kid=PROF[e.prof]&&PROF[e.prof].child, ang=t*.22+k*1.7, rr=2+(k%3)*1.1, px=X+8+Math.cos(ang)*rr*T, py=Y+8+Math.sin(ang)*rr*T*.7, st=Math.floor(t*6+k)%2, s=kid?.7:1;
+      R(c,px-3*s,py+4,6*s,2,'rgba(0,0,0,.25)'); R(c,px-2*s,py-6*s,4*s,4*s,e.skin||'#c68642'); R(c,px-2*s,py-7*s,4*s,2*s,e.hair||'#3a2a1a'); R(c,px-3*s,py-2*s,6*s,6*s,[roof,'#7a4a8a','#3a6a4a','#9a3a2a'][k%4]); R(c,px-2+st,py+4,1,2,'#2a2018'); R(c,px+1-st,py+4,1,2,'#2a2018'); } }
+  // governo
+  function gov662(p){ const a=vf662(); const can=!!p&&(role!=='guest'||permOf89(p.id)>=1); let h=`<div class="sec">Vila filha</div>`;
+    if(a) return h+info662(a)+`<p class="hint">Visite a fogueira de ${esc(a.n)} para ver de perto.</p>`;
+    const w=can662(); h+=`<p class="hint">Uma ou duas famílias se mudam para outro canto da ilha, trabalham lá e mandam o que fazem por carroça a cada ${K662.cart} dias. Custa 40 madeiras, 20 pedras e 10 tábuas.${w?' '+esc(w):''}</p>`;
+    if(!w&&can) for(const k in VF662){ const sp=spot662(k); h+=`<div class="row"><div class="grow"><b>Fundar ${VF662[k].n}</b><small>Faz ${VF662[k].d}.${sp?'':' Não há lugar bom.'}</small></div><button class="small-btn" data-b="vf662:found:${k}"${sp?'':' disabled'}>Fundar</button></div>`; }
+    else if(!w&&!can) h+='<p class="hint">Só quem hospeda ou ajuda a cuidar da vila funda.</p>'; return h; }
+  (function(){
+    BD.vf662={n:'Vila filha',w:1,h:1,cost:{},need:1,d:''};
+    const wk=walk; walk=function(x,y){ if(!wk(x,y)) return false; try{ if(S&&S.vf662&&hutMap662().has(y*W+x)) return false; }catch(e){} return true; };
+    const pt0=playerTarget; playerTarget=function(p){ const t=pt0.apply(this,arguments); try{ const a=vf662(); if((!t||t.kind==='none')&&a&&p&&!S.inside&&!DG&&Math.hypot(p.x-a.x,p.y-a.y)<=K662.near) return {kind:'vf662',label:`Ver ${a.n}`,x:a.x,y:a.y}; }catch(e){} return t; };
+    const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!sheetOpen&&!placing&&!S.inside&&!DG){ const t=playerTarget(p); if(t&&t.kind==='vf662'){ open662(); return; } } }catch(e){} return da0.apply(this,arguments); };
+    const bp0=bldPanel; bldPanel=function(b,p){ if(b&&b.type==='vf662') return html662(p); return bp0.apply(this,arguments); };
+    const ba=bldAction; bldAction=function(act,p){ const s=String(act).split(':'); if(s[0]==='vf662'&&p){ if(s[1]==='found'){ if(role==='guest'){ if(permOf89(p.id)<1){ toast('Só quem ajuda a cuidar da vila funda.'); return; } reqQ.push(['vf662','found',s[2]]); toast('Pedido enviado para quem hospeda a vila.'); return; } const w=found662(s[2],p); if(w) toast(w); else { try{ sfx('craft'); }catch(e){} } }
+        else if(window.__vila.u663&&window.__vila.u663.act663) window.__vila.u663.act663(s,p); try{ updateHUD(); renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+    const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='vf662'){ const g=entOf(gid); if(!g||!opRate89(gid)||permOf89(gid)<1) return; if(o[1]==='found') found662(String(o[2]),g); else if(window.__vila.u663&&window.__vila.u663.req663) window.__vila.u663.req663(o,g); return; } return r0.apply(this,arguments); };
+    const d0=drawGraves; drawGraves=function(c){ try{ draw662(c); }catch(e){} return d0.apply(this,arguments); };
+    const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=gov662(p); }catch(e){} return h; };
+    if(!META.includes('vf662')) META.push('vf662');
+    const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const a=clean662(S.vf662); if(a) d.vf662=a; }catch(e){} return d; };
+    const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.vf662=clean662(d&&d.vf662); HK662=''; } }catch(e){} return ok; };
+  })();
+  try{ VER214='662'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u662={K662,VF662,vf662,clean662,make662,cap662,cartDay662,huts662,hutMap662,fits662,score662,spot662,can662,free662,house662,movers662,pack662,moveOut662,found662,day662,html662,open662,draw662,gov662,adults662,info662,hutsN662};
+}catch(e){ try{ console.warn('Parte 662',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
