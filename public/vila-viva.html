@@ -27425,6 +27425,74 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u654={K654,RT654,EXT654,DRAW654,AT654,sea654,start654,step654,tick654,end654,busy654,draw654,cam654,pt654,queue654,fxAdd654,fx654,resetQ:()=>{ QN654=null; }};
 }catch(e){ try{ console.warn('Parte 654',e); }catch(_){} } })();
 
+// ===== Parte 655: as outras sete cenas-chave encenadas — o Curupira aparece no galho, o mar fica liso com peixes que brilham quando o farol acende, Tainá se despede sentada na porta do farol, Mestre Brás vira cinza na tela, luzes e torres brancas aparecem no fundo da Baía de Lumiar, a vila faz a roda da vigília com lanternas e a cabeça da Cobra sobe no horizonte no Despertar =====
+// Tudo usa o roteirinho da Parte 654: o anfitrião encena, quem está perto vê com a câmera, quem está em perigo fica só com a faixa, e a cena continua dando para rever na Crônica.
+// A roda da vigília chama até 10 moradores acordados para dançar em volta da fogueira por uns minutos. A Cobra fica no horizonte até o fim do Despertar.
+(function(){ try{
+  var K655={hold:90,ash:4200}; const U654=window.__vila.u654;
+  Object.assign(TXT653,{c2b_1:'Fiiit!',c2b_2:'Tô de olho, hein.',c3b_1:'A água parou.',c3b_2:'Olha os peixes! Estão acesos!',c13b_1:'Olha só. Ele acendeu sozinho, pra mim.',c13b_2:'Cuidem do diário. E uns dos outros.',c22b_1:'Lá no fundo, luzes acesas.',c24b_1:'♪ Dorme, dorme, ilha mansa... ♪',c25a_1:'...'});
+  const TREE655=[O.TREE,O.OAK,O.PINE];
+  // pura: casas de água perto (para luzes e torres no fundo)
+  function waters655(ax,ay,r,n,seed){ const L=[]; for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ const x=ax+dx,y=ay+dy; if(!inb(x,y)) continue; const g=S.ground[idx(x,y)]; if((g===G.WATER||g===G.DEEP)&&dx*dx+dy*dy<=r*r) L.push({x,y,h:hash2(x,y,seed||655)}); } L.sort((a,b)=>a.h-b.h); return L.slice(0,n); }
+  // pura: casas livres em volta de um ponto (para lanternas e a roda)
+  function ring655(ax,ay,r,n){ const L=[]; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, x=Math.round(ax+Math.cos(a)*r), y=Math.round(ay+Math.sin(a)*r); if(inb(x,y)&&walk(x,y)&&!bldAt(x,y)) L.push({x,y}); } return L; }
+  function tree655(ax,ay){ let best=null,bd=1e9; for(let dy=-5;dy<=5;dy++) for(let dx=-5;dx<=5;dx++){ const x=ax+dx,y=ay+dy; if(!inb(x,y)||!TREE655.includes(S.obj[idx(x,y)])) continue; const d=dx*dx+dy*dy; if(d<bd){ bd=d; best={x,y}; } } return best||{x:ax+1,y:ay-1}; }
+  // pura: um ponto de mar fundo longe da vila, no horizonte
+  function horizon655(){ const c=S.center; let best=null,bd=1e9; for(let y=2;y<H-2;y+=2) for(let x=2;x<W-2;x+=2){ if(S.ground[idx(x,y)]!==G.DEEP) continue; const d=Math.hypot(x-c.x,y-c.y); if(d<16) continue; const s=Math.abs(d-26); if(s<bd){ bd=s; best={x,y}; } } return best||{x:c.x,y:Math.max(2,c.y-24)}; }
+  function prop655(R,k,x,y,sec){ R.props.push({k,x0:x,y0:y,x1:x,y1:y,t0:+S.t,d:.0001,ttl:(sec||20)/DAY}); }
+  // passos novos do roteiro
+  EXT654.texto=(R,s)=>{ const p=s.em?U654.pt654(R,s.em):{x:R.ax,y:R.ay}; U654.fxAdd654(R,{k:'texto',txt:TXT653[s.t]||s.t,x:p.x,y:p.y-1}); return true; };
+  EXT654.prop=(R,s)=>{ let p; if(s.em==='arvore') p=tree655(R.ax,R.ay); else p=s.em?U654.pt654(R,s.em):{x:R.ax,y:R.ay}; prop655(R,s.k,p.x,p.y,s.s); return true; };
+  EXT654.luzes=(R,s)=>{ const L=s.chao?ring655(R.ax,R.ay,s.r||4,s.n||8):waters655(R.ax,R.ay,s.r||5,s.n||6,s.k.length*31); L.forEach(p=>prop655(R,s.k,p.x,p.y,s.s)); return true; };
+  EXT654.roda=(R,s,dt)=>{ if(!R.rd){ const L=S.ents.filter(e=>e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&PROF[e.prof]&&!PROF[e.prof].child&&!e.sick&&e.state!=='sleep'&&!e.inHome&&e!==tai405()&&Math.hypot(e.x-R.ax,e.y-R.ay)<=25).sort((a,b)=>Math.hypot(a.x-R.ax,a.y-R.ay)-Math.hypot(b.x-R.ax,b.y-R.ay)).slice(0,s.n||8);
+      const spots=ring655(R.ax,R.ay,s.r||3,Math.max(6,L.length)); R.rd={ids:[],t:0}; L.forEach((e,i)=>{ const sp=spots[i]; if(!sp) return; const r=bfs(e.x,e.y,(x,y)=>x===sp.x&&y===sp.y?{x,y}:null,9000)||bfs(e.x,e.y,(x,y)=>Math.hypot(x-sp.x,y-sp.y)<=1.5&&walk(x,y)?{x,y}:null,9000); if(!r) return; release(e); e.po160=undefined; setPath(e,r,{kind:'wander',rt655:1}); R.rd.ids.push(e.id); });
+      S.hold655={ids:R.rd.ids.slice(),ax:R.ax,ay:R.ay,until:(+S.t)+K655.hold/DAY}; return false; }
+    R.rd.t+=dt; const ms=R.rd.ids.map(entOf).filter(Boolean); const all=ms.every(e=>e.state!=='go'); if(!all&&R.rd.t<25) return false;
+    ms.forEach(e=>{ faceTo(e,R.ax,R.ay); e.po160='dancar'; e.state='idle'; e.timer=3; try{ showEmote(e,'festa'); }catch(x){} }); R.rd=null; return true; };
+  // os roteiros
+  Object.assign(RT654,{
+    c2b:[{a:'camera'},{a:'prop',k:'curupira',em:'arvore',s:16},{a:'texto',t:'c2b_1'},{a:'espera',s:4},{a:'texto',t:'c2b_2'},{a:'espera',s:6}],
+    c3b:[{a:'camera'},{a:'prop',k:'calmaria',s:25},{a:'luzes',k:'peixe_luz',n:8,r:6,s:25},{a:'prop',k:'brilho',s:25},{a:'texto',t:'c3b_1'},{a:'espera',s:4},{a:'texto',t:'c3b_2'},{a:'espera',s:5}],
+    c13b:[{a:'camera'},{a:'pose',w:'tai',p:'sentar'},{a:'olha',w:'tai',para:'mar'},{a:'prop',k:'brilho',s:40},{a:'espera',s:2},{a:'diz',w:'tai',t:'c13b_1'},{a:'espera',s:3.5},{a:'gesto',w:'tai',k:'coracao'},{a:'diz',w:'tai',t:'c13b_2'},{a:'espera',s:4},{a:'pose',w:'tai',p:'sentar'}],
+    c22b:[{a:'camera'},{a:'luzes',k:'torre_agua',n:3,r:6,s:35},{a:'luzes',k:'luz_fundo',n:9,r:7,s:35},{a:'texto',t:'c22b_1'},{a:'espera',s:8}],
+    c24b:[{a:'camera'},{a:'luzes',k:'lanterna',n:8,r:5,chao:true,s:180},{a:'roda',n:10,r:3},{a:'texto',t:'c24b_1'},{a:'espera',s:10}],
+    c25a:[{a:'camera',todos:true},{a:'prop',k:'cobra',s:240},{a:'espera',s:4},{a:'texto',t:'c25a_1'},{a:'espera',s:10}]
+  });
+  RT654.c13b.w0='tai';
+  AT654.c25a=()=>horizon655();
+  AT654.c3b=at=>at||farol406()||fire405();
+  AT654.c13b=at=>at||farol406()||fire405();
+  // desenhos (coordenadas do mundo, em pixels; k = quanto do movimento já andou)
+  const pulse=f=>.5+.5*Math.sin((+S.t)*DAY*f);
+  Object.assign(DRAW654,{
+    curupira:(c,o,x,y)=>{ R(c,x+5,y+1,6,4,'#e8582a'); R(c,x+6,y,4,1,'#ff8a3a'); R(c,x+6,y+5,4,3,'#c89a6a'); R(c,x+6,y+8,4,3,'#3a6a2a'); R(c,x+6,y+11,1,2,'#c89a6a'); R(c,x+9,y+11,1,2,'#c89a6a'); R(c,x+7,y+6,1,1,'#222'); R(c,x+9,y+6,1,1,'#222'); },
+    calmaria:(c,o,x,y)=>{ c.save(); c.globalAlpha=.18+.06*pulse(.004); c.fillStyle='#cfefff'; c.beginPath(); c.arc(x+8,y+8,T*6,0,Math.PI*2); c.fill(); c.restore(); },
+    peixe_luz:(c,o,x,y)=>{ const a=.5+.5*pulse(.01+((o.x0*7+o.y0)%5)*.002); c.save(); c.globalAlpha=.35*a; R(c,x+2,y+5,12,6,'#7ef0ff'); c.globalAlpha=.9; R(c,x+5,y+7,5,2,'#e8ffff'); R(c,x+10,y+6,2,4,'#bff8ff'); c.restore(); },
+    brilho:(c,o,x,y)=>{ c.save(); c.globalAlpha=.25+.15*pulse(.006); c.fillStyle='#ffe9a0'; c.beginPath(); c.arc(x+8,y+4,T*1.6,0,Math.PI*2); c.fill(); c.restore(); },
+    torre_agua:(c,o,x,y)=>{ c.save(); c.globalAlpha=.32; R(c,x+4,y-10,8,22,'#e8f4ff'); R(c,x+3,y-12,10,3,'#ffffff'); R(c,x+6,y-6,4,3,'#8ad8ff'); c.restore(); },
+    luz_fundo:(c,o,x,y)=>{ c.save(); c.globalAlpha=.4+.3*pulse(.008+(o.x0%3)*.002); R(c,x+6,y+6,4,4,'#ffe8a0'); c.globalAlpha=.15; R(c,x+3,y+3,10,10,'#ffe8a0'); c.restore(); },
+    lanterna:(c,o,x,y)=>{ R(c,x+7,y+4,2,9,'#5a3c20'); R(c,x+5,y+1,6,5,'#3a2a18'); c.save(); c.globalAlpha=.75+.25*pulse(.012); R(c,x+6,y+2,4,3,'#ffd46a'); c.globalAlpha=.18; c.fillStyle='#ffd46a'; c.beginPath(); c.arc(x+8,y+4,T*1.2,0,Math.PI*2); c.fill(); c.restore(); },
+    cobra:(c,o,x,y)=>{ const rise=Math.min(1,((+S.t)-o.t0)/(10/DAY)), h=Math.round(56*rise), X=x-24, Y=y+16-h; c.save(); c.globalAlpha=.92;
+      R(c,X+14,Y+18,20,h,'#1e2a26'); R(c,X+6,Y,36,22,'#25332e'); R(c,X+2,Y+8,8,10,'#25332e'); R(c,X+38,Y+8,8,10,'#25332e'); R(c,X+10,Y+20,28,4,'#1a2420');
+      if(rise>.6){ const ey=(+S.t)<o.t0+40/DAY?'#f2e08a':'#e8483a'; R(c,X+13,Y+8,5,4,ey); R(c,X+30,Y+8,5,4,ey); }
+      c.globalAlpha=.35; R(c,X-6,Y+h+14,60,3,'#dff4ff'); c.restore(); }
+  });
+  // os dançarinos da vigília ficam na roda por uns minutos
+  function held655(e){ const Hd=S&&S.hold655; if(!Hd||(+S.t)>Hd.until) return false; return Hd.ids.includes(e.id); }
+  // Mestre Brás vira cinza: na caverna o mapa não aparece, então a cinza cai na tela de quem está lendo a cena
+  var ASH655=0;
+  function ash655(){ if(document.getElementById('ash655')) return; const o=document.createElement('div'); o.id='ash655'; o.setAttribute('aria-hidden','true'); o.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:58;overflow:hidden';
+    for(let i=0;i<46;i++){ const d=document.createElement('i'); const l=Math.random()*100, sz=2+Math.random()*4, dl=Math.random()*1.4, du=2.2+Math.random()*1.8; d.style.cssText=`position:absolute;left:${l}%;top:-10px;width:${sz}px;height:${sz}px;border-radius:50%;background:rgba(${180+Math.random()*50|0},${170+Math.random()*40|0},${160+Math.random()*40|0},.85);animation:ash655 ${du}s ${dl}s linear forwards`; o.appendChild(d); }
+    if(!document.getElementById('ash655css')){ const st=document.createElement('style'); st.id='ash655css'; st.textContent='@keyframes ash655{to{transform:translate(30px,105vh) rotate(200deg);opacity:0}}'; document.head.appendChild(st); }
+    document.body.appendChild(o); setTimeout(()=>{ try{ o.remove(); }catch(e){} },K655.ash); }
+  (function(){
+    const ai0=aiStep; aiStep=function(e,dt,night){ try{ if(held655(e)&&e.state!=='go'){ e.po160='dancar'; e.state='idle'; e.timer=Math.max(e.timer||0,1); return ai0.call(this,e,dt,false); } }catch(x){} return ai0.apply(this,arguments); };
+    const dd0=dlgDraw404; dlgDraw404=function(){ const r=dd0.apply(this,arguments); try{ const D=DLG404; if(D&&D.id==='c20a'){ const t=String((D.L[D.i]||[])[1]||''); if(/cinza fria|vira cinza/.test(t)&&ASH655!==D.i+1){ ASH655=D.i+1; ash655(); } } else if(!D) ASH655=0; }catch(x){} return r; };
+  })();
+  try{ VER214='655'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u655={K655,waters655,ring655,tree655,horizon655,held655,ash655};
+}catch(e){ try{ console.warn('Parte 655',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
