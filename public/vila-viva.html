@@ -26409,6 +26409,32 @@ function clean629(a){ if(!Array.isArray(a)) return []; return a.slice(0,12).filt
   window.__vila.u629={K629,RT629,pack629,clean629,read629};
 }catch(e){ try{ console.warn('Parte 629',e); }catch(_){} } })();
 
+// ===== Parte 630: ruas e portas livres — os moradores tiram aos poucos a árvore, o arbusto ou a pedra que ficou em cima de uma rua ou na frente da porta de um prédio (a madeira e a pedra vão para o armazém), e árvore nova não brota mais a menos de 4 casas de um prédio =====
+// Pedido: deixar as ruas usadas livres para andar. Antes uma árvore podia nascer entre as casas e uma pedra antiga do mapa podia ficar colada na porta.
+// Carvalho negro, minério, ouro, cristal e o que os jogadores puseram não são tocados. Quem hospeda decide; o convidado recebe o mapa pela rede.
+const P630=1;
+var K630={every:12,nearB:4,got:{[O.TREE]:['madeira',2],[O.PINE]:['madeira',2],[O.BUSH]:['frutas',1],[O.ROCK]:['pedra',2]}};
+var T630={t:0,n:0};
+// pura: casas da frente da porta de um prédio (embaixo, no meio, e os lados dela)
+function door630(b){ const dx=b.x+(b.w>>1), dy=b.y+b.h; return [[dx,dy],[dx-1,dy],[dx+1,dy],[dx,dy+1]]; }
+// pura: o objeto pode ser tirado pela vila?
+function clearable630(o){ return Object.prototype.hasOwnProperty.call(K630.got,o); }
+// acha um objeto atrapalhando (primeiro na frente das portas, depois em cima das ruas perto da vila)
+function find630(){ const L=blds().filter(b=>b&&b.done&&!b.nb623); for(const b of L){ for(const [x,y] of door630(b)){ if(!inb(x,y)) continue; const o=S.obj[idx(x,y)]; if(clearable630(o)) return {x,y,o}; } }
+  const c=S.center, R=(typeof vr624==='function'?vr624():24); const r2=Math.min(46,R);
+  for(let k=0;k<160;k++){ const x=Math.round(c.x+(Math.random()*2-1)*r2), y=Math.round(c.y+(Math.random()*2-1)*r2); if(!inb(x,y)) continue; const i=idx(x,y); const o=S.obj[i]; if(!clearable630(o)) continue;
+    let road=S.ground[i]===G.PATH; if(!road){ let n=0; for(const [dx,dy] of DIRS) if(inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]===G.PATH) n++; road=n>=2; } if(road) return {x,y,o}; }
+  return null; }
+function clear630(f){ const i=idx(f.x,f.y); const g=K630.got[f.o]; if(!g) return false; S.obj[i]=O.NONE; S.amt[i]=0; S.stock[g[0]]=(S.stock[g[0]]||0)+g[1]; try{ redrawArea(f.x,f.y,f.x,f.y); }catch(e){} try{ floatText(`+${g[1]} ${LABEL[g[0]]||g[0]}`,f.x,f.y-.4,{col:'220,210,170'}); }catch(e){} T630.n++; return true; }
+(function(){ try{
+  // árvore nova não brota perto de prédio
+  let RG630=false; const rg0=regrow43; regrow43=function(i){ RG630=true; try{ return rg0.apply(this,arguments); } finally { RG630=false; } };
+  const nk0=nodeKeep; nodeKeep=function(t,x,y){ try{ if(RG630&&(t===O.TREE||t===O.PINE)&&typeof nearBld624==='function'&&nearBld624(x,y,K630.nearB)) return false; }catch(e){} return nk0.apply(this,arguments); };
+  // a cada tanto, quem hospeda manda tirar um objeto que atrapalha
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ if(role==='guest'||lobby||!S||!S.center||!S.obj) return; T630.t-=dt; if(T630.t>0) return; T630.t=K630.every; const f=find630(); if(f) clear630(f); }catch(e){ if(!tutTick.w630){ tutTick.w630=1; console.warn('Parte 630',e); } } };
+  window.__vila.u630={K630,T630,door630,clearable630,find630,clear630};
+}catch(e){ try{ console.warn('Parte 630',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
