@@ -26914,6 +26914,66 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u643={K643,STORE643,KIND643,COST643,kindOf643,slots643,want643,yield643,facts643,yardTiles643,spot643,next643,put643,tick643,allYards643,daily643,draw643};
 }catch(e){ try{ console.warn('Parte 643',e); }catch(_){} } })();
 
+// ===== Parte 644: pomar — a partir da Pequena vila, os moradores plantam árvores de fruta num pomar perto da vila (laranja, manga, maçã, caju, jabuticaba e banana); a muda leva dias para crescer e cada árvore dá fruta na sua época =====
+// Muda (até o 3º dia), árvore nova (até o 6º) e árvore adulta. A adulta mostra as frutas na copa na época dela e dá 2 frutas por dia para o armazém (a bananeira dá 1 o ano todo).
+// O pomar cresce com a vila: 2 árvores mais 2 por era (até 16). Cada muda custa 3 frutas e 1 madeira do armazém, com reserva guardada.
+// As árvores ficam guardadas como enfeites da vila (arvorezinha com a cor 7, dono B525.own); a espécie e o dia em que foi plantada ficam em S.pm644. Não fecham a passagem.
+// Só quem hospeda planta e colhe; o convidado vê as árvores pelo mesmo caminho dos enfeites.
+(function(){ try{
+  var K644={ci:7,every:11,keep:12,young:3,adult:6,base:2,perEra:2,max:16,minR:7,cost:{frutas:3,madeira:1}};
+  try{ if(!META.includes('pm644')) META.push('pm644'); }catch(e){}
+  // estações: 0 primavera, 1 verão, 2 outono, 3 inverno
+  const SP644={laranja:{n:'Laranjeira',s:[2,3],c:'#f08a1a'},manga:{n:'Mangueira',s:[1],c:'#f0c030'},maca:{n:'Macieira',s:[2],c:'#d83a2a'},caju:{n:'Cajueiro',s:[1],c:'#e8502a'},jabuticaba:{n:'Jabuticabeira',s:[0],c:'#3a1a3a'},banana:{n:'Bananeira',s:[0,1,2,3],c:'#f0e050',all:1}};
+  const ORD644=['laranja','manga','maca','caju','jabuticaba','banana'];
+  const OWN644=()=>(typeof B525!=='undefined'?B525.own:-525);
+  // pura: fase da árvore pela idade em dias (0 muda, 1 nova, 2 adulta)
+  function stage644(age){ return age>=K644.adult?2:age>=K644.young?1:0; }
+  // pura: dá fruta hoje?
+  function inSeason644(k,se){ const s=SP644[k]; return !!s&&s.s.includes(se|0); }
+  // pura: quanto o pomar dá no dia (T = [{k,d}], day, se)
+  function yield644(T,day,se){ let n=0; T.forEach(t=>{ if(stage644((day|0)-(t.d|0))<2||!inSeason644(t.k,se)) return; n+=SP644[t.k].all?1:2; }); return n; }
+  // pura: quantas árvores a vila quer
+  function want644(era){ if((era|0)<1) return 0; return Math.min(K644.max,K644.base+(era|0)*K644.perEra); }
+  // pura: que espécie plantar agora (a que tem menos, na ordem)
+  function next644k(T){ const c={}; T.forEach(t=>c[t.k]=(c[t.k]|0)+1); let best=ORD644[0], bn=1e9; ORD644.forEach(k=>{ const n=c[k]|0; if(n<bn){ bn=n; best=k; } }); return best; }
+  function trees644(){ const P=S.pm644||{}, D=S.dec136||{}, own=OWN644(), L=[]; for(const k in P){ const r=D[k]; if(r&&(r.s||[]).some(pc=>pc[0]==='arvore_peq'&&pc[1]===K644.ci&&pc[2]===own)) L.push(Object.assign({i:+k},P[k])); else delete P[k]; } return L; }
+  function canPay644(){ for(const k in K644.cost) if((S.stock[k]||0)<K644.cost[k]+K644.keep) return false; return true; }
+  function spot644(){ const W5=window.__vila.u525; if(!W5||!S.center) return null; const c=S.center, T=trees644(), R=Math.min(34,12+(S.era|0)*3);
+    const ok=(x,y)=>{ if(!inb(x,y)) return false; const i=idx(x,y); if(S.ground[i]!==G.GRASS) return false; if(Math.hypot(x-c.x,y-c.y)<K644.minR) return false; if(!W5.free525(x,y,true)) return false; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){ if((S.pm644||{})[idx(x+dx,y+dy)]) return false; } return true; };
+    if(T.length){ const C=[]; T.forEach(t=>{ const x=t.i%W, y=Math.floor(t.i/W); [[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,2],[2,-2],[-2,-2]].forEach(([dx,dy])=>C.push([x+dx,y+dy])); }); for(const [x,y] of C) if(ok(x,y)) return {x,y}; }
+    let best=null, bs=-1; for(let y=c.y-R;y<=c.y+R;y++) for(let x=c.x-R;x<=c.x+R;x++){ if(!ok(x,y)) continue; let f=0; for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++) if(inb(x+dx,y+dy)&&S.ground[idx(x+dx,y+dy)]===G.GRASS&&S.obj[idx(x+dx,y+dy)]===O.NONE&&!bldAt(x+dx,y+dy)) f++; const s=f-Math.hypot(x-c.x,y-c.y)*.15; if(s>bs){ bs=s; best={x,y}; } }
+    return best; }
+  function plant644(x,y,k){ const W5=window.__vila.u525; if(!W5||!inb(x,y)||!SP644[k]||!W5.free525(x,y,true)||!canPay644()) return false; pay(S.stock,K644.cost);
+    const i=idx(x,y), D=S.dec136||(S.dec136={}); const r=D[i]||(D[i]={f:null,s:[]}); r.s.push(['arvore_peq',K644.ci,OWN644()]); const P=S.pm644||(S.pm644={}); P[i]={k,d:S.day|0};
+    if(S.obj[i]===O.FLOWER){ S.obj[i]=O.NONE; try{ redrawArea(x,y,x,y); }catch(e){} } S.decV=(S.decV|0)+1; dec136Rebuild(); if(trees644().length===1) addLog(`A vila plantou a primeira muda do pomar: uma ${SP644[k].n.toLowerCase()}.`); return true; }
+  var PEND644=null;
+  function tick644(){ if(!S||!S.stock||role==='guest'||lobby||S.praca||!S.center) return; if(typeof night51==='function'&&night51()) return;
+    if(PEND644){ const e=S.ents.find(o=>o.id===PEND644.eid); if(!e||!e.job||e.job.kind!=='o644'||Date.now()-PEND644.t>90000){ if(e&&e.job&&e.job.kind==='o644'){ e.job=null; e.state='idle'; e.path=[]; } PEND644=null; } else return; }
+    const T=trees644(); if(T.length>=want644(S.era)||!canPay644()) return; const sp=spot644(); if(!sp) return; const W5=window.__vila.u525; let e=null; try{ const F=S.ents.filter(o=>(o.prof==='fazendeiro'||o.prof==='coletor')&&o.state==='idle'&&o.id!==S.ctrl&&!remoteCtrl.has(o.id)&&!o.sick); e=F[0]||W5.worker525(sp.x,sp.y); }catch(x){ e=W5&&W5.worker525(sp.x,sp.y); } if(!e) return;
+    const r=bfs(e.x,e.y,nbGoal((x,y)=>x===sp.x&&y===sp.y),6000); if(!r) return; release(e); setPath(e,r,{kind:'o644',x:sp.x,y:sp.y,k:next644k(T)}); PEND644={eid:e.id,t:Date.now()}; }
+  function daily644(){ if(!S||role==='guest') return 0; const T=trees644(); if(!T.length) return 0; const se=season(), n=yield644(T,S.day,se); if(n>0){ S.stock.frutas=(S.stock.frutas||0)+n; const ks=[...new Set(T.filter(t=>stage644(S.day-t.d)>=2&&inSeason644(t.k,se)).map(t=>t.k))]; if(Math.random()<.35) addLog(`O pomar deu ${n} frutas hoje (${ks.map(k=>SP644[k].n.toLowerCase()).join(', ')}).`); }
+    T.forEach(t=>{ if(stage644(S.day-t.d)===2&&!t.ad){ S.pm644[t.i].ad=1; if(Math.random()<.5) addLog(`A ${SP644[t.k].n.toLowerCase()} do pomar ficou adulta.`); } }); return n; }
+  // desenho: muda, árvore nova e adulta com frutas na época
+  function draw644(c,t,X,b,tm){ const Rr=(x,y,w,h,cc)=>{ c.fillStyle=cc; c.fillRect(X+x,y,w,h); }; const sp=SP644[t.k]||SP644.laranja; let se=0; try{ se=season(); }catch(e){} const st=stage644((S.day|0)-(t.d|0)), sw=Math.round(Math.sin((tm||0)*1.2+X*.07)*.6), win=se===3&&t.k!=='laranja'&&t.k!=='banana';
+    Rr(3,b-2,10,2,'rgba(0,0,0,.18)');
+    if(st===0){ Rr(7,b-6,1,5,'#5a3a1e'); Rr(5+sw,b-8,3,2,'#5aa848'); Rr(8+sw,b-7,3,2,'#7ac85a'); Rr(6,b-1,4,1,'#6a4428'); return; }
+    if(t.k==='banana'){ const h=st===1?14:22; Rr(7,b-h,2,h,'#8a7a3a'); Rr(1+sw,b-h-2,7,2,'#4a9a3a'); Rr(8+sw,b-h-3,7,2,'#5aaa42'); Rr(2+sw,b-h+2,5,2,'#3a8a30'); Rr(9+sw,b-h+1,5,2,'#3a8a30'); if(st===2) Rr(9,b-h+4,3,4,sp.c); return; }
+    const L1=win?'#8a7a5a':'#2f7a2c', L2=win?'#a8987a':'#5aa848';
+    if(st===1){ Rr(7,b-10,2,9,'#6a4424'); Rr(3+sw,b-17,10,8,L1); Rr(5+sw,b-18,6,2,L1); Rr(5+sw,b-16,4,3,L2); return; }
+    Rr(7,b-12,2,11,'#6a4424'); Rr(8,b-12,1,11,'#8a5a32'); Rr(1+sw,b-24,14,12,L1); Rr(3+sw,b-27,10,3,L1); Rr(3+sw,b-25,6,4,L2); Rr(9+sw,b-21,4,3,L2);
+    if(inSeason644(t.k,se)) for(let q=0;q<6;q++){ const fx=2+((q*5+(t.d|0))%12), fy=b-25+((q*7)%11); Rr(fx+sw,fy,2,2,sp.c); } }
+  (function(){
+    const p0=piece136; piece136=function(c,k,ci,X,Y,t,yo){ if(ci===K644.ci&&k==='arvore_peq'){ try{ const i=idx(Math.round(X/T),Math.round(Y/T)), r=(S.pm644||{})[i]; if(r){ draw644(c,r,X,Y+16-(yo|0),t); return; } }catch(e){} } return p0.apply(this,arguments); };
+    const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='o644'){ PEND644=null; if(adjacent(e,j.x,j.y)){ faceTo(e,j.x,j.y); e.swing=.3; if(plant644(j.x,j.y,j.k)){ try{ if(Math.random()<.5) npcSay(e,`Plantei uma muda de ${SP644[j.k].n.toLowerCase()} no pomar.`); }catch(x){} } } e.job=null; e.state='idle'; e.timer=1+Math.random(); return; } return a0.apply(this,arguments); };
+    const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const T=trees644(), w=want644(S.era), se=season(), ad=T.filter(t=>stage644(S.day-t.d)>=2), c={}; T.forEach(t=>c[t.k]=(c[t.k]|0)+1);
+      h+=`<div class="sec">Pomar</div><div class="row"><div class="grow"><b>${T.length} ${T.length===1?'árvore':'árvores'} de fruta (${ad.length} ${ad.length===1?'adulta':'adultas'})</b><small>${T.length?ORD644.filter(k=>c[k]).map(k=>`${c[k]} ${SP644[k].n.toLowerCase()}`).join(', ')+'. ':''}${w?`A vila quer ${w} árvores nesta era. `:'O pomar começa na Pequena vila. '}Cada árvore adulta dá fruta na sua época${T.length?`: hoje o pomar dá ${yield644(T,S.day,se)} frutas`:''}.</small></div></div>`; }catch(e){} return h; };
+    const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ daily644(); }catch(e){} return r; };
+    setInterval(()=>{ try{ tick644(); }catch(e){} },K644.every*1000);
+  })();
+  try{ VER214='644'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u644={K644,SP644,stage644,inSeason644,yield644,want644,next644k,trees644,spot644,plant644,tick644,daily644,draw644};
+}catch(e){ try{ console.warn('Parte 644',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
