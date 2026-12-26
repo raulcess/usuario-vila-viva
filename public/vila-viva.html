@@ -29200,6 +29200,23 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u684={K684,MK684,make684,list684,at684,near684,gift684,found684,tick684,clean684,reset:()=>seen684.clear()};
 }catch(e){ try{ console.warn('Parte 684',e); }catch(_){} } })();
 
+// ===== Parte 685: canoa sem cais — o barco da Parte 132 só saía do cais; agora, no Personagem, você mesmo faz uma canoa (10 madeiras, 4 fibras e 2 galhos fortes) em qualquer era, sem precisar do cais; ela é o mesmo barco de sempre: ande para dentro da água pela margem para remar, atravessar rios e lagos, chegar às ilhotas e pescar de dentro dela, inclusive no mar fundo (atum e lagosta); no mar fundo a vista da canoa alcança um pouco mais longe =====
+// Quem já tem o barco do cais não precisa fazer a canoa. Na primeira vez que a canoa entra no mar fundo, um aviso lembra que dá para pescar ali.
+(function(){ try{
+  if(typeof sail132!=='function') throw new Error('precisa da Parte 132');
+  var K685={cost:{madeira:10,fibra:4,galho:2},sea:3};
+  function make685(p){ if(!p) return 'Sem personagem.'; if(p.bt132) return 'Você já tem um barco.'; if(!has(p.bag,K685.cost)) return 'Faltam materiais: 10 madeiras, 4 fibras e 2 galhos fortes.'; pay(p.bag,K685.cost); p.bt132=1; try{ sfx('craft'); }catch(e){} try{ addLog(`${p.name} fez uma canoa.`); }catch(e){} return null; }
+  function html685(p){ if(p.bt132) return `<div class="row"><div class="grow"><b>Canoa</b><small>Você tem um barco: ande para dentro da água pela margem para remar e pescar de dentro dele.</small></div></div>`;
+    return `<div class="row"><div class="grow"><b>Fazer uma canoa</b><small>Sem precisar do cais: atravessa rios e lagos, chega às ilhotas e pesca no mar fundo.</small>${typeof costHTML==='function'?costHTML(K685.cost,p.bag):''}</div><button class="small-btn" data-cn685="1"${has(p.bag,K685.cost)?'':' disabled'}>Fazer</button></div>`; }
+  try{ const ph0=pessoaHTML; pessoaHTML=function(p){ const r=ph0.apply(this,arguments); try{ const e=me(); if(e&&p&&p.id===e.id) return r+html685(e); }catch(x){} return r; }; }catch(e){}
+  document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-cn685]'); if(!b) return; ev.stopPropagation(); const w=make685(me()); if(w) toast(w); else { toast('Canoa pronta! Ande para dentro da água pela margem para remar.'); try{ renderSheet(); updateHUD(); }catch(e){} } },true);
+  // no mar fundo a vista vai mais longe, e o primeiro aviso de pesca
+  let warned685=false;
+  try{ const st0=stepTo; stepTo=function(e,nx,ny){ const r=st0.apply(this,arguments); try{ if(e&&S&&e.id===S.ctrl&&e.bt132&&!DG&&!S.inside&&inb(nx,ny)&&S.ground[idx(nx,ny)]===G.DEEP){ reveal(nx,ny,6+K685.sea); if(!warned685){ warned685=true; toast('Mar fundo: de dentro do barco dá para pescar atum e lagosta.'); } } }catch(x){} return r; }; }catch(e){}
+  try{ VER214='685'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u685={K685,make685,html685};
+}catch(e){ try{ console.warn('Parte 685',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
