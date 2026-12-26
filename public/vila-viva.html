@@ -28936,6 +28936,84 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u680={K680,dirs680,dir680,flow680,nearSrc680,src680};
 }catch(e){ try{ console.warn('Parte 680',e); }catch(_){} } })();
 
+// ===== Parte 681: maré — duas vezes por dia a maré baixa (umas duas horas e meia, mais tarde a cada dia): a primeira faixa de água rasa do mar perto da praia vira areia molhada, por onde dá para andar, e onde uma ilhota fica perto da praia abre um caminho de areia até ela; na areia que a maré deixa aparecem conchas, ostras, algas, caranguejos, madeira que o mar trouxe e, de vez em quando, uma pérola ou uma garrafa com mapa do tesouro; quando a maré volta, o mar leva o que ficou e quem estiver no baixio volta para a praia =====
+// Basta passar por cima de um achado para pegar. Lagos e rios não têm maré. Moradores que estiverem no baixio também voltam para a praia. Os achados ficam no save (S.mr681) e quem hospeda espalha; o convidado pega e avisa.
+// A ficha do Personagem diz se a maré está alta ou baixa e quando muda.
+(function(){ try{
+  var K681={low:2.5,per:12,shift:.8,isle:7,finds:[4,7],max:12};
+  const FIND681=[['concha',30],['ostra',18],['alga',18],['caranguejo',12],['madeira',14],['perola',4],['mapa_tesouro',2]];
+  const LBL681={concha:'conchas',ostra:'uma ostra',alga:'alga',caranguejo:'um caranguejo',madeira:'madeira que o mar trouxe',perola:'uma pérola',mapa_tesouro:'uma garrafa com um mapa do tesouro'};
+  try{ if(!META.includes('mr681')) META.push('mr681'); }catch(e){}
+  // pura: em que ponto do ciclo está (0 = começo da maré baixa); baixa se < K681.low
+  function phase681(day,h){ const off=((day|0)*K681.shift)%K681.per; return (((h-off)%K681.per)+K681.per)%K681.per; }
+  const low681=(day,h)=>phase681(day,h)<K681.low;
+  function lowNow681(){ return !!S&&low681(S.day,hour()); }
+  // casas que a maré descobre: água rasa do mar encostada na areia, mais o caminho até ilhotas perto
+  let TC681=null, TK681='';
+  function tide681(){ if(!S) return new Set(); const key=S.seed+':'+S.day+':'+(S.isle132?S.isle132.length:0); if(TC681&&TK681===key) return TC681; const Tt=new Set();
+    const oc=(window.__vila.u678&&window.__vila.u678.ocean678)?window.__vila.u678.ocean678(S.ground):null; const sea=i=>oc?!!oc[i]:true;
+    let riv=null; try{ riv=window.__vila.u679&&window.__vila.u679.river679; }catch(e){}
+    for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const i=y*W+x; if(S.ground[i]!==G.WATER||!sea(i)||S.obj[i]!==O.NONE) continue; if(riv&&riv(i)) continue; if(S.pf664&&S.pf664[i]) continue;
+      if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>S.ground[(y+dy)*W+x+dx]===G.SAND)) Tt.add(i); }
+    // ilhotas da Parte 132: caminho curto pela água rasa
+    for(const o of (S.isle132||[])){ const R2=(o.r||3)+1, start=[]; for(let dy=-R2;dy<=R2;dy++) for(let dx=-R2;dx<=R2;dx++){ const X=Math.round(o.x)+dx, Y=Math.round(o.y)+dy; if(inb(X,Y)&&S.ground[idx(X,Y)]>=G.SAND&&S.ground[idx(X,Y)]<=G.PATH) start.push(idx(X,Y)); }
+      const prev=new Map(), q=[]; start.forEach(i=>{ prev.set(i,-1); q.push([i,0]); }); let hit=-1;
+      for(let h=0;h<q.length&&hit<0;h++){ const [c,d]=q[h]; const cx=c%W, cy=(c/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=cx+dx, Y=cy+dy; if(!inb(X,Y)) continue; const j=idx(X,Y); if(prev.has(j)) continue; const g=S.ground[j];
+          if(g>=G.SAND&&g<=G.PATH&&Math.hypot(X-o.x,Y-o.y)>R2+.5){ prev.set(j,c); hit=j; break; }
+          if(g===G.WATER&&S.obj[j]===O.NONE&&d<K681.isle){ prev.set(j,c); q.push([j,d+1]); } } }
+      if(hit>=0){ let k=prev.get(hit); while(k!=null&&k>=0){ if(S.ground[k]===G.WATER) Tt.add(k); k=prev.get(k); } } }
+    TC681=Tt; TK681=key; return Tt; }
+  const tideAt681=i=>tide681().has(i);
+  const wk=walk; walk=function(x,y){ if(wk(x,y)) return true; try{ if(inb(x,y)){ const i=idx(x,y); if(S.ground[i]===G.WATER&&S.obj[i]===O.NONE&&lowNow681()&&tideAt681(i)) return true; } }catch(e){} return false; };
+  // desenho por quadro: areia molhada que aparece aos poucos e os achados
+  function edge681(time){ const ph=phase681(S.day,hour()); if(ph<K681.low) return Math.min(1,ph/.3,(K681.low-ph)/.3); return 0; }
+  function draw681(c,time,x0,y0,x1,y1){ if(!S||S.inside||DG) return 0; const a=edge681(time); let n=0; const xa=Math.max(0,x0), ya=Math.max(0,y0), xb=Math.min(W-1,x1), yb=Math.min(H-1,y1);
+    if(a>0){ const Tt=tide681(); c.fillStyle=`rgba(196,178,128,${(.92*a).toFixed(3)})`; for(let y=ya;y<=yb;y++) for(let x=xa;x<=xb;x++){ if(!Tt.has(y*W+x)) continue; c.fillRect(x*T,y*T,T,T); n++; }
+      c.fillStyle=`rgba(150,130,90,${(.5*a).toFixed(3)})`; for(let y=ya;y<=yb;y++) for(let x=xa;x<=xb;x++){ if(!Tt.has(y*W+x)) continue; const h=hash2(x,y,681); if(h<.5){ c.fillRect(x*T+((h*29)|0)%12+2,y*T+((h*53)|0)%12+2,2,1); } } }
+    const M=S.mr681; if(M&&M.k&&M.k.length&&lowNow681()) for(const f of M.k){ const x=f.i%W, y=(f.i/W)|0; if(x<xa||y<ya||x>xb||y>yb) continue; drawFind681(c,x*T,y*T,f.r,time); n++; }
+    return n; }
+  function drawFind681(c,X,Y,r,time){ const R2=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(X+x,Y+y,w,h); };
+    if(r==='concha'){ R2(6,8,5,4,'#f2e2d0'); R2(7,7,3,1,'#f8efe4'); R2(7,9,1,3,'#d8b8a0'); R2(9,9,1,3,'#d8b8a0'); }
+    else if(r==='ostra'){ R2(5,9,7,3,'#8a8478'); R2(6,8,5,1,'#a8a294'); }
+    else if(r==='alga'){ R2(5,8,2,5,'#4a7a3a'); R2(8,7,2,6,'#3a6a2e'); R2(10,9,2,4,'#5a8a44'); }
+    else if(r==='caranguejo'){ R2(5,9,6,3,'#c8503a'); R2(4,8,2,2,'#e06a4a'); R2(10,8,2,2,'#e06a4a'); R2(6,12,1,1,'#8a2e1e'); R2(9,12,1,1,'#8a2e1e'); }
+    else if(r==='madeira'){ R2(3,9,10,3,'#8a6a44'); R2(3,9,10,1,'#a8865a'); }
+    else if(r==='perola'){ R2(6,8,5,4,'#8a8478'); R2(7,9,3,2,'#f4f4fa'); }
+    else { R2(6,7,3,6,'rgba(200,230,220,.8)'); R2(7,6,1,1,'#8a6a44'); R2(7,9,1,2,'#f4e8cf'); }
+    const s=(Math.sin(time*4+X)*.5+.5)*.7; R2(12,5,1,1,`rgba(255,255,255,${s.toFixed(2)})`); }
+  try{ const lw0=life48w; life48w=function(c,time){ const r=lw0.apply(this,arguments); try{ draw681(c,time,arguments[2],arguments[3],arguments[4],arguments[5]); }catch(e){} return r; }; }catch(e){}
+  // quem hospeda: espalha achados quando a maré baixa e o mar leva quando sobe
+  function pickR681(R){ let t=0; for(const [,w] of FIND681) t+=w; let v=R()*t; for(const [k,w] of FIND681){ v-=w; if(v<0) return k; } return 'concha'; }
+  function cycle681(){ return Math.floor(((S.day|0)*24+hour()-((S.day|0)*K681.shift)%K681.per)/K681.per); }
+  function host681(){ if(!S||role==='guest'||S.praca||lobby) return null; const M=S.mr681||(S.mr681={c:-1,k:[]}); const low=lowNow681();
+    if(!low){ if(M.k.length){ M.k=[]; return 'leva'; } return null; }
+    const cy=cycle681(); if(M.c===cy) return null; M.c=cy; const L=[...tide681()].filter(i=>!S.ents.some(e=>idx(Math.round(e.x),Math.round(e.y))===i)); if(!L.length) return null;
+    const R=mulberry32(((S.seed|0)^(cy*9301))>>>0); const n=K681.finds[0]+Math.floor(R()*(K681.finds[1]-K681.finds[0]+1)); M.k=[];
+    for(let k=0;k<n&&L.length&&M.k.length<K681.max;k++){ const j=Math.floor(R()*L.length), i=L.splice(j,1)[0]; M.k.push({i,r:pickR681(R)}); }
+    return 'espalha'; }
+  // pegar: passar por cima
+  function take681(p){ if(!p||!S||!S.mr681||!lowNow681()) return null; const i=idx(Math.round(p.x),Math.round(p.y)); const k=S.mr681.k.findIndex(f=>f.i===i); if(k<0) return null; const f=S.mr681.k.splice(k,1)[0];
+    const n=f.r==='concha'?2:1; p.bag[f.r]=(p.bag[f.r]|0)+n; if(role==='guest'){ try{ reqQ.push(['mr681',f.i]); }catch(e){} }
+    try{ sfx('pickup'); }catch(e){} try{ toast(`Você achou ${LBL681[f.r]||f.r} na areia da maré.`); }catch(e){} try{ updateHUD(); }catch(e){} return f.r; }
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='mr681'){ const g=entOf(gid); if(!g||!S.mr681) return; const i=o[1]|0; if(Math.hypot(g.x-i%W,g.y-((i/W)|0))>3) return; const k=S.mr681.k.findIndex(f=>f.i===i); if(k>=0) S.mr681.k.splice(k,1); return; } return r0.apply(this,arguments); };
+  // a maré sobe: quem está no baixio volta para a praia
+  function push681(p,quiet){ if(!p||DG||S.inside) return false; const x=Math.round(p.x), y=Math.round(p.y); if(!inb(x,y)) return false; const i=idx(x,y); if(S.ground[i]!==G.WATER||!tideAt681(i)||walk(x,y)) return false;
+    for(let r=1;r<=6;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; if(walk(x+dx,y+dy)){ p.x=x+dx; p.y=y+dy; p.path=null; if(!quiet) try{ toast('A maré subiu: você voltou para a praia.'); }catch(e){} return true; } } return false; }
+  let wasLow681=null;
+  function tick681(){ if(!S||lobby) return; host681(); if(role!=='guest'&&!lowNow681()) for(const e of S.ents) if(e.id!==S.ctrl&&!e.remoteCtrl) push681(e,true); const p=me(); if(!p) return; push681(p); take681(p); const low=lowNow681();
+    if(wasLow681===false&&low){ const Tt=tide681(); let near=false; for(const i of Tt){ if(Math.hypot(p.x-i%W,p.y-((i/W)|0))<10){ near=true; break; } } if(near) try{ toast('A maré baixou: a praia mostra conchas, mariscos e o que o mar trouxe.'); }catch(e){} }
+    wasLow681=low; }
+  setInterval(()=>{ try{ tick681(); }catch(e){} },500);
+  // ficha: estado da maré
+  function info681(){ if(!S) return ''; const ph=phase681(S.day,hour()); if(ph<K681.low){ const m=Math.round((K681.low-ph)*60); return `Maré baixa: o mar volta em ${m>=60?Math.floor(m/60)+' h ':''}${m%60} min.`; } const m=Math.round((K681.per-ph)*60); return `Maré alta: baixa em ${m>=60?Math.floor(m/60)+' h ':''}${m%60} min.`; }
+  try{ const ph0=pessoaHTML; pessoaHTML=function(p){ const r=ph0.apply(this,arguments); try{ const e=me(); if(e&&p&&p.id===e.id) return r+`<p class="hint">${info681()}</p>`; }catch(x){} return r; }; }catch(e){}
+  function clean681(src){ if(!src||!Array.isArray(src.k)) return null; return {c:src.c|0,k:src.k.slice(0,K681.max).filter(f=>f&&Number.isInteger(f.i)&&f.i>=0&&f.i<W*H&&FIND681.some(([k])=>k===f.r)).map(f=>({i:f.i,r:f.r}))}; }
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const m=clean681(S.mr681); if(m) d.mr681=m; }catch(e){} return d; }; }catch(e){}
+  try{ const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); const m=clean681((d&&d.mr681)||S.mr681); if(m) S.mr681=m; else delete S.mr681; TC681=null; } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='681'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u681={K681,FIND681,phase681,low681,lowNow681,tide681,tideAt681,host681,take681,push681,info681,clean681,draw681,reset:()=>{ TC681=null; }};
+}catch(e){ try{ console.warn('Parte 681',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
