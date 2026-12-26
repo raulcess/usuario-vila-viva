@@ -28489,6 +28489,57 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u671={K671,is671,mf671,seen671,day671,WK671};
 }catch(e){ try{ console.warn('Parte 671',e); }catch(_){} } })();
 
+// ===== Parte 672: estradas para fora — da Vila em diante, os moradores abrem estradas de terra batida da vila até a aldeia vizinha, a mina da vila e a vila filha (quando existem), pelo caminho em terra mais curto; cada pedaço gasta 1 pedra do armazém (guardando 15); na estrada todo mundo anda mais rápido e bicho bravo não nasce em cima nem do lado dela =====
+// A estrada começa a 8 casas do centro (dentro da vila já há ruas) e vai até perto do destino. Os moradores constroem de dia, um pedaço por vez, da vila para fora.
+// O Governo mostra cada estrada e quanto falta. Quem hospeda decide; o convidado vê o chão novo como sempre.
+(function(){ try{
+  var K672={era:2,keep:15,every:5,inner:8,end:2,max:260,safe:1};
+  try{ if(!META.includes('rd672')) META.push('rd672'); }catch(e){}
+  const U={};
+  const DEST672={aldeia:{n:'aldeia vizinha',at:()=>S.nb557?[S.nb557.x,S.nb557.y,S.nb557.n]:null},mina:{n:'mina da vila',at:()=>S.mn561?[S.mn561.x,S.mn561.y,'Mina da vila']:null},filha:{n:'vila filha',at:()=>S.vf662?[S.vf662.x,S.vf662.y,S.vf662.n]:null}};
+  const R672=()=>{ const o=S.rd672&&typeof S.rd672==='object'?S.rd672:(S.rd672={r:[]}); if(!Array.isArray(o.r)) o.r=[]; return o; };
+  function clean672(o){ const q={r:[]}; if(!o||typeof o!=='object') return q; (Array.isArray(o.r)?o.r:[]).slice(0,8).forEach(r=>{ if(!r||!DEST672[r.k]) return; const t=(Array.isArray(r.t)?r.t:[]).filter(x=>x&&Number.isInteger(x.i)&&x.i>=0&&x.i<W*H).slice(0,K672.max).map(x=>({i:x.i,w:x.w?1:0})); q.r.push({k:r.k,n:String(r.n||'').replace(/[<>&"]/g,'').slice(0,40),to:[r.to&&r.to[0]|0,r.to&&r.to[1]|0],t,done:!!r.done}); }); return q; }
+  // pura: a estrada está pronta? (todos os pedaços feitos)
+  const ready672=(t,isDone)=>Array.isArray(t)&&t.length>0&&t.every(x=>isDone(x));
+  // pura: que pedaços do caminho viram estrada (fora do centro, longe do destino, ainda não é rua)
+  function cut672(path,cx,cy,tx,ty,isRoad){ const out=[]; for(const [x,y] of path){ if(Math.hypot(x-cx,y-cy)<=K672.inner) continue; if(Math.hypot(x-tx,y-ty)<=K672.end) continue; if(isRoad(x,y)) continue; out.push([x,y]); } return out; }
+  const done672=x=>{ const g=S.ground[x.i]; return x.w?(g===G.PATH&&S.amt[x.i]===159):g===G.PATH; };
+  // caminho em terra (a Parte 673 troca para passar ponte)
+  U.route672=function(tx,ty){ const c=S.center, s=nearestWalk(c.x,c.y); const r=bfs(s.x,s.y,(x,y)=>Math.max(Math.abs(x-tx),Math.abs(y-ty))<=2&&walk(x,y)?{x,y}:null,W*H); if(!r||!r.path) return null; return [[s.x,s.y]].concat(r.path).map(p=>Array.isArray(p)?p:[p.x,p.y]); };
+  function plan672(){ if(!S||role==='guest'||S.praca||!S.center||(S.era|0)<K672.era) return null; const D=R672(); for(const k in DEST672){ const at=DEST672[k].at(); if(!at) continue; const old=D.r.find(r=>r.k===k); if(old&&old.to[0]===at[0]&&old.to[1]===at[1]) continue;
+      const P=U.route672(at[0],at[1]); if(!P) continue; const C=cut672(P,S.center.x,S.center.y,at[0],at[1],(x,y)=>S.ground[idx(x,y)]===G.PATH); const t=C.slice(0,K672.max).map(([x,y])=>({i:idx(x,y),w:S.ground[idx(x,y)]<=G.WATER?1:0}));
+      if(!t.length) continue; const r={k,n:at[2]||DEST672[k].n,to:[at[0],at[1]],t,done:false}; if(old) D.r[D.r.indexOf(old)]=r; else D.r.push(r); addLog(`A vila vai abrir uma estrada até ${r.n} (${t.length} pedaços).`); return r; } return null; }
+  // próximo pedaço: o primeiro não feito (da vila para fora) que encosta em chão firme
+  function next672(){ const D=R672(); for(const r of D.r){ if(r.done) continue; for(const x of r.t){ if(done672(x)) continue; return {r,x}; } r.done=true; addLog(`Ficou pronta a estrada até ${r.n}.`); } return null; }
+  U.cost672=x=>x.w?{tabuas:3}:{pedra:1};
+  U.can672=x=>{ const i=x.i, g=S.ground[i], o=S.obj[i]; if(bldAt(i%W,(i/W)|0)) return false; if(x.w) return false; return (g===G.GRASS||g===G.SAND)&&(o===O.NONE||o===O.FLOWER||o===O.STUMP); };
+  U.put672=x=>{ const i=x.i, X=i%W, Y=(i/W)|0; if(x.w) return false; S.ground[i]=G.PATH; if(S.obj[i]===O.FLOWER||S.obj[i]===O.STUMP) S.obj[i]=O.NONE; S.amt[i]=0; try{ redrawArea(X,Y,X,Y); }catch(e){} return true; };
+  function canPay672(c){ for(const k in c) if((S.stock[k]|0)<c[k]+K672.keep) return false; return true; }
+  function build672(x){ if(done672(x)) return false; if(!U.can672(x)) return false; const c=U.cost672(x); if(!canPay672(c)) return false; pay(S.stock,c); return U.put672(x); }
+  var PEND672=null;
+  function tick672(){ if(!S||!S.stock||role==='guest'||lobby||S.praca||!S.center) return; if(typeof night51==='function'&&night51()) return;
+    if(PEND672){ const e=S.ents.find(o=>o.id===PEND672.eid); if(!e||!e.job||e.job.kind!=='p672'||Date.now()-PEND672.t>120000){ if(e&&e.job&&e.job.kind==='p672'){ e.job=null; e.state='idle'; e.path=[]; } PEND672=null; } else return; }
+    let n=next672(); if(!n){ plan672(); n=next672(); } if(!n) return;
+    // pedaço que não dá para fazer (árvore no caminho, obra): pula, marcando como feito se já for estrada
+    if(!U.can672(n.x)){ const k=n.r.t.indexOf(n.x); if(k>=0&&!n.x.w){ const o=S.obj[n.x.i]; if(o!==O.NONE&&o!==O.FLOWER&&o!==O.STUMP&&!(typeof WOODN!=='undefined'&&WOODN.has(o))) n.r.t.splice(k,1); } return; }
+    if(!canPay672(U.cost672(n.x))) return; const X=n.x.i%W, Y=(n.x.i/W)|0; const W5=window.__vila.u525; const e=W5?W5.worker525(X,Y):null; if(!e) return;
+    const r=bfs(e.x,e.y,nbGoal((x,y)=>x===X&&y===Y),W*H); if(!r) return; release(e); setPath(e,r,{kind:'p672',i:n.x.i,w:n.x.w}); PEND672={eid:e.id,t:Date.now()}; }
+  const SAY672=['Mais um trecho de estrada!','Daqui a pouco chega lá.','Estrada boa encurta qualquer viagem.'];
+  const a0=arrive; arrive=function(e){ const j=e.job||{}; if(j.kind==='p672'){ PEND672=null; const X=j.i%W, Y=(j.i/W)|0; if(adjacent(e,X,Y)||(e.x===X&&e.y===Y)){ faceTo(e,X,Y); e.swing=.3; if(build672({i:j.i,w:j.w})){ try{ if(Math.random()<.25) npcSay(e,pick(SAY672)); }catch(x){} } } e.job=null; e.state='idle'; e.timer=1+Math.random(); return; } return a0.apply(this,arguments); };
+  // bicho bravo não nasce na estrada nem do lado
+  function onRoad672(x,y){ const D=S.rd672; if(!D||!Array.isArray(D.r)||!D.r.length) return false; const s=U._set||(U._set=new Map()); const key=D.r.map(r=>r.t.length+':'+(r.t[0]&&r.t[0].i)).join('|'); if(U._key!==key){ s.clear(); D.r.forEach(r=>r.t.forEach(t=>s.set(t.i,1))); U._key=key; }
+    for(let dy=-K672.safe;dy<=K672.safe;dy++) for(let dx=-K672.safe;dx<=K672.safe;dx++){ if(!inb(x+dx,y+dy)) continue; const i=idx(x+dx,y+dy); if(s.has(i)&&S.ground[i]===G.PATH) return true; } return false; }
+  try{ const ms0=monSpot; monSpot=function(kind){ for(let k=0;k<4;k++){ const r=ms0.apply(this,arguments); if(!r||!onRoad672(r.x,r.y)) return r; } return null; }; }catch(e){}
+  function html672(){ const D=R672(); if(!D.r.length) return (S.era|0)>=K672.era?'':''; let h='<div class="sec">Estradas para fora</div>';
+    D.r.forEach(r=>{ const f=r.t.filter(done672).length; h+=`<div class="row"><div class="grow"><b>Até ${esc(r.n)}</b><small>${r.done||f>=r.t.length?'Pronta.':`${f} de ${r.t.length} pedaços feitos.`}${r.t.some(x=>x.w)?' Tem ponte no caminho.':''}</small><div class="xpbar"><i style="width:${Math.round(f/Math.max(1,r.t.length)*100)}%"></i></div></div></div>`; });
+    return h+'<p class="hint">Na estrada todos andam mais rápido e bicho bravo não nasce em cima nem do lado dela.</p>'; }
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html672(); }catch(e){} return h; };
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.rd672) d.rd672=clean672(S.rd672); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.rd672=clean672(d&&d.rd672); U._key=null; } }catch(e){} return ok; }; }catch(e){}
+  setInterval(()=>{ try{ tick672(); }catch(e){} },K672.every*1000);
+  try{ VER214='672'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u672=Object.assign(U,{K672,DEST672,R672,clean672,ready672,cut672,done672,plan672,next672,build672,tick672,onRoad672,html672,canPay672});
+}catch(e){ try{ console.warn('Parte 672',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
