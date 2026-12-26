@@ -26460,6 +26460,27 @@ function who631(h){ if(!h) return null; if(h.kind==='person'&&h.e) return {e:h.e
   window.__vila.u631={K631,box631,col631,who631};
 }catch(e){ try{ console.warn('Parte 631',e); }catch(_){} } })();
 
+// ===== Parte 632: alcance do arco à vista — enquanto você puxa a corda (X), um círculo no chão mostra até onde a flecha vai (cresce com a puxada) e uma linha tracejada liga você ao bicho que vai ser acertado; com o arco de mão, o círculo de 5 casas aparece quando há bicho perigoso por perto =====
+// Pedido: ver o alcance do arco e em quem o tiro vai cair. A mira em si é a da Parte 622; aqui é só o desenho, em cada aparelho (vale igual para convidados).
+const P632=1;
+var K632={near:7};
+// pura: alcance em casas durante a puxada (base no toque, base+3 cheio)
+function reach632(base,t){ return t>=1?base+3:base; }
+function cand632(p){ const U=window.__vila.u473, V=window.__vila.u622; if(!p||!V) return null;
+  if(U&&U.BW473.on&&p.equip&&p.equip.arco){ const t=U.tension473(performance.now()); const base=bowRange59(p); const R=reach632(base,t); let a=null; try{ a=V.aim622(p,'flecha',R); }catch(e){} return {R,a,t,pull:true}; }
+  if(V.ranged622(p)==='mao'){ const R=V.rangeOf622(p,'mao'); let any=false; for(const a of S.animals){ if(a&&a.hp>0&&MON[a.kind]&&Math.hypot(a.x-p.x,a.y-p.y)<=K632.near){ any=true; break; } } if(!any) return null; let a=null; try{ a=V.aim622(p,'mao',R); }catch(e){} return {R,a,t:0,pull:false}; }
+  return null; }
+(function(){ try{
+  if(!window.__vila.u622) throw new Error('precisa da Parte 622');
+  function draw632(c){ if(!S||S.inside||DG||lobby) return; const p=me(); if(!p) return; const q=cand632(p); if(!q) return; const [px,py]=entPos(p); const X=px*T+8, Y=py*T+10, now=performance.now();
+    c.save(); c.globalAlpha=q.pull?.85:.45; c.strokeStyle=q.pull&&q.t>=1?'rgba(255,214,110,.9)':'rgba(240,240,220,.7)'; c.lineWidth=1; c.setLineDash&&c.setLineDash([3,3]);
+    c.beginPath(); c.ellipse(X,Y+4,q.R*T,q.R*T*.75,0,0,6.283); c.stroke();
+    if(q.a){ const [ax,ay]=entPos(q.a); c.strokeStyle='rgba(255,120,90,.9)'; c.beginPath(); c.moveTo(X,Y); c.lineTo(ax*T+8,ay*T+8); c.stroke(); c.setLineDash&&c.setLineDash([]); const pul=2+Math.sin(now/120); c.beginPath(); c.arc(ax*T+8,ay*T+8,5+pul,0,6.283); c.stroke(); }
+    c.restore(); }
+  const dg0=drawGraves; drawGraves=function(c){ const r=dg0.apply(this,arguments); try{ draw632(c); }catch(e){ if(!drawGraves.w632){ drawGraves.w632=1; console.warn('Parte 632',e); } } return r; };
+  window.__vila.u632={K632,reach632,cand632};
+}catch(e){ try{ console.warn('Parte 632',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
