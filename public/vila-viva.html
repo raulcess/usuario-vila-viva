@@ -28180,6 +28180,82 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u665={K665,cap665,need665,block665,next665,build665,deckSpot665,homeStilt665,stilts665,tick665};
 }catch(e){ try{ console.warn('Parte 665',e); }catch(_){} } })();
 
+// ===== Parte 666: aluguel de casas — além da sua casa, você pode comprar casas da vila para alugar; você escolhe o aluguel por dia, os moradores escolhem a casa pelo conforto e pelo preço e pagam com o dinheiro deles (Parte 660); o aluguel cai na sua caixa da barraca (Mercado › Barracas › Recolher); quem fica 3 dias sem pagar vai embora =====
+// Quem já morava na casa vira o primeiro inquilino (se aceitar o preço). Casa de aluguel só abriga os inquilinos. Devolver a casa à vila devolve metade do preço.
+// O preço justo sobe com o nível da casa e com o conforto (móveis); morador só aluga se o preço couber no que ele ganha e não passar do justo para a classe dele (Parte 661).
+// Quem hospeda roda os inquilinos; o convidado compra e muda o preço pelo pedido de sempre, e se algo der errado as moedas voltam pela caixa da barraca. Isto também passa a salvar o livro do dia do dinheiro dos moradores (Parte 660).
+(function(){ try{
+  const M=window.__vila.u660; if(!M) throw new Error('precisa da Parte 660');
+  var K666={pmin:1,pmax:20,p0:3,owe:3,back:.5,maxN:6};
+  // pura: preço justo por dia (nível da casa, conforto e classe de quem aluga)
+  function fair666(lvl,comf,cls){ return Math.max(1,1+((lvl|0)-1)*2+Math.floor((comf|0)/6)+(cls|0)); }
+  // pura: o morador aceita esse aluguel?
+  function accept666(price,fair,budget){ return (price|0)>=1&&(price|0)<=fair&&(price|0)<=Math.max(1,budget|0); }
+  // pura: um dia de aluguel (devolve {pago, deve})
+  function pay666(coins,price,owe){ if((coins|0)>=price) return {paid:price,owe:0}; return {paid:0,owe:(owe|0)+1}; }
+  const al666=b=>b&&b.type==='casa'&&b.al666&&typeof b.al666==='object'?b.al666:null;
+  function clean666(o){ if(!o||typeof o!=='object') return null; return {o:o.o|0,on:String(o.on||'').replace(/[<>&"]/g,'').slice(0,40),pr:Math.max(K666.pmin,Math.min(K666.pmax,o.pr|0||K666.p0)),t:Array.isArray(o.t)?o.t.filter(x=>Number.isInteger(x)).slice(0,12):[],ow:o.ow&&typeof o.ow==='object'?Object.fromEntries(Object.entries(o.ow).filter(([k,v])=>/^\d+$/.test(k)).slice(0,12).map(([k,v])=>[k,Math.max(0,Math.min(9,v|0))])):{},tot:Math.max(0,o.tot|0),d:o.d|0,last:o.last|0,no:o.no&&typeof o.no==='object'?Object.fromEntries(Object.entries(o.no).filter(([k])=>/^\d+$/.test(k)).slice(0,20).map(([k,v])=>[k,v|0])):{}}; }
+  function mine666(p){ return p?blds().filter(b=>al666(b)&&b.al666.o===p.id):[]; }
+  function budget666(e){ const r=e.mo660||{}; const w=r.w||M.wage660(lvlOf(e,e.prof),S.era,M.cls660(e)); return Math.max(1,w-(r.m||1)); }
+  function cls666(e){ try{ return window.__vila.u661?window.__vila.u661.cls661(e):0; }catch(x){ return 0; } }
+  function fairOf666(b,e){ let c=0; try{ c=comfortOf(b); }catch(x){} return fair666(b.lvl||1,c,e?cls666(e):0); }
+  // casa de aluguel só abriga inquilinos
+  // (bedOk51 é constante: as casas de aluguel ficam escondidas de quem não é inquilino enquanto o jogo procura cama)
+  function hide666(e,f,self,args){ const Hd=[]; for(const b of blds()){ const a=al666(b); if(a&&!b.st&&!(e&&a.t.includes(e.id))){ b.st=1; Hd.push(b); } } try{ return f.apply(self,args); } finally{ Hd.forEach(b=>{ delete b.st; }); } }
+  const bf0=bedOf51; bedOf51=function(e){ return hide666(e,bf0,this,arguments); };
+  try{ const ab0=altBed282; altBed282=function(e){ return hide666(e,ab0,this,arguments); }; }catch(e){}
+  function fix666(){ if(!S||role==='guest') return 0; let n=0; for(const e of S.ents){ if(e.homeId==null) continue; const b=S.blds[e.homeId], a=al666(b); if(a&&!a.t.includes(e.id)){ e.homeId=null; n++; } } return n; }
+  try{ const rg0=regroup444; regroup444=function(){ const r=rg0.apply(this,arguments); try{ fix666(); }catch(e){} return r; }; }catch(e){}
+  setInterval(()=>{ try{ fix666(); }catch(e){} },3000);
+  // a moradia do morador vale o preço?
+  function hh666(e){ try{ const H=window.__vila.u662; if(H&&H.house662) return H.house662(e); }catch(x){} return [e]; }
+  function canRent666(e){ if(!M.ai660(e)) return false; return hh666(e).every(o=>o.id!==S.ctrl&&!remoteCtrl.has(o.id)); }
+  // fim do dia: cobrar, despejar e procurar inquilinos
+  function day666(){ if(!S||role==='guest'||S.praca) return; const B=typeof st330==='function'?st330():null; let got=0;
+    for(const b of blds()){ const a=al666(b); if(!a||!b.done) continue; a.t=a.t.filter(id=>S.ents.some(e=>e.id===id));
+      // cobra de cada família (paga quem é adulto)
+      const heads=a.t.map(id=>S.ents.find(e=>e.id===id)).filter(e=>e&&PROF[e.prof]&&!PROF[e.prof].child&&!(e.partner&&a.t.includes(e.partner)&&e.partner<e.id));
+      for(const e of heads){ const r=pay666((e.bag&&e.bag.moedas)|0,a.pr,a.ow[e.id]); if(r.paid){ e.bag.moedas-=r.paid; a.tot+=r.paid; got+=r.paid; if(B){ B.g[a.o]=(B.g[a.o]||0)+r.paid; } delete a.ow[e.id]; } else a.ow[e.id]=r.owe;
+        if((a.ow[e.id]|0)>=K666.owe){ const fam=hh666(e).map(o=>o.id); a.t=a.t.filter(id=>!fam.includes(id)); fam.forEach(id=>{ const o=S.ents.find(x=>x.id===id); if(o&&o.homeId===b.id) o.homeId=null; }); delete a.ow[e.id]; a.no=a.no&&typeof a.no==='object'?a.no:{}; fam.forEach(id=>{ a.no[id]=S.day|0; }); addLog(`${e.name} saiu da casa de aluguel de ${a.on}: ficou ${K666.owe} dias sem conseguir pagar.`); } }
+      // procura inquilino se tem cama livre
+      const cap=bedCap51(b); let n=a.t.length; if(n>=cap) continue;
+      const C=S.ents.filter(e=>canRent666(e)&&!a.t.includes(e.id)&&PROF[e.prof]&&!PROF[e.prof].child&&!S.blds[e.homeId]?.al666).map(e=>{ const cur=e.homeId!=null?S.blds[e.homeId]:null; let cc=-1; try{ cc=cur?comfortOf(cur):-1; }catch(x){} return {e,cc}; }).sort((x,y)=>x.cc-y.cc);
+      for(const {e,cc} of C){ if(n>=cap) break; const fam=hh666(e).filter(o=>!a.t.includes(o.id)); if(n+fam.length>cap) continue; let mc=0; try{ mc=comfortOf(b); }catch(x){} if(cc>=mc&&e.homeId!=null) continue; if(a.no&&a.no[e.id]!=null&&(S.day|0)-a.no[e.id]<5) continue; if(((e.bag&&e.bag.moedas)|0)<a.pr) continue;
+        if(!accept666(a.pr,fairOf666(b,e),budget666(e)+(((e.bag&&e.bag.moedas)|0)>=a.pr*10?2:0))) continue;
+        fam.forEach(o=>{ a.t.push(o.id); o.homeId=b.id; }); n+=fam.length; addLog(`${e.name} alugou a casa de ${a.on} por ${a.pr} ${a.pr===1?'moeda':'moedas'} por dia.`); } }
+    return got; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day666(); }catch(e){} return r; };
+  // comprar, preço e devolver (quem hospeda faz direto; o convidado manda pedido)
+  function buy666(p,b,local){ if(!p||!b||b.type!=='casa'||!b.done||b.own||al666(b)||b.owner==='player') return 'Esta casa não está à venda para aluguel.'; if(mine666(p).length>=K666.maxN) return `Você já tem ${K666.maxN} casas de aluguel.`;
+    const pr=HOUSE_PRICE[(b.lvl||1)-1]; if(local&&(p.bag.moedas|0)<pr) return 'Moedas insuficientes.'; if(local) p.bag.moedas-=pr;
+    b.al666={o:p.id,on:p.name,pr:K666.p0,t:S.ents.filter(e=>e.homeId===b.id&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)).map(e=>e.id),ow:{},tot:0,d:S.day|0,paid:pr}; b.al666.paid=pr;
+    addLog(`${p.name} comprou uma casa da vila para alugar.`); return null; }
+  function price666(p,b,v){ const a=al666(b); if(!a||!p||a.o!==p.id) return 'A casa não é sua.'; a.pr=Math.max(K666.pmin,Math.min(K666.pmax,v|0)); return null; }
+  function sell666(p,b,local){ const a=al666(b); if(!a||!p||a.o!==p.id) return 'A casa não é sua.'; const back=Math.floor((HOUSE_PRICE[(b.lvl||1)-1]||0)*K666.back); delete b.al666; if(local) p.bag.moedas=(p.bag.moedas|0)+back; else { const B=st330(); B.g[p.id]=(B.g[p.id]||0)+back; } addLog(`${p.name} devolveu uma casa de aluguel para a vila.`); return null; }
+  function html666(b,p){ if(!b||b.type!=='casa'||!b.done||b.own) return ''; const a=al666(b); let h='<div class="sec">Aluguel</div>';
+    if(!a){ if(b.owner==='player') return ''; const pr=HOUSE_PRICE[(b.lvl||1)-1]; return h+`<div class="row"><div class="grow"><b>Comprar para alugar</b><small>Você escolhe o aluguel por dia e os moradores pagam com o que ganham. O aluguel cai na sua caixa da barraca (Mercado › Barracas). Quem mora aqui vira o primeiro inquilino. Você tem ${mine666(p).length} de ${K666.maxN}.</small><div class="cost">${resHTML('moedas',pr,(p.bag.moedas||0)<pr?'miss':'')}</div></div><button class="small-btn" data-b="al666:buy"${(p.bag.moedas|0)>=pr?'':' disabled'}>Comprar</button></div>`; }
+    const T=a.t.map(id=>S.ents.find(e=>e.id===id)).filter(Boolean), fair=fairOf666(b,null), me0=p&&a.o===p.id;
+    h+=`<p class="hint">Casa de aluguel de ${esc(a.on)}: ${a.pr} ${a.pr===1?'moeda':'moedas'} por dia. ${T.length?`Inquilinos: ${T.map(e=>esc(e.name)).join(', ')}.`:'Ninguém alugou ainda.'} Preço justo para um lavrador: ${fair} (mais para artesão e burguês). Já rendeu ${a.tot} moedas.</p>`;
+    const owing=Object.keys(a.ow).filter(id=>a.ow[id]>0).map(id=>S.ents.find(e=>e.id===+id)).filter(Boolean); if(owing.length) h+=`<p class="hint">Devendo: ${owing.map(e=>`${esc(e.name)} (${a.ow[e.id]} ${a.ow[e.id]===1?'dia':'dias'})`).join(', ')}.</p>`;
+    if(me0) h+=`<div class="row"><div class="grow"><b>Aluguel por dia: ${a.pr}</b><small>Mais caro rende mais, mas só aluga quem consegue pagar.</small></div><button class="small-btn ghost" data-b="al666:pr:${a.pr-1}"${a.pr<=K666.pmin?' disabled':''}>−1</button> <button class="small-btn ghost" data-b="al666:pr:${a.pr+1}"${a.pr>=K666.pmax?' disabled':''}>+1</button></div><div class="row"><div class="grow"><small>Devolver à vila devolve metade do preço da casa.</small></div><button class="small-btn ghost" data-b="al666:sell">Devolver</button></div>`;
+    return h; }
+  const bp0=bldPanel; bldPanel=function(b,p){ const h=bp0.apply(this,arguments); try{ if(b&&b.type==='casa'&&p) return h+html666(b,p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(act,p){ const s=String(act).split(':'); if(s[0]==='al666'&&p){ const b=sheetBld; if(!b) return; let w=null;
+      if(role==='guest'){ if(s[1]==='buy'){ const pr=HOUSE_PRICE[(b.lvl||1)-1]; if((p.bag.moedas|0)<pr){ toast('Moedas insuficientes.'); return; } p.bag.moedas-=pr; reqQ.push(['al666','buy',b.id,pr]); toast('Pedido enviado. Se não der certo, as moedas voltam pela caixa da barraca.'); }
+        else { reqQ.push(['al666',s[1],b.id,s[2]|0]); if(s[1]==='sell') toast('Pedido enviado. A metade do preço vai para a sua caixa da barraca.'); }
+        try{ renderSheet(); }catch(e){} return; }
+      if(s[1]==='buy') w=buy666(p,b,true); else if(s[1]==='pr') w=price666(p,b,s[2]|0); else if(s[1]==='sell') w=sell666(p,b,true); if(w) toast(w); else { try{ sfx('coin'); }catch(e){} } try{ updateHUD(); renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='al666'){ const g=entOf(gid); if(!g||!opRate89(gid)) return; const b=S.blds[o[2]|0];
+      if(o[1]==='buy'){ const pr=o[3]|0, need=b?HOUSE_PRICE[(b.lvl||1)-1]:-1; const w=pr===need?buy666(g,b,false):'preço'; if(w&&pr>0){ const B=st330(); B.g[g.id]=(B.g[g.id]||0)+pr; } }
+      else if(o[1]==='pr') price666(g,b,o[3]|0); else if(o[1]==='sell') sell666(g,b,false); return; } return r0.apply(this,arguments); };
+  // save: limpar o que vem de fora; e o livro do dia do dinheiro dos moradores (Parte 660)
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.mo660&&typeof S.mo660==='object') d.mo660=JSON.parse(JSON.stringify(S.mo660)); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ blds().forEach(b=>{ if(b.al666){ const a=clean666(b.al666); if(a&&b.type==='casa') b.al666=a; else delete b.al666; } }); const d=checkSave(raw); if(d&&d.mo660&&typeof d.mo660==='object') S.mo660={d:d.mo660.d|0,ref:d.mo660.ref|0,cmp:d.mo660.cmp|0,bar:d.mo660.bar|0,sal:d.mo660.sal|0,y:d.mo660.y&&typeof d.mo660.y==='object'?{ref:d.mo660.y.ref|0,cmp:d.mo660.y.cmp|0,bar:d.mo660.y.bar|0,sal:d.mo660.y.sal|0}:undefined}; } }catch(e){} return ok; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ const L=blds().filter(b=>al666(b)); if(L.length){ const t=L.reduce((s,b)=>s+b.al666.t.length,0); h+=`<div class="sec">Casas de aluguel</div><div class="row"><div class="grow"><b>${L.length} ${L.length===1?'casa':'casas'} de aluguel · ${t} ${t===1?'inquilino':'inquilinos'}</b><small>Jogadores compram casas da vila para alugar; os moradores escolhem pelo conforto e pelo preço e pagam com o que ganham.</small></div></div>`; } }catch(e){} return h; };
+  try{ VER214='666'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u666={K666,fair666,accept666,pay666,al666,hide666,fix666,clean666,mine666,budget666,fairOf666,day666,buy666,price666,sell666,html666,canRent666};
+}catch(e){ try{ console.warn('Parte 666',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
