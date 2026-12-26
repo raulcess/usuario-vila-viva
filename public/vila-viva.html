@@ -29749,6 +29749,60 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u697={K697,has697,sailing697,up697,coast697,isles697,day697,spot697,plan697,draw697,water697};
 }catch(e){ try{ console.warn('Parte 697',e); }catch(_){} } })();
 
+// ===== Parte 698: túnel na serra — do Vilarejo em diante, com 16 moradores e pelo menos 2 mineiros ou pedreiros, a vila escolhe o lugar onde uma passagem pela serra mais encurta o caminho (ou liga um pedaço da ilha que não tinha caminho a pé) e os mineiros cavam: um pedaço por dia para cada 2 mineiros ou pedreiros, gastando 4 tábuas de escora por pedaço; a pedra e o minério que saem vão para o armazém; pronto, o túnel vira caminho para todos =====
+// A vila abre até 3 túneis, um de cada vez, cada um com até 16 casas de serra. O túnel tem escoras de madeira e lanternas, e o nome do lugar onde fica.
+// Quem hospeda escolhe e cava (S.tn698); o convidado vê o chão novo e as escoras pelo save.
+(function(){ try{
+  var K698={era:3,pop:16,miners:2,len:16,minLen:2,per:2,wood:4,keep:10,max:3,gain:20,ratio:2.5,wait:3,every:40};
+  try{ if(!META.includes('tn698')) META.push('tn698'); }catch(e){}
+  const NM698=['Túnel do Vento','Túnel da Pedra Velha','Túnel dos Mineiros','Túnel da Lanterna','Túnel do Eco','Túnel da Rocha Funda'];
+  const T698=()=>{ const o=S.tn698&&typeof S.tn698==='object'?S.tn698:(S.tn698={L:[],w:0}); if(!Array.isArray(o.L)) o.L=[]; return o; };
+  function clean698(o){ const q={L:[],w:o&&o.w|0}; (o&&Array.isArray(o.L)?o.L:[]).slice(0,12).forEach(t=>{ if(!t||q.L.length>=K698.max) return; const tt=(Array.isArray(t.t)?t.t:[]).map(i=>i|0).filter(i=>i>=0&&i<W*H).slice(0,K698.len); if(!tt.length) return; q.L.push({n:String(t.n||NM698[0]).replace(/[<>&"]/g,'').slice(0,40),t:tt,k:Math.max(0,Math.min(tt.length,t.k|0)),done:!!t.done,a:[t.a&&t.a[0]|0,t.a&&t.a[1]|0],b:[t.b&&t.b[0]|0,t.b&&t.b[1]|0],d0:t.d0|0,d1:t.d1|0}); }); return q; }
+  const rock698=i=>S.ground[i]===G.MOUNT||S.ground[i]===G.SNOW;
+  // componentes de chão a pé e distância a pé desde a vila
+  function comps698(){ const C=new Int32Array(W*H).fill(-1); let n=0; for(let i=0;i<W*H;i++){ if(C[i]>=0) continue; const x=i%W, y=(i/W)|0; if(!walk(x,y)) continue; const q=[i]; C[i]=n; while(q.length){ const j=q.pop(), a=j%W, b=(j/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=a+dx, Y=b+dy; if(!inb(X,Y)) continue; const k=idx(X,Y); if(C[k]>=0||!walk(X,Y)) continue; C[k]=n; q.push(k); } } n++; } return C; }
+  function dist698(sx,sy){ const D=new Int32Array(W*H).fill(-1); const s=idx(sx,sy); D[s]=0; const q=[s]; let h=0; while(h<q.length){ const j=q[h++], a=j%W, b=(j/W)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=a+dx, Y=b+dy; if(!inb(X,Y)) continue; const k=idx(X,Y); if(D[k]>=0||!walk(X,Y)) continue; D[k]=D[j]+1; q.push(k); } } return D; }
+  // pura: vale a pena? (atalho em casas, comprimento do túnel, se liga pedaço sem caminho)
+  function worth698(d0,d1,len,linked){ if(linked) return 999-len; if(d0<0||d1<0) return -1; const g=Math.abs(d0-d1)-len; if(g<K698.gain) return -1; if(Math.abs(d0-d1)<len*K698.ratio) return -1; return g; }
+  // retas de serra (horizontais e verticais) com chão a pé nas duas pontas
+  function find698(){ if(!S||!S.center) return null; const s=nearestWalk(S.center.x,S.center.y), C=comps698(), D=dist698(s.x,s.y), home=C[idx(s.x,s.y)], used=new Set(); T698().L.forEach(t=>t.t.forEach(i=>used.add(i)));
+    let best=null, bs=-1; const c=S.center;
+    for(const [dx,dy] of [[1,0],[0,1]]) for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ if(!walk(x,y)) continue; const nx=x+dx, ny=y+dy; if(!inb(nx,ny)||!rock698(idx(nx,ny))) continue;
+      const t=[]; let X=nx, Y=ny; while(inb(X,Y)&&rock698(idx(X,Y))&&!bldAt(X,Y)&&t.length<=K698.len){ t.push(idx(X,Y)); X+=dx; Y+=dy; } if(t.length<K698.minLen||t.length>K698.len||!inb(X,Y)||!walk(X,Y)) continue; if(t.some(i=>used.has(i))) continue;
+      const a=idx(x,y), b=idx(X,Y); const ca=C[a], cb=C[b]; if(ca!==home&&cb!==home) continue; const linked=ca!==cb; const w=worth698(D[a],D[b],t.length,linked); if(w<0) continue;
+      const far=Math.min(Math.hypot(x-c.x,y-c.y),Math.hypot(X-c.x,Y-c.y)); const sc=w-far*.5; if(sc>bs){ bs=sc; best={t,a:[x,y],b:[X,Y],d0:D[a],d1:D[b],linked}; } }
+    return best; }
+  function name698(t){ const m=t.t[t.t.length>>1]; try{ const U=window.__vila.u678; const r=U&&U.at678(m%W,(m/W)|0); if(r&&r.n&&r.k!=='vila') return `Túnel de ${r.n}`; }catch(e){} return NM698[T698().L.length%NM698.length]; }
+  const cur698=()=>T698().L.find(t=>!t.done)||null;
+  function workers698(){ return S.ents.filter(e=>(e.prof==='mineiro'||e.prof==='pedreiro')&&PROF[e.prof]&&!PROF[e.prof].child&&!e.sick&&e.id!==S.ctrl&&!(typeof remoteCtrl!=='undefined'&&remoteCtrl.has(e.id))).length; }
+  function plan698(){ if(!S||role==='guest'||lobby||S.praca||!S.center) return null; if((S.era|0)<K698.era||pop()<K698.pop||workers698()<K698.miners) return null; const O=T698(); if(cur698()) return null; if(O.L.length>=K698.max) return null; if(O.L.length&&(S.day|0)-(O.w|0)<K698.wait) return null;
+    const f=find698(); if(!f) return null; const tn={n:'',t:f.t,k:0,done:false,a:f.a,b:f.b,d0:f.d0,d1:f.d1}; tn.n=name698(tn); O.L.push(tn); addLog(f.linked?`Os mineiros vão abrir o ${tn.n} (${f.t.length} casas de serra): ele liga um pedaço da ilha que não tinha caminho a pé.`:`Os mineiros vão abrir o ${tn.n} (${f.t.length} casas de serra): ele encurta o caminho em ${Math.abs(f.d0-f.d1)-f.t.length} casas.`); return tn; }
+  // pura: ordem de escavação, das duas pontas para o meio
+  function order698(n){ const o=[]; let a=0, b=n-1; while(a<=b){ o.push(a); if(a!==b) o.push(b); a++; b--; } return o; }
+  function dug698(i){ return S.ground[i]===G.PATH; }
+  function cut698(i){ const o=S.obj[i]; const got={pedra:2}; if(o===O.ORE) got.minerio=2; else if(o===O.COPPER) got.cobre=2; else if(o===O.TIN) got.estanho=2; else if(o===O.COAL) got.carvao=2; else if(o===O.GOLD) got.ouro=1; else if(o===O.CRYSTAL) got.cristal=1; else if(o===O.ROCK) got.pedra=4;
+    S.obj[i]=O.NONE; S.amt[i]=0; S.ground[i]=G.PATH; for(const k in got) if(LABEL[k]) S.stock[k]=(S.stock[k]|0)+got[k]; try{ redrawArea(i%W-1,((i/W)|0)-1,i%W+1,((i/W)|0)+1); }catch(e){} return got; }
+  function day698(){ if(!S||role==='guest'||S.praca) return 0; const t=cur698(); if(!t) return 0; const n=Math.max(1,Math.floor(workers698()/K698.per)); let k=0; const ord=order698(t.t.length);
+    for(const j of ord){ if(k>=n) break; const i=t.t[j]; if(dug698(i)) continue; if((S.stock.tabuas|0)<K698.wood+K698.keep) break; S.stock.tabuas-=K698.wood; cut698(i); k++; }
+    t.k=t.t.filter(dug698).length; if(t.k>=t.t.length){ t.done=true; T698().w=S.day|0; addLog(`Ficou pronto o ${t.n}: agora dá para atravessar a serra a pé.`); try{ toast(`${t.n} pronto!`); }catch(e){} try{ window.dispatchEvent(new CustomEvent('tunel698',{detail:t})); }catch(e){} } return k; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day698(); }catch(e){} return r; };
+  // desenho: paredes de pedra dos lados, escoras e lanterna
+  let SET698=null, KEY698='';
+  function set698(){ const L=S&&S.tn698&&Array.isArray(S.tn698.L)?S.tn698.L:[]; const key=L.map(t=>t.t.length+':'+t.t[0]+':'+t.k).join('|'); if(key===KEY698&&SET698) return SET698; KEY698=key; const m=new Map(); L.forEach(t=>t.t.forEach((i,j)=>m.set(i,{j,n:t.t.length,h:t.t.length>1&&Math.abs(t.t[1]-t.t[0])===1}))); SET698=m; return m; }
+  function draw698(c,time,x0,y0,x1,y1){ if(!S||S.inside||DG) return 0; const M=set698(); if(!M.size) return 0; let n=0; const night=darkness()>.3;
+    for(const [i,o] of M){ const x=i%W, y=(i/W)|0; if(x<x0-1||x>x1+1||y<y0-1||y>y1+1) continue; if(!S.explored||!S.explored[i]) continue; const X=x*T, Y=y*T; const dug=S.ground[i]===G.PATH;
+      if(!dug){ if(o.j===0||o.j===o.n-1){ c.fillStyle='rgba(30,24,20,.55)'; c.fillRect(X+4,Y+4,8,8); } continue; }
+      c.fillStyle='rgba(40,34,30,.35)'; if(o.h){ c.fillRect(X,Y,T,3); c.fillRect(X,Y+13,T,3); } else { c.fillRect(X,Y,3,T); c.fillRect(X+13,Y,3,T); }
+      if(o.j%2===0){ c.fillStyle='#7a5632'; if(o.h){ c.fillRect(X+7,Y,2,T); c.fillRect(X+2,Y+1,12,1); } else { c.fillRect(X,Y+7,T,2); c.fillRect(X+1,Y+2,1,12); } }
+      if(o.j%4===1){ c.fillStyle=night?'rgba(255,200,110,.95)':'#c8a060'; c.fillRect(X+7,Y+3,2,2); if(night){ c.fillStyle='rgba(255,170,80,.12)'; c.beginPath(); c.arc(X+8,Y+4,14,0,Math.PI*2); c.fill(); } }
+      n++; } return n; }
+  try{ const lw0=life48w; life48w=function(c,time){ const r=lw0.apply(this,arguments); try{ draw698(c,time,arguments[2],arguments[3],arguments[4],arguments[5]); }catch(e){} return r; }; }catch(e){}
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.tn698) d.tn698=clean698(S.tn698); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.tn698=d&&d.tn698?clean698(d.tn698):null; KEY698=''; } }catch(e){} return ok; }; }catch(e){}
+  setInterval(()=>{ try{ plan698(); }catch(e){} },K698.every*1000);
+  try{ VER214='698'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u698={K698,T698,clean698,comps698,dist698,worth698,find698,name698,cur698,workers698,plan698,order698,dug698,cut698,day698,draw698,set698};
+}catch(e){ try{ console.warn('Parte 698',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
