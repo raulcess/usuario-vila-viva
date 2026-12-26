@@ -26655,6 +26655,35 @@ function add638(p,k,slot){ const now=performance.now(); const r=rad638(k,slot); 
   window.__vila.u638={K638,rad638,col638,add638,get FX(){ return FX638; },get MK(){ return MK638; }};
 }catch(e){ try{ console.warn('Parte 638',e); }catch(_){} } })();
 
+// ===== Parte 639: mutirão de espaço — de dia, de tempos em tempos, os moradores mudam de lugar um prédio da vila que está colado em outro (menos de 2 casas de rua) para um lugar livre ali perto com rua em volta; a mudança custa 1/4 do material da obra, pago pelo armazém, e sai no diário =====
+// Pedido: afastar os prédios que já estavam colados (a Parte 627 só dava espaço às obras novas). Usa a mesma mudança do plano da vila (Parte 448).
+// Prédios dos jogadores (casa própria, oficinas próprias), a fogueira, hortas e postes não mudam. No máximo 3 mudanças por dia do jogo, nunca com alguém dentro. Quem hospeda decide; o convidado recebe o mapa pela rede.
+const P639=1;
+var K639={every:90,perDay:3,near:8,minNb:1};
+var T639={t:30,day:-1,n:0};
+// pura: quantos prédios encostam (anel de 2 casas) — recebe a função que diz se a casa é prédio
+function nb639(x0,y0,w,h,isB){ let n=0; const g=2; for(let y=y0-g;y<y0+h+g;y++) for(let x=x0-g;x<x0+w+g;x++){ if(x>=x0&&x<x0+w&&y>=y0&&y<y0+h) continue; if(isB(x,y)) n++; } return n; }
+function crowdedList639(){ const isB=(x,y)=>inb(x,y)&&S.obj[idx(x,y)]===O.BLD; return blds().filter(b=>b&&movable448(b)&&!b.nb623&&!(S.inside&&S.inside.id===b.id)).map(b=>({b,n:nb639(b.x,b.y,b.w,b.h,isB)})).filter(o=>o.n>=K639.minNb).sort((u,v)=>v.n-u.n); }
+// lugar novo para um prédio: perto, cabe com margem, sem prédio a menos de 2 casas e permitido pelas regras de lugar
+function spot639(b){ const own=[]; for(let yy=0;yy<b.h;yy++)for(let xx=0;xx<b.w;xx++){ const i=idx(b.x+xx,b.y+yy); if(S.bmap[i]===b.id){ own.push([i,S.obj[i]]); S.obj[i]=O.NONE; S.bmap[i]=0; } }
+  let best=null; try{ const C=[]; for(let dy=-K639.near;dy<=K639.near;dy++) for(let dx=-K639.near;dx<=K639.near;dx++){ if(!dx&&!dy) continue; C.push([Math.hypot(dx,dy),b.x+dx,b.y+dy]); } C.sort((u,v)=>u[0]-v[0]);
+    for(const [,x,y] of C){ if(!fits(x,y,b.w,b.h,true)) continue; if(typeof crowd627==='function'&&crowd627(x,y,b.w,b.h)) continue; let s=0; try{ s=score443(x,y,b.w,b.h,b.type); }catch(e){ s=0; } if(s==null) continue; best={x,y}; break; } }
+  finally { own.forEach(([i,o])=>{ S.obj[i]=o; S.bmap[i]=b.id; }); }
+  return best; }
+// a mudança em si (como a da Parte 448, mas para o lugar já escolhido)
+function move639(b,sp,cost){ pay(S.stock,cost); const ox=b.x, oy=b.y; for(let yy=0;yy<b.h;yy++)for(let xx=0;xx<b.w;xx++){ const i=idx(ox+xx,oy+yy); if(S.bmap[i]===b.id){ S.obj[i]=O.NONE; S.bmap[i]=0; } }
+  b.x=sp.x; b.y=sp.y; try{ clear282(b.x,b.y,b.w,b.h); }catch(e){} for(let yy=0;yy<b.h;yy++)for(let xx=0;xx<b.w;xx++){ const i=idx(b.x+xx,b.y+yy); S.obj[i]=O.BLD; S.bmap[i]=b.id; }
+  try{ redrawArea(ox-1,oy-3,ox+b.w,oy+b.h); redrawArea(b.x-1,b.y-3,b.x+b.w,b.y+b.h); }catch(e){} try{ HC282.t=-9; }catch(e){} try{ link443(b); }catch(e){} try{ if(typeof VR624!=='undefined') VR624.t=-1; }catch(e){} }
+function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const b=o.b; const cost=mvCost448(b.type); if(!has(S.stock,cost)) continue; const sp=spot639(b); if(!sp) continue;
+    move639(b,sp,cost); T639.n++; try{ addLog(`Mutirão de espaço: os moradores mudaram ${(BD[b.type]||{n:b.type}).n.toLowerCase()} de lugar para abrir rua.`); }catch(e){} return b; }
+  return null; }
+(function(){ try{
+  if(typeof move448!=='function'||typeof movable448!=='function') throw new Error('precisa da Parte 448');
+  const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ if(role==='guest'||lobby||!S||!S.center||S.praca) return; T639.t-=dt; if(T639.t>0) return; T639.t=K639.every;
+      if((S.day|0)!==T639.day){ T639.day=S.day|0; T639.n=0; } if(T639.n>=K639.perDay) return; const h=hour(); if(h<8||h>17) return; run639(); }catch(e){ if(!tutTick.w639){ tutTick.w639=1; console.warn('Parte 639',e); } } };
+  window.__vila.u639={K639,T639,nb639,crowdedList639,spot639,run639};
+}catch(e){ try{ console.warn('Parte 639',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
