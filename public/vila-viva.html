@@ -28540,6 +28540,39 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u672=Object.assign(U,{K672,DEST672,R672,clean672,ready672,cut672,done672,plan672,next672,build672,tick672,onRoad672,html672,canPay672});
 }catch(e){ try{ console.warn('Parte 672',e); }catch(_){} } })();
 
+// ===== Parte 673: pontes e postes nas estradas — quando não há caminho só por terra, a estrada da Parte 672 atravessa água rasa com ponte de madeira (3 tábuas por pedaço, até 8 pedaços por estrada); quando uma estrada fica pronta, a vila põe postes de luz ao longo dela; com a estrada até a vila filha a carroça vem todo dia, e com a estrada até a aldeia vizinha as duas ficam mais amigas a cada dia =====
+// A ponte usa o mesmo chão de ponte que já existia no jogo. Os postes gastam 4 madeiras e 1 pedra cada, do armazém (guardando uma reserva).
+(function(){ try{
+  const U=window.__vila.u672; if(!U) throw new Error('precisa da Parte 672');
+  var K673={wcost:3,maxW:8,lamp:7,keep:10,rel:1};
+  // caminho com ponte: terra custa 1, água rasa custa 4 (só se não houver caminho em terra)
+  function wroute673(sx,sy,tx,ty){ const N=W*H, dist=new Int32Array(N).fill(1e9), prev=new Int32Array(N).fill(-1), wat=new Uint8Array(N); const B=[]; const push=(i,d)=>{ (B[d]||(B[d]=[])).push(i); };
+    const s=idx(sx,sy); dist[s]=0; push(s,0); let goal=-1;
+    for(let d=0;d<B.length&&goal<0;d++){ const q=B[d]; if(!q) continue; while(q.length){ const i=q.pop(); if(dist[i]!==d) continue; const x=i%W, y=(i/W)|0; if(Math.max(Math.abs(x-tx),Math.abs(y-ty))<=2&&walk(x,y)){ goal=i; break; }
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+dx,Y=y+dy; if(!inb(X,Y)) continue; const j=idx(X,Y); let c=0, w=0; if(walk(X,Y)) c=1; else if(S.ground[j]===G.WATER&&S.obj[j]===O.NONE&&!bldAt(X,Y)&&!(S.pf664&&S.pf664[j])){ c=4; w=1; } else continue;
+          const nw=wat[i]+w; if(nw>K673.maxW) continue; const nd=d+c; if(nd<dist[j]){ dist[j]=nd; prev[j]=i; wat[j]=nw; push(j,nd); } } } }
+    if(goal<0) return null; const P=[]; for(let i=goal;i>=0;i=prev[i]) P.push([i%W,(i/W)|0]); return P.reverse(); }
+  const r0=U.route672; U.route672=function(tx,ty){ const r=r0.apply(this,arguments); if(r) return r; try{ const c=S.center, s=nearestWalk(c.x,c.y); return wroute673(s.x,s.y,tx,ty); }catch(e){ return null; } };
+  const c0=U.can672; U.can672=function(x){ if(x&&x.w){ const i=x.i; return S.ground[i]===G.WATER&&S.obj[i]===O.NONE&&!bldAt(i%W,(i/W)|0); } return c0.apply(this,arguments); };
+  const p0=U.put672; U.put672=function(x){ if(x&&x.w){ const i=x.i, X=i%W, Y=(i/W)|0; S.ground[i]=G.PATH; S.obj[i]=O.NONE; S.amt[i]=159; try{ redrawArea(X-1,Y-1,X+1,Y+1); }catch(e){} return true; } return p0.apply(this,arguments); };
+  // postes ao longo da estrada pronta
+  function lamps673(r){ if(!r||!Array.isArray(r.t)) return 0; let n=0; const L=r.t.filter(x=>!x.w);
+    for(let k=K673.lamp;k<L.length;k+=K673.lamp){ const i=L[k].i, x=i%W, y=(i/W)|0; if(blds().some(b=>b.type==='poste'&&Math.abs(b.x-x)<=3&&Math.abs(b.y-y)<=3)) continue;
+      const c=BD.poste.cost; if(Object.keys(c).some(q=>(S.stock[q]|0)<c[q]+K673.keep)) break;
+      const sp=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[x+dx,y+dy]).find(([X,Y])=>inb(X,Y)&&canPlace(X,Y)&&S.ground[idx(X,Y)]!==G.PATH); if(!sp) continue;
+      pay(S.stock,c); addBld('poste',sp[0],sp[1],true,'vila'); n++; }
+    return n; }
+  function day673(){ if(!S||role==='guest'||S.praca) return; const D=S.rd672; if(!D||!Array.isArray(D.r)) return;
+    for(const r of D.r){ const ok=U.ready672(r.t,U.done672); if(!ok) continue; if(!r.lit){ const n=lamps673(r); r.lit=1; if(n) addLog(`A vila pôs ${n} ${n===1?'poste':'postes'} de luz na estrada até ${r.n}.`); }
+      if(r.k==='aldeia'&&S.nb557&&S.nb557.rel<100&&S.nb557.rel>-30){ S.nb557.rel=Math.min(100,S.nb557.rel+K673.rel); if(!r.rl){ r.rl=1; addLog(`Com a estrada pronta, a vila e ${S.nb557.n} se visitam mais e ficam mais amigas.`); } } } }
+  // carroça diária com estrada até a vila filha (antes da carroça sair, Parte 662)
+  function cartRoad673(){ const D=S.rd672, a=S.vf662; if(!D||!a||!Array.isArray(D.r)) return false; const r=D.r.find(x=>x.k==='filha'); if(!r||!U.ready672(r.t,U.done672)) return false; a.cd=Math.min(a.cd|0,(S.day|0)-1); return true; } // o dia vira dentro do newDay: com cd = hoje−1, amanhã já é dia de carroça
+  const nd0=newDay; newDay=function(){ try{ if(role!=='guest'&&S) cartRoad673(); }catch(e){} const r=nd0.apply(this,arguments); try{ day673(); }catch(e){} return r; };
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ if(S.rd672&&S.rd672.r&&S.rd672.r.length) h+='<p class="hint">Estrada pronta ganha postes de luz. Até a vila filha, a carroça vem todo dia; até a aldeia vizinha, as duas vilas ficam mais amigas a cada dia.</p>'; }catch(e){} return h; };
+  try{ VER214='673'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u673={K673,wroute673,lamps673,day673,cartRoad673};
+}catch(e){ try{ console.warn('Parte 673',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
