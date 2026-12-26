@@ -29437,6 +29437,61 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u691={K691,climbable691,canClimb691,onMtn691,make691,html691,seed691,clean691,nestReady691,nestAt691,regrow691,nestTarget691,takeNest691,draw691,deep691};
 }catch(e){ try{ console.warn('Parte 691',e); }catch(_){} } })();
 
+// ===== Parte 692: tirolesa — quem escala (Parte 691) e está em cima da serra estica, no Personagem, um cabo até a vila ou até o seu acampamento (até 60 casas, 6 cordas e 2 barras); depois, em pé no começo do cabo, a ação “Descer pela tirolesa” leva você pendurado pelo ar até o fim, passando por cima de rio, mata e lago =====
+// Cada jogador tem até 2 tirolesas; desmontar devolve 3 cordas. Todos veem os cabos no mundo, e qualquer um que chegue lá em cima pode descer. O cabo só desce: começa na serra e termina no chão.
+// Quem hospeda guarda os cabos (S.tz692); o convidado pede para esticar e desmontar, e desce sozinho na própria tela.
+(function(){ try{
+  const C691=window.__vila.u691; if(!C691) throw new Error('precisa da Parte 691');
+  var K692={max:60,min:6,cost:{corda:6,barras:2},back:{corda:3},per:2,all:12,tile:.06};
+  try{ if(!META.includes('tz692')) META.push('tz692'); }catch(e){}
+  const mtn=(x,y)=>inb(x,y)&&(S.ground[idx(x,y)]===G.MOUNT||S.ground[idx(x,y)]===G.SNOW);
+  const ground692=(x,y)=>inb(x,y)&&walk(x,y)&&!bldAt(x,y);
+  // pura: casas da reta de a até b (Bresenham), sem repetir
+  function line692(ax,ay,bx,by){ const L=[]; let x=ax, y=ay; const dx=Math.abs(bx-ax), dy=-Math.abs(by-ay), sx=ax<bx?1:-1, sy=ay<by?1:-1; let er=dx+dy; for(let k=0;k<400;k++){ L.push([x,y]); if(x===bx&&y===by) break; const e2=2*er; if(e2>=dy){ er+=dy; x+=sx; } if(e2<=dx){ er+=dx; y+=sy; } } return L; }
+  function list692(){ return S&&Array.isArray(S.tz692)?S.tz692:[]; }
+  function clean692(a){ return (Array.isArray(a)?a:[]).slice(0,K692.all).filter(z=>z&&Array.isArray(z.a)&&Array.isArray(z.b)).map(z=>({a:[z.a[0]|0,z.a[1]|0],b:[z.b[0]|0,z.b[1]|0],o:z.o!=null?String(z.o).slice(0,24):'',on:String(z.on||'').replace(/[<>&"]/g,'').slice(0,30),id:String(z.id||'').slice(0,12)})).filter(z=>inb(z.a[0],z.a[1])&&inb(z.b[0],z.b[1])); }
+  // até onde vai o cabo: para a vila, a casa de chão da reta mais perto da fogueira (até 60); para o acampamento, o chão livre ao lado dele
+  function end692(p,to){ const ax=Math.round(p.x), ay=Math.round(p.y); let tx, ty;
+    if(to==='camp'){ const c=p.cp682; if(!c||!Number.isFinite(c.x)) return null; for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[0,0]]) if(ground692(c.x+dx,c.y+dy)){ tx=c.x+dx; ty=c.y+dy; break; } if(tx==null) return null; return Math.hypot(tx-ax,ty-ay)<=K692.max?[tx,ty]:null; }
+    const c=S.center; if(!c) return null; const d=Math.hypot(c.x-ax,c.y-ay); if(d<1) return null; const k=Math.min(1,K692.max/d), fx=Math.round(ax+(c.x-ax)*k), fy=Math.round(ay+(c.y-ay)*k);
+    const L=line692(ax,ay,fx,fy); for(let j=L.length-1;j>=0;j--){ const [x,y]=L[j]; if(ground692(x,y)&&Math.hypot(x-ax,y-ay)>=K692.min) return [x,y]; } return null; }
+  function can692(p,to){ if(!p) return 'Sem personagem.'; if(!p.cl691) return 'Precisa do equipamento de escalada.'; if(DG||S.inside||S.praca) return 'Só lá fora, na ilha.'; const ax=Math.round(p.x), ay=Math.round(p.y); if(!mtn(ax,ay)) return 'Suba na serra primeiro: o cabo começa lá em cima.';
+    if(list692().filter(z=>z.o===String(p.id)).length>=K692.per) return `Você já tem ${K692.per} tirolesas. Desmonte uma para esticar outra.`; if(list692().length>=K692.all) return 'A ilha já tem tirolesas demais.'; if(list692().some(z=>z.a[0]===ax&&z.a[1]===ay)) return 'Já tem uma tirolesa começando aqui.';
+    if(!has(p.bag,K692.cost)) return 'Faltam materiais: 6 cordas e 2 barras.'; const e=end692(p,to); if(!e) return to==='camp'?'Seu acampamento está longe demais daqui (até 60 casas) ou sem chão livre do lado.':'Não achei chão para o fim do cabo nessa direção (até 60 casas).'; if(Math.hypot(e[0]-ax,e[1]-ay)<K692.min) return 'Perto demais: o cabo precisa de pelo menos 6 casas.'; return null; }
+  function add692(z){ const L=S.tz692||(S.tz692=[]); if(L.length>=K692.all) return false; if(L.some(o=>o.a[0]===z.a[0]&&o.a[1]===z.a[1])) return false; L.push(z); return true; }
+  function build692(p,to){ const w=can692(p,to); if(w) return w; const ax=Math.round(p.x), ay=Math.round(p.y), e=end692(p,to); pay(p.bag,K692.cost); const z={a:[ax,ay],b:e,o:String(p.id),on:p.name,id:Math.random().toString(36).slice(2,8)};
+    if(role==='guest'){ try{ reqQ.push(['tz692',ax,ay,e[0],e[1]]); }catch(x){} (S.tz692||(S.tz692=[])).push(z); } else add692(z); try{ sfx('build',ax,ay); addLog(`${p.name} esticou uma tirolesa da serra até ${to==='camp'?'o acampamento':'perto da vila'}.`); }catch(x){} return null; }
+  function strike692(p,id){ const L=list692(), z=L.find(o=>o.id===id&&o.o===String(p.id)); if(!z) return 'Essa tirolesa não é sua.'; S.tz692=L.filter(o=>o!==z); for(const r in K692.back) p.bag[r]=(p.bag[r]|0)+K692.back[r]; if(role==='guest') try{ reqQ.push(['tz692x',z.a[0],z.a[1]]); }catch(x){} return null; }
+  try{ const ra0=reqApply; reqApply=function(o,gid){ try{ if(Array.isArray(o)&&(o[0]==='tz692'||o[0]==='tz692x')){ const p=entOf(gid); if(!p||!opRate89(gid)) return; if(o[0]==='tz692'){ const z={a:[o[1]|0,o[2]|0],b:[o[3]|0,o[4]|0],o:String(gid),on:p.name,id:Math.random().toString(36).slice(2,8)}; if(inb(z.a[0],z.a[1])&&inb(z.b[0],z.b[1])&&mtn(z.a[0],z.a[1])&&Math.hypot(z.b[0]-z.a[0],z.b[1]-z.a[1])<=K692.max+1&&list692().filter(q=>q.o===String(gid)).length<K692.per) add692(z); } else S.tz692=list692().filter(q=>!(q.a[0]===(o[1]|0)&&q.a[1]===(o[2]|0)&&q.o===String(gid))); return; } }catch(e){} return ra0.apply(this,arguments); }; }catch(e){}
+  // descer
+  let Z692=null;
+  const startAt692=(x,y)=>list692().find(z=>z.a[0]===x&&z.a[1]===y)||null;
+  function zipTarget692(p){ if(!p||DG||S.inside||Z692) return null; const z=startAt692(Math.round(p.x),Math.round(p.y)); if(!z) return null; return {kind:'zip692',label:'Descer pela tirolesa',x:z.a[0],y:z.a[1],z}; }
+  function ride692(p,z){ if(!p||!z||Z692) return false; if(p.riding) return false; const L=line692(z.a[0],z.a[1],z.b[0],z.b[1]); Z692={pid:p.id,L,k:0,z}; p.path=[]; try{ sfx('rustle',p.x,p.y); }catch(e){} toast('Segure firme! Descendo pela tirolesa…'); return true; }
+  function step692(){ const R=Z692; if(!R) return null; const p=S&&S.ents?S.ents.find(e=>e.id===R.pid):null; if(!p||DG||S.inside){ Z692=null; return null; } R.k++; if(R.k>=R.L.length){ Z692=null; try{ toast('Chegou! Que descida.'); gainXP(p,'explorador',1); }catch(e){} return 'fim'; }
+    const [x,y]=R.L[R.k]; R.in=1; try{ stepTo(p,x,y,K692.tile*1.05); } finally{ R.in=0; } try{ if(R.k%4===0) reveal(x,y,6); }catch(e){} return R.k; }
+  try{ const st0=stepTo; stepTo=function(e,nx,ny,speed){ try{ if(Z692&&e&&e.id===Z692.pid&&!Z692.in) return; }catch(x){} return st0.apply(this,arguments); }; }catch(e){}
+  setInterval(()=>{ try{ if(Z692) step692(); }catch(e){ Z692=null; } },Math.round(K692.tile*1000));
+  const pt0=playerTarget; playerTarget=function(p){ try{ const z=zipTarget692(p); if(z) return z; }catch(e){} return pt0.apply(this,arguments); };
+  const da0=doAction; doAction=function(){ try{ const p=me(); if(p&&!sheetOpen&&!placing&&!S.inside&&!DG&&!work){ const t=zipTarget692(p); if(t){ ride692(p,t.z); return; } } }catch(e){} return da0.apply(this,arguments); };
+  // Personagem
+  function html692(p){ if(!p||!p.cl691) return ''; const mine=list692().filter(z=>z.o===String(p.id)); let h=`<div class="row"><div class="grow"><b>Tirolesa</b><small>Em cima da serra, estique um cabo até a vila ou até o seu acampamento (até ${K692.max} casas). Depois, em pé no começo do cabo, use a ação para descer pelo ar.</small>${typeof costHTML==='function'?costHTML(K692.cost,p.bag):''}</div></div>`;
+    const on=mtn(Math.round(p.x),Math.round(p.y)); h+=`<div class="row"><div class="grow"><small>${on?'Você está em cima da serra.':'Suba na serra para esticar um cabo.'}</small></div><button class="small-btn" data-tz692="vila"${on?'':' disabled'}>Até a vila</button>${p.cp682?`<button class="small-btn ghost" data-tz692="camp"${on?'':' disabled'}>Até o acampamento</button>`:''}</div>`;
+    mine.forEach(z=>{ h+=`<div class="row"><div class="grow"><small>Sua tirolesa: ${Math.round(Math.hypot(z.b[0]-z.a[0],z.b[1]-z.a[1]))} casas, ${dirName(z.a[0]-S.center.x,z.a[1]-S.center.y)} da vila.</small></div><button class="small-btn ghost" data-tz692x="${esc(z.id)}">Desmontar</button></div>`; }); return h; }
+  try{ const ph0=pessoaHTML; pessoaHTML=function(p){ const r=ph0.apply(this,arguments); try{ const e=me(); if(e&&p&&p.id===e.id) return r+html692(e); }catch(x){} return r; }; }catch(e){}
+  document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-tz692],[data-tz692x]'); if(!b) return; ev.stopPropagation(); const p=me(); const w=b.dataset.tz692?build692(p,b.dataset.tz692):strike692(p,b.dataset.tz692x); if(w) toast(w); else { toast(b.dataset.tz692?'Cabo esticado! Fique no começo dele e use a ação para descer.':'Tirolesa desmontada.'); try{ renderSheet(); updateHUD(); }catch(e){} } },true);
+  // desenho: cabo com poste em cada ponta, e a roldana em quem desce
+  function draw692(c,time,x0,y0,x1,y1){ if(!S||S.inside||DG) return 0; let n=0; for(const z of list692()){ const [ax,ay]=z.a, [bx,by]=z.b; if(Math.max(ax,bx)<x0-2||Math.min(ax,bx)>x1+2||Math.max(ay,by)<y0-2||Math.min(ay,by)>y1+2) continue;
+      const X0=ax*T+8, Y0=ay*T+2, X1=bx*T+8, Y1=by*T+4, len=Math.max(1,Math.hypot(X1-X0,Y1-Y0)); c.fillStyle='#3a3026'; for(let s=0;s<=len;s+=2){ const t=s/len, sag=Math.sin(t*Math.PI)*Math.min(10,len/14); c.fillRect(Math.round(X0+(X1-X0)*t),Math.round(Y0+(Y1-Y0)*t+sag),1,1); }
+      c.fillStyle='#6a4a2a'; c.fillRect(ax*T+7,ay*T+2,2,12); c.fillRect(bx*T+7,by*T+4,2,11); c.fillStyle='#8a6a3e'; c.fillRect(ax*T+5,ay*T+1,6,2); c.fillRect(bx*T+5,by*T+3,6,2); n++; }
+    if(Z692){ const p=S.ents.find(e=>e.id===Z692.pid); if(p){ const [px,py]=entPos(p); c.fillStyle='#9a9aa2'; c.fillRect(px*T+6,py*T-6,4,2); c.fillStyle='#3a3026'; c.fillRect(px*T+7,py*T-4,1,5); c.fillRect(px*T+9,py*T-4,1,5); } }
+    return n; }
+  try{ const lw0=life48w; life48w=function(c,time){ const r=lw0.apply(this,arguments); try{ draw692(c,time,arguments[2],arguments[3],arguments[4],arguments[5]); }catch(e){} return r; }; }catch(e){}
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(list692().length) d.tz692=clean692(S.tz692); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.tz692=clean692(d&&d.tz692); } }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='692'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u692={K692,line692,list692,clean692,end692,can692,build692,strike692,zipTarget692,ride692,step692,draw692,html692,riding:()=>Z692};
+}catch(e){ try{ console.warn('Parte 692',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
