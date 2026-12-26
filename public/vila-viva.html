@@ -27301,6 +27301,44 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u651={K651,pick651,open651,give651,act651,row651,want651,steer651,check651,setPre:o=>{ PRE651=o; }};
 }catch(e){ try{ console.warn('Parte 651',e); }catch(_){} } })();
 
+// ===== Parte 652: atalho de ensaio da história para o administrador — numa sala de teste, /ensaio abre um painel que pula para qualquer capítulo da Crônica da Ilha e adianta o relógio =====
+// Só para quem entrou com a chave de administrador (?admin=chave), e só em sala cujo nome começa com “teste” ou “ensaio”: o servidor confere as duas coisas antes de o painel abrir.
+// Pular para um capítulo marca os anteriores como vividos (sem prêmio), sobe a vila até a era que o ato pede e começa o capítulo na hora, com a cena de abertura.
+// O relógio: +1 hora, ir para as 19h30 (noite), ir para as 6h (manhã) e +1 dia.
+(function(){ try{
+  var K652={act:[0,1,3,5,6,7],re:/^(teste|ensaio)/i};
+  const sala652=()=>{ try{ const a=window.claude&&window.claude.account; if(a&&typeof a.sala==='function'&&a.sala()) return String(a.sala()); }catch(e){} try{ return new URLSearchParams(location.search).get('sala')||''; }catch(e){ return ''; } };
+  // pura: era mínima para o capítulo abrir (ato II pede Vilarejo, III Cidade, IV Grande cidade, V Metrópole)
+  function era652(act){ return K652.act[Math.max(0,Math.min(5,act|0))]; }
+  // começa o capítulo i agora (o mesmo que o motor faz quando a condição abre)
+  function jump652(i){ if(!S||role==='guest') return false; const C=CH403[i]; if(!C) return false; const H=hs403(); H.off=0;
+    for(let j=0;j<i;j++){ if(!(H.k[j]|0)) H.k[j]=Math.max(1,(S.day|0)); }
+    for(let j=i;j<CH403.length;j++){ delete H.k[j]; }
+    H.c=i; H.d={}; H.n={}; H.st=0; const need=era652(C.act); if((S.era|0)<need) S.era=need;
+    H.st=Math.max(1,S.day|0); const N=hsOn403().length||1; C.g.forEach(g=>{ const n=hsN403(g,N); if(n!==g.n) H.n[g.k]=n; });
+    addLog(`Ensaio: a Crônica pulou para “${C.t}”.`); hsEv403('open',H.c); try{ hudCache=''; }catch(e){} return true; }
+  function clock652(k){ if(!S||role==='guest') return; const h=hour(); let add=0;
+    if(k==='h') add=1/24; else if(k==='n') add=(((19.5-h)+24)%24||24)/24; else if(k==='m') add=(((6-h)+24)%24||24)/24; else if(k==='d') add=1;
+    S.t+=add; addLog(`Ensaio: o relógio andou ${k==='d'?'um dia':k==='h'?'uma hora':'até '+(k==='n'?'a noite':'a manhã')}.`); try{ hudCache=''; }catch(e){} }
+  function panel652(){ const box=ov85('en652'), close=()=>{ const o=document.getElementById('en652'); if(o) o.remove(); };
+    const h=document.createElement('h3'); h.style.cssText='margin:0 0 4px;font-size:17px'; h.textContent='Ensaio da história'; box.append(h);
+    p85(box,'Só aparece para o administrador numa sala de teste. Pular marca os capítulos anteriores como vividos, sem prêmio.');
+    const H=S.hs403; p85(box,H?`Agora: ${(CH403[H.c]||{}).t||'fim'}${H.st?' (aberto)':' (esperando abrir)'} · dia ${S.day|0} · ${ERAS[S.era|0].n}`:'A Crônica ainda não começou.','margin:6px 0;font-weight:600');
+    p85(box,'Relógio:'); btn85(box,'+1 hora',()=>{ clock652('h'); close(); panel652(); },true); btn85(box,'Noite (19h30)',()=>{ clock652('n'); close(); panel652(); },true); btn85(box,'Manhã (6h)',()=>{ clock652('m'); close(); panel652(); },true); btn85(box,'+1 dia',()=>{ clock652('d'); close(); panel652(); },true);
+    p85(box,'Pular para o capítulo:');
+    CH403.forEach((C,i)=>{ const b=btn85(box,`${i?'Cap. '+i:'Prólogo'} · ${C.t}`,()=>{ if(jump652(i)) toast(`Ensaio: começou “${C.t}”.`); close(); },H&&H.c!==i); b.style.display='block'; b.style.width='100%'; b.style.textAlign='left'; });
+    btn85(box,'Fechar',close,true); return box; }
+  function ask652(){ if(!ownSrv64()){ toast('O ensaio só existe no servidor próprio.'); return; } if(role==='guest'){ toast('Só quem hospeda a vila usa o ensaio.'); return; }
+    if(!K652.re.test(sala652())){ toast('Use o ensaio numa sala de teste: o nome da sala começa com “teste” ou “ensaio”.'); return; }
+    netEmit('mod',{k:'ens'}); setTimeout(()=>{ if(!document.getElementById('en652')) toast('O ensaio é só para o administrador. Entre uma vez com ?admin=chave no endereço.'); },2500); }
+  (function(){
+    const cc0=chatCmd85; chatCmd85=function(t){ const c=String(t||'').trim().split(/\s+/)[0].toLowerCase(); if(c==='/ensaio'){ ask652(); return; } return cc0.apply(this,arguments); };
+    const om0=onMod85; onMod85=function(m){ try{ if(m&&m.peer==='srv'&&m.data&&m.data.k==='ens'){ if(m.data.ok) panel652(); else toast('Use o ensaio numa sala de teste: o nome da sala começa com “teste” ou “ensaio”.'); return; } }catch(e){} return om0.apply(this,arguments); };
+  })();
+  try{ VER214='652'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u652={K652,era652,jump652,clock652,panel652,ask652,sala652};
+}catch(e){ try{ console.warn('Parte 652',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

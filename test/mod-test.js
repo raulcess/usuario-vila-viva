@@ -17,5 +17,6 @@ const chats=c=>c.got.filter(m=>m.t==='m'&&m.topic==='ch').map(m=>m.data);
   send(A,'mod',{k:'kick',p:'ccc1',min:1}); await sleep(500); out.kicked=C.closed; const C2=await conn('ccc1'); await sleep(300); out.rejoin=C2.closed;
   send(D,'mod',{k:'kick',p:'bbb1',min:30}); await sleep(300); out.nonAdminKick=B.closed;
   send(A,'mod',{k:'unban',p:'ccc1'}); await sleep(200); const C3=await conn('ccc1'); await sleep(300); out.afterUnban=C3.closed;
-  console.log(JSON.stringify(out,null,1)); const ok=out.link[0]==='veja [link] e [link] agora'&&out.link.length===1&&out.npcs===2&&!out.mutedAfter1&&out.mutedAfter2&&out.blocked&&!out.listNonAdmin&&out.online>=4&&out.kicked===4011&&out.rejoin===4012&&out.nonAdminKick===null&&out.afterUnban===null;
+  send(C3,'mod',{k:'ens'}); send(A,'mod',{k:'ens'}); await sleep(300); out.ensNonAdmin=C3.got.some(m=>m.topic==='mod'&&m.data&&m.data.k==='ens'); const ea=A.got.filter(m=>m.topic==='mod'&&m.data&&m.data.k==='ens').pop(); out.ensAdminSalaComum=ea?ea.data.ok:'sem resposta';
+  console.log(JSON.stringify(out,null,1)); const ok=out.link[0]==='veja [link] e [link] agora'&&out.link.length===1&&out.npcs===2&&!out.mutedAfter1&&out.mutedAfter2&&out.blocked&&!out.listNonAdmin&&out.online>=4&&out.ensNonAdmin===false&&out.ensAdminSalaComum===false&&out.kicked===4011&&out.rejoin===4012&&out.nonAdminKick===null&&out.afterUnban===null;
   console.log(ok?'OK moderacao':'FALHOU moderacao'); srv.kill(); process.exit(0); })();

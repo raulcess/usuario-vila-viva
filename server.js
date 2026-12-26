@@ -359,6 +359,8 @@ function modCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; const now=Date.n
     const L=slogGet(r), who=new Set(L.filter(x=>x.k==='rp'&&x.p===tid&&now-x.at<600000).map(x=>x.by)); const need=r.peers.size<=5?2:3; const tp=r.peers.get(tid);
     if(tp&&who.size>=need&&!(tp.muteUntil>now)){ tp.muteUntil=now+MUTE_MIN*60000; slogAdd(r,{k:'am',p:tid,pn:cleanTxt(d.n,14),min:MUTE_MIN}); sendTo(tp.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'muted',min:MUTE_MIN}}); } return; }
   if(!pe.admin) return;
+  // Parte 652: atalho de ensaio da história — só administrador e só em sala de teste
+  if(d.k==='ens'){ sendTo(pe.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'ens',ok:/^(teste|ensaio)/i.test(r.name)}}); return; }
   if(d.k==='list'&&!r.docs.has('ckpt/state')&&!pe.ckLoad){ pe.ckLoad=1; readDoc(r,'ckpt/state').catch(()=>null).then(()=>{ pe.ckLoad=0; modCmd(r,id,pe,d); }); return; }
   if(d.k==='ckr'){ restoreCk(r,id,pe).catch(e=>console.error('restaurar ponto falhou',e.message)); return; }
   if(d.k==='list'){ const ck=r.docs.get('ckpt/state'); sendTo(pe.ws,{t:'m',topic:'mod',peer:'srv',data:{k:'list',ck:ck&&ck.ckw?{w:String(ck.ckw).slice(0,40),d:ck.ckd|0,at:ck.rev|0}:null,online:[...r.peers].map(([k,v])=>({p:k,n:v.nick||k.slice(0,6),mu:(v.muteUntil>now)?Math.ceil((v.muteUntil-now)/60000):0})),log:slogGet(r).slice(-60).reverse(),bans:[...(r.bans||[])].filter(([k,u])=>u>now).map(([k,u])=>({p:k,min:Math.ceil((u-now)/60000)}))}}); return; }
