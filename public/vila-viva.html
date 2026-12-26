@@ -28355,6 +28355,62 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   window.__vila.u668={K668,unrest668,level668,prog668,clean668,stats668,cand668,steal668,fight668,day668,found668,html668,L668};
 }catch(e){ try{ console.warn('Parte 668',e); }catch(_){} } })();
 
+// ===== Parte 669: julgamento e cadeia — quando a guarda descobre quem foi (Parte 668), o caso vai a julgamento no Governo: perdoar, multa (o culpado paga ao cofre ou a quem foi roubado), trabalho para a vila (2 dias de salário vão para o cofre) ou cadeia (com a Cadeia pronta, o culpado fica 2 dias preso, sem trabalhar nem aprontar); se ninguém julgar em 3 dias, o prefeito julga; a vila constrói a Cadeia sozinha do Vilarejo em diante =====
+// Quem decide é quem hospeda ou quem ajuda a cuidar da vila (o convidado manda o voto por pedido). Quem já foi julgado antes aparece como reincidente.
+(function(){ try{
+  const J=window.__vila.u668; if(!J) throw new Error('precisa da Parte 668');
+  var K669={fine:15,days:2,wait:3,era:3,pop:18};
+  BD.cadeia={n:'Cadeia',w:2,h:2,cost:{pedra:30,madeira:12,barras:4},need:16,vila:true,d:'Onde fica quem foi condenado à cadeia. Dois dias atrás das grades, sem trabalhar.'};
+  try{ NO_UPG.add('cadeia'); VILA_PLAN.push(['cadeia',p=>p>=K669.pop&&S.era>=K669.era&&(S.cr668&&Array.isArray(S.cr668.L)&&S.cr668.L.some(r=>r.st!=='arquivado'))]); }catch(e){}
+  try{ Object.assign(BLD_LABEL,{cadeia:'Cadeia'}); Object.assign(MIC289,{cadeia:'⛓️'}); Object.assign(BIC144,{cadeia:'⛓️'}); MKEY289.add('cadeia'); Object.assign(BCAT341,{cadeia:'publico'}); }catch(e){}
+  try{ if(!PFIELDS.includes('jz669')) PFIELDS.push('jz669'); if(typeof SV372!=='undefined'&&!SV372.includes('jz669')) SV372.push('jz669'); }catch(e){}
+  // ficha do culpado (objeto, para ir no save): j = preso até o dia, s = trabalho até o dia, n = vezes julgado
+  const R669=e=>{ if(!e.jz669||typeof e.jz669!=='object') e.jz669={}; return e.jz669; };
+  const SENT669={perdao:'perdoado',multa:'multa',trabalho:'trabalho para a vila',cadeia:'cadeia'};
+  const jail669=()=>blds().find(b=>b.done&&b.type==='cadeia'&&!b.st);
+  // pura: quanto a multa tira
+  const fine669=coins=>Math.max(0,Math.min(K669.fine,coins|0));
+  // pura: o prefeito julga como?
+  const auto669=k=>k==='briga'?'perdao':'multa';
+  // pura: o caso está esperando julgamento há tempo demais?
+  const late669=(d0,day)=>(day|0)-(d0|0)>=K669.wait;
+  function cofre669(n){ if(!(n>0)) return; try{ const u=window.__vila.u650; if(u&&u.addCofre650){ u.addCofre650(n,'jz'); return; } }catch(x){} S.stock.moedas=(S.stock.moedas|0)+n; }
+  function judge669(id,kind,who){ const C=J.L668(), r=C.L.find(x=>x.id===(id|0)); if(!r||r.st!=='achado') return 'Esse caso não espera julgamento.'; if(!SENT669[kind]) return 'Sentença estranha.';
+    const c=S.ents.find(e=>e.id===r.c); if(kind==='cadeia'&&!jail669()) return 'A vila ainda não tem cadeia.';
+    if(c){ R669(c).n=(R669(c).n|0)+1;
+      if(kind==='multa'){ const n=fine669(c.bag&&c.bag.moedas); if(n){ c.bag.moedas-=n; const v=r.v!=='vila'?S.ents.find(e=>e.id===r.v):null; if(v) v.bag.moedas=(v.bag.moedas|0)+n; else cofre669(n); } r.j=`multa de ${n}`; }
+      else if(kind==='trabalho'){ R669(c).s=(S.day|0)+K669.days; r.j='trabalho para a vila'; }
+      else if(kind==='cadeia'){ R669(c).j=(S.day|0)+K669.days; c.jail669=R669(c).j; r.j='cadeia'; try{ const b=jail669(); release(c); c.path=[]; c.job=null; const p=nearestWalk(b.x,b.y+b.h); c.x=p.x; c.y=p.y; c.fx=p.x; c.fy=p.y; }catch(x){} }
+      else { r.j='perdoado'; try{ if(r.v!=='vila'){ const v=S.ents.find(e=>e.id===r.v); if(v){ relAdd(c,v,5); relAdd(v,c,3); } } }catch(x){} } }
+    else r.j=SENT669[kind];
+    r.st='julgado'; addLog(`${who?who.name:'O prefeito'} julgou ${r.cn}: ${r.j}.${c&&(R669(c).n|0)>1?' Já era reincidente.':''}`); return null; }
+  // fim do dia: prefeito julga os atrasados, salário de quem cumpre trabalho vai ao cofre
+  function day669(){ if(!S||role==='guest'||S.praca) return; const C=J.L668(); for(const r of C.L){ if(r.st==='achado'&&late669(r.ach||r.d,S.day)) judge669(r.id,auto669(r.k),null); if(r.st==='achado'&&!r.ach) r.ach=S.day|0; }
+    for(const e of S.ents){ const q=e.jz669||{}; if((q.s|0)>=(S.day|0)){ const w=(e.mo660&&e.mo660.w)|0, n=Math.min(w,(e.bag&&e.bag.moedas)|0); if(n>0){ e.bag.moedas-=n; cofre669(n); } }
+      if(q.j&&(q.j|0)<(S.day|0)){ delete q.j; delete e.jail669; addLog(`${e.name} cumpriu a pena e saiu da cadeia.`); } if(q.s&&(q.s|0)<(S.day|0)) delete q.s; } }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day669(); }catch(e){} return r; };
+  // preso fica parado perto da cadeia
+  const jailed669=e=>!!e&&!!e.jz669&&(e.jz669.j|0)>=(S.day|0)&&!!jail669();
+  const ai0=aiStep; aiStep=function(e){ try{ if(jailed669(e)&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)){ const b=jail669(); if(Math.max(Math.abs(e.x-(b.x+1)),Math.abs(e.y-(b.y+b.h)))>2){ const p=nearestWalk(b.x,b.y+b.h); e.x=p.x; e.y=p.y; e.fx=p.x; e.fy=p.y; e.path=[]; } e.state='idle'; e.job=null; e.timer=2; return; } }catch(x){} return ai0.apply(this,arguments); };
+  try{ const l0=npcLine163; npcLine163=function(e){ try{ if(jailed669(e)) return pick(['Me arrependi, de verdade.','Daqui a pouco eu saio.','Nunca mais apronto.']); }catch(x){} return l0.apply(this,arguments); }; }catch(e){}
+  // desenho da cadeia
+  function drawCadeia669(c,b,X,Y){ R(c,X+2,Y+8,28,22,'#8e8a82'); for(let r=8;r<30;r+=4) for(let k=2+((r/4|0)%2)*3;k<30;k+=6) R(c,X+k,Y+r,5,3,'#a29e96'); R(c,X+1,Y+4,30,5,'#5e5a54'); R(c,X+1,Y+4,30,1,'#7a766e');
+    R(c,X+5,Y+13,8,8,'#2a2622'); R(c,X+19,Y+13,8,8,'#2a2622'); for(const ox of [5,19]) for(let k=1;k<8;k+=2) R(c,X+ox+k,Y+13,1,8,'#b8b4aa'); R(c,X+13,Y+20,6,10,'#4a3420'); R(c,X+17,Y+25,1,1,'#d9b04a'); }
+  try{ const d0=drawBld0; drawBld0=function(c,b){ if(b&&b.done&&b.type==='cadeia'){ const X=b.x*T, Y=b.y*T; R(c,X+1,Y+b.h*T-3,b.w*T-2,3,'rgba(0,0,0,.2)'); drawCadeia669(c,b,X,Y); return; } return d0.apply(this,arguments); }; }catch(e){}
+  try{ const bp0=bldPanel; bldPanel=function(b,p){ if(b&&b.type==='cadeia'&&b.done&&!b.st){ const P=S.ents.filter(jailed669); return `<p class="hint">${P.length?`Presos: ${P.map(e=>`${esc(e.name)} (sai no dia ${(e.jz669.j|0)+1})`).join(', ')}.`:'Ninguém preso agora.'} A pena de cadeia é de ${K669.days} dias, sem trabalhar.</p>`; } return bp0.apply(this,arguments); }; }catch(e){}
+  // governo: julgamentos
+  function html669(p){ const C=J.L668(), W=C.L.filter(r=>r.st==='achado'); if(!W.length) return ''; const can=!!p&&(role!=='guest'||permOf89(p.id)>=1), jl=!!jail669();
+    let h=`<div class="sec">Esperando julgamento</div><p class="hint">Se ninguém julgar em ${K669.wait} dias, o prefeito julga.</p>`;
+    W.forEach(r=>{ const c=S.ents.find(e=>e.id===r.c); h+=`<div class="row"><div class="grow"><b>${esc(r.cn)}${c&&c.jz669&&(c.jz669.n|0)?' (reincidente)':''}</b><small>${r.k==='furto'?`Furto ${r.v==='vila'?'no armazém':'de '+esc(r.vn)}`:`Briga com ${esc(r.vn)}`}, dia ${r.d}.</small></div>${can?`<button class="small-btn ghost" data-b="jz669:${r.id}:perdao">Perdoar</button> <button class="small-btn ghost" data-b="jz669:${r.id}:multa">Multa</button> <button class="small-btn ghost" data-b="jz669:${r.id}:trabalho">Trabalho</button> <button class="small-btn" data-b="jz669:${r.id}:cadeia"${jl?'':' disabled title="A vila ainda não tem cadeia"'}>Cadeia</button>`:''}</div>`; });
+    return h; }
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ h+=html669(p); }catch(e){} return h; };
+  const ba=bldAction; bldAction=function(act,p){ const s=String(act).split(':'); if(s[0]==='jz669'&&p){ if(role==='guest'){ if(permOf89(p.id)<1){ toast('Só quem ajuda a cuidar da vila julga.'); return; } reqQ.push(['jz669',s[1]|0,s[2]]); toast('Sentença enviada para quem hospeda a vila.'); return; } const w=judge669(s[1]|0,s[2],p); if(w) toast(w); try{ renderSheet(); }catch(e){} return; } return ba.apply(this,arguments); };
+  const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='jz669'){ const g=entOf(gid); if(!g||!opRate89(gid)||permOf89(gid)<1) return; judge669(o[1]|0,String(o[2]),g); return; } return r0.apply(this,arguments); };
+  try{ const lf=loadFrom; loadFrom=function(raw){ const ok=lf.apply(this,arguments); try{ if(ok&&S) S.ents.forEach(e=>{ if(e.jz669&&typeof e.jz669==='object'){ const q=e.jz669; e.jz669={j:q.j|0||undefined,s:q.s|0||undefined,n:Math.max(0,Math.min(99,q.n|0))}; if(q.j) e.jail669=q.j|0; } else delete e.jz669; }); }catch(e){} return ok; }; }catch(e){}
+  try{ VER214='669'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u669={K669,SENT669,fine669,auto669,late669,judge669,day669,jailed669,html669,drawCadeia669};
+}catch(e){ try{ console.warn('Parte 669',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
