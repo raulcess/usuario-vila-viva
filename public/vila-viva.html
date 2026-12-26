@@ -26807,6 +26807,51 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   window.__vila.u641={K641,lvl641,want641,cost641,mud641,joy641,count641,spot641,put641,tick641,daily641};
 }catch(e){ try{ console.warn('Parte 641',e); }catch(_){} } })();
 
+// ===== Parte 642: órfãos e adoção — quando uma criança perde o pai e a mãe (morte ou partida), um avô, uma avó, um tio, uma tia ou um casal da vila adota; irmãos ficam juntos na mesma família nova =====
+// Antes a criança continuava “filha de” quem já não estava na vila e ficava sem ninguém para seguir nem casa de família.
+// Ordem de quem adota: avós, depois tios e tias (irmãos dos pais), depois o casal casado com menos filhos e mais carinho pela criança, depois qualquer adulto que goste dela.
+// A família nova vira os pais da criança (ela segue e mora com eles, como na Parte 444); a ficha mostra “(adoção)” e o diário guarda os pais de antes.
+// Se ninguém puder, a vila cuida dela e tenta de novo todo dia. Só quem hospeda decide; o convidado recebe pela atualização normal dos moradores.
+(function(){ try{
+  var K642={kid:16,old:78,adult:18};
+  const kid642=e=>!!e&&(PROF[e.prof]&&PROF[e.prof].child||(e.age|0)<K642.kid);
+  const adult642=e=>!!e&&PROF[e.prof]&&!PROF[e.prof].child&&(e.age|0)>=K642.adult&&(e.age|0)<K642.old;
+  // pura: órfão = tinha pais registrados e nenhum está entre os vivos (ids)
+  function orphan642(c,alive){ return !!c&&Array.isArray(c.par)&&c.par.length>0&&!c.par.some(id=>alive.has(id)); }
+  // pura: escolhe quem adota. L = adultos [{id,partner,wed,par,kids,rel}], c = criança {gp:[ids]}
+  function pick642(c,L){ const gp=new Set(c.gp||[]); const byId=new Map(L.map(a=>[a.id,a]));
+    const pairOf=a=>{ const b=a.partner&&byId.get(a.partner); return b?[a.id,b.id]:[a.id]; };
+    const g=L.filter(a=>gp.has(a.id)); if(g.length){ g.sort((a,b)=>(b.wed?1:0)-(a.wed?1:0)||b.rel-a.rel); return {par:pairOf(g[0]),why:'avo'}; }
+    const t=L.filter(a=>(a.par||[]).some(i=>gp.has(i))); if(t.length){ t.sort((a,b)=>(b.wed?1:0)-(a.wed?1:0)||a.kids-b.kids||b.rel-a.rel); return {par:pairOf(t[0]),why:'tio'}; }
+    const cp=L.filter(a=>a.wed&&a.partner&&byId.has(a.partner)&&a.id<a.partner); if(cp.length){ cp.sort((a,b)=>(a.kids+byId.get(a.partner).kids)-(b.kids+byId.get(b.partner).kids)||(b.rel+byId.get(b.partner).rel)-(a.rel+byId.get(a.partner).rel)||a.id-b.id); return {par:pairOf(cp[0]),why:'casal'}; }
+    const any=L.slice().sort((a,b)=>b.rel-a.rel||a.kids-b.kids); if(any.length) return {par:pairOf(any[0]),why:'adulto'};
+    return null; }
+  // pura: o texto dos pais novos
+  function parN642(names){ const t=names.join(' e ')+' (adoção)'; return t.length>60?t.slice(0,57)+'…':t; }
+  function rel642(c,a){ try{ return ((c.rel||{})[a.id]|0)+((a.rel||{})[c.id]|0); }catch(e){ return 0; } }
+  function adultsFor642(c){ return S.ents.filter(adult642).map(a=>({id:a.id,partner:a.partner|0,wed:!!a.wed,par:a.par||[],kids:kidsOf(a).length,rel:rel642(c,a)})); }
+  // adota a criança e os irmãos órfãos dela juntos
+  function adopt642(c){ if(!c||role==='guest') return null; const alive=new Set(S.ents.map(e=>e.id)); if(!orphan642(c,alive)) return null;
+    const sib=S.ents.filter(o=>o!==c&&kid642(o)&&orphan642(o,alive)&&o.par.some(i=>c.par.includes(i))); const group=[c,...sib];
+    const gp=new Set(); group.forEach(k=>(k.gp642||[]).forEach(i=>gp.add(i)));
+    const r=pick642({gp:[...gp]},adultsFor642(c)); if(!r){ if(!c.adot642){ c.adot642={n:c.parN||'',d:S.day|0,v:1}; addLog(`${c.name} ficou sem os pais. Por enquanto a vila toda cuida ${c.fem?'dela':'dele'}.`); } return null; }
+    const P=r.par.map(id=>S.ents.find(e=>e.id===id)).filter(Boolean); if(!P.length) return null; const names=P.map(e=>e.name);
+    group.forEach(k=>{ const old=k.adot642&&k.adot642.n||k.parN||''; k.adot642={n:old,d:S.day|0,w:r.why}; k.par=P.map(e=>e.id); k.parN=parN642(names); delete k.gp642; P.forEach(a=>relAdd(k,a,40)); try{ const hb=blds().find(b=>b.type==='casa'&&b.done&&(b.own===P[0].id||(P[0].homeId&&b.id===P[0].homeId))); if(hb) k.homeId=hb.id; else if(P[0].homeId) k.homeId=P[0].homeId; }catch(e){} });
+    const who=r.why==='avo'?(P.length>1?'os avós':gW(P[0],'o avô','a avó')):r.why==='tio'?(P.length>1?`${gW(P[0],'o tio','a tia')} ${names[0]} e ${names[1]}`:`${gW(P[0],'o tio','a tia')} ${names[0]}`):names.join(' e ');
+    const kids=group.map(k=>k.name); addLog(`${kids.join(' e ')} ${group.length>1?'perderam':'perdeu'} os pais e ${group.length>1?'foram adotados':gW(c,'foi adotado','foi adotada')} por ${who}${r.why==='avo'||r.why==='tio'?` (${names.join(' e ')})`:''}.`);
+    try{ if(P[0]&&Math.random()<.7) npcSay(P[0],group.length>1?'Agora vocês moram com a gente.':`${c.name} agora mora com a gente.`); }catch(e){}
+    return {par:P.map(e=>e.id),why:r.why,n:group.length}; }
+  function sweep642(){ if(!S||role==='guest'||lobby) return 0; const alive=new Set(S.ents.map(e=>e.id)); let n=0; S.ents.filter(e=>kid642(e)&&orphan642(e,alive)).forEach(c=>{ const alive2=new Set(S.ents.map(e=>e.id)); if(orphan642(c,alive2)&&adopt642(c)) n++; }); return n; }
+  // quem sai da vila (ou morre): os filhos guardam os avós por ele, e os órfãos são adotados logo
+  const rv0=removeVillager; removeVillager=function(e){ let kids=[]; try{ if(e&&role!=='guest'){ kids=S.ents.filter(o=>o!==e&&o.par&&o.par.includes(e.id)); kids.forEach(k=>{ const g=new Set(k.gp642||[]); (e.par||[]).forEach(i=>g.add(i)); k.gp642=[...g].slice(0,4); }); } }catch(x){}
+    const r=rv0.apply(this,arguments); try{ kids.forEach(k=>{ if(S.ents.includes(k)) adopt642(k); }); }catch(x){} return r; };
+  // todo dia: quem ficou sem ninguém (ou já estava órfão em saves antigos) tenta de novo
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ sweep642(); }catch(e){} return r; };
+  try{ setTimeout(()=>{ try{ sweep642(); }catch(e){} },8000); }catch(e){}
+  try{ VER214='642'; VERD214='26/12/2026'; }catch(e){}
+  window.__vila.u642={K642,orphan642,pick642,parN642,adopt642,sweep642,adultsFor642};
+}catch(e){ try{ console.warn('Parte 642',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
