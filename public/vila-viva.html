@@ -13905,10 +13905,10 @@ function campOut286(cp,txt){ S.animals.filter(a=>a.camp===cp.id).forEach(a=>kill
 function siege286(){ if(role==='guest') return; const cps=(S.camps61||[]).filter(c=>c.dead==null&&S.animals.some(a=>a.camp===c.id));
   cps.forEach(c=>{ if(c.b286==null) c.b286=S.day-c.id%4; });
   S.animals.filter(a=>a.mboss&&!a.camp).forEach(a=>{ if(a.b286==null) a.b286=S.day; if(S.day-a.b286>=MB_DAYS286&&!pl286(a.x,a.y)){ killAnimal(a); addLog(`${monName(a)} se cansou de rondar a vila e foi embora.`); } });
-  const old=cps.filter(c=>S.day-c.b286>=CAMP_DAYS286&&!pl286(c.x,c.y)).sort((a,b)=>a.b286-b.b286)[0]; if(old){ campOut286(old,`O acampamento a ${dirName(old.x-S.center.x,old.y-S.center.y)} foi desmontado: o grupo seguiu viagem.`); zones62(); }
+  const old=cps.filter(c=>S.day-c.b286>=CAMP_DAYS286&&!pl286(c.x,c.y)).sort((a,b)=>a.b286-b.b286)[0]; if(old){ campOut286(old,`O acampamento ${dirName(old.x-S.center.x,old.y-S.center.y)} foi desmontado: o grupo seguiu viagem.`); zones62(); }
   // sem lugar seguro para colher, a guarda e os moradores expulsam o acampamento mais perto
   const m=flood282(); let tr=0; for(let i=0;i<N&&tr<12;i++) if((S.obj[i]===O.TREE||S.obj[i]===O.PINE)&&touch282(m,i%W,(i/W)|0,1,1)&&!danger62(i%W,(i/W)|0)) tr++;
-  if(tr<12||reach284().c.ROCK<3){ const c=cps.filter(c=>c.dead==null&&!pl286(c.x,c.y)).sort((a,b)=>Math.hypot(a.x-S.center.x,a.y-S.center.y)-Math.hypot(b.x-S.center.x,b.y-S.center.y))[0]; if(c&&pop()>=10&&(S.exp286==null||S.day-S.exp286>=2)){ S.exp286=S.day; campOut286(c,`A guarda e os moradores expulsaram o acampamento a ${dirName(c.x-S.center.x,c.y-S.center.y)}: o caminho das árvores e das pedras está livre.`); zones62(); } } }
+  if(tr<12||reach284().c.ROCK<3){ const c=cps.filter(c=>c.dead==null&&!pl286(c.x,c.y)).sort((a,b)=>Math.hypot(a.x-S.center.x,a.y-S.center.y)-Math.hypot(b.x-S.center.x,b.y-S.center.y))[0]; if(c&&pop()>=10&&(S.exp286==null||S.day-S.exp286>=2)){ S.exp286=S.day; campOut286(c,`A guarda e os moradores expulsaram o acampamento ${dirName(c.x-S.center.x,c.y-S.center.y)}: o caminho das árvores e das pedras está livre.`); zones62(); } } }
 { const v0=veios59; veios59=function(){ try{ siege286(); }catch(e){} return v0.apply(this,arguments); }; }
 // ===== Parte 287: nenhuma vila é trocada por engano =====
 // Sala online: se a vila existe mas não pôde ser lida, espera e tenta de novo; nada é gravado por cima.
@@ -28999,7 +28999,7 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   const r0=reqApply; reqApply=function(o,gid){ if(Array.isArray(o)&&o[0]==='mr681'){ const g=entOf(gid); if(!g||!S.mr681) return; const i=o[1]|0; if(Math.hypot(g.x-i%W,g.y-((i/W)|0))>3) return; const k=S.mr681.k.findIndex(f=>f.i===i); if(k>=0) S.mr681.k.splice(k,1); return; } return r0.apply(this,arguments); };
   // a maré sobe: quem está no baixio volta para a praia
   function push681(p,quiet){ if(!p||DG||S.inside) return false; const x=Math.round(p.x), y=Math.round(p.y); if(!inb(x,y)) return false; const i=idx(x,y); if(S.ground[i]!==G.WATER||!tideAt681(i)||walk(x,y)) return false;
-    for(let r=1;r<=6;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; if(walk(x+dx,y+dy)){ p.x=x+dx; p.y=y+dy; p.path=null; if(!quiet) try{ toast('A maré subiu: você voltou para a praia.'); }catch(e){} return true; } } return false; }
+    for(let r=1;r<=6;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; if(walk(x+dx,y+dy)){ p.x=x+dx; p.y=y+dy; p.path=[]; if(!quiet) try{ toast('A maré subiu: você voltou para a praia.'); }catch(e){} return true; } } return false; }
   let wasLow681=null;
   function tick681(){ if(!S||lobby) return; host681(); if(role!=='guest'&&!lowNow681()) for(const e of S.ents) if(e.id!==S.ctrl&&!e.remoteCtrl) push681(e,true); const p=me(); if(!p) return; push681(p); take681(p); const low=lowNow681();
     if(wasLow681===false&&low){ const Tt=tide681(); let near=false; for(const i of Tt){ if(Math.hypot(p.x-i%W,p.y-((i/W)|0))<10){ near=true; break; } } if(near) try{ toast('A maré baixou: a praia mostra conchas, mariscos e o que o mar trouxe.'); }catch(e){} }
@@ -29240,7 +29240,7 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   try{ const lw0=life48w; life48w=function(c,time){ const r=lw0.apply(this,arguments); try{ draw686(c,time,arguments[2],arguments[3],arguments[4],arguments[5]); }catch(e){} return r; }; }catch(e){}
   // degelo: quem está em cima volta para a margem
   function push686(e,quiet){ if(!e||DG||S.inside) return false; const x=Math.round(e.x), y=Math.round(e.y); if(!inb(x,y)) return false; if(S.ground[idx(x,y)]!==G.WATER||walk(x,y)) return false; if(e.bt132&&e.id===S.ctrl) return false;
-    for(let r=1;r<=8;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; if(walk(x+dx,y+dy)){ e.x=x+dx; e.y=y+dy; e.fx=e.x; e.fy=e.y; e.path=null; if(!quiet) try{ toast('O gelo derreteu: você voltou para a margem.'); }catch(_){} return true; } } return false; }
+    for(let r=1;r<=8;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; if(walk(x+dx,y+dy)){ e.x=x+dx; e.y=y+dy; e.fx=e.x; e.fy=e.y; e.path=[]; if(!quiet) try{ toast('O gelo derreteu: você voltou para a margem.'); }catch(_){} return true; } } return false; }
   let was686=null;
   function tick686(){ if(!S||lobby) return null; const lv=lvNow686(); let out=null; const p=me();
     if(was686!==null&&lv!==was686&&p){ const I=inner686(); let near=false; for(const i of I.L){ if(Math.hypot(p.x-i%W,p.y-((i/W)|0))<14){ near=true; break; } } if(!near) for(const i of I.R){ if(Math.hypot(p.x-i%W,p.y-((i/W)|0))<10){ near=true; break; } }
@@ -29903,6 +29903,74 @@ function arm712(B){ const S1=secs712(B).filter(x=>x.L.length); if(S1.length<3) r
 .qr712{width:100%;box-sizing:border-box;min-height:40px;margin:10px 0 4px;padding:8px 11px;border-radius:4px;border:1px solid #5a3a1f;background:#1d120a;color:#f4e8cf;font:inherit;font-size:15px}.mr712{width:100%;margin-top:8px}`; document.head.appendChild(st);
   window.__vila.u712={cat712,peek712,GRP712};
 }catch(e){ try{ console.warn('Parte 712',e); }catch(_){} } })();
+
+// ===== Parte 713: a Mostra da vila — cada obra-prima feita (Parte 392) ganha uma cópia exposta num tablado perto do centro, com o nome de quem fez; os moradores visitam, o cofre paga aos autores por visita, e de tempos em tempos a vila encomenda uma peça =====
+// A peça de verdade continua com o dono. S.ex713 = {x,y, L:[{k,q,on,s:[{w,n}],d,v}], due:{pessoa:moedas}, vd:visitas do dia, o:encomenda, nx:dia da próxima}. O anfitrião decide; o convidado vê igual.
+// Pensado para o cofre, que só acumulava: as visitas e as encomendas são pagas por ele, com limite por dia, e nada depende da classe dos moradores.
+var K713={max:6,w:5,h:3,day:10,floor:60,ordMin:150,ordPay:[30,50,90],ordDays:10,every:6,pop:8,ch:.12,h0:9,h1:18};
+const POS713=[[0,0],[2,0],[4,0],[0,2],[2,2],[4,2]];
+const PAL713={o:'#24160d',m:'#d8dde2',s:'#9aa3ad',w:'#8a5a32',d:'#5c3b1f',g:'#f0b54a',b:'#4a6a8a',l:'#7a9aba',r:'#c0463a',t:'#8f3f26'};
+const SPR713={
+  lamina:['.......oo.','......omo.','.....omso.','....omso..','...omso...','.o.oso....','.ogogo....','..ogo.....','.owogo....','.oo..o....'],
+  machado:['..oooo....','.ommmmoo..','.omsssmwo.','.omsssowo.','..oosowo..','....owo...','...owo....','..owo.....','.owo......','.oo.......'],
+  picareta:['..ooooo...','.ommmmmoo.','..oooosmwo','.....owsmo','....owo.oo','...owo..oo','..owo.....','.owo......','.oo.......','..........'],
+  manto:['...oooo...','..ogllgo..','.obblllbo.','.obbllbbo.','obbbllbbbo','obbbllbbbo','obbbllbbbo','obbbllbbbo','obbbllbbbo','.oooooooo.'],
+  botas:['.ooo..ooo.','.oto..oto.','.oto..oto.','.oto..oto.','.oto..oto.','.otto.otto','.otttoottt','.odddooddd','.ooooooooo','..........'],
+  amuleto:['..oooooo..','.og....go.','.og....go.','.og....go.','..og..go..','...oggo...','..ogrrgo..','..orrrro..','..ogrrgo..','...oooo...']};
+const nmList713=s=>andList([...new Set(s.map(x=>x.n))]);
+function clean713(o){ if(!o||typeof o!=='object') return null; const t=(v,n)=>String(v||'').replace(/[<>]/g,'').slice(0,n), q={x:o.x|0,y:o.y|0,L:[],due:{},vd:Math.max(0,o.vd|0),o:null,nx:o.nx|0,im:o.im?1:0};
+  (Array.isArray(o.L)?o.L:[]).slice(0,K713.max).forEach(p=>{ if(!p||!OPS392[p.k]) return; const s=(Array.isArray(p.s)?p.s:[]).slice(0,3).map(a=>({w:Math.max(0,a&&a.w|0),n:t(a&&a.n,40)})).filter(a=>a.n); if(s.length) q.L.push({k:p.k,q:Math.max(0,Math.min(2,p.q|0)),on:t(p.on,40),s,d:p.d|0,v:Math.max(0,Math.min(99999,p.v|0))}); });
+  if(o.due&&typeof o.due==='object') Object.keys(o.due).slice(0,40).forEach(k=>{ if((+k|0)>0) q.due[+k|0]=Math.max(0,Math.min(200,o.due[k]|0)); });
+  if(o.o&&OPS392[o.o.k]) q.o={k:o.o.k,n:t(o.o.n,40),u:o.o.u|0}; return q.L.length||q.o||q.nx?q:null; }
+function st713(){ return S.ex713&&Array.isArray(S.ex713.L)?S.ex713:(S.ex713=clean713(S.ex713)||{x:0,y:0,L:[],due:{},vd:0,o:null,nx:0,im:0}); }
+// pura: entra a peça nova; com o tablado cheio sai a mais simples e mais antiga
+function put713(L,p,max){ const Q=L.concat([p]); if(Q.length<=max) return Q; let j=0; Q.forEach((x,i)=>{ if(i<Q.length-1&&(x.q<Q[j].q||(x.q===Q[j].q&&x.d<Q[j].d))) j=i; }); Q.splice(j,1); return Q; }
+// pura: divide as moedas entre quem fez
+function split713(n,ids){ const U=[...new Set(ids.filter(i=>i>0))]; if(!U.length||!(n>0)) return {}; const b=Math.floor(n/U.length), r=n-b*U.length, o={}; U.forEach((i,k)=>{ const v=b+(k<r?1:0); if(v) o[i]=v; }); return o; }
+function free713(x,y){ const D=S.dec136||{}; for(let dy=0;dy<=K713.h;dy++) for(let dx=0;dx<K713.w;dx++){ const X=x+dx, Y=y+dy; if(!inb(X,Y)||!walk(X,Y)||bldAt(X,Y)||graveAt(X,Y)) return false; if(dy<K713.h&&(S.obj[idx(X,Y)]!==O.NONE||S.ground[idx(X,Y)]===G.PATH||D[idx(X,Y)])) return false; } return true; }
+function spot713(){ const c=S.center; for(let r=3;r<=22;r++){ const C=[]; for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=c.x+dx-2, y=c.y+dy-1; if(free713(x,y)&&!(x<=c.x+1&&x+K713.w>c.x-1&&y<=c.y+1&&y+K713.h>c.y-1)) C.push([x,y]); } if(C.length) return C.sort((a,b)=>Math.abs(a[0]+2-c.x)-Math.abs(b[0]+2-c.x))[0]; } return null; }
+function place713(){ const E=st713(); if(!E.L.length) return false; let bad=!E.x; if(!bad) for(let dy=0;dy<K713.h;dy++) for(let dx=0;dx<K713.w;dx++) if(bldAt(E.x+dx,E.y+dy)) bad=true; if(!bad) return true; const s=spot713(); if(!s){ E.x=E.y=0; return false; } E.x=s[0]; E.y=s[1]; return true; }
+function where713(){ const E=st713(); return E.x?`${dirName(E.x+2-S.center.x,E.y+1-S.center.y)} da fogueira`:''; }
+function show713(k,q,on,s){ const E=st713(), first=!E.L.length; E.L=put713(E.L,{k,q,on,s:s.map(a=>({w:a.w|0,n:a.n})),d:S.day|0,v:0},K713.max); place713(); addLog(first?`A vila montou uma mostra ${where713()} para as obras-primas. A primeira peça é de ${nmList713(s)}.`:`${OPI392[k][0]}, de ${nmList713(s)}, entrou na mostra da vila.`); }
+// a vila (ou um morador rico) paga a encomenda quando a peça pedida fica pronta
+function pay713(k,q,s){ const E=st713(), o=E.o; if(!o||o.k!==k||S.day>o.u) return 0; const rich=S.ents.filter(e=>window.__vila.u660&&window.__vila.u660.ai660(e)&&((e.bag&&e.bag.moedas)|0)>=K713.ordPay[q]+20).sort((a,b)=>b.bag.moedas-a.bag.moedas)[0]; let n=K713.ordPay[q], who='O cofre da vila';
+  if(rich){ rich.bag.moedas-=n; who=rich.name; } else { n=Math.min(n,S.stock.moedas|0); S.stock.moedas-=n; try{ window.__vila.u650.book650().sp+=n; }catch(e){} } const P=split713(n,s.map(a=>a.w)); const G1=op392S().pay; for(const id in P){ const x=G1[id]||(G1[id]={m:0,it:[]}); x.m+=P[id]; } E.o=null; E.nx=(S.day|0)+K713.every; addLog(`Encomenda entregue: ${who} pagou ${n} moedas por uma cópia de ${OPI392[k][0]} a ${nmList713(s.filter(a=>a.w>0))}.`); return n; }
+// peças feitas antes desta parte: lê o histórico uma vez
+function import713(){ const E=st713(); if(E.im) return 0; E.im=1; let n=0; op392S().h.forEach(h=>{ const m=/^(.+), para (.+)\. Feita por (.+)\.$/.exec(h.t); if(!m) return; for(const k in OPS392) for(let q=0;q<3;q++) if(ITEMS[`op_${k}_${q}`].n===m[1]){ E.L=put713(E.L,{k,q,on:m[2],s:m[3].split(/, | e /).slice(0,3).map(x=>({w:0,n:x})),d:h.d,v:0},K713.max); n++; } }); if(n&&place713()) addLog(`A vila montou uma mostra ${where713()} com as obras-primas já feitas.`); return n; }
+function day713(){ if(!S||role==='guest'||S.praca) return; import713(); const E=st713(), day=S.day|0; place713();
+  const D=Object.keys(E.due).filter(k=>E.due[k]>0); if(D.length){ let tot=0; const G1=op392S().pay; D.forEach(id=>{ const n=E.due[id]; tot+=n; const x=G1[id]||(G1[id]={m:0,it:[]}); x.m=Math.min(500,x.m+n); }); addLog(`A mostra recebeu ${E.vd} ${E.vd===1?'visita':'visitas'} ontem. O cofre pagou ${tot} ${tot===1?'moeda':'moedas'} a quem fez as peças.`); } E.due={}; E.vd=0;
+  if(E.o&&day>E.o.u){ addLog(`A encomenda de ${OPI392[E.o.k][0]} venceu. A vila pede outra coisa mais para a frente.`); E.o=null; E.nx=day+3; }
+  if(!E.o&&day>=E.nx&&pop()>=K713.pop&&(S.stock.moedas|0)>=K713.ordMin){ const L=S.ents.filter(e=>e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!PROF[e.prof].child); if(L.length){ const k=pick(Object.keys(OPS392)), e=pick(L); E.o={k,n:e.name,u:day+K713.ordDays}; addLog(`${e.name} quer uma cópia de ${OPI392[k][0]}. Quem fizer a obra-prima até o dia ${E.o.u} recebe de ${K713.ordPay[0]} a ${K713.ordPay[2]} moedas (Vila › Produção).`); } } }
+const SAY713=[(p,n)=>`${OPI392[p.k][0]}… foi ${n} que fez!`,(p,n)=>`Olha o capricho de ${n}.`,(p,n)=>`Um dia eu aprendo a fazer assim.`,(p,n)=>`Essa peça é o orgulho da vila.`];
+var VT713={t:0,go:new Map()};
+// chegou à peça: olha, comenta e a visita conta
+function look713(e,g){ VT713.go.delete(e.id); const E=S.ex713, p=E&&E.L&&E.L[g.i]; if(!p||!E.x) return false; const [px,py]=POS713[g.i]; if(Math.max(Math.abs(e.x-E.x-px),Math.abs(e.y-E.y-py))>1) return false; p.v++; E.vd++; e.state='idle'; e.timer=3+Math.random()*3; if(Math.random()<.6) npcSay(e,pick(SAY713)(p,nmList713(p.s)));
+  const paid=Object.values(E.due).reduce((a,b)=>a+b,0), ids=p.s.map(a=>a.w).filter(i=>i>0); if(ids.length&&paid<K713.day&&(S.stock.moedas|0)>K713.floor){ const w=ids[p.v%ids.length]; S.stock.moedas--; E.due[w]=(E.due[w]||0)+1; try{ window.__vila.u650.book650().sp++; }catch(x){} } return true; }
+// quando o morador vai escolher o que fazer, às vezes passa na mostra
+function visit713(e){ if(!S||role==='guest'||S.praca||!e) return false; const g=VT713.go.get(e.id); if(g) return look713(e,g); const E=S.ex713; if(!E||!E.x||!E.L.length||e.id===S.ctrl||remoteCtrl.has(e.id)||PROF[e.prof].child||e.sick||e.hurt||(e.carry&&e.carry.n>0)) return false;
+  for(const [id,q] of VT713.go) if(S.t>q.u) VT713.go.delete(id); const h=hour(); if(h<K713.h0||h>K713.h1||VT713.go.size>=2||(e.v713|0)===(S.day|0)||Math.random()>K713.ch||Math.hypot(e.x-E.x,e.y-E.y)>26) return false;
+  const i=Math.floor(Math.random()*E.L.length), [px,py]=POS713[i], tx=E.x+px, ty=E.y+py, r=bfs(e.x,e.y,(x,y)=>Math.max(Math.abs(x-tx),Math.abs(y-ty))===1?{x,y}:null,4000); if(!r||!r.path) return false; e.v713=S.day|0; const v={i,u:S.t+.12}; if(!r.path.length) return look713(e,v); release(e); setPath(e,r,{kind:'wander'}); VT713.go.set(e.id,v); return true; }
+function spr713(c,k,X,Y){ SPR713[k].forEach((l,y)=>{ for(let x=0;x<l.length;x++){ const q=PAL713[l[x]]; if(q){ c.fillStyle=q; c.fillRect(X+x,Y+y,1,1); } } }); }
+function draw713(c){ const E=S&&S.ex713; if(!E||!E.x||!Array.isArray(E.L)||!E.L.length||S.praca) return; const X=E.x*T, Y=E.y*T, w=K713.w*T, h=K713.h*T, R=(a,b,p,q,f)=>{ c.fillStyle=f; c.fillRect(X+a,Y+b,p,q); };
+  R(2,h-1,w,3,'rgba(0,0,0,.25)'); R(-1,-1,w+2,h+2,'#24160d'); R(0,0,w,h-3,'#8a5a32'); for(let y=5;y<h-3;y+=6) R(0,y,w,1,'#6a4424'); for(let i=0;i<9;i++) R((i*37)%(w-4),2+(i*17)%(h-8),2,1,'#a8743e'); R(0,h-3,w,3,'#5c3b1f'); R(0,18,w,10,'#a83a30'); R(0,18,w,1,'#d9a752'); R(0,27,w,1,'#d9a752'); for(let x=3;x<w;x+=8) R(x,22,2,2,'#c0564a');
+  E.L.slice(0,K713.max).forEach((p,i)=>{ const [px,py]=POS713[i], a=px*T, b=py*T, col=p.q===2?['#f0b54a','#c98f2c','#fbe2a0']:p.q===1?['#b8b2a6','#8a857c','#dcd7cc']:['#a8743e','#7a522c','#c9985c']; R(a+1,b+14,15,2,'rgba(0,0,0,.25)'); R(a+1,b+5,14,10,'#24160d'); R(a+2,b+6,12,3,col[2]); R(a+2,b+9,12,5,col[0]); R(a+2,b+12,12,2,col[1]); spr713(c,p.k,X+a+3,Y+b-5); if(p.q===2){ const t=((performance.now()/420)|0)+i, z=t%4; if(z<2){ R(a+2+z*9,b-6+z*3,1,3,'#fff6d8'); R(a+1+z*9,b-5+z*3,3,1,'#fff6d8'); } } }); }
+// quem chega perto lê a plaquinha
+var RD713={i:-1,t:{}};
+function read713(){ const p=S&&!lobby&&!DG&&!S.inside?me():null, E=S&&S.ex713; if(!p||!E||!E.x||auto) { RD713.i=-1; return; } let j=-1; E.L.forEach((q,i)=>{ const [a,b]=POS713[i]; if(Math.max(Math.abs(p.x-E.x-a),Math.abs(p.y-E.y-b))<=1&&j<0) j=i; }); if(j<0||j===RD713.i){ if(j<0) RD713.i=-1; return; } RD713.i=j; const q=E.L[j], key=q.k+q.d+q.on, n=Date.now(); if(n-(RD713.t[key]||0)<45000) return; RD713.t[key]=n; toast(`${ITEMS[`op_${q.k}_${q.q}`].n}. Feita por ${nmList713(q.s)} no dia ${q.d}.`); }
+function ord713(){ const E=S.ex713; return !E||!E.o?'':`<div class="op392"><b>Encomenda: ${esc(OPI392[E.o.k][0])}</b><small>${esc(E.o.n)} quer uma cópia, até o dia ${E.o.u}. Quem fizer fica com a peça e ainda recebe: ${K713.ordPay[0]} moedas pela boa, ${K713.ordPay[1]} pela fina, ${K713.ordPay[2]} pela obra-prima.</small></div>`; }
+function html713(){ const E=S.ex713; let h=''; if(!E) return h; if(E.L&&E.L.length) h+=`<details class="how93" open><summary>Mostra da vila</summary><p class="hint">Fica ${esc(where713())}. Os moradores visitam durante o dia, e o cofre paga a quem fez as peças (até ${K713.day} moedas por dia).</p>`+E.L.map(p=>`<div class="row"><div class="grow"><b>${esc(ITEMS[`op_${p.k}_${p.q}`].n)}</b><small>Feita por ${esc(nmList713(p.s))} no dia ${p.d} · ${p.v} ${p.v===1?'visita':'visitas'}</small></div></div>`).join('')+'</details>'; return h; }
+(function(){ try{
+  if(!META.includes('ex713')) META.push('ex713');
+  const f0=opFinish392; opFinish392=function(c){ const s=c.s.slice(0,3), k=c.k, on=c.on, G1=op392S(), was=G1.c.includes(c); const r=f0.apply(this,arguments); try{ if(was&&!G1.c.includes(c)&&s.length===3){ const q=opQ392(s); show713(k,q,on,s); pay713(k,q,s); } }catch(e){ console.warn('Parte 713',e); } return r; };
+  const h0=opHTML392; opHTML392=function(){ let h=h0.apply(this,arguments); try{ h=ord713()+h+html713(); }catch(e){} return h; };
+  const nd=newDay; newDay=function(){ const r=nd.apply(this,arguments); try{ day713(); }catch(e){ console.warn('Parte 713',e); } return r; };
+  const cj=chooseJob; chooseJob=function(e){ try{ if(visit713(e)) return; }catch(x){} return cj.apply(this,arguments); };
+  const d0=drawGraves; drawGraves=function(c){ const r=d0.apply(this,arguments); try{ draw713(c); }catch(e){} return r; };
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ const e=clean713(S.ex713); if(e) d.ex713=e; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=LSD330||checkSave(raw); S.ex713=clean713(d&&d.ex713); VT713.go.clear(); } }catch(e){} return ok; };
+  setInterval(()=>{ try{ read713(); }catch(e){} },2000);
+  window.__vila.u713={K713,put713,split713,clean713,st713,place713,show713,pay713,day713,visit713,import713,html713,free713,VT:()=>VT713};
+}catch(e){ try{ console.warn('Parte 713',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
