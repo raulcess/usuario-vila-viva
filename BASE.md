@@ -25,12 +25,20 @@ Tempo para vencer e tempo até cair, parado, sem defender:
 - Vida do jogador: 8 a 10. Dano somado para em 4 vezes o da arma. Defesa tira no máximo 75%.
 - Com equipamento forte os bichos comuns já não são desafio. Não dê mais dano bruto em itens novos: prefira efeito, visual ou utilidade.
 
-## Vila sozinha, sem jogador (duas vilas)
+## Vila sozinha, sem jogador (Parte 721)
 
-- 6 moradores no dia 1, 14 por volta do dia 10 a 16, 18 a 24 entre os dias 25 e 31. Nenhuma morte.
-- A comida fica perto de zero, sem fome grave. Alegria em 100 na maior parte do tempo.
-- O cofre só acumula (355 moedas no dia 25, 543 no dia 31): faltam bons usos para ele.
-- Salário de 2 a 14 moedas por dia. Nenhum morador saiu de Lavrador em 31 dias: não faça nada depender só de Burguês.
+| Dia | Moradores antes | Agora | Prédios antes | Agora |
+|---|---|---|---|---|
+| 13 | 14 | 14 a 17 | | 28 |
+| 25 | 18 | 24 a 26 | 38 | 45 a 47 |
+| 43 (vila antiga B) | | 38 | | 58 |
+
+- Antes ninguém morria em 31 dias. Agora são 3 a 5 mortes até o dia 30, entre velhice, doença e ataque.
+- Morador faz 1 ano a cada 2 dias (o do jogador, a cada 3). Morte por velhice começa aos 60 e fica comum depois dos 70.
+- Doença, frio e acidente: no máximo uma morte dessas por vez, nunca em vila com menos de 12. Remédio no armazém e curandeiro protegem.
+- Ataque mata no máximo uns 8% dos moradores em 2 dias (2 no mínimo). Sem esse limite, um bando do dia 45 matou 14 de 38 moradores.
+- O cofre compra material para obras acima de 80 moedas e ajuda o projeto da estação.
+- Salário de 2 a 14 moedas por dia. Nenhum morador saiu de Lavrador em 58 dias: não faça nada depender só de Burguês.
 
 ## Regras das partes
 
