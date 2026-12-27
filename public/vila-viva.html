@@ -3319,7 +3319,7 @@ function sendSt(){
   const e2=[], a2=[], rm=[]; for(const r of e){ const j=r.join(','); if(full||sh.stE.get(r[0])!==j){ sh.stE.set(r[0],j); e2.push(r); } }
   const live=new Set(); for(const r of a){ live.add(r[0]); const j=r.join(','); if(full||sh.stA.get(r[0])!==j){ sh.stA.set(r[0],j); a2.push(r); } }
   if(!full) for(const id of [...sh.stA.keys()]) if(!live.has(id)){ sh.stA.delete(id); rm.push(id); }
-  const msg=full?{t:S.t,e,a}:{t:S.t,e:e2,a:a2,d:1}; if(rm.length) msg.rm=rm; if(hitQ.length){ msg.hit=hitQ; hitQ=[]; } if(J(msg).length<3800) netEmit('st',msg); else { packSend('st','e',e,{t:S.t}); netEmit('st',{t:S.t,a:a.slice(0,120)}); }
+  const msg=full?{t:S.t,e,a}:{t:S.t,e:e2,a:a2,d:1}; if(rm.length) msg.rm=rm; if(hitQ.length){ msg.hit=hitQ; hitQ=[]; } if(J(msg).length<3800) netEmit('st',msg); else bigSt710(msg,full,a.map(r=>r[0]));
 }
 function onGuestDiff(m){ const d=m.data||{};
   if(Array.isArray(d.b)) d.b.forEach(b=>applyBld(b,false));
@@ -3372,6 +3372,7 @@ function onSt(m){ if(role!=='guest'||m.peer!==NET.hostPeer) return; const d=m.da
       setPos(a,x|0,y|0,.45); if(a.kind==='ovelha'){ if(!(a.shornT>performance.now())) a.hp=hp; } else if(hp<a.hp) a.hp=hp; sh.ani.set(id,hp); a.wuV246=r[5]?now+450:0; }
     if(!d.d) for(let i=S.animals.length-1;i>=0;i--){ const a=S.animals[i]; if(!seen.has(a.id)){ S.animals.splice(i,1); sh.ani.delete(a.id); } } }
   if(Array.isArray(d.rm)) for(const id of d.rm){ const i=S.animals.findIndex(o=>o.id===id); if(i>=0){ S.animals.splice(i,1); sh.ani.delete(id); } }
+  if(Array.isArray(d.al)&&Array.isArray(d.ap)) applyAl710(d);
 }
 function onDt(m){ if(role!=='guest'||m.peer!==NET.hostPeer) return; const d=m.data||{};
   if(d.s){ for(const k in S.stock) if(k in d.s){ const pend=S.stock[k]-(sh.stock[k]||0), hv=Math.max(0,+d.s[k]||0); S.stock[k]=Math.max(0,hv+pend); sh.stock[k]=hv; } }
@@ -29839,6 +29840,16 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   try{ VER214='699'; VERD214='26/12/2026'; }catch(e){}
   window.__vila.u699={K699,redo699,roads699,mid699,gain699,html699,now699,can699};
 }catch(e){ try{ console.warn('Parte 699',e); }catch(_){} } })();
+
+// ===== Parte 710: todos veem todos os bichos — a lista grande de bichos vai em pedaços, em vez de ser cortada em 120; golpes e saídas não se perdem mais quando a mensagem é grande =====
+var AL710=null;
+// anfitrião: divide o estado grande; 'al' leva os números de todos os bichos vivos, para o convidado saber quem saiu
+function bigSt710(msg,full,ids){ const x={t:msg.t,d:1}; if(msg.hit) packSend('st','hit',msg.hit,x); if(msg.e.length) packSend('st','e',msg.e,x); if(msg.a.length) packSend('st','a',msg.a,x); if(msg.rm) packSend('st','rm',msg.rm,x);
+  if(full){ const q=(AL710q=(AL710q+1)%1000), n=Math.max(1,Math.ceil(ids.length/220)); for(let i=0;i<n;i++) netEmit('st',{t:msg.t,d:1,al:ids.slice(i*220,(i+1)*220),ap:[q,i,n]}); } }
+var AL710q=0;
+// convidado: só tira bichos quando recebeu todos os pedaços da mesma lista
+function applyAl710(d){ const [q,i,n]=d.ap; if(!AL710||AL710.q!==q) AL710={q,n,got:new Set(),ids:new Set()}; AL710.got.add(i); d.al.forEach(id=>AL710.ids.add(id)); if(AL710.got.size<n) return; const L=AL710.ids; AL710=null; for(let k=S.animals.length-1;k>=0;k--){ const a=S.animals[k]; if(!L.has(a.id)){ S.animals.splice(k,1); sh.ani.delete(a.id); } } }
+window.__vila.u710={bigSt710,applyAl710};
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
