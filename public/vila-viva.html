@@ -8095,7 +8095,7 @@ function cw46dir(p,dt){
   if(input.dir||work||sheetOpen||S.inside||DG||placing||lobby||p.hp<=0){ cw46=null; return null; }
   if(c.path.length){
     const [nx,ny]=c.path[0], dx=nx-p.x, dy=ny-p.y;
-    if(Math.abs(dx)+Math.abs(dy)!==1||!walk(nx,ny)){ c.fail=(c.fail||0)+1; c.path=[]; if(c.fail>3||!c.tgt&&!c.goal){ cw46=null; return null; } const r=c.tgt?path46(p,c.tiles,false):path46(p,[c.goal],true); if(!r){ cw46=null; return null; } c.path=r.path; return null; }
+    if(Math.abs(dx)+Math.abs(dy)!==1||!(walk(nx,ny)||sail132(p,nx,ny))){ c.fail=(c.fail||0)+1; c.path=[]; if(c.fail>3||!c.tgt&&!c.goal){ cw46=null; return null; } const r=c.tgt?path46(p,c.tiles,false):path46(p,[c.goal],true); if(!r){ cw46=null; return null; } c.path=r.path; return null; }
     if(S.animals.some(a=>a.x===nx&&a.y===ny)||(S.visitor&&S.visitor.x===nx&&S.visitor.y===ny)||carAt50(nx,ny)){ c.wait=(c.wait||0)+dt; if(c.wait>.5&&!c.av253){ c.av253=1; const rr=reroute253(p,c); if(rr){ c.path=rr; c.wait=0; return null; } } if(c.wait>2.5){ cw46=null; toast('Tem algo parado no caminho. Clique de novo para tentar outro lado.'); } return null; }
     c.wait=0; c.path.shift(); return dx===1?'right':dx===-1?'left':dy===1?'down':'up';
   }
@@ -30289,7 +30289,7 @@ const vote727=p=>!!(S&&S.pj722&&S.pj722.o&&!S.praca&&p&&!(S.pj722.v||{})[p.id]);
 // ===== Parte 729: a Praça do Mundo vira a vila modelo — uma Metrópole pronta e enorme para conhecer: todos os prédios no nível máximo, os monumentos, avenidas, porto, fazendas, bairro de casas, jardim dos troféus e mostruário de decoração, com mais de 60 moradores; ninguém constrói nem estraga, sem monstros, e um passeio mostra cada lugar =====
 // A vila é montada uma vez, por quem hospeda, num mundo novo com a mesma semente; os personagens que já existiam na Praça continuam. S.praca=3 marca a vila modelo.
 // Nenhum jogador perde nada: o personagem, a mochila e as moedas de quem já estava na Praça continuam iguais.
-var K729={ver:2,res:90,kids:14,near:4,ok:false,build:false};
+var K729={ver:3,res:90,kids:14,near:4,ok:false,build:false};
 const P729=[
   ['centro','Praça central','A fogueira, o chafariz e os monumentos. Toda vila começa com seis pessoas em volta de uma fogueira.',0,2],
   ['civica','Rua do governo','Prefeitura, escola, capela, enfermaria e guarda. Abrem conforme a vila cresce.',0,-8],
@@ -30315,6 +30315,8 @@ function bridge729(dx,dy){ return dx>=26&&dx<=30&&(BRI729.includes(dy)||BRI729.i
 // lugares especiais, sem prédio de rua: [nome,x0,x1,y0,y1]
 const ZON729=[['trofeus',3,25,-39,-29],['mostra',-25,-3,-39,-29],['parque',2,25,18,31],['feira',-13,-3,18,21]];
 const zon729=(dx,dy)=>ZON729.find(z=>dx>=z[1]&&dx<=z[2]&&dy>=z[3]&&dy<=z[4]);
+// trilhas da serra da cidade modelo: a avenida sobe e duas curvas de nível cruzam a montanha
+const trail729=(dx,dy)=>(dx===0&&dy<=-39&&dy>=-47)||((dy===-44||dy===-47)&&Math.abs(dx)<=(dy===-44?25:20));
 function street729(dx,dy){ if(Math.hypot(dx,dy)>47) return 0; if(bridge729(dx,dy)) return 1; if(Math.abs(dx)<=13&&dy>=-7&&dy<=11) return 3; if(dx>=-1&&dx<=1&&dy>=-39&&dy<=46) return 2; if((dx===-2||dx===2)&&dy>=43&&dy<=46) return 2; if(dy===45&&Math.abs(dx)<=11) return 1; if(zon729(dx,dy)) return 0; if(AVE729.includes(dx)&&dy>=-34&&dy<=40) return 1; if(ROWS729.includes(dy)&&Math.abs(dx)<=44) return dy===-8||dy===12||dy===17?2:1; return 0; }
 // o que vai em cada quadra, da esquerda para a direita; quando a lista acaba entram casas, casarões e pracinhas
 const BLK729=[[-45,-28],[-26,-15],[-13,-2],[2,13],[15,25],[31,45]];
@@ -30325,6 +30327,7 @@ const Q729={'-23':[['posto_min','pedreira','torre'],['acampamento','cabana','cab
 function build729(){ const S0=S, C=cat136(); if(!S||role==='guest'||mySala101()!=='praca') return false; const old=JSON.parse(JSON.stringify(snapshot())), ctrl=S.ctrl; K729.build=true;
   try{ newWorld(S0.seed>>>0||1); const cx=W>>1, cy=H>>1; S.center={x:cx,y:cy}; S.blds={}; S.bmap.fill(0); S.obj.fill(O.NONE); S.amt.fill(0); S.explored.fill(1); S.ents=[]; S.animals=[]; S.log=[]; S.seed=old.seed; S.day=Math.max(60,old.day|0); S.t=S.day-1+.1; S.era=ERAS.length-1; S.praca=3; S.name='Praça do Mundo'; S.joy=100; S.nextId=Math.max(old.nextId|0,...old.ents.map(e=>(e.id|0)+1),1);
     for(let y=0;y<H;y++) for(let x=0;x<W;x++) S.ground[idx(x,y)]=land729(x,y,cx,cy,(fbm(x/9,y/9,4242,3)-.5)*11);
+    { const t=[]; for(let dy=-39;dy>=-47;dy--) for(let dx=-25;dx<=25;dx++){ const i=idx(cx+dx,cy+dy); if(trail729(dx,dy)&&(S.ground[i]===G.MOUNT||S.ground[i]===G.SNOW)){ S.ground[i]=G.PATH; t.push(i); } } S.tr732={L:[{n:'Trilha da Serra',t,k:t.length,done:true,g:0}],w:0}; }
     const D=S.dec136={}, R1=mulberry32(731), at0=(dx,dy)=>idx(cx+dx,cy+dy), put=(dx,dy,k,ci)=>{ const x=cx+dx, y=cy+dy; if(!inb(x,y)||!C[k]) return false; const i=idx(x,y), g=S.ground[i]; if(g<G.SAND||g>G.PATH||S.obj[i]===O.BLD) return false; const r=D[i]||(D[i]={f:null,s:[]}); if(C[k].fl){ r.f=[k,ci|0,-1]; return true; } if(r.s.length||S.obj[i]!==O.NONE) return false; r.s.push([k,(ci|0)%10,-1]); return true; };
     const tree=(dx,dy,o)=>{ const i=at0(dx,dy); if(S.obj[i]!==O.NONE||S.ground[i]!==G.GRASS||D[i]) return false; S.obj[i]=o||O.TREE; S.amt[i]=NODE_AMT[S.obj[i]]||0; return true; };
     for(let dy=-47;dy<=47;dy++) for(let dx=-47;dx<=47;dx++){ const t=street729(dx,dy), i=at0(dx,dy); if(!t||(S.ground[i]!==G.GRASS&&!(S.ground[i]===G.SAND&&dx>-30)&&!bridge729(dx,dy))) continue; S.ground[i]=G.PATH; const cr=Math.hypot(dx,(dy-2)*1.15); if(bridge729(dx,dy)) put(dx,dy,'deck'); else if(t===3){ if(Math.abs(dx)===13||dy===-7||dy===11) put(dx,dy,'estrada_tijolo'); else if(cr>=4&&cr<5) put(dx,dy,'estrada_tijolo'); else if(cr<4) put(dx,dy,'estrada_pedra'); } else if(t===2&&Math.abs(dx)<=1&&dx) put(dx,dy,'estrada_pedra'); }
@@ -30359,11 +30362,13 @@ function build729(){ const S0=S, C=cat136(); if(!S||role==='guest'||mySala101()!
     // arborização: uma árvore ou um poste a cada quatro casas das avenidas e jardins no fundo dos lotes; passeio à beira do canal
     for(let dy=-34;dy<=40;dy++) for(const a of [-28,-26,-15,-13,-2,2,13,15,25,31]){ if(!free(a,dy,1,1)||street729(a,dy)||zon729(a,dy)) continue; const k=((dy%5)+5)%5; if(k===0||k===4){ if((dy+a)%2) mk('poste',a,dy); else tree(a,dy); } }
     for(let dy=-34;dy<=34;dy++) for(const a of [25,31]){ if(street729(a,dy)||zon729(a,dy)||!free(a,dy,1,1)) continue; put(a,dy,['banco_praca','canteiro','arvore_peq','canteiro'][((dy%4)+4)%4],((dy%8)+8)%8); }
-    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=idx(x,y), dx=x-cx, dy=y-cy, g=S.ground[i], r=Math.hypot(dx,dy), h=R1(); if(S.obj[i]!==O.NONE||D[i]) continue; if(g===G.GRASS){ if(zon729(dx,dy)) continue; const lot=ROWS729.some(q=>dy===q-4||dy===q-3)&&Math.abs(dx)<=44&&r<45; if(r>44||dy<-39||dy>42) S.obj[i]=h<.42?O.TREE:h<.52?O.BUSH:h<.6?O.PINE:h<.7?O.FLOWER:O.NONE; else if(lot&&!street729(dx,dy)){ if(h<.2) S.obj[i]=O.FLOWER; else if(h<.3&&ROWS729.includes(dy+4)) S.obj[i]=O.TREE; else if(h<.42) put(dx,dy,['arbusto','canteiro','cerca_viva','arvore_peq'][Math.floor(R1()*4)],Math.floor(R1()*8)); } else if(!street729(dx,dy)&&h<.35) S.obj[i]=h<.12?O.TREE:O.FLOWER; } else if(g===G.MOUNT&&h<.34) S.obj[i]=[O.ORE,O.ROCK,O.COPPER,O.COAL,O.GOLD,O.CRYSTAL,O.MARBLE][Math.floor(R1()*7)]; else if(g===G.SAND&&h<.03&&r>47) S.obj[i]=O.BUSH; if(S.obj[i]) S.amt[i]=NODE_AMT[S.obj[i]]||0; }
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=idx(x,y), dx=x-cx, dy=y-cy, g=S.ground[i], r=Math.hypot(dx,dy), h=R1(); if(S.obj[i]!==O.NONE||D[i]) continue; if(g===G.GRASS){ if(zon729(dx,dy)) continue; const lot=ROWS729.some(q=>dy===q-4||dy===q-3)&&Math.abs(dx)<=44&&r<45; if(r>44||dy<-39||dy>42) S.obj[i]=h<.42?O.TREE:h<.52?O.BUSH:h<.6?O.PINE:h<.7?O.FLOWER:O.NONE; else if(lot&&!street729(dx,dy)){ if(h<.2) S.obj[i]=O.FLOWER; else if(h<.3&&ROWS729.includes(dy+4)) S.obj[i]=O.TREE; else if(h<.42) put(dx,dy,['arbusto','canteiro','cerca_viva','arvore_peq'][Math.floor(R1()*4)],Math.floor(R1()*8)); } else if(!street729(dx,dy)&&h<.35) S.obj[i]=h<.12?O.TREE:O.FLOWER; } else if((g===G.MOUNT||g===G.SNOW)&&h<.5&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>inb(x+a,y+b)&&S.ground[idx(x+a,y+b)]>=G.SAND&&S.ground[idx(x+a,y+b)]<=G.PATH)) S.obj[i]=[O.ORE,O.ROCK,O.COPPER,O.COAL,O.GOLD,O.CRYSTAL,O.MARBLE][Math.floor(R1()*7)]; else if(g===G.SAND&&h<.03&&r>47) S.obj[i]=O.BUSH; if(S.obj[i]) S.amt[i]=NODE_AMT[S.obj[i]]||0; }
     // porta de prédio nunca fica tampada
     blds().forEach(b=>{ for(let x=b.x;x<b.x+b.w;x++){ const i=idx(x,b.y+b.h); if(S.obj[i]!==O.BLD){ if(S.obj[i]!==O.FLOWER) S.obj[i]=O.NONE; if(D[i]) D[i].s=[]; } } });
     // nada alto atrás dos telhados: enfeite e árvore ficam nos vãos, para não cobrir a frente das construções
     const alto={mon_relogio:3,mon_estatua:3,mon_arco:3,mon_chafariz:1,mon_totem:1,mon_obelisco:1,torre:2,capela:2,moinho_vento:2,moinho:1,fazenda:0,poste:0,poco:1,mercado:0,fogueira:0,viveiro:0}; blds().forEach(b=>{ const h=b.type==='casa'?(b.lvl>=3?2:1):alto[b.type]!==undefined?alto[b.type]:1; for(let q=1;q<=h;q++) for(let x=b.x;x<b.x+b.w;x++){ const i=idx(x,b.y-q); if(!inb(x,b.y-q)||S.obj[i]===O.BLD) continue; if(D[i]) D[i].s=[]; if([O.TREE,O.PINE,O.BUSH].includes(S.obj[i])){ S.obj[i]=O.NONE; S.amt[i]=0; } } }); for(const k in D) if(!D[k].f&&!D[k].s.length) delete D[k];
+    // recurso da serra que ficou tampado por árvore sai: aqui tudo o que se vê dá para alcançar
+    try{ dec136Rebuild(); const U=window.__vila.u732; U.stuck732(U.home732()).forEach(i=>{ S.obj[i]=O.NONE; S.amt[i]=0; }); }catch(e){}
     // moradores: famílias, todas as profissões. Quem já morava aqui continua
     const pr=Object.keys(PROF).filter(k=>!PROF[k].child&&k!=='explorador'), at=()=>nearestWalk(cx+Math.round((Math.random()-.5)*64),cy+Math.round((Math.random()-.5)*60)), need=Math.max(10,K729.res-old.ents.length); let par=null, fam=[]; for(let i=0;i<need;i++){ const kid=i>=need-Math.min(K729.kids,need>>2), q=at(), e=spawnVillager(kid?'crianca':pr[i%pr.length],q.x,q.y,kid?3+i%9:22+Math.floor(Math.random()*30)); e.bag.moedas=kid?0:40+Math.floor(Math.random()*160); e.cl661={c:i%5===0?2:i%2?1:0,up:0,dn:0}; if(kid){ const f=fam[i%Math.max(1,fam.length)]; if(f){ e.par=[f[0].id,f[1].id]; e.parN=`${f[0].name} e ${f[1].name}`; e.sn=f[0].sn; } continue; } e.sn=e.sn||snNew74(); SKILLS.slice(0,40).forEach(k=>{ if(Math.random()<.3) e.sk[k]=xpFor(5+Math.floor(Math.random()*15)); }); if(par&&par.fem!==e.fem&&fam.length<14){ e.partner=par.id; par.partner=e.id; e.wed=par.wed=1; e.sn=par.sn; relAdd(e,par,85); fam.push([par,e]); par=null; } else if(!par) par=e; }
     S.mayor=(S.ents.find(e=>!PROF[e.prof].child)||{id:0}).id; stock729();
@@ -30530,6 +30535,68 @@ function snow730(c,b,X,Y){ const Y0={roda_agua:-6,moinho_vento:-10,moinho:-8,cis
   const dm0=dmgBld; dmgBld=function(b){ if(S&&S.praca){ if(b){ delete b.fire; delete b.fireT; delete b.drg; } return; } return dm0.apply(this,arguments); };
   const rs0=raidStart; raidStart=function(){ if(S&&S.praca) return; return rs0.apply(this,arguments); };
 }catch(e){ try{ console.warn('Parte 731',e); }catch(_){} } })();
+
+// ===== Parte 732: chegar aos recursos da serra — a vila abre trilhas em degraus até onde há minério preso no alto (mineiros e pedreiros, uma de cada vez); quem não escala recebe a explicação ao esbarrar na serra ou clicar num recurso lá em cima; e quem tem o equipamento de escalada anda pela serra também com o mouse =====
+// A trilha sai de chão a pé, passa só por serra vazia ou rocha comum e nunca por caverna ou ninho. Depois de pronta é caminho para todos, e o minério volta a nascer ao lado dela.
+// Quem hospeda escolhe e abre (S.tr732); o convidado vê o chão novo e os degraus.
+(function(){ try{
+  const TN=window.__vila.u698, C6=window.__vila.u691; if(!TN||!C6) throw new Error('precisa das Partes 691 e 698');
+  var K732={era:1,pop:8,miners:1,len:12,gain:3,per:2,wood:3,keep:15,max:6,wait:2,every:45};
+  try{ if(!META.includes('tr732')) META.push('tr732'); }catch(e){}
+  const D4=[[1,0],[-1,0],[0,1],[0,-1]], NM732=['Trilha das Cabras','Trilha do Mineiro','Degraus do Vento','Trilha da Pedra Alta','Subida do Gavião','Degraus da Serra'];
+  const RES732=new Set([O.ROCK,O.ORE,O.COPPER,O.TIN,O.COAL,O.GOLD,O.MARBLE,O.CRYSTAL,O.MITHRIL,O.CAVE]);
+  const rock732=i=>S.ground[i]===G.MOUNT||S.ground[i]===G.SNOW;
+  const T732=()=>{ const o=S.tr732&&typeof S.tr732==='object'?S.tr732:(S.tr732={L:[],w:-9}); if(!Array.isArray(o.L)) o.L=[]; return o; };
+  const cur732=()=>T732().L.find(t=>!t.done)||null;
+  function clean732(o){ const q={L:[],w:o&&Number.isFinite(+o.w)?o.w|0:-9}; (o&&Array.isArray(o.L)?o.L:[]).slice(0,12).forEach(t=>{ if(!t||q.L.length>=K732.max) return; const tt=(Array.isArray(t.t)?t.t:[]).map(i=>i|0).filter(i=>i>=0&&i<W*H).slice(0,160); if(!tt.length) return; q.L.push({n:String(t.n||NM732[0]).replace(/[<>&"]/g,'').slice(0,40),t:tt,k:Math.max(0,Math.min(tt.length,t.k|0)),done:!!t.done,g:Math.max(0,Math.min(99,t.g|0))}); }); return q; }
+  // chão ligado a pé à vila
+  function home732(){ const s=nearestWalk(S.center.x,S.center.y), C=TN.comps698(), h=C[idx(s.x,s.y)], f=i=>h>=0&&C[i]===h; f.C=C; f.h=h; return f; }
+  // recursos da serra sem nenhum lado a pé
+  function stuck732(home){ const m=new Set(); for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const i=idx(x,y); if(!rock732(i)||!RES732.has(S.obj[i])) continue; if(!D4.some(([a,b])=>home(idx(x+a,y+b)))) m.add(i); } return m; }
+  // a trilha que alcança mais recursos presos por casa aberta
+  function find732(){ if(!S||!S.center) return null; const home=home732(), stuck=stuck732(home); if(stuck.size<K732.gain) return null; const nest=new Set(((S.al691&&S.al691.n)||[]).map(s=>idx(s.x,s.y))); const tun=new Set(); TN.T698().L.forEach(t=>t.t.forEach(i=>tun.add(i)));
+    // clareira fechada pela serra: quem chega nela alcança tudo o que está em volta
+    const near=i=>D4.map(([a,b])=>i+a+b*W), GL=new Map(); stuck.forEach(i=>near(i).forEach(k=>{ const c=home.C[k]; if(c>=0&&c!==home.h){ let g=GL.get(c); if(!g) GL.set(c,g=new Set()); g.add(i); } }));
+    const pass=i=>rock732(i)&&(S.obj[i]===O.NONE||S.obj[i]===O.ROCK)&&!nest.has(i)&&!tun.has(i)&&!bldAt(i%W,(i/W)|0);
+    const prev=new Map(), dep=new Map(), q=[]; for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const i=idx(x,y); if(pass(i)&&D4.some(([a,b])=>home(idx(x+a,y+b)))){ prev.set(i,-1); dep.set(i,1); q.push(i); } }
+    let best=null, bs=0; for(let h=0;h<q.length;h++){ const i=q[h], x=i%W, y=(i/W)|0, d=dep.get(i); const got=new Set(), t=[]; for(let j=i;j>=0;j=prev.get(j)){ t.push(j); for(const [a,b] of D4){ const k=j+a+b*W; if(stuck.has(k)) got.add(k); const g=GL.get(home.C[k]); if(g) g.forEach(n=>got.add(n)); } if(stuck.has(j)) got.delete(j); }
+      const sc=(got.size-Math.max(0,d-2)*.25)-Math.hypot(x-S.center.x,y-S.center.y)*.03; if(got.size>=K732.gain&&sc>bs){ bs=sc; best={t:t.reverse(),g:got.size}; }
+      if(d<K732.len) for(const [a,b] of D4){ const X=x+a, Y=y+b; if(X<1||Y<1||X>=W-1||Y>=H-1) continue; const k=idx(X,Y); if(!dep.has(k)&&pass(k)){ dep.set(k,d+1); prev.set(k,i); q.push(k); } } }
+    return best; }
+  let DAY732='';
+  function plan732(force){ if(!S||role==='guest'||lobby||S.praca||!S.center) return null; if((S.era|0)<K732.era||pop()<K732.pop||TN.workers698()<K732.miners) return null; const Q=T732(); if(cur732()||Q.L.length>=K732.max) return null; if(!force){ if(Q.L.length&&(S.day|0)-Q.w<K732.wait) return null; const key=S.seed+'|'+(S.day|0); if(DAY732===key) return null; DAY732=key; }
+    const f=find732(); if(!f) return null; const t={n:NM732[Q.L.length%NM732.length],t:f.t,k:0,done:false,g:f.g}; Q.L.push(t); addLog(`Os mineiros vão abrir a ${t.n}: ${t.t.length} ${t.t.length===1?'degrau':'degraus'} na serra para alcançar ${t.g} recursos que ninguém alcançava a pé.`.replace('abrir a Degraus','abrir os Degraus')); return t; }
+  function day732(){ if(!S||role==='guest'||S.praca) return 0; const t=cur732(); if(!t) return 0; const n=Math.max(1,Math.floor(TN.workers698()/K732.per)); if(!TN.workers698()) return 0; let k=0;
+    for(const i of t.t){ if(k>=n) break; if(!rock732(i)) continue; if((S.stock.madeira|0)<K732.wood+K732.keep) break; S.stock.madeira-=K732.wood; TN.cut698(i); k++; }
+    t.k=t.t.filter(i=>!rock732(i)).length; if(t.k>=t.t.length){ t.done=true; T732().w=S.day|0; addLog(`Ficou pronta a subida: ${t.n}. Agora dá para chegar a pé em mais ${t.g} recursos da serra.`); try{ toast(`${t.n}: caminho novo na serra!`); }catch(e){} } return k; }
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ day732(); }catch(e){} return r; };
+  setInterval(()=>{ try{ plan732(); }catch(e){} },K732.every*1000);
+  // degraus de pedra com corda dos lados
+  let KEY732='', SET732=new Map();
+  function set732(){ const L=S&&S.tr732&&Array.isArray(S.tr732.L)?S.tr732.L:[], key=S.seed+'|'+L.map(t=>t.t.length+':'+t.t[0]).join('|'); if(key!==KEY732){ KEY732=key; SET732=new Map(); L.forEach(t=>t.t.forEach((i,j)=>{ if(!SET732.has(i)) SET732.set(i,j); })); } return SET732; }
+  function step732(c,X,Y,h,j,sideA,sideB){ const P=TM730.pedra; for(let q=0;q<4;q++){ c.fillStyle=P[3]; if(h) c.fillRect(X+q*4,Y+2,3,12); else c.fillRect(X+2,Y+q*4,12,3); c.fillStyle=P[4]; if(h) c.fillRect(X+q*4,Y+2,1,12); else c.fillRect(X+2,Y+q*4,12,1); c.fillStyle=P[1]; if(h) c.fillRect(X+q*4+3,Y+2,1,12); else c.fillRect(X+2,Y+q*4+3,12,1); }
+    const M=TM730.madeira, rope='#d8c090'; if(h){ if(sideA){ c.fillStyle=rope; c.fillRect(X,Y+1,16,1); if(j%2===0){ c.fillStyle=M[1]; c.fillRect(X+7,Y-3,2,6); c.fillStyle=M[4]; c.fillRect(X+7,Y-3,1,1); } } if(sideB){ c.fillStyle=rope; c.fillRect(X,Y+13,16,1); if(j%2===0){ c.fillStyle=M[1]; c.fillRect(X+7,Y+10,2,6); c.fillStyle=M[4]; c.fillRect(X+7,Y+10,1,1); } } }
+    else { if(sideA){ c.fillStyle=rope; c.fillRect(X+1,Y,1,16); if(j%2===0){ c.fillStyle=M[1]; c.fillRect(X,Y+4,2,6); c.fillStyle=M[4]; c.fillRect(X,Y+4,1,1); } } if(sideB){ c.fillStyle=rope; c.fillRect(X+14,Y,1,16); if(j%2===0){ c.fillStyle=M[1]; c.fillRect(X+14,Y+4,2,6); c.fillStyle=M[4]; c.fillRect(X+14,Y+4,1,1); } } } }
+  function draw732(c,x0,y0,x1,y1){ if(!S||S.inside||DG) return 0; const M=set732(); if(!M.size) return 0; let n=0; const w=(x,y)=>inb(x,y)&&!rock732(idx(x,y));
+    for(const [i,j] of M){ const x=i%W, y=(i/W)|0; if(x<x0-1||x>x1+1||y<y0-1||y>y1+1||!S.explored[i]) continue; const X=x*T, Y=y*T; if(rock732(i)){ if(j%2===0){ c.fillStyle='#c0392b'; c.fillRect(X+8,Y+5,4,3); c.fillStyle='#5e3b1f'; c.fillRect(X+7,Y+5,1,8); } continue; }
+      const L=w(x-1,y),R1=w(x+1,y),U=w(x,y-1),B=w(x,y+1), h=(L||R1)&&!(U&&B); step732(c,X,Y,h,j,h?!U:!L,h?!B:!R1); n++; } return n; }
+  try{ const dg0=drawGraves; drawGraves=function(c){ try{ const p=me()||S.center; draw732(c,p.x-40,p.y-26,p.x+40,p.y+26); }catch(e){} return dg0.apply(this,arguments); }; }catch(e){}
+  try{ const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.tr732) d.tr732=clean732(S.tr732); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.tr732=d&&d.tr732?clean732(d.tr732):null; KEY732=''; DAY732=''; } }catch(e){} return ok; }; }catch(e){}
+  // aviso para quem não escala
+  let HT732=-1e9, HN732=0;
+  function text732(p){ return has(p.bag,C6.K691.cost)?'Você já tem os materiais: abra Personagem e monte o equipamento de escalada para subir na serra.':'Para subir na serra, monte o equipamento de escalada em Personagem: 2 ganchos (ferraria) e 4 cordas (alfaiataria ou herbário).'; }
+  function hint732(p,gap){ if(!p||p.cl691||DG||S.inside||S.praca) return false; const n=performance.now(); if(n-HT732<gap) return false; HT732=n; HN732++; toast(text732(p)); return true; }
+  const need732=(p,x,y)=>{ if(!p||p.cl691||!inb(x,y)||!rock732(idx(x,y))) return false; return !D4.some(([a,b])=>walk(x+a,y+b)); };
+  try{ const pu0=playerUpdate; let push=0; playerUpdate=function(p,dt){ const x0=p.x, y0=p.y, r=pu0.apply(this,arguments); try{ if(input.dir&&!p.cl691&&p.moveP>=1&&p.x===x0&&p.y===y0&&!DG&&!S.inside){ const x=p.x+p.face[0], y=p.y+p.face[1]; if(inb(x,y)&&rock732(idx(x,y))&&S.obj[idx(x,y)]===O.NONE){ push+=dt; if(push>.7&&HN732<4){ push=0; hint732(p,90000); } } else push=0; } else push=0; }catch(e){} return r; }; }catch(e){}
+  try{ const ck0=click46; click46=function(tx,ty){ try{ const p=me(); if(need732(p,tx,ty)&&S.explored[idx(tx,ty)]&&RES732.has(S.obj[idx(tx,ty)])&&hint732(p,3000)) return; }catch(e){} return ck0.apply(this,arguments); }; }catch(e){}
+  try{ const wt0=walkTo66; walkTo66=function(tx,ty){ try{ const p=me(); if(need732(p,tx,ty)&&hint732(p,3000)) return; }catch(e){} return wt0.apply(this,arguments); }; }catch(e){}
+  // o mouse também leva quem escala pela serra
+  try{ const ph0=path46; path46=function(p,tiles,exact){ const r=ph0.apply(this,arguments); if(r||!p||!p.cl691||DG||S.inside) return r; try{ const ok=(x,y)=>walk(x,y)||C6.canClimb691(p,x,y); if(exact){ const [a,b]=tiles[0]; return ok(a,b)?bfs(p.x,p.y,(x,y)=>x===a&&y===b?{x,y}:null,15000,ok):null; } const set=new Set(tiles.map(([x,y])=>idx(x,y))); return bfs(p.x,p.y,(x,y)=>!set.has(idx(x,y))&&D4.some(([a,b])=>inb(x+a,y+b)&&set.has(idx(x+a,y+b)))?{x,y}:null,15000,ok); }catch(e){ return null; } }; }catch(e){}
+  // Governo: as trilhas ao lado dos túneis
+  function html732(){ const L=T732().L; let h='<div class="sec">Trilhas na serra</div>'; if(!L.length) h+=`<p class="hint">Com ${K732.pop} moradores e um mineiro ou pedreiro, a vila abre degraus até os recursos presos no alto da serra (até ${K732.max} trilhas).</p>`; const per=Math.max(1,Math.floor(TN.workers698()/K732.per)); L.forEach(t=>{ h+=`<div class="row"><div class="grow"><b>${esc(t.n)}</b><small>${t.done?`Pronta: ${t.t.length} degraus, ${t.g} recursos ao alcance.`:`Abrindo: faltam ${t.t.length-t.k} de ${t.t.length} degraus (${per} por dia, ${K732.wood} madeiras cada).`}</small><div class="xpbar"><i style="width:${t.k/t.t.length*100}%"></i></div></div></div>`; }); return h; }
+  try{ const g0=governoHTML; governoHTML=function(){ let h=g0.apply(this,arguments); try{ if(!S.praca&&(S.era|0)>=K732.era) h+=html732(); }catch(e){} return h; }; }catch(e){}
+  window.__vila.u732={K732,T732,clean732,home732,stuck732,find732,plan732,day732,draw732,text732,hint732,need732,html732,RES732};
+}catch(e){ try{ console.warn('Parte 732',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

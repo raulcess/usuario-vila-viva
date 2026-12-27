@@ -22,6 +22,12 @@ Medido na Parte 699, em 26/12/2026. Serve de referência para as partes novas. S
 - Nada alto fica atrás de telhado: enfeite e árvore vão nos vãos.
 - Ninguém constrói, nasce, envelhece ou morre lá. Sem monstros, sem ataque, nada quebra. O armazém se enche todo dia.
 
+## Serra (Partes 691, 698 e 732)
+
+- Três jeitos de chegar ao minério do alto: equipamento de escalada (cada jogador, 2 ganchos e 4 cordas), túnel (atravessa) e trilha (a vila abre degraus até o que está preso, de `era` 1, com 8 moradores e um mineiro ou pedreiro; até 6, `K732`).
+- A trilha prefere clareira fechada pela serra, porque libera tudo em volta. Nunca passa por caverna nem ninho.
+- Quem não escala recebe a explicação ao esbarrar na serra ou clicar num recurso lá em cima.
+
 ## Rede
 
 - O que é grande (lista de enfeites, armazém) vai uma vez por mudança, nunca junto de cada pacote de terreno (`packSend`, Parte 731).
