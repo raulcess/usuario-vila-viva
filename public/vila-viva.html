@@ -1383,7 +1383,7 @@ function villagePlanner(){ if(S&&S.praca) return;
   const st=S.stock, p=pop(), H=housing282(), urg=H.short>0, wl=list.filter(b=>S.blds[b.id]&&!b.done&&b.owner==='vila'&&!(b.st&&!b.rep)), act=wl.filter(b=>!STK282.has(b.id)).length, mx=works282();
   if(act>=mx||wl.length>=mx+2) return; if(!urg&&list.some(b=>b.st&&!b.rep&&S.day-(b.stDay||0)<=2)) return;
   const L=wants282();
-  if(!list.some(b=>b.upg&&!STK282.has(b.id))){ // reformas automáticas
+  if(list.filter(b=>b.upg&&!STK282.has(b.id)).length<upgs721()){ // reformas automáticas
     const c=list.filter(b=>b.done&&b.type!=='casa'||b.done&&b.owner!=='player').filter(b=>{ if(b.upg) return false; const u=upgInfo(b); return u&&S.era>=u.era&&has(st,u.cost); });
     const casas=c.filter(b=>b.type==='casa').sort((a,b)=>(a.lvl||1)-(b.lvl||1));
     const tgt=(L[0]==='casa'||p>=cap()-2)&&casas[0]?casas[0]:(casas[0]&&Math.random()<.6?casas[0]:c.find(b=>b.type!=='casa'&&b.owner==='vila'&&Math.random()<.3));
@@ -2117,7 +2117,7 @@ function aiStep(e,dt,night){
       else if(j.kind==='gather'){
         if(!validTarget(j.x,j.y,j.types,e)){ release(e); e.carry.n>0?goReturn(e):(e.state='idle'); break; }
         const o=S.obj[idx(j.x,j.y)], sk=NODE_SKILL[o]||e.prof, lv=lvlOf(e,sk);
-        const r=harvest(j.x,j.y,1+Math.floor(lv/8),lvlOf(e,'coletor')); if(r){ talentLoot(e,o,r); if(e.carry.type&&e.carry.type!==r.type){ e.extra=e.extra||{}; e.extra[r.type]=(e.extra[r.type]||0)+r.n; } else { e.carry.type=r.type; e.carry.n+=r.n; } if(r.extra){ e.extra=e.extra||{}; for(const k in r.extra) e.extra[k]=(e.extra[k]||0)+r.extra[k]; } gainXP(e,sk,NODE_REQ[o]?4:2); }
+        const r=harvest(j.x,j.y,1+Math.floor(lv/8)+need721(NODE_RES[o]),lvlOf(e,'coletor')); if(r){ talentLoot(e,o,r); if(e.carry.type&&e.carry.type!==r.type){ e.extra=e.extra||{}; e.extra[r.type]=(e.extra[r.type]||0)+r.n; } else { e.carry.type=r.type; e.carry.n+=r.n; } if(r.extra){ e.extra=e.extra||{}; for(const k in r.extra) e.extra[k]=(e.extra[k]||0)+r.extra[k]; } gainXP(e,sk,NODE_REQ[o]?4:2); }
         if(e.carry.n>=carryMax(e)||!validTarget(j.x,j.y,j.types,e)) goReturn(e); else e.timer=workTime(e,1.7,sk);
       }
     } break;
@@ -2201,15 +2201,15 @@ function newDay(){ try{ fl160Day(); }catch(e){} try{ gdDay170(); }catch(e){} try
   // idade, morte, crescimento
   S.ents.slice().forEach(e=>{ if(S.praca) return;
     if(PROF[e.prof].child){ e.age+=(hasDone('escola')?2:1)+(staff52('professor','escola')?1:0); if(e.age>=14){ const mk=mtProf99(e); e.prof=mk||pickProf(); addLog(`${e.name} cresceu e agora trabalha como ${profLabel(e).toLowerCase()}${mk?', o ofício que aprendeu com '+mtName99(e):''}.`); } }
-    else if(S.day%3===0&&!rest711(e)){ e.age++; if(e.age>=68&&!cu71&&Math.random()<.2){ const wasMe=e.id===S.ctrl, mo=mourners(e), hr=wasMe?heirOf75(e):null; addGrave(e,'de velhice'); removeVillager(e); addLog(`${e.name} faleceu em paz aos ${e.age} anos. A vila acendeu velas na fogueira.`); grieve(e,mo); if(wasMe) afterMyDeath75(e,hr,S.graves[S.graves.length-1]); } }
+    else if(bday721(e)&&!rest711(e)){ e.age++; if(!cu71&&dies721(e)){ const wasMe=e.id===S.ctrl, mo=mourners(e), hr=wasMe?heirOf75(e):null; addGrave(e,'de velhice'); removeVillager(e); addLog(`${e.name} faleceu em paz aos ${e.age} anos. A vila acendeu velas na fogueira.`); grieve(e,mo); if(wasMe) afterMyDeath75(e,hr,S.graves[S.graves.length-1]); } }
   });
   // amizades, namoros e casamentos
   relDaily(); reqDaily();
   // nascimentos e chegadas
   const couples=S.ents.filter(e=>e.partner&&e.age<=48&&S.ents.some(o=>o.id===e.partner)&&e.id<e.partner);
   const cw=couples.filter(e=>e.wed);
-  if(!S.praca&&pop()<cap()&&S.fed&&S.joy>=45&&couples.length&&Math.random()<(cw.length?.4:.15)){ const a=cw.length&&Math.random()<.85?pick(cw):pick(couples), b=S.ents.find(o=>o.id===a.partner); const c=spawnVillager('crianca',S.center.x,S.center.y+1,0); c.hair=Math.random()<.5?a.hair:b.hair; c.skin=Math.random()<.5?a.skin:b.skin; c.par=[a.id,b.id]; c.parN=`${a.name} e ${b.name}`; c.sn=((a.fem?b:a).sn)||a.sn||b.sn||c.sn; relAdd(c,a,60); relAdd(c,b,60); const px=inherit129(c,a,b); addLog(`Nasceu ${c.name}, ${c.fem?'filha':'filho'} de ${a.name} e ${b.name}.${px}`); toast(`Nasceu ${c.name}!`); }
-  else if(pop()<cap()&&S.fed&&S.joy>=50&&Math.random()<.6){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2); addLog(`${e.name} chegou à vila e vai trabalhar como ${profLabel(e).toLowerCase()}.`); toast(`${e.name} chegou à vila!`); }
+  if(!S.praca&&pop()<cap()&&S.fed&&S.joy>=45&&couples.length&&Math.random()<(cw.length?.5:.2)){ const a=cw.length&&Math.random()<.85?pick(cw):pick(couples), b=S.ents.find(o=>o.id===a.partner); const c=spawnVillager('crianca',S.center.x,S.center.y+1,0); c.hair=Math.random()<.5?a.hair:b.hair; c.skin=Math.random()<.5?a.skin:b.skin; c.par=[a.id,b.id]; c.parN=`${a.name} e ${b.name}`; c.sn=((a.fem?b:a).sn)||a.sn||b.sn||c.sn; relAdd(c,a,60); relAdd(c,b,60); const px=inherit129(c,a,b); addLog(`Nasceu ${c.name}, ${c.fem?'filha':'filho'} de ${a.name} e ${b.name}.${px}`); toast(`Nasceu ${c.name}!`); }
+  else if(pop()<cap()&&S.fed&&S.joy>=50&&Math.random()<.8){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2,Math.random()<.2?45+Math.floor(Math.random()*13):undefined); addLog(`${e.name} chegou à vila e vai trabalhar como ${profLabel(e).toLowerCase()}.`); toast(`${e.name} chegou à vila!`); }
   // festivais, visitantes e crises
   if(feira127()) addLog('Hoje é dia de feira na praça: o mercado paga 25% a mais por colheita e produtos.'); else if(S.day>=6&&(S.day+1)%7===0) addLog('Amanhã é dia de feira: guarde colheita e produtos para vender melhor.');
   if(role!=='guest') try{ go131Day(); }catch(e){}
@@ -13778,7 +13778,7 @@ function housing282(){ if(HC282.v&&HC282.s===S&&Math.abs(S.t-HC282.t)<.004) retu
 const tight282=()=>pop()>=6&&housing282().short>=-1;
 // material guardado para a próxima casa: ninguém gasta a pedra e a madeira dela em outra coisa
 function keep282(k){ const c=BD.casa.cost[k]; return c&&tight282()?c+4:0; }
-const works282=()=>{ const p=pop(); return Math.min(3,1+(p>=18?1:0)+(housing282().short>=4||p>=40?1:0)); };
+const works282=()=>works721();
 // chão alcançável a pé a partir do centro da vila
 var FL282={t:-9,m:null};
 function flood282(){ if(FL282.m&&FL282.s===S&&S.t-FL282.t<.002&&S.t>=FL282.t) return FL282.m; const m=new Uint8Array(N), Q=[], c=S.center; let far=1;
@@ -29992,6 +29992,55 @@ function secs720(B,k,re){ const L=secs712(B).filter(x=>x.L.length); if(L.length<
   const r0=renderSheet; renderSheet=function(){ const a=document.activeElement, foc=a&&a.classList&&a.classList.contains('qb720')?[a.selectionStart,a.selectionEnd]:null, B0=$('sheetBody'), y=B0?B0.scrollTop:0, was=B0&&B0.dataset.v720; const r=r0.apply(this,arguments); try{ const B=$('sheetBody'); if(!B) return r; const k=sheetOpen+'|'+tab, f=T720[k]; if(B.dataset.k720!==k){ if(B.dataset.k720) B.scrollTop=0; B.dataset.k720=k; } if(!f){ delete B.dataset.v720; QB720=''; return r; } if(was!==k) QB720=''; f(B); if(was===k) B.scrollTop=y; B.dataset.v720=k; if(foc){ const q=B.querySelector('.qb720'); if(q){ q.focus({preventScroll:true}); try{ q.setSelectionRange(foc[0],foc[1]); }catch(e){} } } }catch(e){ console.warn('Parte 720',e); } return r; };
   window.__vila.u720={open720,SH:()=>SH720};
 }catch(e){ try{ console.warn('Parte 720',e); }catch(_){} } })();
+
+// ===== Parte 721: ritmo da vila — os moradores envelhecem mais depressa e morrem de velhice, doença sem cuidado, frio e acidente; a vila abre mais obras, quer mais prédios, busca o que falta e o cofre compra material =====
+// Personagem de jogador não muda: envelhece como antes (1 ano a cada 3 dias) e, fora da vila, descansa (Parte 711). Criança e quem é da história não entram nas mortes novas.
+var K721={dia:2,min:12,gap:1,doente:.12,idoso:.26,frio:.1,acid:.004,cofre:80,parte:.5,ag:1.25};
+const RISK721={mineiro:'num desabamento na mina',lenhador:'quando uma árvore caiu para o lado errado',cacador:'numa caçada',pescador:'no mar, num temporal',pedreiro:'numa queda na pedreira',construtor:'numa queda de uma obra',guarda:'defendendo a vila'};
+const player721=e=>e.id===S.ctrl||remoteCtrl.has(e.id)||holders410(e.id).length>0||away440(e.id)||mine440(e.id);
+function safe721(e){ try{ return player721(e)||(typeof tai405==='function'&&tai405()===e)||!!(S.jl669&&S.jl669[e.id]); }catch(x){ return true; } }
+// pura: chance de morrer de velhice no aniversário
+function old721(age){ return age>=75?.65:age>=70?.4:age>=65?.22:age>=60?.1:0; }
+// faz aniversário hoje?
+function bday721(e){ return player721(e)?S.day%3===0:(S.day+(e.id%K721.dia))%K721.dia===0; }
+function dies721(e){ return player721(e)?e.age>=68&&Math.random()<.2:!safe721(e)&&pop()>6&&Math.random()<old721(e.age); }
+function bury721(e,cause,msg){ const mo=mourners(e); try{ release(e); deposit(e); }catch(x){} addGrave(e,cause); removeVillager(e); addLog(msg); grieve(e,mo); S.dl721=S.day|0; computeJoy(); }
+// doença sem remédio nem curandeiro, frio e acidente de trabalho: no máximo uma morte dessas a cada dia, e nunca em vila pequena
+function deaths721(){ if(!S||role==='guest'||S.praca||cu71||pop()<K721.min||(S.day|0)-(S.dl721|0)<=K721.gap) return null; const care=(()=>{ try{ return staff52('curandeiro','enfermaria')?.25:hasDone('enfermaria')?.6:1; }catch(e){ return 1; } })();
+  const L=S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child&&(e.age|0)>=16&&!safe721(e)); for(const e of L.sort(()=>Math.random()-.5)){ const velho=(e.age|0)>=55, f=e.fem;
+    if(e.sick&&(S.stock.remedio||0)<1&&Math.random()<(velho?K721.idoso:K721.doente)*care){ bury721(e,'de doença',`${e.name} não resistiu à doença aos ${e.age} anos. Um remédio no armazém ou um curandeiro na enfermaria teria ajudado.`); return e; }
+    if(S.cold&&velho&&Math.random()<K721.frio){ bury721(e,'de frio, no inverno',`${e.name}, ${e.age} anos, não aguentou a noite fria. Lenha no armazém protege os mais velhos.`); return e; }
+    const r=RISK721[e.prof]; if(r&&Math.random()<K721.acid*(care<1?.6:1)*(e.prof==='mineiro'&&!S.mn561?0:1)){ bury721(e,'num acidente de trabalho',`${e.name}, ${profLabel(e).toLowerCase()}, morreu ${r}. A vila parou para se despedir ${f?'dela':'dele'}.`); return e; } } return null; }
+// ataque não apaga a vila: em 2 dias, monstros e bandidos matam no máximo uns 8% dos moradores (2 no mínimo); os outros caem, ficam muito feridos e se recuperam
+const lim721=()=>Math.max(2,Math.ceil(pop()*.08));
+function spared721(t){ if(!S||role==='guest') return false; const R=S.rd721||(S.rd721={d:S.day|0,n:0}); if((S.day|0)-R.d>=2||R.d>(S.day|0)){ R.d=S.day|0; R.n=0; } if(R.n<lim721()){ R.n++; return false; } t.falls=[]; t.hp=2; t.hurt=S.t+1; addLog(`${t.name} caiu feio na luta, mas foi levad${t.fem?'a':'o'} para casa com vida.`); return true; }
+// camas de sobra e vila feliz atraem mais gente no mesmo dia
+function arrive721(){ if(!S||S.praca||!S.fed||S.joy<60||pop()<8) return 0; const v=cap()-pop(); if(v<3||Math.random()>(v>=8?.75:.4)) return 0; const n=v>=8&&Math.random()<.5?2:1, W=[]; for(let i=0;i<n;i++){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2,Math.random()<.25?45+Math.floor(Math.random()*13):undefined); if(e) W.push(e); } if(W.length>1){ try{ relAdd(W[0],W[1],60); }catch(x){} } if(W.length) addLog(`${andList(W.map(e=>e.name))} ${W.length>1?'ouviram falar das casas vagas e vieram':'ouviu falar das casas vagas e veio'} morar na vila.`); return W.length; }
+// vila grande tem mais casais: além do nascimento de sempre, pode nascer outra criança no mesmo dia
+function births721(){ if(!S||S.praca||pop()<24||pop()>=cap()||!S.fed||S.joy<45||Math.random()>Math.min(.5,pop()/90)) return null; const L=S.ents.filter(e=>e.wed&&e.partner&&e.id<e.partner&&e.age>=18&&e.age<=48&&!rest711(e)&&S.ents.some(o=>o.id===e.partner&&!rest711(o))&&S.ents.filter(k=>k.par&&k.par.includes(e.id)&&PROF[k.prof].child).length<3); if(!L.length) return null; const a=pick(L), b=S.ents.find(o=>o.id===a.partner), c=spawnVillager('crianca',S.center.x,S.center.y+1,0); c.hair=Math.random()<.5?a.hair:b.hair; c.skin=Math.random()<.5?a.skin:b.skin; c.par=[a.id,b.id]; c.parN=`${a.name} e ${b.name}`; c.sn=((a.fem?b:a).sn)||a.sn||b.sn||c.sn; relAdd(c,a,60); relAdd(c,b,60); let px=''; try{ px=inherit129(c,a,b)||''; }catch(e){} addLog(`Nasceu ${c.name}, ${c.fem?'filha':'filho'} de ${a.name} e ${b.name}.${px}`); return c; }
+// coleta: quando falta, cada golpe rende mais
+function need721(k){ const p=pop(), b=k==='madeira'?40+p*2:k==='pedra'?30+p*2:k==='argila'?20+p:k==='minerio'?16+p:0; const v=S.stock[k]||0; return !b||v>=b?0:v<b*.4?2:1; }
+// obras ao mesmo tempo, conforme o tamanho da vila
+const works721=()=>{ const p=pop(); return Math.min(6,1+(p>=9?1:0)+(p>=16?1:0)+(p>=26?1:0)+(p>=38?1:0)+(housing282().short>=4?1:0)); };
+// com madeira e pedra sobrando a vila constrói mais cedo o próximo de cada tipo
+const rich721=()=>(S.stock.madeira|0)>=150&&(S.stock.pedra|0)>=100&&pop()>=16;
+// quantas reformas ao mesmo tempo
+const upgs721=()=>pop()>=30?3:pop()>=18?2:1;
+// próxima reforma da lista: casas primeiro
+function nextUpg721(){ const L=blds().filter(b=>b.done&&!b.upg&&!b.st&&b.owner==='vila').map(b=>({b,u:upgInfo(b)})).filter(o=>o.u&&S.era>=o.u.era); L.sort((a,b)=>(b.b.type==='casa')-(a.b.type==='casa')||(a.b.lvl||1)-(b.b.lvl||1)); return L[0]||null; }
+// o cofre compra o que falta para a próxima obra da lista
+function shop721(){ if(!S||role==='guest'||S.praca) return 0; let left=Math.floor(((S.stock.moedas|0)-K721.cofre)*K721.parte); if(left<5) return 0; const got={}; let tot=0; const Q=wants282().slice(0,3).map(w=>BD[w]&&BD[w].cost||{}), up=nextUpg721(); if(up&&up.u.cost) Q.push(up.u.cost); for(const c of Q){ for(const k in c){ const v=VALUE[k]; if(!v||k==='moedas') continue; const miss=Math.ceil(c[k]+(up&&c===up.u.cost?0:keep282(k))-(S.stock[k]||0)); if(miss<=0) continue; const pr=v*K721.ag, n=Math.min(miss,Math.floor(left/pr)); if(n<1) continue; const cost=Math.max(1,Math.ceil(n*pr)); left-=cost; tot+=cost; S.stock.moedas-=cost; S.stock[k]=(S.stock[k]||0)+n; got[k]=(got[k]||0)+n; } if(left<5) break; }
+  if(tot){ try{ window.__vila.u650.book650().sp+=tot; }catch(e){} addLog(`O cofre comprou material para as próximas obras: ${andList(Object.keys(got).map(k=>`${got[k]} ${(LABEL[k]||k).toLowerCase()}`))} por ${tot} moedas.`); } return tot; }
+(function(){ try{
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(role!=='guest'){ births721(); arrive721(); deaths721(); shop721(); } }catch(e){ console.warn('Parte 721',e); } return r; };
+  const nd0=npcDie; npcDie=function(t,what){ try{ if(/^ataque|drag/.test(String(what||''))&&!player721(t)&&S.ents.includes(t)&&spared721(t)) return false; }catch(e){} return nd0.apply(this,arguments); };
+  // a vila cheia de gente quer mais de cada prédio
+  const M={poco:[10,7],fazenda:[7,10],torre:[13,8],enfermaria:[28,3],padaria:[24,4],taverna:[26,4],serraria:[28,3],olaria:[30,3],mercado:[34,3],capela:[36,3]}; GROW282.forEach(g=>{ const m=M[g[0]]; if(m){ g[1]=m[0]; g[2]=m[1]; } }); [['ferraria',30,3],['cozinha',30,3],['moinho',34,3],['escola',44,2],['alfaiataria',40,2],['curtume',40,2],['herbario',40,2],['cabana',38,2],['praca',46,2]].forEach(g=>{ if(BD[g[0]]&&!GROW282.some(x=>x[0]===g[0])) GROW282.push(g); });
+  // a vila não espera encher: sempre com camas de sobra para quem chega e para quem nasce
+  const w0=wants282; wants282=function(){ const L=w0.apply(this,arguments); try{ if(!L.includes('casa')&&pop()>=8){ const H=housing282(), sob=2+Math.floor(pop()/8); if(H.short>=-sob&&H.wip<HOUSE_LV[0].cap*2) L.splice(Math.min(1,L.length),0,'casa'); } if(rich721()) for(const [t,per,max] of GROW282){ const n=countType(t); if(n&&n<Math.min(max,Math.floor(pop()/(per*.6)))&&!L.includes(t)) L.push(t); } }catch(e){} return L; };
+  if(!META.includes('dl721')) META.push('dl721','rd721'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.dl721) d.dl721=S.dl721|0; if(S.rd721) d.rd721={d:S.rd721.d|0,n:S.rd721.n|0}; }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=LSD330||checkSave(raw); S.dl721=d&&d.dl721|0; S.rd721=d&&d.rd721?{d:d.rd721.d|0,n:d.rd721.n|0}:null; } }catch(e){} return ok; };
+  window.__vila.u721={K721,old721,bday721,dies721,deaths721,need721,works721,shop721,safe721,lim721,spared721,arrive721,births721,nextUpg721,upgs721,rich721};
+}catch(e){ try{ console.warn('Parte 721',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
