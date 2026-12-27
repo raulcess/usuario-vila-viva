@@ -2589,7 +2589,7 @@ function updateHUD(){
   $('vname').textContent=S.name;
   const mm2=mayorE(); $('vsub').innerHTML=`<b>${ERAS[S.era].n}</b> · ${pop()}/${cap()} · Felicidade ${S.joy}${S.joyT>S.joy?'↑':S.joyT<S.joy?'↓':''}${partyOn()?' · <span style="color:#f0b54a">Festa!</span>':''}${mm2?` · ${mm2.fem?'Prefeita':'Prefeito'} ${mm2.name}`:''}${online()?` · <span style="color:#8fc8ff">${onlineCount()} online</span>`:netStatus?` · ${netStatus}`:''}`;
   $('meName').textContent=fullName74(p); $('meProf').textContent=`${famLabel254(p)} · ${p.age} anos · ${traitOf(p).n}`;
-  const bw=bagWeight(p), bc=carryCap(p); const bag=[...RES.filter(k=>p.bag[k]>0),'moedas'].map(k=>resHTML(k,p.bag[k])).join('')+(bw>0?`<span class="tag load${bw>=bc?' full':''}" title="Peso na mochila">Carga ${bw}/${bc}</span>`:'')+(p.hp!=null||hour()>=20||hour()<5.5?`<span class="tag hpt${hpOf(p)<=hpMax(p)*.35?' low':''}" title="Vida">Vida ${fmt155(Math.max(0,Math.round(hpOf(p)*2)/2))}/${hpMax(p)}</span>`:'')+(auto?'<span class="tag">vivendo sozinho</span>':'');
+  const bw=bagWeight(p), bc=carryCap(p); const bag=[...bag727(p),'moedas'].map(k=>resHTML(k,p.bag[k])).join('')+more727(p)+(bw>0?`<span class="tag load${bw>=bc?' full':''}" title="Peso na mochila">Carga ${bw}/${bc}</span>`:'')+(p.hp!=null||hour()>=20||hour()<5.5?`<span class="tag hpt${hpOf(p)<=hpMax(p)*.35?' low':''}" title="Vida">Vida ${fmt155(Math.max(0,Math.round(hpOf(p)*2)/2))}/${hpMax(p)}</span>`:'')+(auto?'<span class="tag">vivendo sozinho</span>':'');
   if(bag!==hudCache){ $('bag').innerHTML=bag; hudCache=bag; }
   const btn=$('actBtn'); let label,cls='';
   if(DM136&&!DG&&!S.inside){ label=DM136.rm?'Tirar':'Colocar'; cls='place'; }
@@ -14723,9 +14723,9 @@ function meters296(hp,hm,h,t,c){ const lp=Math.max(0,Math.min(100,Math.round(hp/
   const M=[{k:'vida',ic:'❤️',n:'Vida',v:`${fmt155(Math.max(0,Math.round(hp*2)/2))}/${hm}`,pct:lp,col:lp>60?'#d8434a':lp>35?'#e0703a':'#ff4a3a',low:lp<=35,crit:lp<=20},
     {k:'fome',ic:'🍗',n:'Fome',v:String(h),pct:h,col:'#e0933a',low:h<25,crit:h<10},
     {k:'sede',ic:'💧',n:'Sede',v:String(t),pct:t,col:'#4a9ae0',low:t<25,crit:t<10},
-    {k:'temp',ic:cold?'❄️':hot?'🔥':'🌡️',n:cold?'Frio':hot?'Calor':'Temperatura',v:String(c),pct:c,col:cold?'#5aa0e0':hot?'#e0603a':'#7ac070',low:c<25||c>90,crit:c<12||c>96}];
+    {k:'temp',ic:cold?'❄️':hot?'🔥':'🌡️',n:cold?'Frio':hot?'Calor':'Temp.',v:String(c),pct:c,col:cold?'#5aa0e0':hot?'#e0603a':'#7ac070',low:c<25||c>90,crit:c<12||c>96}];
   return {M,crit:M.some(m=>m.crit)}; }
-function metersHTML296(R){ return R.M.map(m=>`<span class="m296${m.low?' low':''}${m.crit?' crit':''}" data-m296="${m.k}" title="${m.n}: ${m.v}${m.low?' (baixo!)':''}"><span class="ic">${m.ic}</span><span class="bx"><i style="width:${m.pct}%;background:${m.col}"></i><b>${m.n} ${m.v}</b></span></span>`).join(''); }
+function metersHTML296(R){ return R.M.map(m=>`<span class="m296${m.low?' low':''}${m.crit?' crit':''}" data-m296="${m.k}" title="${m.n}: ${m.v}${m.low?' (baixo!)':''}"><span class="ic">${m.ic}</span><span class="bx"><i style="width:${m.pct}%;background:${m.col}"></i><b><u>${m.n} </u>${m.v}</b></span></span>`).join(''); }
 var BV296='';
 (function(){ try{ const st=document.createElement('style'); st.id='css296'; st.textContent=
   '#survBars{display:grid!important;grid-template-columns:repeat(2,minmax(96px,1fr));gap:4px 8px;margin-top:6px;min-width:208px}'+
@@ -30197,6 +30197,90 @@ function names726(p,tp,ox,oy,vis){ const fs=Math.max(9,tp*.21)|0, busy=[], C=[],
     const t=e.id===S.mayor?'★ '+tagName164(e):tagName164(e), d=Math.hypot(ex-p.x,ey-p.y); C.push({id:e.id,t,mayor:e.id===S.mayor,x:X,y:Y+tp*.26-fs,w:t.length*fs*.56+4,h:fs+1,pr:(NM726.fam.has(e.id)?0:e.id===S.mayor?3:6)+d-(NM726.on.has(e.id)?1.5:0),X,Y}); });
   C.sort((a,b)=>a.pr-b.pr||a.id-b.id); const L=fit726(C,busy,MAX726()); NM726.on=new Set(L.map(a=>a.id)); L.forEach(a=>tag66(a.t,a.X,a.Y,tp,a.mayor?'#e8d6a0':NM726.fam.has(a.id)?'#f3cf9a':'',0)); }
 try{ window.__vila.u726={fit726,names726,on:()=>NM726.on.size}; }catch(e){}
+
+// ===== Parte 727: HUD em ordem — cada coisa no seu canto no PC, no celular em pé e deitado; medidores curtos, objetivo em uma linha no celular, botões de ação juntos, skill trancada não ocupa a tela, botão do lugar sem cobrir nada, lembrete da votação e aviso curto do que mudou =====
+// Canto de cima à esquerda: quem você é. À direita: chat, menu e minimapa. Embaixo no meio (PC) ou à direita (celular): ações. O aviso do lugar entra na pilha da Parte 342, que já evita cobrir as outras caixas.
+const NOV727='723';
+const coarse727=()=>{ try{ return matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } };
+// pura: modo da tela
+function mode727(w,h,coarse){ if(!coarse&&w>=700) return 'pc'; return w>h?'deit':'cel'; }
+function css727(){ return `
+.hud .chip,.iconbtn,.btn,.toast,.tstrip,.placehint,.cm66{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.m296 b u{text-decoration:none}
+#sk256 [data-sk256][data-lk727]{display:none!important}
+#act405{max-width:min(340px,calc(100vw - 24px))}
+body.dl727 #act405{display:none}
+body.h727pc .hint66{bottom:168px}
+body.h727pc .hud .bar:nth-of-type(3){padding-right:150px}
+body.h727pc #goalChip{flex:0 1 auto;min-width:0}
+body.h727pc #run160{display:none!important}
+body.h727cel .hud{gap:5px!important;padding-top:calc(env(safe-area-inset-top,0px) + 5px)!important;padding-left:8px;padding-right:8px}
+body.h727cel .tstrip{height:18px;min-height:0}
+body.h727cel .chip.village,body.h727deit .chip.village{display:none!important}
+body.h727cel .hud .bar:nth-of-type(2){position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 28px);z-index:2;gap:5px}
+body.h727cel .hud .iconbtn{width:44px;min-width:44px;height:44px;padding:0;font-size:0!important;justify-content:center}
+body.h727cel .hud .iconbtn .badge{font-size:11px}
+body.h727cel .hud .bar:nth-of-type(3){flex-wrap:wrap;gap:5px}
+body.h727cel #meChip{flex:0 0 auto;width:calc(100% - 98px);max-width:440px;height:auto;min-height:44px;padding:5px 9px!important;display:grid!important;grid-template-columns:1fr auto;gap:3px 6px;align-items:center}
+body.h727cel #meProf,body.h727deit #meProf{display:none}
+body.h727cel #meName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+body.h727cel #survBars{grid-column:1/-1;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;min-width:0}
+body.h727cel .m296,body.h727deit .m296{gap:2px}
+body.h727cel .m296 u,body.h727deit .m296 u{display:none}
+body.h727cel .m296 .ic{width:15px}body.h727cel .m296 .ic img.ic302{width:15px;height:15px}
+body.h727cel #goalChip{flex:1 1 100%;max-width:100%;min-height:0;height:auto;padding:4px 34px 4px 10px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px;overflow:visible;transform:none}
+body.h727cel #goalChip[hidden],body.h727deit #goalChip[hidden]{display:none}
+body.h727cel #goalChip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;font-size:13px}
+body.h727cel #goalChip small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0;min-width:0;margin:0;font-size:12px;display:block!important}
+body.h727cel #mm160{width:72px!important;height:72px!important;right:8px!important;top:calc(env(safe-area-inset-top,0px) + 128px)!important}
+body.h727cel .controls{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;padding-left:10px;padding-right:10px}
+body.h727cel .dpad{margin-right:-110px;transform:scale(.86);transform-origin:left bottom}
+body.h727cel .actions{flex-direction:column;align-items:flex-end;gap:10px}
+body.h727cel .side,body.h727deit .side{display:flex!important;flex-flow:row wrap!important;justify-content:flex-end!important;gap:4px!important;padding:0;max-width:250px!important}
+body.h727cel .side .btn,body.h727deit .side .btn{width:52px;min-width:52px!important;height:48px;padding:4px 2px!important;font-size:11px!important}
+body.h727cel #run160{left:auto!important;top:auto!important;right:114px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:52px;min-width:0;height:48px;padding:0}
+body.h727cel #sw474{left:auto!important;top:auto!important;right:204px;bottom:calc(env(safe-area-inset-bottom,0px) + 122px)}
+body.h727cel .side{flex-wrap:nowrap!important}
+body.h727deit .hud .bar:nth-of-type(2){position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 26px)}
+body.h727deit .hud .bar:nth-of-type(3){padding-right:252px}
+body.h727deit #meChip{flex:0 0 auto!important}
+body.h727deit #goalChip{overflow:visible;flex:0 1 auto!important;min-width:0!important;display:block!important}
+body.h727deit #goalChip b{padding-right:16px}
+body.h727deit .hud .iconbtn{height:36px;padding:0 9px}
+body.h727deit #survBars{grid-template-columns:repeat(4,58px);min-width:0;margin:0;gap:4px}
+body.h727deit #meChip{padding:5px 10px!important;min-height:36px}
+body.h727deit #goalChip{max-width:250px;min-height:0;padding:5px 12px!important}
+body.h727deit #goalChip b,body.h727deit #goalChip small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+body.h727deit #mm160{width:66px!important;height:66px!important;right:max(10px,env(safe-area-inset-right,0px))!important;top:calc(env(safe-area-inset-top,0px) + 68px)!important}
+body.h727deit #run160{left:auto!important;top:auto!important;right:calc(max(14px,env(safe-area-inset-right,0px)) + 12px);bottom:112px;width:52px;min-width:0;height:44px;padding:0}
+@media (max-width:359px){body.h727cel .dpad{transform:scale(.74)}body.h727cel .side .btn{width:48px;min-width:48px!important}}
+.nv727{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:#ecdcb4;color:#2c1d10;border:3px solid #6a4a22;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:14px 16px}
+.nv727 h3{margin:0 0 6px;font:400 22px "Vila Pixel","Pixelify Sans",system-ui,sans-serif;color:#5a3411}.nv727 p{margin:0 0 9px;font-size:14.5px;line-height:1.4}.nv727 b{color:#7a4a12}.nv727 .small-btn{float:right}
+`; }
+var M727='', LK727='';
+// mochila no alto: no PC os 5 maiores montes, no celular só as moedas e a carga; o resto está na Mochila
+function hv727(p){ return RES.filter(k=>p.bag[k]>0); }
+function cut727(){ return M727==='pc'||!M727?5:0; }
+function bag727(p){ const L=hv727(p), n=cut727(); if(L.length<=n) return L; const T1=new Set(L.slice().sort((a,b)=>p.bag[b]-p.bag[a]).slice(0,n)); return L.filter(k=>T1.has(k)); }
+function more727(p){ const n=hv727(p).length-cut727(); return n>0&&cut727()?`<span class="tag" title="O resto está na Mochila">+${n}</span>`:''; }
+function place727(){ const m=mode727(innerWidth,innerHeight,coarse727()), B=document.body; if(m!==M727){ B.classList.remove('h727pc','h727cel','h727deit'); B.classList.add('h727'+m); M727=m; } const d=document.getElementById('dlg404'); B.classList.toggle('dl727',!!(d&&!d.hidden&&d.getClientRects().length)); }
+// skills: as trancadas saem da tela; no PC e deitado ficam em linha, em pé ficam em coluna acima dos botões
+function skill727(){ const o=document.getElementById('sk256'); if(!o||o.hidden) return; const p=me(); let n=0; o.querySelectorAll('[data-sk256]').forEach(b=>{ const I=skInfo256(p,+b.dataset.sk256), lk=!I||!I.unlocked; if(lk) b.setAttribute('data-lk727','1'); else { b.removeAttribute('data-lk727'); n++; } }); const a=$('actBtn').getBoundingClientRect(); if(!n||!a.width) return;
+  const s=o.style, m=M727; if(m==='cel'){ s.flexDirection='column'; s.left=Math.round(innerWidth-56)+'px'; s.top=Math.round(innerHeight-base342()-4-o.offsetHeight)+'px'; return; } s.flexDirection='row'; if(m==='pc'){ let x=Math.round(a.right+12); if(x+o.offsetWidth>innerWidth-6) x=Math.round(a.left-o.offsetWidth-12); s.left=x+'px'; s.top=Math.round(a.top+a.height/2-o.offsetHeight/2)+'px'; } else { const q=document.querySelector('.controls .side').getBoundingClientRect(); s.left=Math.round(Math.min(a.left,q.right)-o.offsetWidth-2)+'px'; s.top=Math.round(q.top-o.offsetHeight-8)+'px'; } }
+// aviso do que mudou: uma vez por aparelho, só para quem já jogava
+function news727(){ const p=!lobby&&S&&me(); if(!p||auto||S.praca||sheetOpen||document.getElementById('dlg404')||document.getElementById('nv727')||trOn566(p)) return false; let v=''; try{ v=localStorage.getItem('vila-nov')||''; }catch(e){} if(v===NOV727) return false; if((S.day|0)<2){ return false; } try{ localStorage.setItem('vila-nov',NOV727); }catch(e){}
+  const o=document.createElement('div'); o.id='nv727'; o.className='nv727'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','O que mudou na vila'); o.innerHTML=`<h3>O que mudou na vila</h3><p><b>O tempo passa.</b> Os moradores agora envelhecem e podem morrer de velhice, doença, frio ou acidente. Remédio, lenha e um curandeiro protegem. Quem está fora do jogo não corre esse risco.</p><p><b>A vila cresce mais rápido.</b> Mais obras ao mesmo tempo, e o cofre compra o material que falta.</p><p><b>Projeto da estação.</b> A cada estação os jogadores escolhem uma obra que só anda com vocês. Está em Vila › Metas.</p><button class="small-btn" type="button">Entendi</button>`; o.querySelector('button').onclick=()=>o.remove(); document.body.appendChild(o); return true; }
+const vote727=p=>!!(S&&S.pj722&&S.pj722.o&&!S.praca&&p&&!(S.pj722.v||{})[p.id]);
+(function(){ try{
+  const st=document.createElement('style'); st.id='css727'; st.textContent=css727(); document.head.appendChild(st);
+  if(!ORD342.includes('act405')) ORD342.push('act405');
+  const k0=skDraw256; skDraw256=function(){ const r=k0.apply(this,arguments); try{ skill727(); }catch(e){} return r; };
+  const g0=goalPick; goalPick=function(p){ try{ if(!CAD.pin&&vote727(p)&&!trOn566(p)&&Math.floor(Date.now()/12000)%2===0) return {g144:'pj722',t:'Votem no projeto da estação',sub:'Toque para escolher'}; }catch(e){} return g0.apply(this,arguments); };
+  document.addEventListener('click',ev=>{ const c=ev.target&&ev.target.closest&&ev.target.closest('#goalChip'); if(!c||!goalCur||goalCur.g144!=='pj722') return; ev.stopPropagation(); ev.preventDefault(); openSheet('vila','metas'); },true);
+  const h0=hbRender160; hbRender160=function(){ const r=h0.apply(this,arguments); try{ const el=document.getElementById('hb160'), z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui154'))||1; if(el&&!el.hidden&&z!==1) el.style.bottom=Math.ceil(parseFloat(el.style.bottom)/z)+'px'; }catch(e){} return r; };
+  place727(); setInterval(()=>{ try{ place727(); }catch(e){} },400); addEventListener('resize',()=>{ try{ place727(); skill727(); }catch(e){} }); setInterval(()=>{ try{ if(performance.now()-OPEN724>9000) news727(); }catch(e){} },3000);
+  window.__vila.u727={mode727,place727,skill727,news727,vote727};
+}catch(e){ try{ console.warn('Parte 727',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
