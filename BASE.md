@@ -11,6 +11,12 @@ Medido na Parte 699, em 26/12/2026. Serve de referência para as partes novas. S
 - Menus: madeira escura `#1d120a` a `#5c3b1f`, moldura com rebites, faixa vermelha no título. Papel claro `#ecdcb4` para falas e avisos. Dourado `#f0b54a` só no botão principal.
 - Letra de pixel em títulos e botões, Nunito Sans no texto.
 
+## HUD (Parte 727)
+
+- Em cima à esquerda: quem você é, medidores e objetivo. Em cima à direita: chat, menu e minimapa. Embaixo: ações, skills e o botão do lugar.
+- Três modos: PC, celular em pé e celular deitado. `test/hud-727.js` confere que nenhuma caixa cobre outra. Caixa nova embaixo entra na pilha `ORD342`.
+- Sem desfoque nas caixas (pesa no celular).
+
 ## Combate
 
 Tempo para vencer e tempo até cair, parado, sem defender:
@@ -39,7 +45,8 @@ O começo varia bastante de uma vila para outra: outra rodada tinha 14 moradores
 - Doença, frio e acidente: no máximo uma morte dessas por dia, nunca em vila com menos de 11. Remédio no armazém e curandeiro protegem.
 - Ataque mata no máximo uns 8% dos moradores em 2 dias (2 no mínimo). Sem esse limite, um bando do dia 45 matou 14 de 38 moradores.
 - O cofre compra material para obras acima de 80 moedas e ajuda o projeto da estação.
-- Salário de 2 a 14 moedas por dia. Nenhum morador saiu de Lavrador em 58 dias: não faça nada depender só de Burguês.
+- Salário de 2 a 14 moedas por dia. Antes ninguém saía de Lavrador; desde a Parte 725 surgem artesãos (7 de 59 em 5 dias de teste). Burguês continua raro: não faça nada depender só dele.
+- Vila antiga tem 10 dias de adaptação: no máximo 1 morte de velhice por dia. Depois, no máximo 4% da vila por dia.
 
 ## Regras das partes
 
