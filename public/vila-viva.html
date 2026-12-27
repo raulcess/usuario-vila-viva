@@ -2175,7 +2175,7 @@ function newDay(){ try{ fl160Day(); }catch(e){} try{ gdDay170(); }catch(e){} try
   FOOD.forEach(k=>{ if(need<=0) return; const v=FOODV[k], u=Math.min(st[k],Math.ceil(need/v)); st[k]-=u; need=Math.max(0,need-u*v); });
   S.fed=need===0;
   if(!S.fed){ S.hunger++; addLog(`Dia ${S.day}: faltou comida para ${need} ${need>1?'moradores':'morador'}.`); toast('A vila está com fome. Leve comida ao armazém.'); } else S.hunger=0;
-  if(S.hunger>=3&&n>2&&!cu71){ const e=pick(S.ents.filter(e=>e.id!==S.ctrl)); removeVillager(e); addLog(`${e.name} partiu em busca de terras com mais comida.`); S.hunger=1; }
+  if(S.hunger>=3&&n>2&&!cu71){ const e=pick(S.ents.filter(e=>e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!rest711(e))); if(e){ removeVillager(e); addLog(`${e.name} partiu em busca de terras com mais comida.`); S.hunger=1; } }
   // lenha no inverno
   S.cold=false;
   if(S.season===3){ const homes=lenhaNeed53(); if(st.madeira>=homes) st.madeira-=homes; else { st.madeira=0; S.cold=true; est53().cold++; addLog('Faltou lenha. A vila passou frio esta noite.'); } }
@@ -2197,11 +2197,11 @@ function newDay(){ try{ fl160Day(); }catch(e){} try{ gdDay170(); }catch(e){} try
   wxDaily();
   { const rel=leisure().reduce((a,l)=>a+l[0],0); S.tedio=Math.max(0,Math.min(100,(S.tedio||0)+tiredRise()+(hadAttack?5:0)-rel)); if(S.tedio>=85&&S.tedio<100) addLog('Os moradores andam cansados. Se ninguém aliviar, vão largar tudo para festejar.'); }
   computeJoy();
-  if(S.joy<30&&n>6&&Math.random()<.35){ const opts=S.ents.filter(e=>!PROF[e.prof].child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&e.id!==S.mayor); if(opts.length){ const e=pick(opts), pt=S.ents.find(o=>o.id===e.partner&&relFree(o)&&o.id!==S.mayor); removeVillager(e); if(pt){ removeVillager(pt); addLog(`${e.name} e ${pt.name} foram embora juntos: disseram que a vila anda triste demais.`); } else addLog(`${e.name} foi embora: disse que a vila anda triste demais.`); } }
+  if(S.joy<30&&n>6&&Math.random()<.35){ const opts=S.ents.filter(e=>!PROF[e.prof].child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&e.id!==S.mayor&&!rest711(e)); if(opts.length){ const e=pick(opts), pt=S.ents.find(o=>o.id===e.partner&&relFree(o)&&o.id!==S.mayor&&!rest711(o)); removeVillager(e); if(pt){ removeVillager(pt); addLog(`${e.name} e ${pt.name} foram embora juntos: disseram que a vila anda triste demais.`); } else addLog(`${e.name} foi embora: disse que a vila anda triste demais.`); } }
   // idade, morte, crescimento
   S.ents.slice().forEach(e=>{ if(S.praca) return;
     if(PROF[e.prof].child){ e.age+=(hasDone('escola')?2:1)+(staff52('professor','escola')?1:0); if(e.age>=14){ const mk=mtProf99(e); e.prof=mk||pickProf(); addLog(`${e.name} cresceu e agora trabalha como ${profLabel(e).toLowerCase()}${mk?', o ofício que aprendeu com '+mtName99(e):''}.`); } }
-    else if(S.day%3===0){ e.age++; if(e.age>=68&&!cu71&&Math.random()<.2){ const wasMe=e.id===S.ctrl, mo=mourners(e), hr=wasMe?heirOf75(e):null; addGrave(e,'de velhice'); removeVillager(e); addLog(`${e.name} faleceu em paz aos ${e.age} anos. A vila acendeu velas na fogueira.`); grieve(e,mo); if(wasMe) afterMyDeath75(e,hr,S.graves[S.graves.length-1]); } }
+    else if(S.day%3===0&&!rest711(e)){ e.age++; if(e.age>=68&&!cu71&&Math.random()<.2){ const wasMe=e.id===S.ctrl, mo=mourners(e), hr=wasMe?heirOf75(e):null; addGrave(e,'de velhice'); removeVillager(e); addLog(`${e.name} faleceu em paz aos ${e.age} anos. A vila acendeu velas na fogueira.`); grieve(e,mo); if(wasMe) afterMyDeath75(e,hr,S.graves[S.graves.length-1]); } }
   });
   // amizades, namoros e casamentos
   relDaily(); reqDaily();
@@ -3132,7 +3132,7 @@ function renderEntry(){
   if(st==='como'){
     h+=`<h1>${esc(S.name)}</h1><p class="lead">${ERAS[S.era].n} · Dia ${S.day} · ${pop()} moradores · ${SE().n}. A vila segue a própria rotina. Escolha como entrar nela.</p><p class="lead" style="color:#f4e8cf">Uma família, uma vila, gerações de histórias: ajude os vizinhos, construa a sua casa e deixe um nome que os netos vão lembrar.</p>${ownSrv64()?'<button class="small-btn ghost" data-inv103="1">Convidar amigos: copiar o link desta vila</button>':''}${S.spot&&S.spot.txt?`<p class="lead" style="opacity:.85">${esc(S.spot.txt)}</p>`:''}`;
     if(NET||netStatus) h+=`<p class="lead" style="color:#8fc8ff">${netStatus?esc(netStatus):role==='guest'||role==='host'?`Mundo compartilhado · ${onlineCount()} ${onlineCount()>1?'jogadores':'jogador'} online agora`:'Jogando sozinho neste navegador'}</p>`;
-    if(ownSrv64()&&window.claude.account&&window.claude.account.nick) h+=`<p class="lead">Conta: <b>${esc(window.claude.account.nick)}</b>${lm?'':' · você ainda não tem personagem nesta vila: escolha um morador ou chegue como alguém novo'}</p>`;
+    if(ownSrv64()&&window.claude.account&&window.claude.account.nick) h+=`<p class="lead">Conta: <b>${esc(window.claude.account.nick)}</b>${lm||lost711()?'':' · você ainda não tem personagem nesta vila: escolha um morador ou chegue como alguém novo'}</p>${lm?'':lostHTML711()}`;
     if(entryMsg) h+=`<p class="note">${esc(entryMsg)}</p>`;
     if(lm&&!taken410(lm.id)) h+=`<button class="small-btn wide" data-cont="${lm.id}">Continuar como ${esc(fullName74(lm))} · ${profLabel(lm)}</button>`;
     h+=`<div class="seg chs326" role="group" aria-label="Como entrar">${S.praca?'':`<button class="ch326" data-etab="assumir"><b>Escolher um morador</b><small>Viva a vida de alguém que já mora aqui, com as profissões e os níveis dessa pessoa.</small></button>`}<button class="ch326" data-etab="nascer"><b>Chegar como alguém novo</b><small>Monte a aparência, o nome e o ofício de quem chega de fora.</small></button></div>`;
@@ -8280,7 +8280,7 @@ function journal71(){ if(!S||lobby||document.getElementById('jr71')) return; con
   add('div',`${S.name}: do dia ${d0} ao dia ${S.day} (${fmt} de relógio)`,'sb');
   if(C159) add('div',C159,'ln'); if(top) add('div',top.x,'mh');
   if(rest.length){ const ul=document.createElement('ul'); rest.forEach(x=>{ const li=document.createElement('li'); li.textContent=x.x+' '; const sp=document.createElement('span'); sp.className='dn'; sp.textContent='(dia '+x.d+')'; li.appendChild(sp); ul.appendChild(li); }); c.appendChild(ul); }
-  const h=(S.hist||[]).find(r=>r.d===d0), ln=[`Você é ${e.name}, ${profLabel(e).toLowerCase()}, ${e.age} anos.`,`Moradores: ${pop()}${h&&h.p!==pop()?` (antes: ${h.p})`:''}. ${S.fed?'A vila tem comida.':'Faltou comida no último dia.'}`]; ln.forEach(t=>add('div',t,'ln'));
+  const h=(S.hist||[]).find(r=>r.d===d0), ln=[`Você é ${e.name}, ${profLabel(e).toLowerCase()}, ${e.age} anos.`,`Moradores: ${pop()}${h&&h.p!==pop()?` (antes: ${h.p})`:''}. ${S.fed?'A vila tem comida.':'Faltou comida no último dia.'}`]; if(mine440(e.id)&&S.day>d0) ln.push(`${e.name} descansou enquanto você esteve fora: não envelheceu.`); ln.forEach(t=>add('div',t,'ln'));
   if(S.quest){ const w=Object.entries(S.quest.want).map(([kk,n])=>`${n} ${(LABEL[kk]||kk).toLowerCase()}`).join(', '); add('div',`A vila pede: ${w} (até o dia ${S.quest.until}).`,'ln'); }
   try{ const nd=disc108Left().length; if(nd) add('div',`Novidades da vila: ${nd} ${nd>1?'coisas':'coisa'} para descobrir no Caderno (tecla C).`,'ln'); }catch(_){}
   try{ const A=acts214(e,fam); if(A.length){ const row=document.createElement('div'); row.className='ac214'; A.forEach(a=>{ const bb=document.createElement('button'); bb.textContent=a.t; bb.onclick=()=>{ jrClose71(); setTimeout(()=>{ try{ a.f(); }catch(_){} },60); }; row.appendChild(bb); }); c.appendChild(row); } }catch(_){}
@@ -26837,7 +26837,7 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
     const gp=new Set(); group.forEach(k=>(k.gp642||[]).forEach(i=>gp.add(i)));
     const r=pick642({gp:[...gp]},adultsFor642(c)); if(!r){ if(!c.adot642){ c.adot642={n:c.parN||'',d:S.day|0,v:1}; addLog(`${c.name} ficou sem os pais. Por enquanto a vila toda cuida ${c.fem?'dela':'dele'}.`); } return null; }
     const P=r.par.map(id=>S.ents.find(e=>e.id===id)).filter(Boolean); if(!P.length) return null; const names=P.map(e=>e.name);
-    group.forEach(k=>{ const old=k.adot642&&k.adot642.n||k.parN||''; k.adot642={n:old,d:S.day|0,w:r.why}; k.par=P.map(e=>e.id); k.parN=parN642(names); delete k.gp642; P.forEach(a=>relAdd(k,a,40)); try{ const hb=blds().find(b=>b.type==='casa'&&b.done&&(b.own===P[0].id||(P[0].homeId&&b.id===P[0].homeId))); if(hb) k.homeId=hb.id; else if(P[0].homeId) k.homeId=P[0].homeId; }catch(e){} });
+    group.forEach(k=>{ const old=k.adot642&&k.adot642.n||k.parN||''; if(!k.bp711) k.bp711=(k.par||[]).slice(0,2); k.adot642={n:old,d:S.day|0,w:r.why}; k.par=P.map(e=>e.id); k.parN=parN642(names); delete k.gp642; P.forEach(a=>relAdd(k,a,40)); try{ const hb=blds().find(b=>b.type==='casa'&&b.done&&(b.own===P[0].id||(P[0].homeId&&b.id===P[0].homeId))); if(hb) k.homeId=hb.id; else if(P[0].homeId) k.homeId=P[0].homeId; }catch(e){} });
     const who=r.why==='avo'?(P.length>1?'os avós':gW(P[0],'o avô','a avó')):r.why==='tio'?(P.length>1?`${gW(P[0],'o tio','a tia')} ${names[0]} e ${names[1]}`:`${gW(P[0],'o tio','a tia')} ${names[0]}`):names.join(' e ');
     const kids=group.map(k=>k.name); addLog(`${kids.join(' e ')} ${group.length>1?'perderam':'perdeu'} os pais e ${group.length>1?'foram adotados':gW(c,'foi adotado','foi adotada')} por ${who}${r.why==='avo'||r.why==='tio'?` (${names.join(' e ')})`:''}.`);
     try{ if(P[0]&&Math.random()<.7) npcSay(P[0],group.length>1?'Agora vocês moram com a gente.':`${c.name} agora mora com a gente.`); }catch(e){}
@@ -26845,7 +26845,7 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   function sweep642(){ if(!S||role==='guest'||lobby) return 0; const alive=new Set(S.ents.map(e=>e.id)); let n=0; S.ents.filter(e=>kid642(e)&&orphan642(e,alive)).forEach(c=>{ const alive2=new Set(S.ents.map(e=>e.id)); if(orphan642(c,alive2)&&adopt642(c)) n++; }); return n; }
   // quem sai da vila (ou morre): os filhos guardam os avós por ele, e os órfãos são adotados logo
   const rv0=removeVillager; removeVillager=function(e){ let kids=[]; try{ if(e&&role!=='guest'){ kids=S.ents.filter(o=>o!==e&&o.par&&o.par.includes(e.id)); kids.forEach(k=>{ const g=new Set(k.gp642||[]); (e.par||[]).forEach(i=>g.add(i)); k.gp642=[...g].slice(0,4); }); } }catch(x){}
-    const r=rv0.apply(this,arguments); try{ kids.forEach(k=>{ if(S.ents.includes(k)) adopt642(k); }); }catch(x){} return r; };
+    const r=rv0.apply(this,arguments); try{ kids.forEach(k=>{ if(S.ents.includes(k)&&kid642(k)) adopt642(k); }); }catch(x){} return r; };
   // todo dia: quem ficou sem ninguém (ou já estava órfão em saves antigos) tenta de novo
   const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ sweep642(); }catch(e){} return r; };
   try{ setTimeout(()=>{ try{ sweep642(); }catch(e){} },8000); }catch(e){}
@@ -29850,6 +29850,25 @@ var AL710q=0;
 // convidado: só tira bichos quando recebeu todos os pedaços da mesma lista
 function applyAl710(d){ const [q,i,n]=d.ap; if(!AL710||AL710.q!==q) AL710={q,n,got:new Set(),ids:new Set()}; AL710.got.add(i); d.al.forEach(id=>AL710.ids.add(id)); if(AL710.got.size<n) return; const L=AL710.ids; AL710=null; for(let k=S.animals.length-1;k>=0;k--){ const a=S.animals[k]; if(!L.has(a.id)){ S.animals.splice(k,1); sh.ani.delete(a.id); } } }
 window.__vila.u710={bigSt710,applyAl710};
+
+// ===== Parte 711: descanso de quem está fora — o personagem de uma conta não envelhece, não morre e não vai embora enquanto a pessoa está fora da vila; e quem já tinha perdido o personagem vê o que houve e pode seguir com um herdeiro =====
+// O personagem continua vivendo como morador (trabalha, come, conversa). Só o que não tem volta fica parado. Quem está na sala, mesmo parado, vive normalmente.
+function rest711(e){ try{ if(!e||!S||S.praca) return false; const id=e.id; if(!(away440(id)||mine440(id))) return false; if(id===S.ctrl&&!lobby) return false; return !remoteCtrl.has(id)&&!holders410(id).length; }catch(x){ return false; } }
+// o túmulo do personagem ligado à minha conta, se ele não vive mais
+function lost711(){ try{ const A=acc440(), id=A&&A.nick?A.ent|0:0; if(!id||S.praca||S.ents.some(e=>e.id===id)) return null; const L=(S.graves||[]).filter(g=>g&&g.id===id); return L[L.length-1]||null; }catch(x){ return null; } }
+// herdeiro: filho, neto ou o par, adulto e sem dono
+function heirs711(id){ const ok=o=>PROF[o.prof]&&!PROF[o.prof].child&&!taken410(o.id), age=(a,b)=>b.age-a.age, out=[]; const put=(L,w)=>L.filter(ok).sort(age).forEach(o=>{ if(!out.some(x=>x.e===o)) out.push({e:o,w}); });
+  put(S.ents.filter(o=>(o.par||[]).includes(id)||(o.bp711||[]).includes(id)),['filho','filha']); put(S.ents.filter(o=>(o.gp642||[]).includes(id)),['neto','neta']); put(S.ents.filter(o=>o.partner===id),['par','par']); return out.slice(0,2); }
+function lostHTML711(){ const g=lost711(); if(!g) return ''; const H=heirs711(g.id), f=!!g.f;
+  let h=`<div class="lost711"><b>${esc(g.n)}${g.sn?' '+esc(g.sn):''} partiu aos ${g.a|0} anos</b><p>${f?'Sua personagem':'Seu personagem'} morreu no dia ${g.d|0}${g.c?` (${esc(g.c)})`:''}. ${f?'Ela':'Ele'} está no cemitério da vila.${g.inh?' '+esc(g.inh):''}</p>`;
+  h+=H.length?H.map(x=>`<button class="small-btn" data-as="${x.e.id}">Continuar como ${esc(x.e.name)}, ${x.w[x.e.fem?1:0]}, ${x.e.age|0} anos</button>`).join(''):'<p>Não ficou nenhum herdeiro adulto. Escolha um morador ou chegue como alguém novo.</p>'; return h+'</div>'; }
+(function(){ try{
+  [PFIELDS,SV372].forEach(L=>{ if(!L.includes('bp711')) L.push('bp711'); }); // pais de nascença de quem foi adotado
+  const nf0=npcFall; npcFall=function(t,what){ if(rest711(t)){ t.falls=[]; return false; } return nf0.apply(this,arguments); };
+  const nd0=npcDie; npcDie=function(t,what){ if(rest711(t)){ t.falls=[]; if(hpOf(t)<=0) t.hp=1; return false; } return nd0.apply(this,arguments); };
+  const st=document.createElement('style'); st.textContent='.lost711{background:linear-gradient(180deg,#f1e2bd,#dcc596);color:#2c1d10;border:1px solid #8a6a3a;border-radius:4px;padding:11px 13px;margin:10px 0}.lost711 b{font-family:var(--f-pixel)}.lost711 p{margin:6px 0 9px;color:#4a321c}.lost711 .small-btn{display:block;width:100%;margin-top:6px;min-height:40px}'; document.head.appendChild(st);
+  window.__vila.u711={rest711,lost711,heirs711,lostHTML711};
+}catch(e){ try{ console.warn('Parte 711',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
