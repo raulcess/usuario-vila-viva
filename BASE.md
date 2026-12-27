@@ -11,11 +11,20 @@ Medido na Parte 699, em 26/12/2026. Serve de referência para as partes novas. S
 - Menus: madeira escura `#1d120a` a `#5c3b1f`, moldura com rebites, faixa vermelha no título. Papel claro `#ecdcb4` para falas e avisos. Dourado `#f0b54a` só no botão principal.
 - Letra de pixel em títulos e botões, Nunito Sans no texto.
 
-## Praça do Mundo, a vila modelo (Parte 729)
+- Desde a Parte 730 não há mais peça lisa: monumentos, estátuas, plantas, bancos, fontes e quintais usam a paleta `TM730` (cinco tons por material, luz da esquerda, contorno escuro). Desenho novo começa por ela: `box730` (pedra), `plank730` (tábua), `cyl730` (coluna), `leaf730` (folhas), `roof730` (telha), `px730` (figura em texto).
+- Enfeite novo entra em `DEC730` e fica guardado pronto na memória (`spr730`). Pás e roda d'água giram por `spin730`.
 
-- Montada pelo jogo em `build729`, uma vez, por quem hospeda. `S.praca===3` marca a vila pronta.
-- Prédio novo no jogo entra sozinho nela (troca de lugar com uma casa), mas só numa vila modelo montada depois. Para remontar, é preciso mudar esse número.
-- Ninguém constrói, nasce, envelhece ou morre lá. Sem monstros. O armazém se enche todo dia.
+## Praça do Mundo, a cidade modelo (Partes 729 e 731)
+
+- Montada pelo jogo em `build729`, uma vez, por quem hospeda e está sozinho. `S.praca===3` marca a cidade pronta e `S.mv729` guarda a versão do mapa.
+- Para refazer o mapa, aumente `K729.ver`: a praça se refaz uma vez, com os mesmos personagens e moradores.
+- Quadras de cinco em cinco casas: rua, jardim de duas casas e o prédio com a porta para a rua. O que vai em cada quadra está em `Q729`; os lugares especiais, em `ZON729`.
+- Nada alto fica atrás de telhado: enfeite e árvore vão nos vãos.
+- Ninguém constrói, nasce, envelhece ou morre lá. Sem monstros, sem ataque, nada quebra. O armazém se enche todo dia.
+
+## Rede
+
+- O que é grande (lista de enfeites, armazém) vai uma vez por mudança, nunca junto de cada pacote de terreno (`packSend`, Parte 731).
 
 ## HUD (Parte 727)
 

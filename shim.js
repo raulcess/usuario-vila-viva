@@ -47,7 +47,7 @@
     presence:function(p){ myPres=p||{}; send({t:'pres',p:myPres}); return Promise.resolve(); }
   };
   function doc(path){ return {
-    set:function(data){ send({t:'ds',path:path,data:data}); return Promise.resolve(); },
+    set:function(data){ return send({t:'ds',path:path,data:data})?Promise.resolve():Promise.reject(new Error('offline')); },
     get:function(){ return new Promise(function(res,rej){ var id=++seq; var to=setTimeout(function(){ waits.delete(id); rej(new Error('timeout')); },15000);
       waits.set(id,function(m){ clearTimeout(to); res({exists:!!m.exists,data:function(){ return m.data; }}); }); if(!send({t:'dg',path:path,id:id})){ clearTimeout(to); waits.delete(id); rej(new Error('offline')); } }); } }; }
   var db={doc:doc,collection:function(){ throw new Error('nao suportado'); }};
