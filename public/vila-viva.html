@@ -1189,7 +1189,7 @@ const has=(bag,cost)=>Object.entries(cost).every(([k,n])=>(bag[k]||0)>=n);
 const pay=(bag,cost)=>Object.entries(cost).forEach(([k,n])=>bag[k]-=n);
 function addLog(txt){ if(role==='guest'){ netEmit('lr',{t:txt}); return; } const m=logLocal(txt); if(role==='host') netEmit('lg',m?{t:txt,m}:{t:txt}); }
 // Diário: categorias, marcos da história e lembranças de cada morador
-const CATS=[['festa',/festa|festejar|cansad|bardo/i],['perigo',/lobo|[Mm]atilha|[Ll]ua cheia|fome|frio|[Ff]altou|[Ff]ogo!|fogo |queimou|doente|melhorou|cuidou/],['nasc',/^Nasceu|casal/],['morte',/faleceu/],['gente',/chegou à vila|partiu|foi embora|deixou a vila|cresceu e agora|chegou ao nível|moradores pela primeira vez/],['era',/^Nova era|^Fundada|reformas de construções foram liberadas/],['gov',/prefeit|Eleição|política|[Pp]edido/],['obra',/constru|[Rr]eforma|concluída|ficou pronta/],['visita',/[Mm]ercador|[Bb]ard[oa] viajante|[Vv]iajante|[Cc]artógraf|carroça|decidiu ficar|seguiu viagem/],['achado',/baú|dourado|alce|encontrou|fez:/]];
+const CATS=[['festa',/festa|festejar|cansad|bardo/i],['perigo',/lobo|[Mm]atilha|[Ll]ua cheia|fome|frio|[Ff]altou|[Ff]ogo!|fogo |queimou|doente|melhorou|cuidou/],['nasc',/^Nasceu|casal/],['morte',/faleceu|se despediu de|não resistiu|morreu /],['gente',/chegou à vila|partiu|foi embora|deixou a vila|cresceu e agora|chegou ao nível|moradores pela primeira vez/],['era',/^Nova era|^Fundada|reformas de construções foram liberadas/],['gov',/prefeit|Eleição|política|[Pp]edido/],['obra',/constru|[Rr]eforma|concluída|ficou pronta/],['visita',/[Mm]ercador|[Bb]ard[oa] viajante|[Vv]iajante|[Cc]artógraf|carroça|decidiu ficar|seguiu viagem/],['achado',/baú|dourado|alce|encontrou|fez:/]];
 const CAT_COL={festa:'#f0c040',perigo:'#e0604a',nasc:'#e88fb8',morte:'#9a9aa2',gente:'#8fc8ff',era:'#f0b54a',gov:'#b88fe0',obra:'#e0904a',achado:'#6ac8b0',visita:'#c8a070',outro:'#7a8a80'};
 const DIARY_F=[['tudo','Tudo'],['marcos','Marcos'],['pessoas','Pessoas',['nasc','morte','gente']],['obras','Obras e eras',['obra','era']],['gov','Governo',['gov']],['perigo','Perigos',['perigo']],['festa','Festas',['festa']],['visita','Visitas',['visita']],['achado','Achados',['achado']]];
 function catOf(txt){ for(const [c,re] of CATS) if(re.test(txt)) return c; return 'outro'; }
@@ -7201,7 +7201,7 @@ function render(time){
   ctx.font=`700 ${Math.max(11,tp*.32)|0}px "Nunito Sans", system-ui, sans-serif`; ctx.textAlign='center';
   const nm=auto?`${tagName164(p)} · vivendo sozinho`:tagName164(p);
   const nx=(pxx+.5)*tp+ox, ny=pyy*tp+oy+tp*.5;
-  if(PREF.names!==0&&tp>=13) S.ents.forEach(e=>{ if((e.id===p.id&&!lobby)||remoteCtrl.has(e.id)||e.inHome||!vis(e.x,e.y)) return; const [ex,ey]=entPos(e); tag66(e.id===S.mayor?'★ '+tagName164(e):tagName164(e),(ex+.5)*tp+ox,(ey+1)*tp+oy,tp,e.id===S.mayor?'#e8d6a0':'',0); });
+  if(PREF.names!==0&&tp>=13) names726(p,tp,ox,oy,vis);
   if(!lobby){ tag66(nm,nx,(pyy+1)*tp+oy,tp,auto?'#9db1a5':'#f0b54a',1,S.praca&&p.de150?'de '+p.de150:p.title);
     // anel de idle: aparece na metade do tempo sem mexer
     const im=idleMs(); if(!auto&&im<Infinity&&!sheetOpen&&!placing&&!work){ const f=(performance.now()-lastInput)/im; if(f>.5){ const pr=Math.min(1,(f-.5)/.5), cy=(pyy+.7)*tp+oy, r=tp*.46, a0=-Math.PI/2+time*1.5;
@@ -10267,7 +10267,7 @@ function bauCmd158(p,c){ const b=sheetBld; if(!b) return; const v=(($('bauPw158'
   if(c==='set'){ if(v.length<3){ toast('A senha precisa ter pelo menos 3 letras.'); return; } b.bpw=bauH158(b,v); toast('Senha salva. Conte só para quem pode abrir.'); } }
 // ===== Parte 159: resumo ao voltar, calendário, teclas, controle, ajuda pesquisável, caminhos e pontes =====
 function away159(d0){ const L=(S.log||[]).filter(x=>x&&x.d>=d0); if(!L.length) return '';
-  const n=re=>L.filter(x=>re.test(x.txt)).length, c=[[n(/^Nasceu/),'nascimento','nascimentos'],[n(/vão se casar/),'casamento','casamentos'],[n(/chegou à vila/),'chegada','chegadas'],[n(/faleceu/),'morte','mortes'],[n(/ficou pronta|concluída|ficou pronto/),'obra pronta','obras prontas']].filter(x=>x[0]>0);
+  const n=re=>L.filter(x=>re.test(x.txt)).length, c=[[n(/^Nasceu/),'nascimento','nascimentos'],[n(/vão se casar/),'casamento','casamentos'],[n(/chegou à vila/),'chegada','chegadas'],[Math.max(n(/faleceu/),(S.graves||[]).filter(g=>g&&g.d>=d0).length),'morte','mortes'],[n(/ficou pronta|concluída|ficou pronto/),'obra pronta','obras prontas']].filter(x=>x[0]>0);
   return c.length?'Na vila: '+c.map(x=>x[0]+' '+(x[0]>1?x[2]:x[1])).join(', ')+'.':''; }
 const CALI159=[[/Eleição|eleição/,'🗳️'],[/estação/,'🍂'],[/[Ff]esta|Festival|festival/,'🎉'],[/Caravana/,'🐪'],[/Casamento/,'💍'],[/Algo grande/,'⚠️'],[/feira/,'🧺'],[/Lua cheia/,'🐺'],[/pedido/,'📜'],[/Resultado/,'🏆']];
 function cal159Ic(x){ if(x.ic) return x.ic; for(const [re,ic] of CALI159) if(re.test(x.txt)) return ic; return '📌'; }
@@ -27885,9 +27885,9 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   const U=window.__vila.u660; if(!U) throw new Error('precisa da Parte 660');
   var K661={up:3,dn:3,save1:20,save2:60,house2:2,joyArt:5,joyBur:3,joyMax:5};
   var CAT661={
-    roupa:{n:'roupa',every:4,k:['tecido','couro_curtido','la','seda']},
-    bebida:{n:'bebida',every:3,k:['cerveja','vinho','cha','cafe','hidromel','cha_camomila','cha_hortela']},
-    fino:{n:'coisa fina',every:4,k:['vidro','tapete','perfume','queijo','garrafa_vidro','seda_fina','colar_concha','anel_perola']}};
+    roupa:{n:'roupa',every:7,k:['tecido','couro_curtido','la','seda','cinto','bolsa']},
+    bebida:{n:'bebida',every:6,k:['cerveja','vinho','cha','cafe','hidromel','cha_camomila','cha_hortela','suco_fresco','leite','tonico']},
+    fino:{n:'coisa fina',every:8,k:['vidro','tapete','perfume','queijo','garrafa_vidro','seda_fina','colar_concha','anel_perola','vaso','anel_ouro','moldura']}};
   var CLS661=[{n:'Lavrador',fn:'Lavradora',need:[]},{n:'Artesão',fn:'Artesã',need:['roupa','bebida']},{n:'Burguês',fn:'Burguesa',need:['roupa','bebida','fino']}];
   const catOf661=k=>{ for(const c in CAT661) if(CAT661[c].k.includes(k)) return c; return null; };
   // pura: a necessidade está em dia? (comprou dentro do prazo)
@@ -30138,6 +30138,65 @@ function draw722(c){ const P=S&&S.pj722; if(!P||S.praca) return; const R=(a,b,w,
 const CROWN723=[[7,5],[5,9],[4,11],[2,14],[1,16],[1,17],[0,18],[0,18],[1,17],[0,17],[1,16],[2,15],[2,13],[4,10],[6,5]];
 function mix723(h,f){ const n=parseInt(h.slice(1),16), g=v=>Math.max(0,Math.min(255,Math.round(v*f))); return `rgb(${g(n>>16)},${g(n>>8&255)},${g(n&255)})`; }
 function crown723(c,X,Y,x,y,a,b){ const o=mix723(a,.55), d=mix723(a,.7), y0=Y-13, L=CROWN723; X-=1; c.fillStyle='#4e3420'; c.fillRect(X+8,Y,3,14); c.fillStyle='#6a4a2a'; c.fillRect(X+8,Y,2,14); c.fillRect(X+7,Y+13,5,2); for(let j=0;j<L.length;j++){ const [s,w]=L[j]; c.fillStyle=j<4?d:o; c.fillRect(X+s,y0+j,w,1); if(j===L.length-1) continue; for(let i=1;i<w-1;i++){ const px=s+i, r=hash2(x*31+px,y*17+j,77), l=(px+j*1.4)/30; c.fillStyle=j>11||l>.95?(r<.25?a:d):l<.42?(r<.45?b:a):r<.18?b:r>.84?d:a; c.fillRect(X+px,y0+j,1,1); } } }
+
+// ===== Parte 724: virada do dia mais leve — o que não precisa ser na hora (salvar, veios, criaturas do dia, névoa das reformas) sai do mesmo quadro e roda um por vez logo depois; redesenho do mapa inteiro pedido fora do quadro também vai para a fila da Parte 91 =====
+var ND724=false, LQ724=[], LT724=0, OPEN724=performance.now();
+function run724(){ LT724=0; const j=LQ724.shift(); if(j&&j.s===S){ const k=RD394; RD394={ms:0,all:1}; try{ j.f(); }catch(e){ console.warn('Parte 724',e); } finally{ RD394=k; } } if(LQ724.length) LT724=setTimeout(run724,34); }
+function later724(k,f){ if(LQ724.some(j=>j.k===k&&j.s===S)) return; LQ724.push({k,f,s:S}); if(!LT724) LT724=setTimeout(run724,50); }
+// tudo o que ficou para depois é feito já (antes de fechar, trocar de vila ou de anfitrião)
+function flush724(){ if(LT724) clearTimeout(LT724); LT724=0; while(LQ724.length){ const j=LQ724.shift(); if(j.s===S) try{ j.f(); }catch(e){} } }
+(function(){ try{
+  const nd=newDay; newDay=function(){ const k=ND724; ND724=true; try{ return nd.apply(this,arguments); } finally{ ND724=k; } };
+  const sv=save; save=function(){ if(ND724&&!document.hidden){ const a=arguments; later724('save',()=>sv.apply(null,a)); return true; } return sv.apply(this,arguments); };
+  const ve=veios59; veios59=function(){ if(ND724&&!document.hidden) return later724('veios',()=>ve()); return ve.apply(this,arguments); };
+  const md=monDaily; monDaily=function(){ if(ND724&&!document.hidden) return later724('mon',()=>md()); return md.apply(this,arguments); };
+  const d4=daily445; daily445=function(){ if(ND724&&!document.hidden) return later724('d445',()=>d4()); return d4.apply(this,arguments); };
+  addEventListener('pagehide',flush724); document.addEventListener('visibilitychange',()=>{ if(document.hidden) flush724(); });
+  const l0=loadFrom; loadFrom=function(){ OPEN724=performance.now(); return l0.apply(this,arguments); };
+  const r0=redrawArea; redrawArea=function(x0,y0,x1,y1){ if(!RD394&&!RDT394&&S&&!lobby&&(x1-x0+1)*(y1-y0+1)>400&&performance.now()-OPEN724>4000){ rdPut394(x0|0,y0|0,x1|0,y1|0); return; } return r0.apply(this,arguments); };
+  window.__vila.u724={later724,flush724,fila:()=>LQ724.length};
+}catch(e){ try{ console.warn('Parte 724',e); }catch(_){} } })();
+
+// ===== Parte 725: vila antiga se acostuma ao ritmo novo aos poucos, mortes do dia contadas juntas, aviso de perda só para quem é próximo, e classes que usam o que a vila produz =====
+var K725={dias:10,frac:.04,luto:50};
+// pura: quantas mortes de velhice cabem num dia
+function lim725(pop,adapt){ return adapt?1:Math.max(1,Math.ceil(pop*K725.frac)); }
+const adapt725=()=>!!(S&&S.ad725&&(S.day|0)-S.ad725<K725.dias);
+function oldOk725(){ const R=S.od725||(S.od725={d:0,n:0}); if(R.d!==(S.day|0)){ R.d=S.day|0; R.n=0; } return R.n<lim725(pop(),adapt725()); }
+// pura: junta as linhas de morte de um dia numa frase só
+const RX725=[[/^(.+?) faleceu em paz aos (\d+) anos/,m=>[m[1],`${m[2]} anos`]],[/^(.+?) não resistiu à doença/,m=>[m[1],'doença']],[/^(.+?), \d+ anos, não aguentou a noite fria/,m=>[m[1],'frio']],[/^(.+?), [^,]+, morreu (.+?)\. A vila parou/,m=>[m[1],m[2]]]];
+function dead725(t){ for(const [r,f] of RX725){ const m=r.exec(t); if(m) return f(m); } return null; }
+function group725(L){ const D=[], rest=[], names=[]; L.forEach(t=>{ const d=dead725(t); if(d){ D.push(d); names.push(d[0]); } }); if(!D.length) return L; if(D.length===1) return L.filter(t=>!(t.indexOf(names[0]+' deixou ')===0));
+  L.forEach(t=>{ if(dead725(t)) return; if(names.some(n=>t.indexOf(n+' deixou ')===0||t.endsWith(` de luto por ${n}.`))) return; rest.push(t); }); const c=D.slice(0,6).map(d=>`${d[0]} (${d[1]})`); if(D.length>6) c.push(`mais ${D.length-6}`); return [`A vila se despediu de ${andList(c)}. Os nomes e as heranças ficam no Memorial.`,...rest]; }
+var LB725=null;
+// perda de alguém próximo: cada aparelho guarda quem é da família ou amigo do seu personagem
+var NEAR725={id:0,m:new Map(),seen:new Set()};
+function word725(p,e){ if(p.partner===e.id) return p.wed||e.wed?(e.fem?'sua esposa':'seu marido'):(e.fem?'sua namorada':'seu namorado'); if((p.par||[]).includes(e.id)) return e.fem?'sua mãe':'seu pai'; if((e.par||[]).includes(p.id)) return e.fem?'sua filha':'seu filho'; if(isFamily(p,e)) return e.fem?'sua irmã':'seu irmão'; if(relOf(p,e)>=K725.luto) return e.fem?'sua amiga':'seu amigo'; return ''; }
+function near725(){ const p=S&&!lobby?me():null; if(!p) return; if(NEAR725.id!==p.id||NEAR725.s!==S.seed){ NEAR725={id:p.id,s:S.seed,m:new Map(),seen:new Set((S.graves||[]).map(g=>g.id))}; } for(const g of (S.graves||[]).slice(-12)){ if(NEAR725.seen.has(g.id)) continue; NEAR725.seen.add(g.id); const w=NEAR725.m.get(g.id); if(w&&g.id!==p.id) toast(`${w[0].toUpperCase()+w.slice(1)}, ${g.n}, morreu${g.c?' '+g.c:''}. O túmulo está no cemitério da vila.`); } const M=new Map(); S.ents.forEach(e=>{ if(e.id===p.id) return; const w=word725(p,e); if(w) M.set(e.id,w); }); NEAR725.m=M; }
+(function(){ try{
+  const d0=dies721; dies721=function(e){ if(player721(e)) return d0.apply(this,arguments); if(!oldOk725()) return false; const r=d0.apply(this,arguments); if(r&&adapt725()&&Math.random()<.4) return false; if(r) S.od725.n++; return r; };
+  const nd=newDay; newDay=function(){ if(role==='guest') return nd.apply(this,arguments); const top=!LB725; if(top) LB725=[]; try{ return nd.apply(this,arguments); } finally{ if(top){ const L=LB725; LB725=null; group725(L).forEach(t=>addLog(t)); } } };
+  const al=addLog; addLog=function(t){ if(LB725&&typeof t==='string'&&(dead725(t)||/ deixou .+| de luto por /.test(t))){ LB725.push(t); return; } return al.apply(this,arguments); };
+  META.push('ad725','od725'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ d.ad725=S.ad725|0; if(S.od725) d.od725={d:S.od725.d|0,n:S.od725.n|0}; }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=LSD330||checkSave(raw); S.od725=d&&d.od725?{d:d.od725.d|0,n:d.od725.n|0}:null; S.ad725=d&&d.ad725!=null?d.ad725|0:((d&&d.dl721==null&&(S.day|0)>=8)?S.day|0:0); } }catch(e){} return ok; };
+  setInterval(()=>{ try{ near725(); }catch(e){} },4000);
+  window.__vila.u725={lim725,adapt725,oldOk725,group725,dead725,near725,word725,CAT:()=>1};
+}catch(e){ try{ console.warn('Parte 725',e); }catch(_){} } })();
+// o cofre cheio traz de fora roupa e bebida quando a vila não tem: os moradores compram de volta e podem subir de classe
+var T725={every:4,min:180,max:60};
+function trade725(){ if(!S||role==='guest'||S.praca||pop()<14||(S.stock.moedas|0)<T725.min||(S.day|0)-(S.tr725|0)<T725.every||typeof window.__vila.u661==='undefined') return 0; const C=window.__vila.u661.CAT661, got=[]; let sp=0; for(const k of ['roupa','bebida','fino']){ if(C[k].k.reduce((a,x)=>a+Math.max(0,(S.stock[x]|0)-5),0)>=8) continue; const it=C[k].k.filter(x=>LABEL[x]).sort((a,b)=>(VALUE[a]||2)-(VALUE[b]||2))[0], pr=(VALUE[it]||2)*1.2, n=Math.min(18,Math.floor((T725.max-sp)/pr)); if(n<4) continue; const c=Math.ceil(n*pr); S.stock[it]=(S.stock[it]||0)+n; sp+=c; got.push(`${n} de ${LABEL[it].toLowerCase()}`); } if(!sp) return 0; S.stock.moedas-=sp; S.tr725=S.day|0; try{ window.__vila.u650.book650().sp+=sp; }catch(e){} addLog(`O cofre encomendou ${andList(got)} de fora por ${sp} moedas, para os moradores comprarem.`); return sp; }
+(function(){ try{ META.push('tr725'); const nd=newDay; newDay=function(){ const r=nd.apply(this,arguments); try{ trade725(); }catch(e){} return r; }; window.__vila.u725.trade725=trade725; }catch(e){} })();
+
+// ===== Parte 726: nomes sem se cobrir — em praça cheia aparecem primeiro jogadores, família, amigos, prefeito e quem está mais perto; o nome que ficaria por cima de outro não é escrito =====
+var NM726={on:new Set(),t:0,fam:new Map()};
+const MAX726=()=>innerWidth<700||innerHeight<480?9:18;
+// pura: escolhe as etiquetas que cabem. L=[{id,x,y,w,h,pr}] em ordem de importância
+function fit726(L,busy,max){ const R=busy.slice(), out=[]; for(const a of L){ if(out.length>=max) break; if(R.some(b=>a.x-a.w/2<b.x+b.w/2&&a.x+a.w/2>b.x-b.w/2&&a.y<b.y+b.h&&a.y+a.h>b.y)) continue; R.push(a); out.push(a); } return out; }
+function names726(p,tp,ox,oy,vis){ const fs=Math.max(9,tp*.21)|0, busy=[], C=[], now=performance.now(); if(now-NM726.t>3000){ NM726.t=now; const m=new Map(); S.ents.forEach(e=>{ if(e.id!==p.id&&(e.partner===p.id||isFamily(p,e)||relOf(p,e)>=50)) m.set(e.id,1); }); NM726.fam=m; }
+  S.ents.forEach(e=>{ if(e.inHome||!vis(e.x,e.y)) return; const [ex,ey]=entPos(e), X=(ex+.5)*tp+ox, Y=(ey+1)*tp+oy, pl=(e.id===p.id&&!lobby)||remoteCtrl.has(e.id); if(pl){ const f=Math.max(11,tp*.3), w=fullName74(e).length*f*.56+f+10; busy.push({x:X,y:Y+2,w,h:f+5}); return; }
+    const t=e.id===S.mayor?'★ '+tagName164(e):tagName164(e), d=Math.hypot(ex-p.x,ey-p.y); C.push({id:e.id,t,mayor:e.id===S.mayor,x:X,y:Y+tp*.26-fs,w:t.length*fs*.56+4,h:fs+1,pr:(NM726.fam.has(e.id)?0:e.id===S.mayor?3:6)+d-(NM726.on.has(e.id)?1.5:0),X,Y}); });
+  C.sort((a,b)=>a.pr-b.pr||a.id-b.id); const L=fit726(C,busy,MAX726()); NM726.on=new Set(L.map(a=>a.id)); L.forEach(a=>tag66(a.t,a.X,a.Y,tp,a.mayor?'#e8d6a0':NM726.fam.has(a.id)?'#f3cf9a':'',0)); }
+try{ window.__vila.u726={fit726,names726,on:()=>NM726.on.size}; }catch(e){}
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
