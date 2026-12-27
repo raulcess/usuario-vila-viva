@@ -6,7 +6,7 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  T(U.cantPlan422({cnt:3,fr4:1},1).length===4,'depois do capítulo 24, a 4ª frase da vila fecha a melodia');
  // um contexto de áudio de mentira para ver as notas
  let notes=0; const node=()=>({connect(){},gain:{value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},frequency:{value:0},start(){},stop(){},type:''});
- const ctx={currentTime:10,createOscillator(){ notes++; return node(); },createGain(){ return node(); },createBiquadFilter(){ return Object.assign(node(),{Q:{value:0}}); }}; U.setCtx(ctx,node());
+ const ctx={currentTime:10,createOscillator(){ notes++; return node(); },createGain(){ return node(); },createBiquadFilter(){ return Object.assign(node(),{Q:{value:0},frequency:{value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}}}); }}; U.setCtx(ctx,node());
  S.hs403=null; U3.hsTick403(); const Hs=U3.hs403(); Hs.f.cnt=3; Hs.f.fr4=2; const M=U.M(); w.document.hidden;
  let tries=0; const r0=Math.random; w.Math.random=()=>0.1; while(U.CANT422.n===0&&tries<4000){ ctx.currentTime+=.25; U.mus(.25); tries++; }
  w.Math.random=r0; T(U.CANT422.n===1,'numa pausa da música, a Cantiga toca',tries); T(M.rest>=3,'a pausa estica para a Cantiga caber');
