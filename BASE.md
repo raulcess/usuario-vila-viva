@@ -11,6 +11,12 @@ Medido na Parte 699, em 26/12/2026. Serve de referência para as partes novas. S
 - Menus: madeira escura `#1d120a` a `#5c3b1f`, moldura com rebites, faixa vermelha no título. Papel claro `#ecdcb4` para falas e avisos. Dourado `#f0b54a` só no botão principal.
 - Letra de pixel em títulos e botões, Nunito Sans no texto.
 
+## Praça do Mundo, a vila modelo (Parte 729)
+
+- Montada pelo jogo em `build729`, uma vez, por quem hospeda. `S.praca===3` marca a vila pronta.
+- Prédio novo no jogo entra sozinho nela (troca de lugar com uma casa), mas só numa vila modelo montada depois. Para remontar, é preciso mudar esse número.
+- Ninguém constrói, nasce, envelhece ou morre lá. Sem monstros. O armazém se enche todo dia.
+
 ## HUD (Parte 727)
 
 - Em cima à esquerda: quem você é, medidores e objetivo. Em cima à direita: chat, menu e minimapa. Embaixo: ações, skills e o botão do lugar.
