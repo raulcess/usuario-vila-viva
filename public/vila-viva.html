@@ -1065,7 +1065,7 @@ const BD={
   moinho:{n:'Moinho',w:2,h:2,cost:{tabuas:12,pedra:10},need:14,vila:true,d:'Fazendas rendem mais.'},
   capela:{n:'Capela',w:2,h:2,cost:{pedra:30,tabuas:10},need:18,vila:true,joy:8,d:'Bênçãos diárias e casamentos.'},
   escola:{n:'Escola',w:3,h:2,cost:{tabuas:20,pedra:15},need:18,vila:true,joy:5,d:'Crianças crescem mais rápido; aulas revelam o mapa.'},
-  praca:{n:'Praça da estátua',w:2,h:2,cost:{pedra:40},need:16,vila:true,joy:10,d:'Uma estátua em homenagem ao prefeito.'},
+  praca:{n:'Estátua dos Fundadores',w:2,h:2,cost:{pedra:40},need:16,vila:true,joy:10,d:'Homenagem a quem fundou a vila.'},
 };
 BD.olaria={n:'Olaria e cantaria',w:2,h:2,cost:{madeira:20,pedra:20},need:12,vila:true,d:'Queima tijolos e lapida pedras.'};
 BD.cozinha={n:'Cozinha',w:2,h:2,cost:{madeira:20,pedra:12,tabuas:4},need:10,d:'Fogão, forno, grelha, bancada e caldeirão. O chef cozinha aqui com os próprios utensílios.'};
@@ -6548,7 +6548,7 @@ Object.assign(FIRSTS,{ovo:['Primeiro ovo de boss','cacador'],chocado:['Primeiro 
 const P34=1;
 const FALL_WIN=3, FALL_MAX=3, Q_DAYS=5, RUIN_DAYS=8;
 const NODMG=new Set(['fogueira','poco','horta','praca']);
-const FEM_B=/^(Casa|Taverna|Ferraria|Serraria|Padaria|Olaria|Capela|Escola|Praça|Prefeitura|Torre|Alfaiataria|Tenda|Cozinha|Fazenda|Guilda|Pedreira|Fogueira|Horta|Cabana|Estalagem|Grande Estátua)/; // Parte 544: + fogueira, horta, cabana, estalagem e grande estátua
+const FEM_B=/^(Casa|Taverna|Ferraria|Serraria|Padaria|Olaria|Capela|Escola|Praça|Prefeitura|Torre|Alfaiataria|Tenda|Cozinha|Fazenda|Guilda|Pedreira|Fogueira|Horta|Cabana|Estalagem|Estátua|Grande Estátua)/; // Parte 544: + fogueira, horta, cabana, estalagem e grande estátua
 const bFem=b=>FEM_B.test(BD[b.type].n);
 const graveAt=(x,y)=>(S.graves||[]).find(g=>g.x===x&&g.y===y);
 // ----- quedas e morte -----
@@ -13847,7 +13847,7 @@ function houseGather282(e){ const c=BD.casa.cost; for(const k of ['pedra','madei
 // ===== Parte 283: botões de combate não ficam por cima dos menus =====
 const P283=1;
 { const st=document.createElement('style'); st.textContent='body.mn283 #sk256,body.mn283 #run160,body.mn283 #hb160,body.mn283 #dg240,body.mn283 #sg245,body.mn283 #mt172,body.mn283 #lsb186,body.mn283 #lsbb196{display:none!important}'; document.head.appendChild(st); }
-const FLT283=new Set(['app','sk256','run160','hb160','dg240','sg245','mt172','lsb186','lsbb196']);
+const FLT283=new Set(['app','dlg404','sk256','run160','hb160','dg240','sg245','mt172','lsb186','lsbb196']);
 // menu aberto = painel lateral, mapa ou qualquer janela grande por cima do jogo
 function menu283(){ if(sheetOpen||(!$('sheet').hidden&&$('sheet').getClientRects().length)||!$('mapwrap').hidden||lobby||(innerWidth<700&&$('chat').classList.contains('open'))) return true;
   for(const d of document.body.children){ if(d.hidden||FLT283.has(d.id)||d.tagName==='SCRIPT'||d.tagName==='STYLE') continue; const cs=getComputedStyle(d); if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden'||cs.pointerEvents==='none'||!(+cs.zIndex>=40)) continue; if(d.offsetWidth>=200&&d.offsetHeight>=140) return true; }
@@ -30281,6 +30281,8 @@ const vote727=p=>!!(S&&S.pj722&&S.pj722.o&&!S.praca&&p&&!(S.pj722.v||{})[p.id]);
   place727(); setInterval(()=>{ try{ place727(); }catch(e){} },400); addEventListener('resize',()=>{ try{ place727(); skill727(); }catch(e){} }); setInterval(()=>{ try{ if(performance.now()-OPEN724>9000) news727(); }catch(e){} },3000);
   window.__vila.u727={mode727,place727,skill727,news727,vote727};
 }catch(e){ try{ console.warn('Parte 727',e); }catch(_){} } })();
+
+// ===== Parte 728: a caixa de fala da história não pisca mais (ela contava como menu aberto e se escondia sozinha, sem parar) e a estátua ganha um nome que diz o que ela é =====
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
