@@ -18,7 +18,7 @@ const wsOpen=(q)=>new Promise((res,rej)=>{ const w=new WebSocket(`ws://localhost
   a.w.send(JSON.stringify({t:'pres',p:{c:7,x:1,y:2}})); a.w.send(JSON.stringify({t:'ds',path:'world/state',data:{name:'Vila Teste',day:5,era:2,joy:70,ents:[{id:7,name:'Ana',prof:'lenhador'},{id:8,name:'Bia',prof:'cacador'}]}})); await sleep(600);
   const sal=await fetch(B+'/api/salas').then(x=>x.json()); const s1=sal.salas.find(s=>s.sala==='lobbyteste'); chk('salaNoLobby',s1&&s1.online===1&&s1.vila==='Vila Teste'&&s1.pop===2&&s1.jogadores[0].nick==='Ana_01'&&s1.jogadores[0].pers==='Ana');
   // sessão única
-  const a2=await wsOpen(`sala=lobbyteste&id=y&tok=${encodeURIComponent(tok)}`); await sleep(700); chk('sessaoUnica',a.closed&&a.closed.code===4001||a.closed===4001); chk('linkPersistido',a2.msgs[0].link===7);
+  const a2=await wsOpen(`sala=lobbyteste&id=y&tok=${encodeURIComponent(tok)}`); await sleep(700); chk('sessaoUnica',a.closed&&a.closed.code===4001||a.closed===4001); // o personagem guardado na conta é testado em personagem-reservado-440
   // visitante e token inválido
   const g=await wsOpen('sala=lobbyteste&id=visit1'); chk('visitante',g.msgs[0].nick===null);
   let rej=null; try{ await wsOpen('sala=lobbyteste&id=z&tok=lixo'); }catch(e){ rej=e.message; } chk('tokenInvalidoRejeitado',/4002/.test(rej||''));

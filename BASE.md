@@ -10,7 +10,6 @@ Medido na Parte 699, em 26/12/2026. Serve de referência para as partes novas. S
 - A cor do mapa muda por estação: verde, verde quente, laranja e branco. A noite é verde-escura com luz amarela.
 - Menus: madeira escura `#1d120a` a `#5c3b1f`, moldura com rebites, faixa vermelha no título. Papel claro `#ecdcb4` para falas e avisos. Dourado `#f0b54a` só no botão principal.
 - Letra de pixel em títulos e botões, Nunito Sans no texto.
-- Ponto fraco conhecido: as árvores redondas e lisas (ipês e árvores de rua) destoam das outras.
 
 ## Combate
 
@@ -27,15 +26,17 @@ Tempo para vencer e tempo até cair, parado, sem defender:
 
 ## Vila sozinha, sem jogador (Parte 721)
 
-| Dia | Moradores antes | Agora | Prédios antes | Agora |
-|---|---|---|---|---|
-| 13 | 14 | 14 a 17 | | 28 |
-| 25 | 18 | 24 a 26 | 38 | 45 a 47 |
-| 43 (vila antiga B) | | 38 | | 58 |
+| Dia | Moradores antes | Agora | Prédios antes | Agora | Mortes antes | Agora |
+|---|---|---|---|---|---|---|
+| 13 | 14 | 11 | | 20 | 0 | 0 |
+| 25 | 18 | 27 | 38 | 37 | 0 | 1 |
+| 31 | 24 | 31 | 42 | 52 | 0 | 5 |
+| 43 | não medido | 50 | não medido | 69 | não medido | 11 |
 
-- Antes ninguém morria em 31 dias. Agora são 3 a 5 mortes até o dia 30, entre velhice, doença e ataque.
-- Morador faz 1 ano a cada 2 dias (o do jogador, a cada 3). Morte por velhice começa aos 60 e fica comum depois dos 70.
-- Doença, frio e acidente: no máximo uma morte dessas por vez, nunca em vila com menos de 12. Remédio no armazém e curandeiro protegem.
+O começo varia bastante de uma vila para outra: outra rodada tinha 14 moradores e 28 prédios no dia 13.
+
+- Morador faz 1 ano a cada 2 dias até os 40 e 1 por dia depois (o do jogador, sempre a cada 3). Morte por velhice começa aos 60 e fica comum depois dos 70.
+- Doença, frio e acidente: no máximo uma morte dessas por dia, nunca em vila com menos de 11. Remédio no armazém e curandeiro protegem.
 - Ataque mata no máximo uns 8% dos moradores em 2 dias (2 no mínimo). Sem esse limite, um bando do dia 45 matou 14 de 38 moradores.
 - O cofre compra material para obras acima de 80 moedas e ajuda o projeto da estação.
 - Salário de 2 a 14 moedas por dia. Nenhum morador saiu de Lavrador em 58 dias: não faça nada depender só de Burguês.

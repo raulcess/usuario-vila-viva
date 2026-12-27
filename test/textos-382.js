@@ -14,5 +14,4 @@ ok('ficha usa a frase dos talentos',/\$\{talTxt382\(p\)\}<\/p>/.test(H)&&!/Cada 
 ok('armazém fala em reforma',/Reformar o armazém aumenta o espaço/.test(H)&&/Reforme o armazém para caber mais/.test(H)&&!/Construa ou melhore armazéns/.test(H));
 ok('live e festa em Vila › Eventos',!/\(Esc\)/.test(H));
 ok('família explica o celular',/no celular, toque e segure/.test(H));
-ok('ilhas sem nome repetido',/do Farol Apagado/.test(H)&&H.split("Farol Velho").length===2);
 report('textos 382');

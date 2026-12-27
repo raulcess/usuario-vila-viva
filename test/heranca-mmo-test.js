@@ -1,12 +1,13 @@
 // Herança de personagem de convidado: o filho recebe as moedas, o armazém os recursos, e o convidado vê o legado e o herdeiro.
 const {chromium}=require('playwright'); const {spawn}=require('child_process'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{ const PORT=3782; const srv=spawn('node',['server.js'],{cwd:'/home/claude/usuario-vila-viva',env:Object.assign({},process.env,{PORT,DATA_DIR:'/tmp/th'+Date.now()}),stdio:'ignore'}); await sleep(1300);
- const b=await chromium.launch(); const init=()=>localStorage.setItem('vila-viva-tut','1'); const errs=[];
+ const b=await chromium.launch(); const init=()=>{ localStorage.setItem('vila-viva-tut','1'); localStorage.setItem('vila-viva-prefs','{"ae167":0,"idle":45}'); }; // sem doar sozinho com a mochila cheia
+ const errs=[];
  const H=await (await b.newContext()).newPage(); H.on('pageerror',e=>errs.push('H '+e.message)); await H.addInitScript(init); await H.goto(`http://localhost:${PORT}/?visitante=1&sala=her`); await sleep(3500);
  await H.evaluate(()=>window.__vila.born({name:'Ana',sn:'Reis',fem:true,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(2000);
  const G=await (await b.newContext()).newPage(); G.on('pageerror',e=>errs.push('G '+e.message)); await G.addInitScript(init); await G.goto(`http://localhost:${PORT}/?visitante=1&sala=her`); await sleep(5000);
  await G.evaluate(()=>window.__vila.born({name:'Beto',sn:'Lima',fem:false,hair:'#222',skin:'#c68642',prof:'lenhador'})); await sleep(3000);
- const gid=await G.evaluate(()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); p.bag.moedas=100; p.bag.madeira=20; return S.ctrl; }); await sleep(3000);
+ for(const q of [H,G]) await q.keyboard.press('Shift'); await sleep(400); const gid=await G.evaluate(()=>{ const S=window.__vila.S,p=S.ents.find(e=>e.id===S.ctrl); p.bag.moedas=100; p.bag.madeira=20; return S.ctrl; }); await sleep(3000);
  const kid=await H.evaluate(gid=>{ const S=window.__vila.S; const k=S.ents.find(e=>e.id!==S.ctrl&&e.id!==gid&&e.age>=18&&e.age<40); k.par=[gid]; k.sn=(S.ents.find(e=>e.id===gid)||{}).sn; const g=S.ents.find(e=>e.id===gid); return {id:k.id,name:k.name,coins0:k.bag.moedas|0,hostSeesGuestCoins:g.bag.moedas, stock0:S.stock.madeira|0}; },gid); await sleep(2500);
  console.log('antes',JSON.stringify(kid));
  await H.evaluate(gid=>{ const V=window.__vila,S=V.S; const e=S.ents.find(o=>o.id===gid); e.age=80; V.addGrave(e,'de velhice'); V.removeVillager(e); },gid); await sleep(5000);

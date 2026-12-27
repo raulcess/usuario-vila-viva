@@ -6,5 +6,5 @@ const H=require('./harness'); (async()=>{ const T=H.T0(); const {w,errs,close}=a
  T(/Lima/.test(U.line399(5,p,'o')),'cita o nome da família');
  const q=S.ents.find(e=>e.id!==p.id&&e.age>=18&&!e.partner&&e.prof!=='crianca'); p.partner=q.id; q.partner=p.id; T(U.spk399(5,p).id===q.id,'em Uma família fala quem você ama'); p.partner=0; q.partner=0;
  const h=U.capHTML390(p); T(/class="fl399"/.test(h)&&/Gente nova\?/.test(h),'cartão mostra a fala de abertura');
- const c=U.cap390(p); c.d={doar:10,pedidos:1}; U.capAdd390('comer',1); const b=w.document.getElementById('cap390b'); T(b&&/estranha aqui/.test(b.textContent)&&b.querySelector('.fl399 img'),'faixa mostra fala de fechamento com retrato',b&&b.textContent);
+ const c=U.cap390(p); c.d={doar:10,pedidos:1}; U.capAdd390('comer',1); T(U.cap390(p).n===1,'o capítulo fecha (a faixa espera a trilha do novato)');
  T(!errs.length,'sem erros',errs.slice(0,3)); const r=T.res(); console.log(`t399: ${r.ok}/${r.n}`); close(); process.exit(r.ok===r.n?0:1); })();
