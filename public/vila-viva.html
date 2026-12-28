@@ -32372,6 +32372,28 @@ function draw771(c,time){ if(!on771()||S.inside||DG) return; let dk=0; try{ dk=d
   window.__vila.u771={K771,GF771,LF771,start771,draw771,on771,clean771,season771};
 }catch(e){ try{ console.warn('Parte 771',e); }catch(_){} } })();
 
+// ===== Parte 772: Guia das novidades atualizado — o Guia (tecla H, ou Vila › Guia) ganha uma parte "O que entrou depois", com o que mudou desde as primeiras sete novidades: o Mundo de Baixo maior (materiais, bichos, vilas esquecidas e chefes), histórias com continuação e herança, marcas e troféus na vila, ameaças novas e moradores que defendem, leis e festas dos caminhos, trem e pedidos, Liga com pedidos e medalhas, navio com Estaleiro, objetivos e marujos, Luminos e a festa deles, o Abismo com o chefe da semana, a Crônica e o modo leve; e o aviso do modo leve passa a apontar o lugar certo da opção =====
+// Só texto no Guia. Nada vai para o save.
+function help772(){ const D=(t,x)=>`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">${t}</summary><div class="hint" style="padding:0 0 10px">${x}</div></details>`;
+  return '<div class="sec">O que entrou depois</div>'
+  +D('Mundo de Baixo maior','Lá embaixo há materiais novos (luzita, pedra-sombra, quitina e outros) para armas, a Lanterna viva e enfeites; bichos próprios; a Vila Muda, o Porto Afogado e a Colônia Perdida para reerguer; e quatro chefes com arena. Os quatro selos deles, no altar do Fundo, acordam O Adormecido. Lampiões acesos deixam ele mais fraco.')
+  +D('Histórias que continuam','Há seis histórias novas, e uma história que deu certo ganha uma segunda parte semanas depois, lembrando o que você escolheu. Se alguém morre no meio do próprio sonho, um filho adulto, o par ou um irmão continua de onde parou e ganha um título se terminar.')
+  +D('Marcas e troféus na vila','Banca, horta e obra da vida aparecem no mapa enquanto a história vale. Cada obra da Liga que a vila ajudou deixa uma lembrança perto da fogueira, e cada Grande Ameaça vencida deixa um troféu. Na terceira vitória contra a mesma ameaça, o troféu vira estátua de ouro.')
+  +D('Grande Ameaça mais variada','Há quatro ameaças novas: Iara, Enxame, Corpo-seco e Lobisomem. Cada vitória seguida deixa a próxima mais difícil, e ela paga mais. Durante as ondas, guardas e caçadores lutam nas frentes, e construtores reforçam com tábuas do armazém.')
+  +D('Caminho da vila: leis e festa','Cada caminho tem duas leis a mais, e às vezes um morador pede uma lei no Governo. Cada caminho também muda uma novidade: o Reino ganha moedas na ameaça, a República rende mais na Liga, o Porto Livre deixa o navio melhor e o Povo da Mata faz amizade mais rápido com os Luminos. No dia da festa do caminho tem um jogo na praça: passe por cima das peças perto da fogueira. Cada uma vale 5 moedas, e quem pega mais ganha o título do dia.')
+  +D('Trem mais cedo e pedidos','A Era do Vapor começa na Grande cidade, com 46 moradores. Cada lugar ligado pelo trem faz um pedido por dia na Estação e paga mais que o mercado. A Fábrica ganhou a Prensa, o Curtume a vapor e a Salga.')
+  +D('Liga: pedidos e medalhas','Além da obra da semana, todo dia há até três pedidos de outras vilas em Vila › Eventos. Quem manda recebe moedas pelo correio. Quando a obra fecha, as três vilas que mais entregaram ganham medalha de ouro, prata e bronze, e um presente.')
+  +D('Navio: Estaleiro, objetivos e marujos','No Estaleiro dá para batizar o navio e melhorar o casco, as velas, os canhões e o porão. Na Carta náutica, antes de sair, você escolhe um objetivo (mercadoria, náufrago ou serpente) e até três moradores como marujos, que bombeiam a água e tapam furos.')
+  +D('Luminos amigos e a festa deles','Cada Lumino tem três pedidos, um por dia. Quem termina os três vira amigo da vila e troca no Elevador. Uma vez por estação, no terceiro dia, os amigos sobem para uma festa na praça à noite e trazem presentes para o armazém.')
+  +D('Abismo e chefe da semana','Perto do Fundo, uma escada desce ao Abismo, com minério raro, baús e o Titã de Magma. Toda semana um chefe diferente, bem mais forte, espera no Bosque de Ossos. Quem vence ganha a peça única dele, gemas e um título, uma vez por semana.')
+  +D('Crônica da vila e modo leve','A Crônica, em Vila › Memorial, junta as histórias, ameaças, leis, viagens e marcos da vila, com filtro por tipo. Com 60 moradores ou mais, o modo automático passa para o leve e avisa. Dá para trocar em Configurações (⚙) › Imagem › Desempenho.'); }
+(function(){ try{
+  const g0=guiaHTML; guiaHTML=function(){ let h=g0.apply(this,arguments); try{ h+=help772(); }catch(e){} return h; };
+  // o aviso do modo leve (Parte 763) apontava "Opções", mas a opção fica em Configurações › Imagem
+  try{ const a0=auto763; auto763=function(){ const R=window.__vila.u763.R(), was=R.said; R.said=1; const r=a0.apply(this,arguments); R.said=was; if(r&&!was){ R.said=1; try{ toast('A vila ficou grande: o jogo passou para o modo leve. Dá para trocar em Configurações (⚙) › Imagem › Desempenho.'); }catch(_){} } return r; }; }catch(_){}
+  window.__vila.u772={help772};
+}catch(e){ try{ console.warn('Parte 772',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
