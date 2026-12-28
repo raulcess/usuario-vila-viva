@@ -31830,6 +31830,30 @@ var K754={era:6,pop:46};
   window.__vila.u754={K754};
 }catch(e){ try{ console.warn('Parte 754',e); }catch(_){} } })();
 
+// ===== Parte 755: pedidos do trem e máquinas novas — cada lugar ligado pelo trem faz um pedido por dia (a mina quer comida e tábuas, a vila filha quer ferramentas e tecido, a aldeia quer coisas finas) e paga mais que o mercado: quem leva da mochila na Estação recebe as moedas, e o que ficar sem dono a vila manda do armazém no dia seguinte, se sobrar; e a Fábrica ganha três máquinas: Prensa (leite em queijo), Curtume a vapor (couro em couro curtido) e Salga (peixe e carne que duram) =====
+// Só com o trem andando (vapor e trilhos prontos). O armazém nunca fica com menos de 20 do que vai no pedido.
+var K755={keep:20,pay:1.6,bag:1.9};
+Object.assign(MQ739,{prensa:{n:'Prensa',f:{leite:[2,'queijo',1]}},curtume:{n:'Curtume a vapor',f:{couro:[2,'couro_curtido',1]}},salga:{n:'Salga',f:{peixe:[2,'peixe_salgado',2],carne:[2,'carne_defumada',2]}}});
+['leite','couro','peixe','carne'].forEach(k=>{ if(!BASE739.includes(k)) BASE739.push(k); });
+PRE739.push(['leite',['prensa']],['couro',['curtume']],['peixe',['salga']],['carne',['salga']]);
+const WANT755={mina:[['pao',8],['carne',6],['tabuas',10],['peixe_salgado',6]],filha:[['ferramentas',3],['tecido',4],['barras',4],['tijolo',10]],aldeia:[['queijo',4],['vidro',4],['couro_curtido',3],['mel',5]]};
+const PD755=()=>S.pd755&&typeof S.pd755==='object'?S.pd755:(S.pd755={d:-1,L:[]});
+function clean755(o){ if(!o||typeof o!=='object') return null; const I=v=>Number.isFinite(+v)?Math.round(+v):0; return {d:I(o.d),L:(Array.isArray(o.L)?o.L:[]).slice(0,3).filter(x=>x&&WANT755[x.k]&&LABEL[x.it]).map(x=>({k:x.k,it:x.it,n:Math.max(1,Math.min(40,I(x.n))),p:Math.max(1,Math.min(400,I(x.p))),ok:x.ok?1:0}))}; }
+const price755=(it,n,f)=>Math.max(4,Math.round((VALUE[it]||1)*n*f));
+function new755(){ const P=PD755(), d=S.day|0, L=R739().L.filter(l=>run739(l)); P.L=L.map(l=>{ const W=WANT755[l.k]; if(!W) return null; const [it,n]=W[(d+l.k.length*3)%W.length]; return {k:l.k,it,n,p:price755(it,n,K755.pay),ok:0}; }).filter(Boolean); P.d=d; if(P.L.length) addLog(`Pedidos do trem: ${andList(P.L.map(x=>`${R739().L.find(l=>l.k===x.k).n} quer ${x.n} de ${(LABEL[x.it]||x.it).toLowerCase()}`))}.`); }
+// o que ficou sem dono ontem: a vila manda do armazém se sobrar
+function auto755(){ const P=PD755(); let m=0; const sent=[]; P.L.forEach(x=>{ if(x.ok) return; if((S.stock[x.it]|0)>=x.n+K755.keep){ S.stock[x.it]-=x.n; S.stock.moedas=(S.stock.moedas|0)+x.p; x.ok=1; m+=x.p; sent.push(x); } }); if(sent.length) addLog(`O trem levou do armazém ${andList(sent.map(x=>`${x.n} de ${(LABEL[x.it]||x.it).toLowerCase()}`))} e trouxe ${m} moedas.`); return m; }
+function bag755(p,i){ const P=PD755(), x=P.L[i|0]; if(!x||x.ok) return 'Esse pedido já foi atendido.'; if((p.bag[x.it]|0)<x.n) return `Faltam ${(LABEL[x.it]||x.it).toLowerCase()} na mochila.`; p.bag[x.it]-=x.n; const m=price755(x.it,x.n,K755.bag); p.bag.moedas=(p.bag.moedas|0)+m; x.ok=1; addLog(`${p.name} mandou pelo trem ${x.n} de ${(LABEL[x.it]||x.it).toLowerCase()} e recebeu ${m} moedas.`); return null; }
+function html755(p){ const P=S.pd755; if(!P||!P.L.length) return '<p class="hint">Com o trem andando, cada lugar faz um pedido por dia.</p>'; return '<div class="sec">Pedidos de hoje</div>'+P.L.map((x,i)=>{ const l=(R739().L.find(q=>q.k===x.k)||{}).n||x.k, have=(p.bag[x.it]|0)>=x.n; return `<div class="row"><div class="grow"><b>${esc(l)}: ${x.n} de ${(LABEL[x.it]||x.it).toLowerCase()}</b><small>${x.ok?'Atendido.':`Da mochila você recebe ${price755(x.it,x.n,K755.bag)} moedas. Se ninguém levar, a vila manda amanhã do armazém, se sobrar.`}</small></div>${x.ok?'<span class="tag on">Pronto</span>':`<button class="small-btn" data-pd755="${i}"${have?'':' disabled'}>Levar da mochila</button>`}</div>`; }).join(''); }
+(function(){ try{
+  const d0=day739; day739=function(){ const r=d0.apply(this,arguments); try{ if(role!=='guest'&&!S.praca){ if(S.pd755&&S.pd755.L.length) auto755(); new755(); } }catch(e){ console.warn('Parte 755',e); } return r; };
+  const p0=panel739; panel739=function(b,p){ let h=p0.apply(this,arguments); try{ if(b&&b.type==='vp_estacao') h+=html755(p); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-pd755]'); if(!q||q.disabled) return; ev.stopPropagation(); const p=me(); if(!p) return; const i=+q.dataset.pd755; if(role==='guest'){ const x=S.pd755&&S.pd755.L[i]; if(!x||(p.bag[x.it]|0)<x.n){ toast('Falta material na mochila.'); return; } p.bag[x.it]-=x.n; p.bag.moedas=(p.bag.moedas|0)+price755(x.it,x.n,K755.bag); reqQ.push(['pd755',i]); toast('Mandado pelo trem.'); updateHUD(); q.disabled=true; return; } const e=bag755(p,i); if(e) toast(e); try{ updateHUD(); renderSheet(); }catch(_){} },true);
+  const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='pd755'){ const p=entOf(gid), x=S.pd755&&S.pd755.L[r[1]|0]; if(p&&x&&!x.ok&&opRate89(gid)){ x.ok=1; addLog(`${p.name} mandou pelo trem ${x.n} de ${(LABEL[x.it]||x.it).toLowerCase()}.`); } return; } }catch(e){} return ra.apply(this,arguments); };
+  if(!META.includes('pd755')) META.push('pd755'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.pd755) d.pd755=clean755(S.pd755); }catch(_){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.pd755=d&&d.pd755?clean755(d.pd755):null; } }catch(_){} return ok; };
+  window.__vila.u755={K755,WANT755,PD755,new755,auto755,bag755,html755,clean755,price755};
+}catch(e){ try{ console.warn('Parte 755',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
