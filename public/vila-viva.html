@@ -31807,6 +31807,20 @@ function day752(){ const M=LW752(), d=S.day|0; M.j=M.j.filter(j=>j.u>=d); try{ K
   window.__vila.u752={K752,LAW752,LW752,ask752,answer752,day752,effects752,clean752,isNew752};
 }catch(e){ try{ console.warn('Parte 752',e); }catch(_){} } })();
 
+// ===== Parte 753: cada caminho da vila mexe nas novidades — o Reino paga 40 moedas a mais ao cofre quando vence a Grande Ameaça; a República faz a bênção da Liga das Vilas render metade a mais; o Porto Livre deixa o navio mais rápido e com menos água entrando pelos furos; e o Povo da Mata faz amizade com os Luminos do Mundo de Baixo duas vezes mais depressa =====
+// Só mexe no que a vila ganha ou no navio de quem joga; nada tira de quem não escolheu esse caminho. O Governo mostra o que o caminho escolhido muda.
+var K753={reino:40,liga:.5,nv:1.15,leak:.7};
+const TXT753={reino:'Quando a vila vence a Grande Ameaça, a coroa paga mais 40 moedas ao cofre.',republica:'A bênção da Liga das Vilas rende metade a mais.',porto:'O navio da vila anda 15% mais rápido e entra 30% menos água pelos furos.',mata:'Os Luminos do Mundo de Baixo ficam amigos duas vezes mais depressa.'};
+const path753=()=>S&&S.cm740&&CM740[S.cm740.k]?S.cm740.k:'';
+(function(){ try{
+  const en=end738; end738=function(res){ const was=S&&S.ga738&&S.ga738.ph==='luta'; const r=en.apply(this,arguments); try{ if(was&&res==='venceu'&&role!=='guest'&&path753()==='reino'){ S.stock.moedas=(S.stock.moedas|0)+K753.reino; addLog(`A coroa premiou a defesa: mais ${K753.reino} moedas para o cofre.`); } }catch(e){ console.warn('Parte 753',e); } return r; };
+  const d1=day741; day741=function(){ const r=d1.apply(this,arguments); try{ if(path753()==='republica'){ const b=bless741(); if(b&&b.day) for(const k in b.day) S.stock[k]=(S.stock[k]|0)+Math.round(b.day[k]*K753.liga); } }catch(e){ console.warn('Parte 753',e); } return r; };
+  const t2=tick742; tick742=function(dt){ if(path753()!=='porto') return t2.apply(this,arguments); const v=K742.v, l=K742.leak; K742.v=v*K753.nv; K742.leak=l*K753.leak; try{ return t2.apply(this,arguments); } finally { K742.v=v; K742.leak=l; } };
+  const a3=act743; act743=function(op,a,p){ if(op==='am'&&path753()==='mata') a=Math.min(6,Math.max(1,a|0)*2); return a3.call(this,op,a,p); };
+  const h0=html740; html740=function(p){ let h=h0.apply(this,arguments); try{ const k=path753(); if(k&&!S.praca) h+=`<p class="hint">Com as novidades: ${TXT753[k]}</p>`; else if(h&&S.cm740&&S.cm740.ph==='voto') h+=`<p class="hint">Cada caminho também muda as novidades: ${Object.keys(TXT753).map(k=>`<b>${CM740[k].n}</b>: ${TXT753[k].charAt(0).toLowerCase()+TXT753[k].slice(1)}`).join(' ')}</p>`; }catch(e){} return h; };
+  window.__vila.u753={K753,TXT753,path753};
+}catch(e){ try{ console.warn('Parte 753',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
