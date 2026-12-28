@@ -31854,6 +31854,25 @@ function html755(p){ const P=S.pd755; if(!P||!P.L.length) return '<p class="hint
   window.__vila.u755={K755,WANT755,PD755,new755,auto755,bag755,html755,clean755,price755};
 }catch(e){ try{ console.warn('Parte 755',e); }catch(_){} } })();
 
+// ===== Parte 756: as obras da Liga na praça — cada obra do mundo que a vila ajudou a erguer (Ponte do Mundo, Biblioteca, Farol dos Náufragos, Celeiro e Relógio das Vilas) ganha uma lembrança perto do centro: arco florido, obelisco, lampião, barril de sementes ou relógio de sol; e o painel da Liga conta quantas vezes a vila ajudou e lembra a última bênção =====
+// Uma peça de decoração por obra diferente (no máximo cinco), marcada como da vila (dono -756). Não pesa o mapa e não depende do servidor.
+var K756={own:-756,r0:3,r1:12};
+const PC756={ponte:'arco_flores',biblioteca:'obelisco_p',farol:'lampiao',celeiro:'barril',relogio:'relogio_sol'};
+const LG756=()=>S.lg756&&Array.isArray(S.lg756.L)?S.lg756:(S.lg756={L:[]});
+function clean756(o){ const q={L:[]}; if(!o||!Array.isArray(o.L)) return q; o.L.slice(0,5).forEach(x=>{ if(x&&PC756[x.k]&&Number.isInteger(x.i)&&x.i>=0&&x.i<W*H) q.L.push({k:x.k,i:x.i}); }); return q; }
+function spot756(){ const c=S.center; for(let r=K756.r0;r<=K756.r1;r++){ const C=[]; for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=c.x+dx, y=c.y+dy; if(free525(x,y)&&!LG756().L.some(q=>Math.abs(q.i%W-x)+Math.abs(((q.i/W)|0)-y)<2)) C.push(idx(x,y)); } if(C.length) return C[(r*7)%C.length]; } return -1; }
+function sync756(){ if(!S||role==='guest'||S.praca) return 0; const se=[...new Set((S.lg741&&S.lg741.se)||[])].filter(k=>PC756[k]), M=LG756(); let n=0; const D=S.dec136||(S.dec136={});
+  M.L=M.L.filter(x=>{ const r=D[x.i]; return r&&(r.s||[]).some(pc=>pc[2]===K756.own); });
+  for(const k of se){ if(M.L.some(x=>x.k===k)) continue; const i=spot756(); if(i<0) break; const r=D[i]||(D[i]={f:null,s:[]}); r.s.push([PC756[k],0,K756.own]); if(S.obj[i]===O.FLOWER) S.obj[i]=O.NONE; M.L.push({k,i}); n++; addLog(`A vila pôs perto da fogueira uma lembrança de uma obra que ela ajudou a erguer com a Liga: ${LG741[k].n}.`); }
+  if(n){ S.decV=(S.decV|0)+1; try{ dec136Rebuild(); }catch(e){} } return n; }
+(function(){ try{
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(role!=='guest'&&!S.praca) sync756(); }catch(e){ console.warn('Parte 756',e); } return r; };
+  const o0=on741; on741=function(d){ const r=o0.apply(this,arguments); try{ if(d&&d.k==='lgs'&&d.bn) sync756(); }catch(e){} return r; };
+  const h0=html741; html741=function(p){ let h=h0.apply(this,arguments); try{ const se=(S.lg741&&S.lg741.se)||[]; if(h&&se.length){ const L=S.lg756&&S.lg756.L||[]; h+=`<p class="hint">A vila já ajudou a Liga ${se.length} ${se.length>1?'vezes':'vez'}.${L.length?` Perto da fogueira há ${L.length} ${L.length>1?'lembranças':'lembrança'} dessas obras.`:''}</p>`; } }catch(e){} return h; };
+  if(!META.includes('lg756')) META.push('lg756'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.lg756) d.lg756=clean756(S.lg756); }catch(_){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.lg756=d&&d.lg756?clean756(d.lg756):null; } }catch(_){} return ok; };
+  window.__vila.u756={K756,PC756,LG756,sync756,spot756,clean756};
+}catch(e){ try{ console.warn('Parte 756',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
