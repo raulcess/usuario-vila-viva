@@ -32272,6 +32272,42 @@ function hud767(){ let o=document.getElementById('fz767'); const t=(!lobby&&!DG)
   window.__vila.u767={K767,GM767,FZ767,start767,tick767,end767,draw767,hud767,clean767,fill767};
 }catch(e){ try{ console.warn('Parte 767',e); }catch(_){} } })();
 
+// ===== Parte 768: marujos da vila no navio — na carta náutica, quem comanda escolhe levar até três moradores da vila como marujos (pescadores e exploradores primeiro); no convés cada um tem um posto: o primeiro bombeia a água, o segundo tapa furos e o terceiro ajuda nos dois; eles aparecem no convés para todo mundo do grupo e, se o navio chega, voltam com experiência de explorador =====
+// Os marujos não lutam nem morrem: se o navio afunda, voltam molhados e um pouco tristes. O marujo da Parte 742 (que só tapava furo quando se vai sozinho) continua. Nada novo vai para o save.
+var K768={max:3,pump:6,pcd:3,fix:7,xp:20};
+var NV768={n:0};
+const ROLE768=['bomba','furo','ajuda'];
+function pick768(n){ if(!S) return []; const L=S.ents.filter(e=>npc737(e)&&!e.sick&&!isHurt(e)&&!(S.vd737&&S.vd737.L.some(x=>x.e===e.id&&x.aw))); const pri=e=>e.prof==='pescador'?0:e.prof==='explorador'?1:2; return L.sort((a,b)=>pri(a)-pri(b)||(a.id-b.id)).slice(0,Math.max(0,Math.min(K768.max,n|0))); }
+const mj768=()=>DG&&DG.nv&&DG.nv.mj768||null;
+function setup768(N,n){ const L=pick768(n); if(!L.length) return null; N.mj768={L:L.map((e,i)=>({id:e.id,n:e.name,f:e.fem?1:0,r:ROLE768[i],cd:1+i,at:-1}))}; return N.mj768; }
+function station768(k){ const D=DG; if(!D) return -1; for(const [i,o] of D.obj) if(o&&o.k===k) return i; return -1; }
+function step768(dt){ const N=DG&&DG.nv, M=N&&N.mj768; if(!M) return 0; let did=0;
+  for(const m of M.L){ m.cd-=dt; if(m.cd>0) continue; const fix=m.r==='furo'||(m.r==='ajuda'&&N.holes.length), pump=m.r==='bomba'||(m.r==='ajuda'&&!N.holes.length);
+    if(fix&&N.holes.length){ const h=N.holes[0]; m.at=h; op742('fix',h); m.cd=K768.fix; note742(`${m.n} tapou um furo.`); did++; continue; }
+    if(pump&&N.water>0){ N.water=Math.max(0,N.water-K768.pump); m.at=station768('bomba'); m.cd=K768.pcd; did++; continue; }
+    m.cd=1; m.at=-1; }
+  return did; }
+function draw768(time){ const D=DG, N=D&&D.nv, M=N&&N.mj768; if(!M||!M.L.length) return; const tp=Math.round(tilePx()*1.1), s=tp/T, px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp), c=ctx; c.save(); c.setTransform(DPR*s,0,0,DPR*s,DPR*ox,DPR*oy); c.imageSmoothingEnabled=false;
+  const home=[[DK742.x0+3,DK742.y0+2],[DK742.x0+6,DK742.y1-2],[DK742.x1-5,DK742.y0+2]];
+  M.L.forEach((m,i)=>{ let tx,ty; if(m.at>=0){ tx=m.at%D.w; ty=(m.at/D.w)|0; tx+=(i===0?-1:1)*.6; } else { [tx,ty]=home[i]||home[0]; } const X=Math.round(tx*T+T/2), Y=Math.round(ty*T+T/2), bob=Math.floor(time*4+i)%2, F=(x,y,w,h,k)=>{ c.fillStyle=k; c.fillRect(X+x,Y+y,w,h); };
+    F(-4,6,8,2,'rgba(0,0,0,.25)'); F(-3,-2+bob,6,7,['#3a5a8a','#8a3a3a','#3a7a4a'][i%3]); F(-3,-2+bob,6,1,'#f0f0f0'); F(-3,0+bob,6,1,'#f0f0f0'); F(-3,-7+bob,6,5,'#e0b088'); F(-3,-8+bob,6,2,m.f?'#5a3018':'#3a2410'); F(-1,-5+bob,1,1,'#2a1a10'); F(2,-5+bob,1,1,'#2a1a10');
+    if(m.at>=0&&m.cd>K768.pcd-1&&Math.floor(time*8)%2) F(3,-4+bob,3,2,'#c8c8c8'); });
+  c.restore(); }
+function back768(M,r){ if(!M||!S||role==='guest'||S.praca) return 0; let n=0; const p=me(); for(const m of M.L){ const e=entOf(m.id); if(!e) continue; n++; if(r==='c'){ try{ gainXP(e,'explorador',K768.xp); }catch(_){} if(p) relAdd(e,p,4); } else if(p) relAdd(e,p,-3); }
+  if(n) addLog(r==='c'?`${M.L.map(m=>m.n).join(', ').replace(/, ([^,]*)$/,' e $1')} ${n>1?'voltaram':'voltou'} da viagem de navio com histórias para contar.`:`${M.L.map(m=>m.n).join(', ').replace(/, ([^,]*)$/,' e $1')} ${n>1?'voltaram':'voltou'} para a vila molhad${n>1?'os':(M.L[0].f?'a':'o')} depois do naufrágio.`); return n; }
+(function(){ try{
+  const b0=begin742; begin742=function(p,I,J){ const n=NV768.n; const r=b0.apply(this,arguments); try{ if(r&&!J&&n>0&&DG&&DG.nv){ const M=setup768(DG.nv,n); if(M) setTimeout(()=>toast(`Marujos a bordo: ${M.L.map(m=>m.n).join(', ')}.`),2400); } }catch(e){ console.warn('Parte 768',e); } return r; };
+  const t0=tick742; tick742=function(dt){ const r=t0.apply(this,arguments); try{ step768(dt); }catch(e){} return r; };
+  const o0=over742; over742=function(time){ const r=o0.apply(this,arguments); try{ draw768(time); }catch(e){} return r; };
+  const e0=end742; end742=function(r){ const M=mj768(); const x=e0.apply(this,arguments); try{ back768(M,r); }catch(e){ console.warn('Parte 768',e); } return x; };
+  const pk=pack742; pack742=function(){ const o=pk.apply(this,arguments); try{ const M=mj768(); if(o&&M) o.mj=M.L.map(m=>[m.n,m.f,m.at]); }catch(e){} return o; };
+  const rv=recv742; recv742=function(s){ const r=rv.apply(this,arguments); try{ const N=DG&&DG.nv; if(N&&s&&Array.isArray(s.mj)){ const old=N.mj768; N.mj768={L:s.mj.slice(0,K768.max).map((m,i)=>({id:0,n:String(m[0]||'').replace(/[<>]/g,'').slice(0,30),f:m[1]?1:0,r:ROLE768[i],cd:99,at:Number.isInteger(m[2])&&m[2]>=0&&m[2]<DG.w*DG.h?m[2]:-1})),far:1}; if(old&&!old.far) N.mj768=old; } }catch(e){} return r; };
+  const c0=chart176; chart176=function(){ const r=c0.apply(this,arguments); try{ const o=document.getElementById('arq176'), pn=o&&o.querySelector('.pn'); if(!pn||SEL176==null||!document.querySelector('[data-nv742="g"]')||pn.querySelector('.mj768')) return r; const d=document.createElement('div'); d.className='mj768'; d.style.cssText='margin-top:8px';
+      const draw=()=>{ const L=pick768(NV768.n); d.innerHTML='<b style="font-size:13px">Marujos da vila</b> '+[0,1,2,3].map(n=>`<button data-mj768="${n}" style="${NV768.n===n?'outline:2px solid #f0b54a':''}">${n}</button>`).join(' ')+`<div style="font-size:12px;opacity:.85">${NV768.n?(L.length?`${L.map(e=>esc(e.name)).join(', ')} ${L.length>1?'bombeiam a água e tapam furos':'bombeia a água'}${L.length<NV768.n?' (não há mais gente livre)':''}.`:'Não há morador livre agora.'):'Sem marujos: o grupo cuida do navio.'}</div>`; };
+      draw(); d.addEventListener('click',ev=>{ const b=ev.target.closest('[data-mj768]'); if(!b) return; ev.stopPropagation(); NV768.n=+b.dataset.mj768|0; draw(); }); pn.appendChild(d); }catch(e){} return r; };
+  window.__vila.u768={K768,NV:NV768,pick768,setup768,step768,draw768,back768};
+}catch(e){ try{ console.warn('Parte 768',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
