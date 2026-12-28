@@ -84,6 +84,12 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Caminhos da vila (Parte 740)
+
+- Na Cidade (era 5), com 28 moradores, a vila vota: Reino, República, Porto Livre ou Povo da Mata (`CM740`). Voto de jogador vale 8. Sem voto de jogador, espera 6 dias e decide.
+- Cada caminho: vantagem pequena por dia, duas leis que se ligam e desligam (gastam material; sem ele não valem), cor, roupa, bandeira em um terço das casas, festa a cada 8 dias e uma grande construção em `GW736` com `cm`.
+- Mudar custa 400 moedas e só depois de 16 dias. Nada do que já foi construído some.
+
 ## Era do Vapor (Parte 739)
 
 - Da Metrópole (era 7) em diante, com 58 moradores: Casa das Caldeiras, Estação do Trem e Fábrica (`VP739`), uma a cada 4 dias. Com as três, 66 moradores e o dia 70 (o esforço da vila adianta), vira Cidade a vapor (era 8).
