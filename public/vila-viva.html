@@ -32786,6 +32786,20 @@ function give785(n,p){ if(!p||!can785()) return null; const d=S.day|0, C=lu785()
   window.__vila.u785={K785,PA785,LB785,want785,row785,give785,can785,lu785};
 }catch(e){ try{ console.warn('Parte 785',e); }catch(_){} } })();
 
+// ===== Parte 786: abrir a vila sem ler o save de novo a cada parte e sem desenhar o mapa três vezes ao montar a vila modelo =====
+// Antes: cada leitura do save (abrir o jogo, convidado recebendo a vila inteira, montar a vila modelo) passava por umas 70 partes que liam o texto do save de novo, uma por uma; e montar a vila modelo desenhava o mapa inteiro três vezes (mundo novo, leitura e fim). Com 100 pessoas isso travava uns 4 s num PC rápido e uns 15 s num notebook comum.
+// Agora: dentro de uma mesma leitura, o mesmo texto é lido uma vez só e as partes reaproveitam; fora da leitura nada muda. Na montagem da vila modelo, o mapa é desenhado uma vez, no fim. Nada novo vai para o save.
+var K786={on:true}, R786={parse:0,hit:0,skip:0};
+var CS786=null, D786=0;
+(function(){ try{
+  const c0=checkSave; checkSave=function(raw){ const C=CS786; if(C&&K786.on&&typeof raw==='string'){ if(C.raw!==null&&raw===C.raw){ R786.hit++; return C.d; } } R786.parse++; const d=c0.apply(this,arguments); if(C&&K786.on&&C.raw===null&&typeof raw==='string'&&d){ C.raw=raw; C.d=d; } return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const top=!CS786; if(top) CS786={raw:null,d:null}; D786++; try{ return l0.apply(this,arguments); } finally{ D786--; if(top) CS786=null; } };
+  const w0=newWorld; newWorld=function(){ D786++; try{ return w0.apply(this,arguments); } finally{ D786--; } };
+  // montando a vila modelo: o mundo novo e a leitura não desenham o mapa; o build729 desenha uma vez no fim (e de novo se der errado e voltar)
+  const a0=drawAll; drawAll=function(){ if(K786.on&&D786>0&&typeof K729!=='undefined'&&K729.build){ R786.skip++; return; } return a0.apply(this,arguments); };
+  window.__vila.u786={K786,R786};
+}catch(e){ try{ console.warn('Parte 786',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
