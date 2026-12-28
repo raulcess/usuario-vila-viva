@@ -32308,6 +32308,21 @@ function back768(M,r){ if(!M||!S||role==='guest'||S.praca) return 0; let n=0; co
   window.__vila.u768={K768,NV:NV768,pick768,setup768,step768,draw768,back768};
 }catch(e){ try{ console.warn('Parte 768',e); }catch(_){} } })();
 
+// ===== Parte 769: medalhas da Liga — quando o projeto da semana da Liga das Vilas fecha, as três vilas que mais entregaram ganham medalha de ouro, prata e bronze e um presente pelo correio (moedas e barras); o painel da Liga mostra o pódio da semana passada e quantas medalhas a vila já tem, e cada medalha nova entra no diário e na Crônica da vila =====
+// O servidor decide e guarda as medalhas; o jogo só mostra. Vale entregar pelo menos o mínimo da Liga para entrar no pódio.
+const MN769=['Ouro','Prata','Bronze'];
+function html769(){ const md=ST741&&ST741.md; if(!md||(!md.L.length&&!md.eu.some(n=>n>0))) return ''; let h='<div class="sec">Medalhas da Liga</div>';
+  if(md.L.length) h+=`<p class="hint">Pódio da semana passada:</p>`+md.L.map(x=>`<div class="row"><div class="grow"><b>${MN769[x.i]}: ${esc(x.vila)}${x.meu?' (a sua vila)':''}</b><small>${x.t} entregues</small></div></div>`).join('');
+  const e=md.eu, tot=e[0]+e[1]+e[2]; h+=`<p class="hint">${tot?`A sua vila já ganhou ${tot} ${tot>1?'medalhas':'medalha'}: ${e[0]} de ouro, ${e[1]} de prata e ${e[2]} de bronze.`:'A sua vila ainda não ganhou medalha. As três vilas que mais entregam na semana ganham.'}</p>`; return h; }
+function seen769(md){ if(!md||!S||role==='guest'||S.praca) return null; const mine=md.L.find(x=>x.meu); if(!mine||!md.w) return null; if((S.md769|0)>=md.w) return null; S.md769=md.w; const t=`${S.name} ganhou a medalha de ${MN769[mine.i].toLowerCase()} da Liga das Vilas, com ${mine.t} entregues na semana.`; addLog(t); try{ addMarco(t); }catch(_){} return mine; }
+(function(){ try{
+  const o0=on741; on741=function(d){ const r=o0.apply(this,arguments); try{ if(d&&d.k==='lgs'&&d.md) seen769(d.md); }catch(e){} return r; };
+  const h0=html741; html741=function(p){ let h=h0.apply(this,arguments); try{ const m=html769(); if(h&&m) h+=m; }catch(_){} return h; };
+  if(!META.includes('md769')) META.push('md769'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.md769) d.md769=Math.max(0,Math.round(+S.md769)||0); }catch(_){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.md769=d&&Number.isFinite(+d.md769)?Math.max(0,Math.round(+d.md769)):0; } }catch(_){} return ok; };
+  window.__vila.u769={html769,seen769,MN769};
+}catch(e){ try{ console.warn('Parte 769',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
