@@ -84,6 +84,12 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Moradores com história própria (Parte 737)
+
+- O sonho da Parte 229 vira história em passos: `ST737` tem a fala e as opções `[texto, dica, custo, efeito]`. Todo passo precisa de uma opção sem custo.
+- Até 3 ao mesmo tempo, uma nova a cada 2 dias, a partir de 8 moradores. Sem resposta em 3 dias, a pessoa decide sozinha e nunca gasta o armazém.
+- Nunca mexe em personagem de jogador. Quem viaja fica 3 dias fora e sempre volta.
+
 ## Grandes construções (Parte 736)
 
 - `GW736`: Catedral, Grande Aqueduto, Teatro e Observatório. Da Grande cidade (era 6) em diante, com 40 moradores, uma por vez, 5 dias de intervalo.

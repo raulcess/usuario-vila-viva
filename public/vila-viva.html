@@ -30825,6 +30825,140 @@ function part736(c,b,f){ const Wp=b.w*T+8, Hp=b.h*T+48; if(!CV736){ CV736=docume
   window.__vila.u736={K736,GW736,G736,hold736,miss736,pay736,buy736,start736,day736,html736,pick736,site736,clean736,left736,gw736};
 }catch(e){ try{ console.warn('Parte 736',e); }catch(_){} } })();
 
+// ===== Parte 737: moradores com história própria — o sonho de cada morador vira uma história em até três passos (arrumar a casa, disputar a prefeitura, formar aprendiz, amar, viajar e voltar mudado, fazer a obra-prima, fartura, tesouro, abrir a própria banca) e duas pessoas podem brigar feio; em cada passo quem joga conversa e escolhe, a vila lembra do que foi escolhido e, sem resposta em três dias, a pessoa decide sozinha =====
+// Só muda morador da vila, nunca personagem de jogador. O anfitrião decide; convidado manda o pedido. Nada se perde para sempre: quem parte volta.
+var K737={pop:8,max:3,gap:2,wait:3,away:3,keep:16};
+const DREAM737=['casa','prefeito','mestre','familia','viagem','banca','obra','fartura','familia','tesouro'];
+// passo: [fala, [opção, dica, custo|0, efeito], ...]. Efeito devolve a frase do que aconteceu; X.go(n) vai ao passo n, X.end(ok) termina
+const ST737={
+  casa:{n:'A casa mais bonita da rua',st:[
+    [(e)=>'Quero deixar a minha casa a mais bonita da rua. Você me ajuda?',
+      ['Dar material da vila','Fica pronta logo e enfeita a rua.',{tabuas:8,tecido:1},(e,X)=>{ X.go(1); return `${e.name} pegou o material e começou a arrumar a casa.`; }],
+      ['Ensinar a fazer com pouco','Demora mais, mas aprende.',0,(e,X)=>{ X.xp(e,'carpinteiro',40); X.go(1,1); return `${e.name} vai fazer com as próprias mãos.`; }],
+      ['Dizer que tem coisa mais urgente','Fica triste, e volta ao trabalho.',0,(e,X)=>{ X.mood(e,X.p,-6); X.end(0); return `${e.name} guardou o sonho da casa bonita para outro dia.`; }]],
+    [(e)=>'Ficou quase pronta! Falta só decidir: um jardim para todo mundo ver ou um canto só da família?',
+      ['Um jardim para todos','A rua fica florida e a vila se alegra.',0,(e,X)=>{ X.flowers(e); X.joy(4,'Jardim de '+e.name); X.fame(e,2); X.end(1); return `A casa de ${e.name} virou o jardim da rua.`; }],
+      ['Um canto da família','Quem mora lá fica mais unido.',0,(e,X)=>{ X.home(e).forEach(o=>relAdd(e,o,12)); X.end(1); return `A casa de ${e.name} ficou do jeito que a família sonhou.`; }]]]},
+  prefeito:{n:'Um lugar no Governo',st:[
+    [(e)=>'Esta vila pode ser muito maior. Vou me candidatar. Você está comigo?',
+      ['Apoiar a candidatura','Ganha força na próxima eleição.',0,(e,X)=>{ X.fame(e,4); X.go(1); return `${e.name} vai disputar a próxima eleição.`; }],
+      ['Aconselhar a ouvir o povo primeiro','Conversa com todos antes.',0,(e,X)=>{ X.folk(5).forEach(o=>relAdd(e,o,8)); X.go(1,1); return `${e.name} passou o dia batendo de porta em porta.`; }],
+      ['Defender quem governa hoje','Desiste, e não esquece.',0,(e,X)=>{ const m=entOf(S.mayor); if(m) X.fame(m,2); X.mood(e,X.p,-8); X.end(0); return `${e.name} desistiu da candidatura, por enquanto.`; }]],
+    [(e)=>'O que eu prometo na praça?',
+      ['Festa e descanso','A vila se anima já.',{frutas:8,pao:4},(e,X)=>{ S.tedio=Math.max(0,(S.tedio||0)-20); X.fame(e,3); X.end(1); return `${e.name} prometeu uma vila mais alegre, e começou servindo a mesa.`; }],
+      ['Trabalho e obra','Quem constrói gosta.',0,(e,X)=>{ X.folk(99).filter(o=>['construtor','pedreiro','carpinteiro','lenhador'].includes(o.prof)).forEach(o=>relAdd(e,o,8)); X.fame(e,2); X.end(1); return `${e.name} prometeu casa e trabalho para todos.`; }],
+      ['Só a verdade','Fala do que dá e do que não dá.',0,(e,X)=>{ X.folk(99).forEach(o=>relAdd(e,o,2)); X.fame(e,3); X.end(1); return `${e.name} falou sem prometer o que não pode. A praça ficou em silêncio, depois aplaudiu.`; }]]]},
+  mestre:{n:'Alguém para continuar',need:e=>SKILLS.includes(e.prof),o:e=>pick737(folk737().filter(o=>o!==e&&o.age<26&&SKILLS.includes(o.prof))),st:[
+    [(e,o)=>`Queria ensinar o meu ofício a ${o.name}. Acha que leva jeito?`,
+      ['Pode ensinar','Os dois passam a trabalhar juntos.',0,(e,X)=>{ relAdd(e,X.o,10); X.xp(X.o,e.prof,40); X.go(1); return `${e.name} aceitou ${X.o.name} como aprendiz.`; }],
+      ['Deixe a pessoa escolher','Se quiser, aprende com mais vontade.',0,(e,X)=>{ if(X.luck(.65)){ X.xp(X.o,e.prof,60); X.go(1); return `${X.o.name} pensou, sorriu e disse que quer aprender com ${e.name}.`; } X.end(0); return `${X.o.name} agradeceu, mas quer seguir o próprio caminho.`; }]],
+    [(e,o)=>`${o.name} estragou uma peça cara. Brigo ou mostro de novo?`,
+      ['Mostrar de novo','Gasta material, e aprende de verdade.',{madeira:6},(e,X)=>{ X.xp(X.o,e.prof,120); X.xp(e,e.prof,40); relAdd(e,X.o,15); X.title(e,'mestre737','Mestre de '+X.o.name); X.end(1); return `${X.o.name} acertou na segunda vez. ${e.name} chorou escondido.`; }],
+      ['Cobrar com firmeza','Aprende rápido, com mágoa.',0,(e,X)=>{ X.xp(X.o,e.prof,150); relAdd(e,X.o,-18); X.end(1); return `${X.o.name} nunca mais errou, mas também não almoça mais com ${e.name}.`; }]]]},
+  familia:{n:'Um amor na vila',need:e=>!e.partner&&!isKid(e),o:e=>pick737(folk737().filter(o=>canDate(e,o)&&relOf(e,o)>-10)),st:[
+    [(e,o)=>`Não conta para ninguém… eu gosto de ${o.name}. O que eu faço?`,
+      ['Falar com o coração','Direto, hoje mesmo.',0,(e,X)=>{ if(X.luck(.55+relOf(e,X.o)/200)){ relAdd(e,X.o,35); X.go(1); return `${e.name} contou tudo a ${X.o.name}. Os dois ficaram conversando até a lua subir.`; } relAdd(e,X.o,4); X.end(0); return `${X.o.name} foi gentil, mas disse não. ${e.name} agradeceu a coragem.`; }],
+      ['Levar um presente','Um agrado ajuda.',{mel:1,frutas:4},(e,X)=>{ relAdd(e,X.o,40); X.go(1); return `${X.o.name} adorou o presente de ${e.name}.`; }],
+      ['Dar tempo ao tempo','Viram bons amigos primeiro.',0,(e,X)=>{ relAdd(e,X.o,18); X.end(1); return `${e.name} e ${X.o.name} passaram a tarde na praça, sem pressa.`; }]],
+    [(e,o)=>`Eu e ${o.name} queremos ficar juntos. Festa grande ou só nós dois?`,
+      ['Festa grande','A vila toda dança.',{frutas:10,pao:5},(e,X)=>{ X.pair(e,X.o); S.tedio=Math.max(0,(S.tedio||0)-20); X.end(1); return `${e.name} e ${X.o.name} contaram a novidade para a vila inteira.`; }],
+      ['Só vocês dois','Um laço mais forte.',0,(e,X)=>{ X.pair(e,X.o); relAdd(e,X.o,15); X.end(1); return `${e.name} e ${X.o.name} saíram de mãos dadas pela beira da água.`; }]]]},
+  viagem:{n:'Ver o que há lá fora',need:e=>e.age<62&&S.mayor!==e.id,st:[
+    [(e)=>'Nunca saí daqui. Quero ver o mundo e voltar. Você me segura ou me deixa ir?',
+      ['Mandar com farnel','Volta com mais histórias e presentes.',{pao:4,carne:2},(e,X)=>{ X.x.g=1; X.leave(e); return `${e.name} partiu ao amanhecer, com farnel e um aceno longo.`; }],
+      ['Deixar ir','Vai com a roupa do corpo.',0,(e,X)=>{ X.x.g=0; X.leave(e); return `${e.name} partiu sem olhar para trás.`; }],
+      ['Pedir que fique','Fica pela vila.',0,(e,X)=>{ X.mood(e,X.p,X.near(e)?6:-8); X.end(0); return `${e.name} ficou. Às vezes ainda olha para o horizonte.`; }]],
+    [(e)=>'Voltei. Vi tanta coisa… O que eu conto primeiro?',
+      ['O que aprendeu','Ensina um ofício à vila.',0,(e,X)=>{ X.folk(6).forEach(o=>{ if(SKILLS.includes(o.prof)) X.xp(o,o.prof,35); }); if(SKILLS.includes(e.prof)) X.xp(e,e.prof,160); X.end(1); return `${e.name} ensinou o que viu lá fora.`; }],
+      ['Com quem negociou','Moedas e material para a vila.',0,(e,X)=>{ const m=X.x.g?90:45; S.stock.moedas=(S.stock.moedas|0)+m; S.stock.tecido=(S.stock.tecido|0)+(X.x.g?3:1); X.end(1); return `${e.name} trouxe ${m} moedas e tecido de longe para a vila.`; }],
+      ['As histórias','A praça para para ouvir.',0,(e,X)=>{ S.tedio=Math.max(0,(S.tedio||0)-30); X.joy(5,'Histórias de '+e.name); X.title(e,'viaj737',e.fem?'Viajada':'Viajado'); X.end(1); return `A praça inteira parou para ouvir ${e.name}.`; }]]]},
+  banca:{n:'A própria banca',st:[
+    [(e)=>'Quero abrir a minha banca na praça. Preciso de um empurrão.',
+      ['Emprestar do cofre','A banca começa grande.',{moedas:40,tabuas:6},(e,X)=>{ X.x.g=2; X.go(1); return `${e.name} montou uma banca com ajuda da vila.`; }],
+      ['Começar pequeno','Sem gastar o que é da vila.',0,(e,X)=>{ X.x.g=1; X.go(1,1); return `${e.name} começou com um pano no chão e muita conversa.`; }],
+      ['Dizer que é arriscado','Desiste.',0,(e,X)=>{ X.mood(e,X.p,-6); X.end(0); return `${e.name} guardou as moedas de novo.`; }]],
+    [(e)=>'A banca pegou! Vendo barato para o povo ou caro para as caravanas?',
+      ['Barato para o povo','A vila fica mais contente.',0,(e,X)=>{ X.shop(e,X.x.g||1); X.joy(4,'Banca de '+e.name); X.fame(e,2); X.end(1); return `A banca de ${e.name} virou ponto de encontro.`; }],
+      ['Caro para as caravanas','Paga mais ao cofre.',0,(e,X)=>{ X.shop(e,(X.x.g||1)+2); X.end(1); return `A banca de ${e.name} ficou famosa entre as caravanas.`; }]]]},
+  obra:{n:'A obra da vida',need:e=>SKILLS.includes(e.prof),st:[
+    [(e)=>'Quero fazer uma peça que fique para sempre. Só uma. A melhor da minha vida.',
+      ['Dar o melhor material','Aumenta a chance de dar certo.',{barras:3,tabuas:6},(e,X)=>{ X.x.g=1; X.go(1); return `${e.name} se trancou para trabalhar na obra da vida.`; }],
+      ['Usar o que tem','Dá mais trabalho.',0,(e,X)=>{ X.x.g=0; X.go(1,1); return `${e.name} juntou sobras e começou assim mesmo.`; }]],
+    [(e)=>'Está pronta. Tenho medo de mostrar. Mostro na praça ou guardo?',
+      ['Mostrar na praça','Todos julgam juntos.',0,(e,X)=>{ if(X.luck((X.x.g?.85:.55)+lvlOf(e,e.prof)*.01)){ X.title(e,'obra737',e.fem?'Autora da obra da vida':'Autor da obra da vida'); X.fame(e,6); X.joy(6,'Obra de '+e.name); X.end(1); return `Silêncio, e depois palmas. A obra de ${e.name} ficou exposta na praça.`; } X.xp(e,e.prof,120); X.end(0); return `A peça rachou na hora de mostrar. ${e.name} riu, enxugou o rosto e disse: “amanhã eu faço outra”.`; }],
+      ['Vender para fora','O nome corre longe.',0,(e,X)=>{ S.stock.moedas=(S.stock.moedas|0)+(X.x.g?120:60); X.fame(e,2); X.end(1); return `Um comprador de longe levou a peça de ${e.name}. O cofre agradeceu.`; }]]]},
+  fartura:{n:'Mesa para todos',st:[
+    [(e)=>'Já passei fome uma vez. Quero pôr uma mesa em que ninguém fique de fora.',
+      ['Abrir o armazém','Mesa cheia hoje.',{pao:6,peixe:4,frutas:8},(e,X)=>{ S.tedio=Math.max(0,(S.tedio||0)-25); X.folk(99).forEach(o=>relAdd(e,o,4)); X.joy(6,'Mesa de '+e.name); X.fame(e,4); X.end(1); return `Ninguém ficou de fora da mesa de ${e.name}.`; }],
+      ['Cada um traz um pouco','A vila faz junta.',0,(e,X)=>{ const L=X.folk(6); L.forEach(o=>relAdd(e,o,8)); X.joy(3,'Mesa de '+e.name); X.end(1); return `Cada casa trouxe um prato para a mesa de ${e.name}.`; }],
+      ['Guardar para o inverno','Prudência também é cuidado.',0,(e,X)=>{ S.stock.pao=(S.stock.pao|0)+4; X.end(0); return `${e.name} fez pão e guardou para os dias frios.`; }]]]},
+  tesouro:{n:'O mapa da avó',need:e=>e.age<62&&S.mayor!==e.id,st:[
+    [(e)=>'Achei este mapa nas coisas da minha avó. Tem um xis. Vale a pena?',
+      ['Vá, com ferramentas','Mais chance de achar.',{madeira:6,barras:1},(e,X)=>{ X.x.g=1; X.leave(e); return `${e.name} saiu atrás do xis no mapa, bem equipad${e.fem?'a':'o'}.`; }],
+      ['Vá, mas volte logo','Só com a pá.',0,(e,X)=>{ X.x.g=0; X.leave(e); return `${e.name} saiu atrás do xis no mapa.`; }],
+      ['Vender o mapa','Dinheiro certo.',0,(e,X)=>{ S.stock.moedas=(S.stock.moedas|0)+25; X.end(0); return `O mapa rendeu 25 moedas ao cofre. ${e.name} ainda sonha com o xis.`; }]],
+    [(e,o,x)=>x.r?'Achei! Um baú de verdade! O que eu faço com tudo isso?':'Não tinha ouro. Tinha uma carta da minha avó. Quer que eu leia?',
+      ['Repartir com a vila','Todos ganham um pouco.',0,(e,X)=>{ if(X.x.r){ S.stock.gema=(S.stock.gema|0)+3; S.stock.moedas=(S.stock.moedas|0)+120; X.fame(e,5); X.end(1); return `${e.name} dividiu o tesouro: 3 gemas e 120 moedas para a vila.`; } X.joy(4,'Carta da avó de '+e.name); X.end(1); return `${e.name} leu a carta na fogueira. Ninguém falou nada por um bom tempo.`; }],
+      ['Guardar para a família','É de quem achou.',0,(e,X)=>{ X.home(e).forEach(o=>relAdd(e,o,15)); X.end(1); return `${e.name} guardou o achado com a família.`; }]]]},
+  briga:{n:'Dois que não se falam',st:[
+    [(e,o)=>`${o.name} passou dos limites. Ou alguém resolve isso, ou eu resolvo.`,
+      ['Dar razão a esta pessoa','A outra guarda mágoa.',0,(e,X)=>{ X.mood(e,X.p,10); X.mood(X.o,X.p,-10); relAdd(e,X.o,-15); X.x.g=1; X.go(1); return `${e.name} saiu de cabeça erguida. ${X.o.name} não gostou nada.`; }],
+      ['Dar razão à outra','Esta pessoa guarda mágoa.',0,(e,X)=>{ X.mood(X.o,X.p,10); X.mood(e,X.p,-10); relAdd(e,X.o,-15); X.x.g=2; X.go(1); return `${X.o.name} agradeceu. ${e.name} foi embora batendo a porta.`; }],
+      ['Sentar com os dois','Mais difícil, e pode curar.',{pao:2},(e,X)=>{ if(X.luck(.7)){ relAdd(e,X.o,45); X.joy(3,`${e.name} e ${X.o.name} fizeram as pazes`); X.end(1); return `${e.name} e ${X.o.name} dividiram o pão e fizeram as pazes.`; } X.x.g=0; X.go(1); return `A conversa terminou em gritaria. Ainda não foi desta vez.`; }]],
+    [(e,o)=>`Não dá para viver olhando para a cara de ${o.name}. Penso em passar uns dias longe.`,
+      ['Pedir desculpas em nome da vila','Baixa a poeira.',0,(e,X)=>{ relAdd(e,X.o,25); X.end(1); return `${e.name} respirou fundo e ficou. O tempo ajuda.`; }],
+      ['Deixar ir esfriar a cabeça','Volta mais leve.',0,(e,X)=>{ X.x.b=1; X.leave(e); return `${e.name} foi passar uns dias longe.`; }]],
+    [(e,o)=>`Pensei muito. Será que ${o.name} ainda quer falar comigo?`,
+      ['Vá falar','É agora.',0,(e,X)=>{ relAdd(e,X.o,50); X.joy(4,`${e.name} e ${X.o.name} fizeram as pazes`); X.end(1); return `${e.name} e ${X.o.name} se abraçaram no meio da rua.`; }],
+      ['Cada um no seu canto','Sem briga, sem abraço.',0,(e,X)=>{ relAdd(e,X.o,15); X.end(1); return `${e.name} e ${X.o.name} se cumprimentam de longe. Já é alguma coisa.`; }]]]}
+};
+const pick737=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+const npc737=e=>!!e&&!!PROF[e.prof]&&!PROF[e.prof].child&&e.age>=16&&!player721(e);
+const folk737=()=>S.ents.filter(npc737);
+const HS737=()=>S.vd737&&typeof S.vd737==='object'?S.vd737:(S.vd737={n:1,L:[],dn:[],sh:[],d:-9,j:[]});
+const of737=id=>S&&S.vd737&&S.vd737.L.find(x=>x.e===id)||null;
+function clean737(o){ if(!o||typeof o!=='object') return null; const T=s=>String(s||'').replace(/[<>]/g,'').slice(0,90), I=v=>Number.isFinite(+v)?Math.round(+v):0; const A=a=>Array.isArray(a)?a:[];
+  return {n:Math.max(1,I(o.n)),d:I(o.d),L:A(o.L).filter(x=>x&&ST737[x.k]&&ST737[x.k].st[x.s|0]).slice(0,6).map(x=>({i:I(x.i),e:I(x.e),o:I(x.o),k:x.k,s:I(x.s),d:I(x.d),g:I(x.g),r:x.r?1:0,b:x.b?1:0,aw:I(x.aw),by:T(x.by)})),dn:A(o.dn).slice(-K737.keep).map(x=>({n:T(x&&x.n),k:ST737[x&&x.k]?x.k:'casa',t:String(x&&x.t||'').replace(/[<>]/g,'').slice(0,160),d:I(x&&x.d),ok:x&&x.ok?1:0,by:T(x&&x.by)})),sh:A(o.sh).slice(0,8).map(x=>({e:I(x&&x.e),v:Math.max(1,Math.min(5,I(x&&x.v)))})),j:A(o.j).slice(-6).map(x=>({n:Math.max(-9,Math.min(9,I(x&&x.n))),t:T(x&&x.t).slice(0,50),u:I(x&&x.u)}))}; }
+const away737=e=>{ const x=e&&of737(e.id); return !!(x&&x.aw>0); };
+const ready737=x=>!!x&&!x.aw&&(S.day|0)>=x.d;
+function begin737(k,e,o){ const Q=HS737(), D=ST737[k]; if(!D||!npc737(e)||of737(e.id)||Q.L.some(x=>x.o===e.id)||(D.need&&!D.need(e))) return null; if(!o&&D.o) o=D.o(e); if((D.o||k==='briga')&&(!npc737(o)||of737(o.id))) return null; const x={i:Q.n++,e:e.id,o:o?o.id:0,k,s:0,d:S.day|0,g:0,r:0,b:0,aw:0,by:''}; Q.L.push(x); Q.d=S.day|0; addLog(`${e.name} quer conversar: “${D.st[0][0](e,o,x)}”`); return x; }
+function cost737(c){ for(const k in c||{}) if((S.stock[k]||0)<c[k]) return false; return true; }
+function ctx737(x,p){ const e=entOf(x.e), o=x.o?entOf(x.o):null, Q=HS737(); return {x,p,o,
+  luck:n=>Math.random()<n, go:(s,d)=>{ x.s=s; x.d=(S.day|0)+1+(d||0); }, end:ok=>{ x.end=1; x.ok=ok?1:0; },
+  xp:(a,sk,n)=>{ try{ gainXP(a,sk,n); }catch(_){} }, fame:(a,n)=>{ a.fame=(a.fame||0)+n; }, folk:n=>folk737().filter(a=>a!==e).sort(()=>Math.random()-.5).slice(0,n),
+  home:a=>S.ents.filter(b=>b!==a&&a.homeId&&b.homeId===a.homeId), mood:(a,b,n)=>{ if(a&&b&&a!==b) relAdd(a,b,n); }, near:a=>!!(p&&relOf(a,p)>=25),
+  joy:(n,t)=>{ Q.j.push({n,t:String(t).slice(0,50),u:(S.day|0)+4}); if(Q.j.length>6) Q.j.shift(); }, title:(a,k,t)=>{ try{ titleAdd81(a,k,t,1); }catch(_){} },
+  shop:(a,v)=>{ Q.sh=Q.sh.filter(s=>s.e!==a.id); Q.sh.push({e:a.id,v}); if(Q.sh.length>8) Q.sh.shift(); }, pair:(a,b)=>{ relAdd(a,b,25); if(canDate(a,b)) startDating(a,b); },
+  leave:a=>{ x.aw=(S.day|0)+K737.away; try{ if(a.carry&&a.carry.n>0||a.extra) deposit(a); release(a); }catch(_){} a.path=[]; a.job=null; a.state='idle'; a.inHome=a.homeId||-1; },
+  flowers:a=>{ const b=S.blds[a.homeId]; if(!b) return; let n=0; for(let y=b.y-1;y<=b.y+b.h&&n<7;y++) for(let q=b.x-1;q<=b.x+b.w&&n<7;q++){ if(!inb(q,y)||occupied(q,y)||(y===b.y+b.h&&q>=b.x&&q<b.x+b.w)) continue; const i=idx(q,y); if(S.ground[i]===G.GRASS&&S.obj[i]===O.NONE){ S.obj[i]=O.FLOWER; n++; } } redrawArea(b.x-2,b.y-2,b.x+b.w+1,b.y+b.h+1); }}; }
+function choose737(id,n,p){ if(role==='guest'||!S||S.praca) return 'Agora não dá.'; const Q=HS737(), x=Q.L.find(a=>a.i===id); if(!x||!ready737(x)) return 'Essa conversa já passou.'; const e=entOf(x.e), D=ST737[x.k], op=D.st[x.s][1+(n|0)]; if(!e||!op||(n|0)<0) return 'Essa conversa já passou.'; if((D.o||x.k==='briga')&&!entOf(x.o)){ Q.L.splice(Q.L.indexOf(x),1); return 'A outra pessoa não está mais na vila.'; }
+  if(op[2]&&!cost737(op[2])) return 'O armazém não tem o que falta para isso.'; if(op[2]) pay(S.stock,op[2]); const t=op[3](e,ctx737(x,p||null)); if(p) x.by=p.name; addLog(t+(p?` (conselho de ${p.name})`:'')); if(p){ relAdd(e,p,3); try{ memAdd72(e,'v',p.id,2,1); }catch(_){} }
+  if(x.end){ Q.L.splice(Q.L.indexOf(x),1); Q.dn.push({n:e.name,k:x.k,t,d:S.day|0,ok:x.ok,by:x.by}); while(Q.dn.length>K737.keep) Q.dn.shift(); if(x.ok&&x.by) addMarco(t); } return null; }
+function back737(x){ const e=entOf(x.e); if(!e) return; x.aw=0; x.d=S.day|0; x.r=x.k==='tesouro'?(Math.random()<(x.g?.7:.45)?1:0):0; x.s=x.k==='briga'?2:1; e.inHome=0; if(x.k==='viagem'){ e.trait=2+Math.floor(Math.random()*3); } addLog(`${e.name} voltou para ${S.name}${x.k==='viagem'?', de olhar diferente':''}!`); }
+function day737(){ const Q=HS737(), day=S.day|0; Q.j=Q.j.filter(j=>j.u>=day); Q.sh=Q.sh.filter(s=>entOf(s.e)); let m=0; Q.sh.forEach(s=>m+=s.v); if(m) S.stock.moedas=(S.stock.moedas|0)+m;
+  Q.L.slice().forEach(x=>{ const e=entOf(x.e); if(!npc737(e)||(x.o&&!entOf(x.o))){ if(e&&x.aw) e.inHome=0; Q.L.splice(Q.L.indexOf(x),1); return; } if(x.aw){ if(day>=x.aw) back737(x); return; } if(day-x.d>=K737.wait){ const N=ST737[x.k].st[x.s].length-1; let L=[]; for(let i=0;i<N;i++) if(!ST737[x.k].st[x.s][1+i][2]) L.push(i); choose737(x.i,L.length?L[Math.floor(Math.random()*L.length)]:0,null)&&(x.d=day); } });
+  if(pop()<K737.pop||Q.L.length>=K737.max||day-Q.d<K737.gap) return; const seen=new Set(Q.dn.slice(-10).map(x=>x.n)), F=folk737().filter(e=>!seen.has(e.name)&&!e.sick&&!isHurt(e)); if(!F.length) return;
+  if(Math.random()<.25&&F.length>3){ let b=null, bv=5; for(let i=0;i<40;i++){ const a=pick737(F), c=pick737(F); if(a===c||isFamily(a,c)||a.partner===c.id) continue; const v=relOf(a,c); if(v<bv){ bv=v; b=[a,c]; } } if(b){ relAdd(b[0],b[1],-15); if(begin737('briga',b[0],b[1])) return; } }
+  for(let i=0;i<6;i++){ const e=pick737(F); if(begin737(DREAM737[h229(e,3)%SONHO229.length],e)) return; } }
+// ---- na tela ----
+function card737(x,p){ const e=entOf(x.e), o=x.o?entOf(x.o):null, D=ST737[x.k]; if(!e) return ''; if(x.aw) return `<div class="row"><div class="grow"><b>${esc(e.name)}: ${D.n}</b><small>Está longe da vila. Volta no dia ${x.aw}.</small></div></div>`; if(!ready737(x)) return `<div class="row"><div class="grow"><b>${esc(e.name)}: ${D.n}</b><small>A história continua amanhã.</small></div></div>`; if((D.o||x.k==='briga')&&!o) return ''; const left=Math.max(0,K737.wait-((S.day|0)-x.d));
+  return `<div class="sec">${D.n}</div><p class="hint">${esc(e.name)}: “${esc(D.st[x.s][0](e,o,x))}”</p>`+D.st[x.s].slice(1).map((q,i)=>`<div class="row"><div class="grow"><b>${q[0]}</b><small>${q[1]}</small>${q[2]?costHTML(q[2],S.stock):''}</div><button class="small-btn" data-vd737="${x.i}:${i}"${q[2]&&!cost737(q[2])?' disabled':''}>Escolher</button></div>`).join('')+`<p class="hint">${left?`Sem resposta, decide por conta própria em ${left} ${left===1?'dia':'dias'}.`:'Vai decidir por conta própria ao amanhecer.'}</p>`; }
+function list737(){ const Q=S.vd737; if(!Q||S.praca||(!Q.L.length&&!Q.dn.length)) return ''; let h='<div class="sec">Histórias da vila</div>'; Q.L.forEach(x=>{ const e=entOf(x.e); if(!e) return; const r=ready737(x); h+=`<div class="row"><div class="grow"><b>${esc(e.name)}: ${ST737[x.k].n}</b><small>${x.aw?`Longe da vila até o dia ${x.aw}.`:r?'Quer conversar com você.':'A história continua amanhã.'}</small></div>${r?`<button class="small-btn" data-vdo737="${e.id}">Conversar</button>`:''}</div>`; }); const L=Q.dn.slice(-4).reverse(); if(L.length) h+=`<details><summary>O que já aconteceu</summary>${L.map(x=>`<p class="hint">Dia ${x.d}: ${esc(x.t)}${x.by?` Conselho de ${esc(x.by)}.`:''}</p>`).join('')}</details>`; return h; }
+function mark737(c,e,time){ const x=of737(e.id); if(!x||!ready737(x)||e.inHome) return; const [ex,ey]=entPos(e), X=Math.round(ex*T+3), Y=Math.round(ey*T-19+Math.sin(time*3+e.id)*1.2); const F=(a,b,w,h,k)=>{ c.fillStyle=k; c.fillRect(X+a,Y+b,w,h); }; F(0,0,11,8,'#2a1a10'); F(1,-1,9,10,'#2a1a10'); F(1,0,9,8,'#ecdcb4'); F(4,8,3,2,'#2a1a10'); F(5,8,1,1,'#ecdcb4'); if(x.k==='briga'){ F(3,2,2,1,'#a83442'); F(6,2,2,1,'#a83442'); F(4,3,3,2,'#c84a56'); F(3,5,2,1,'#a83442'); F(6,5,2,1,'#a83442'); } else { F(5,1,1,6,'#d89a2a'); F(2,3,7,1,'#d89a2a'); F(4,2,3,3,'#f0b54a'); F(3,5,1,1,'#d89a2a'); F(7,5,1,1,'#d89a2a'); } }
+(function(){ try{
+  const dp0=drawPerson; drawPerson=function(c,e,time){ const r=dp0.apply(this,arguments); try{ if(S.vd737&&S.vd737.L.length&&!DG) mark737(c,e,time); }catch(_){} return r; };
+  const ai0=aiStep; aiStep=function(e){ try{ if(S.vd737&&S.vd737.L.length&&away737(e)){ e.inHome=e.homeId||-1; e.path=[]; return; } }catch(_){} return ai0.apply(this,arguments); };
+  const t0=talkLine; talkLine=function(e){ try{ const x=of737(e.id); if(x&&ready737(x)) return ST737[x.k].st[x.s][0](e,x.o?entOf(x.o):null,x); }catch(_){} return t0.apply(this,arguments); };
+  const p0=pessoaHTML; pessoaHTML=function(p){ let h=p0.apply(this,arguments); try{ const x=of737(sheetPid); if(x) h=card737(x,p)+h; }catch(_){} return h; };
+  const j0=joy53; joy53=function(add){ const r=j0.apply(this,arguments); try{ if(S.vd737) S.vd737.j.forEach(j=>add(j.n,j.t)); }catch(_){} return r; };
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(role!=='guest'&&!S.praca) day737(); }catch(e){ console.warn('Parte 737',e); } return r; };
+  const rs0=renderSheet; renderSheet=function(){ const r=rs0.apply(this,arguments); try{ if(sheetOpen==='vila'&&tab==='moradores'&&S.vd737){ const B=$('sheetBody'), h=list737(); if(B&&h&&!B.querySelector('.vd737')){ const d=document.createElement('div'); d.className='vd737'; d.innerHTML=h; B.insertBefore(d,B.firstChild); } } }catch(_){} return r; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-vd737],[data-vdo737]'); if(!q) return; ev.stopPropagation(); if(q.dataset.vdo737){ sheetPid=+q.dataset.vdo737; openSheet('pessoa'); return; } const [i,n]=q.dataset.vd737.split(':').map(Number), p=me(); if(!p) return; if(role==='guest'){ reqQ.push(['vd737',i,n]); q.disabled=true; toast('Você deu a sua opinião.'); return; } const e=choose737(i,n,p); if(e) toast(e); try{ renderSheet(); }catch(_){} },true);
+  const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='vd737'){ const p=entOf(gid); if(p&&opRate89(gid)) choose737(r[1]|0,r[2]|0,p); return; } }catch(_){} return ra.apply(this,arguments); };
+  if(!META.includes('vd737')) META.push('vd737'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.vd737) d.vd737=clean737(S.vd737); }catch(_){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.vd737=d&&d.vd737?clean737(d.vd737):null; } }catch(_){} return ok; };
+  window.__vila.u737={K737,ST737,HS737,of737,begin737,choose737,day737,clean737,card737,list737,back737,npc737,folk737,ready737};
+}catch(e){ try{ console.warn('Parte 737',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
