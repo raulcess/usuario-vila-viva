@@ -32205,6 +32205,32 @@ function html765(){ const L=(S.cr765||(can765()?seed765():[])).filter(x=>!F765||
   window.__vila.u765={K765,CAT765,add765,seed765,html765,clean765,F:v=>{ F765=v; }};
 }catch(e){ try{ console.warn('Parte 765',e); }catch(_){} } })();
 
+// ===== Parte 766: troféu da ameaça vencida na praça — cada Grande Ameaça que a vila vence deixa uma lembrança perto da fogueira (âncora antiga da Maré Negra, estátua de pedra do Colosso, totem da Fúria da Mata, cristal do Inverno Brutal, fonte da Iara, estátua do Enxame, busto do Corpo-seco, estátua do herói da Lua do Lobisomem); vencer a mesma ameaça de novo conta mais uma vitória, e na terceira o troféu vira estátua de ouro; o quadro da Grande Ameaça mostra os troféus =====
+// Uma peça de decoração por ameaça (no máximo oito), marcada como da vila (dono -766). Não pesa o desenho do mapa. Só o anfitrião põe; quem visita vê.
+var K766={own:-766,r0:4,r1:13,gold:3};
+const PC766={mare:'ancora',serra:'estatua_pedra',mata:'totem_antigo',gelo:'cristal_luz',iara:'fonte_peq',enxame:'estatua_animal',ossos:'busto',lua:'estatua_heroi'};
+const TR766=()=>S.tr766&&Array.isArray(S.tr766.L)?S.tr766:(S.tr766={L:[]});
+function clean766(o){ const q={L:[]}; if(!o||!Array.isArray(o.L)) return q; o.L.slice(0,8).forEach(x=>{ if(x&&typeof x.k==='string'&&/^[a-z_]{2,16}$/.test(x.k)&&Number.isInteger(x.i)&&x.i>=0&&x.i<W*H&&!q.L.some(y=>y.k===x.k)) q.L.push({k:x.k,i:x.i,n:Math.max(1,Math.min(99,x.n|0)),d:Math.max(1,x.d|0)}); }); return q; }
+const piece766=x=>x.n>=K766.gold?'estatua_ouro':(PC766[x.k]||'estatua_heroi');
+function spot766(){ const c=S.center, L=TR766().L, taken=i=>(S.lg756&&S.lg756.L||[]).concat(L).some(q=>Math.abs(q.i%W-i%W)+Math.abs(((q.i/W)|0)-((i/W)|0))<2);
+  for(let r=K766.r0;r<=K766.r1;r++){ const C=[]; for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const x=c.x+dx, y=c.y+dy; if(!free525(x,y)) continue; const i=idx(x,y); if(S.dec136&&S.dec136[i]) continue; if(!taken(i)) C.push(i); } if(C.length) return C[(h229({id:L.length+7},3))%C.length]; } return -1; }
+function setPiece766(x){ const D=S.dec136||(S.dec136={}), r=D[x.i]||(D[x.i]={f:null,s:[]}); r.s=(r.s||[]).filter(pc=>pc[2]!==K766.own); r.s.push([piece766(x),0,K766.own]); if(S.obj[x.i]===O.FLOWER) S.obj[x.i]=O.NONE; }
+function win766(k,name){ if(!S||role==='guest'||S.praca||!k) return null; const M=TR766(); let x=M.L.find(q=>q.k===k);
+  if(x){ x.n++; setPiece766(x); addLog(x.n===K766.gold?`O troféu de ${name} perto da fogueira virou uma estátua de ouro: ${x.n} vitórias!`:`Mais uma vitória contra ${name}. O troféu perto da fogueira já conta ${x.n}.`); }
+  else { if(M.L.length>=8) return null; const i=spot766(); if(i<0) return null; x={k,i,n:1,d:S.day|0||1}; M.L.push(x); setPiece766(x); addLog(`A vila pôs perto da fogueira um troféu da vitória contra ${name}.`); }
+  S.decV=(S.decV|0)+1; try{ dec136Rebuild(); }catch(e){} return x; }
+// se alguém tirar a peça na decoração, o troféu volta no dia seguinte
+function fix766(){ if(!S||role==='guest'||S.praca||!S.tr766) return 0; let n=0; TR766().L.forEach(x=>{ const r=S.dec136&&S.dec136[x.i]; if(!r||!(r.s||[]).some(pc=>pc[2]===K766.own)){ if(!free525(x.i%W,(x.i/W)|0)&&!(r&&r.s)){ const i=spot766(); if(i<0) return; x.i=i; } setPiece766(x); n++; } }); if(n){ S.decV=(S.decV|0)+1; try{ dec136Rebuild(); }catch(e){} } return n; }
+function list766(){ const L=S.tr766&&S.tr766.L||[]; if(!L.length) return ''; return `<div class="sec">Troféus na praça</div>`+L.map(x=>{ const g=GA738.find(a=>a.k===x.k); return `<div class="row"><div class="grow"><b>${esc(g?g.n:x.k)}</b><small>${x.n} ${x.n>1?'vitórias':'vitória'} · a primeira no dia ${x.d}${x.n>=K766.gold?' · estátua de ouro':''}</small></div></div>`; }).join(''); }
+(function(){ try{
+  const e38=end738; end738=function(res){ const Q=S&&S.ga738, was=Q&&Q.ph==='luta', g=was?th738():null; const r=e38.apply(this,arguments); try{ if(was&&g&&Q.ph==='fim'&&res==='venceu') win766(g.k,g.n); }catch(e){ try{ console.warn('Parte 766',e); }catch(_){} } return r; };
+  const h38=html738; html738=function(p){ let h=h38.apply(this,arguments); try{ const t=list766(); if(t) h=(h||'')+t; }catch(_){} return h; };
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ fix766(); }catch(e){} return r; };
+  if(!META.includes('tr766')) META.push('tr766'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.tr766&&S.tr766.L.length) d.tr766=clean766(S.tr766); }catch(_){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.tr766=d&&d.tr766?clean766(d.tr766):null; } }catch(_){} return ok; };
+  window.__vila.u766={K766,PC766,TR766,win766,fix766,spot766,list766,clean766,piece766};
+}catch(e){ try{ console.warn('Parte 766',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
