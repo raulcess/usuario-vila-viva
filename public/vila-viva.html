@@ -31941,6 +31941,39 @@ function raft759(time){ const D=DG, N=D&&D.nv; if(!N||N.gone[900]) return; const
   window.__vila.u759={K759,MS759,NV:NV759,setup759,step759,reward759,join759};
 }catch(e){ try{ console.warn('Parte 759',e); }catch(_){} } })();
 
+// ===== Parte 760: pedidos dos Luminos — cada um dos cinco Luminos do Mundo de Baixo tem três pedidos em sequência, com uma história curta (consertar a ponte do Rio Escuro, o primeiro pão de Fagulha, as luzes velhas de Seu Breu…), um por dia, que rendem moedas, cristal, gemas e amizade; quem termina os três de um Lumino faz um amigo que passa a subir até a vila: no Elevador dá para trocar com ele sem descer =====
+// Os pedidos são da vila inteira (quem hospeda guarda o passo de cada Lumino); quem entrega paga com a mochila e recebe o prêmio na mochila. Seu Breu, no fim, acende sozinho um lampião que faltava.
+var K760={am:6};
+const LM760=[
+  [['Os Luminos querem consertar a ponte velha do Rio Escuro. Você traz tábuas?',{tabuas:6},{moedas:20}],['A ponte ficou firme! Agora faltam vidros para as lanternas dela.',{vidro:2},{cristal:1}],['Com a ponte acesa, o portão da vila pode abrir de novo. Precisamos de pedra lapidada.',{pedra_lapidada:4},{gema:2,moedas:30}]],
+  [['Quero ir até onde o rio some. Me arruma comida para a viagem?',{pao:3},{moedas:15}],['Achei uma fenda! Preciso de corda para descer.',{corda:3},{minerio:8}],['Lá embaixo tem pedras que cantam. Me ajuda a trazer uma com uma picareta boa?',{barras:3},{cristal:2,moedas:25}]],
+  [['Minhas histórias ficam melhores com mel. Traz um pouco?',{mel:2},{moedas:15}],['Quero tecer um pano para a minha neta. Tem tecido aí em cima?',{tecido:2},{ervas:8}],['A neta nasceu! Vamos festejar com leite de lá de cima.',{leite:3},{gema:1,moedas:30}]],
+  [['Como é uma fruta? Me mostra uma de verdade?',{frutas:6},{moedas:15}],['E peixe que nada no sol? Quero provar.',{peixe:4},{cristal:1}],['Agora quero fazer pão, igual ao de vocês. Me ensina? Traz trigo.',{trigo:8},{gema:1,moedas:35}]],
+  [['As luzes velhas ainda funcionam. Preciso de resina para limpar os pavios.',{resina:2},{moedas:20}],['Faltam barras de ferro para os suportes.',{barras:3},{carvao:6}],['O último é o cristal que faz a luz durar. Depois disso eu mesmo acendo um lampião para vocês.',{cristal:2},{moedas:40}]]];
+const LMV760=()=>S.lm760&&typeof S.lm760==='object'?S.lm760:(S.lm760={s:[0,0,0,0,0],d:[-9,-9,-9,-9,-9]});
+function clean760(o){ if(!o||typeof o!=='object') return null; const I=v=>Number.isFinite(+v)?Math.round(+v):0; return {s:[0,1,2,3,4].map(i=>Math.max(0,Math.min(3,I(Array.isArray(o.s)?o.s[i]:0)))),d:[0,1,2,3,4].map(i=>I(Array.isArray(o.d)?o.d[i]:-9))}; }
+const stage760=n=>S&&S.lm760?S.lm760.s[n]|0:0;
+const friends760=()=>[0,1,2,3,4].filter(n=>stage760(n)>=3);
+// quem hospeda: avança o passo, dá amizade e, no fim de Seu Breu, acende um lampião
+function adv760(n,by){ const M=LMV760(), d=S.day|0; if(n<0||n>4) return 'Lumino desconhecido.'; if(M.s[n]>=3) return 'Esse Lumino já é amigo da vila.'; if(M.d[n]===d) return 'Esse pedido continua amanhã.'; const st=M.s[n]; M.s[n]++; M.d[n]=d; try{ act743('am',K760.am,by); }catch(e){}
+  const nm=LU743[n][0]; if(M.s[n]>=3){ addLog(`${nm} agora é amigo da vila e vai subir pelo Elevador para trocar.${by?` Graças a ${by.name}.`:''}`); try{ addMarco(`${nm}, dos Luminos, ficou amigo da vila.`); }catch(e){}
+    if(n===4){ const Q=Q743(); const k=[...Array(12).keys()].find(i=>!Q.l.includes(i)); if(k!=null){ try{ act743('lamp',k,by); }catch(e){} } } } else addLog(`${by?by.name:'Alguém'} atendeu o pedido de ${nm} (${M.s[n]} de 3).`); return null; }
+function give760(p,n){ const st=stage760(n), P=LM760[n]&&LM760[n][st]; if(!P) return 'Esse Lumino já é amigo da vila.'; if(S.lm760&&S.lm760.d[n]===(S.day|0)) return 'Esse pedido continua amanhã.'; if(!has(p.bag,P[1])) return 'Falta material na mochila.'; pay(p.bag,P[1]); for(const k in P[2]) p.bag[k]=(p.bag[k]||0)+P[2][k]; try{ updateHUD(); sfx('coin'); }catch(e){}
+  if(role==='guest'){ reqQ.push(['lm760',n]); const M=LMV760(); M.s[n]=st+1; M.d[n]=S.day|0; return null; } return adv760(n,p); }
+const nm760=o=>andList(Object.entries(o).map(([k,q])=>`${q} ${(LABEL[k]||k).toLowerCase()}`));
+function sec760(n,p){ const st=stage760(n), P=LM760[n][st]; if(!P) return `<div class="sec">Pedidos</div><p class="hint">${esc(LU743[n][0])} já é amigo da vila e sobe pelo Elevador para trocar.</p>`; const wait=S.lm760&&S.lm760.d[n]===(S.day|0); return `<div class="sec">Pedido ${st+1} de 3</div><p class="hint">“${esc(P[0])}”</p><div class="row"><div class="grow"><b>Levar ${nm760(P[1])}</b><small>${wait?'Já ajudou hoje: o próximo pedido vem amanhã.':`Rende ${nm760(P[2])}.`}</small>${costHTML(P[1],p.bag)}</div><button class="small-btn" data-lm760="g:${n}"${!wait&&has(p.bag,P[1])?'':' disabled'}>Entregar</button></div>`; }
+// troca com quem sobe até a vila
+function up760(p){ const F=friends760(); if(!F.length) return '<p class="hint">Quem terminar os três pedidos de um Lumino faz um amigo que sobe até aqui para trocar.</p>'; const d=S.day|0, v=see743(); return '<div class="sec">Luminos que sobem até a vila</div>'+F.map(n=>{ const T=TR743[(d+n)%TR743.length], done=(v.t||{})[n]===d; return `<div class="row"><div class="grow"><b>${esc(LU743[n][0])}: ${nm760(T[0])} por ${nm760(T[1])}</b>${done?'<small>Por hoje chega de troca.</small>':costHTML(T[0],p.bag)}</div>${done?'':`<button class="small-btn" data-lm760="t:${n}"${has(p.bag,T[0])?'':' disabled'}>Trocar</button>`}</div>`; }).join(''); }
+function trade760(p,n){ if(!friends760().includes(n)) return 'Esse Lumino ainda não sobe até a vila.'; const v=see743(), d=S.day|0, T=TR743[(d+n)%TR743.length]; if((v.t||{})[n]===d) return 'Por hoje chega de troca.'; if(!has(p.bag,T[0])) return 'Falta material na mochila.'; pay(p.bag,T[0]); for(const k in T[1]) p.bag[k]=(p.bag[k]||0)+T[1][k]; (v.t||(v.t={}))[n]=d; cadDirty=true; try{ updateHUD(); sfx('coin'); }catch(e){} return null; }
+(function(){ try{
+  const t0=talk743; talk743=function(n){ const r=t0.apply(this,arguments); try{ const o=document.getElementById('mb743'), p=me(); if(o&&p) o.insertAdjacentHTML('beforeend',sec760(n%5,p)); }catch(e){ console.warn('Parte 760',e); } return r; };
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='eb_elevador'&&b.done) h+=up760(p); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-lm760]'); if(!q||q.disabled) return; ev.stopPropagation(); const p=me(); if(!p) return; const [o,a]=q.dataset.lm760.split(':'), n=+a; const e=o==='g'?give760(p,n):trade760(p,n); if(e) toast(e); else toast(o==='g'?`${LU743[n][0]} agradece!`:'Troca feita.'); try{ if(o==='g') talk743(n); else renderSheet(); }catch(_){} },true);
+  const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='lm760'){ const p=entOf(gid); if(p&&opRate89(gid)) adv760(r[1]|0,p); return; } }catch(e){} return ra.apply(this,arguments); };
+  if(!META.includes('lm760')) META.push('lm760'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.lm760) d.lm760=clean760(S.lm760); }catch(_){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.lm760=d&&d.lm760?clean760(d.lm760):null; } }catch(_){} return ok; };
+  window.__vila.u760={K760,LM760,LMV760,adv760,give760,sec760,up760,trade760,friends760,clean760};
+}catch(e){ try{ console.warn('Parte 760',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
