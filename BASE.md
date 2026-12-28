@@ -84,6 +84,13 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Navio de verdade (Parte 742)
+
+- Pela Carta náutica, com uma ilha escolhida. O convés usa o motor das cavernas (`DG.nv`), então grupo, combate e bichos divididos já funcionam. Até 4 pessoas.
+- Quem lidera o grupo (`grp185`) calcula o mar (`tick742`) e manda o estado a cada 0,35 s; os outros pedem (`nva`). O mar sai da semente (`sea742`).
+- Viagem simulada: 1 a 3 minutos. Com alguém cuidando, chega sempre; parado, afundou em 2 de 6. Afundar custa metade do que foi achado na viagem.
+- Mensagens pelo canal `dgp`, com `k` começando por `nv`.
+
 ## Liga das Vilas (Parte 741)
 
 - Um projeto por semana (`LG_PROJ` no servidor, `LG741` no jogo). A meta cresce com as vilas que jogaram nos últimos 7 dias. Quem não termina na semana ganha mais uma.
