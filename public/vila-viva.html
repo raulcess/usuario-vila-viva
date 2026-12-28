@@ -32812,6 +32812,20 @@ function put787(k,src){ if(SC787.size>=K787.max){ let i=0; for(const kk of SC787
   window.__vila.u787={K787,R787,SC787,put787};
 }catch(e){ try{ console.warn('Parte 787',e); }catch(_){} } })();
 
+// ===== Parte 788: decorações guardadas prontas — cada peça de decoração parada (bloco, banco, cerca, vaso, estátua…) era desenhada retângulo por retângulo em todo quadro; na vila modelo eram umas 1.200 pinceladas por quadro =====
+// Agora cada peça é desenhada uma vez por tipo, cor e altura na pilha, e colada pronta. Ficam de fora as que mexem ou dependem do lugar: tocha, bandeirola, fonte, cristal de luz, troféus, as peças da Parte 730 (que já são guardadas) e as plantas, hortas, varais e sinos que os moradores fazem (cores 6 a 9). Nada novo vai para o save.
+var K788={on:true,max:400,W:48,H:104,ox:16,oy:84}, R788={hit:0,miss:0};
+var SC788=new Map();
+const DYN788=new Set(['tocha','bandeirola','fonte_peq','cristal_luz']), OWN788=new Set(['arvore_peq','fonte_peq','barril','caixote','cerca_branca','arbusto','mesa_praca']);
+function ok788(k,ci){ if(!K788.on||typeof k!=='string'||DYN788.has(k)||k.startsWith('trofeu_')) return false; try{ if(typeof has730==='function'&&has730(k)) return false; }catch(e){ return false; }
+  const c=ci|0; if(c>=6&&c<=9&&OWN788.has(k)) return false; return true; }
+(function(){ try{
+  const p0=piece136; piece136=function(c,k,ci,X,Y,t,yo){ if(!ok788(k,ci)) return p0.apply(this,arguments); const key=k+'|'+(ci|0)+'|'+(yo|0); let cv=SC788.get(key);
+    if(!cv){ cv=document.createElement('canvas'); cv.width=K788.W; cv.height=K788.H; const x=cv.getContext('2d'); x.imageSmoothingEnabled=false; p0.call(this,x,k,ci,K788.ox,K788.oy,0,yo); if(SC788.size>=K788.max) SC788.clear(); SC788.set(key,cv); R788.miss++; } else R788.hit++;
+    c.drawImage(cv,X-K788.ox,Y-K788.oy); };
+  window.__vila.u788={K788,R788,SC788,ok788};
+}catch(e){ try{ console.warn('Parte 788',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
