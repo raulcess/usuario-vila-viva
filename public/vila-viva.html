@@ -31873,6 +31873,18 @@ function sync756(){ if(!S||role==='guest'||S.praca) return 0; const se=[...new S
   window.__vila.u756={K756,PC756,LG756,sync756,spot756,clean756};
 }catch(e){ try{ console.warn('Parte 756',e); }catch(_){} } })();
 
+// ===== Parte 757: pedidos das vilas na Liga — além da obra da semana, todo dia a Liga mostra até três pedidos de vilas que andam jogando (por exemplo, 40 tábuas para a Vila do Sol); qualquer jogador manda da mochila e quem governa manda do armazém; quem manda recebe moedas pelo correio, e a vila que pediu recebe tudo quando o pedido fecha =====
+// O servidor sorteia os pedidos do dia e guarda quem mandou quanto. A sua vila também aparece pedindo de vez em quando, e aí são as outras que ajudam.
+var K757={max:200};
+function give757(i,arm){ const d=ST741, p=me(); const x=d&&Array.isArray(d.ped)?d.ped.find(q=>q.id===(i|0)):null; if(!x||!p||x.done||x.meu) return 'Esse pedido não está aberto.'; const rest=Math.max(0,x.n-x.got), have=arm?(S.stock[x.item]|0):(p.bag[x.item]|0), n=Math.min(rest,have,K757.max); if(n<1) return 'Não há material para mandar.'; if(!arm){ p.bag[x.item]-=n; try{ updateHUD(); }catch(e){} } netEmit('lk',{k:'lgped',id:x.id,item:x.item,n,de:arm?'arm':'bag'}); x.got+=n; toast(`${n} de ${(LABEL[x.item]||x.item).toLowerCase()} a caminho de ${x.vila}. As moedas chegam pelo correio.`); return null; }
+function html757(p){ const d=ST741; if(!d||!Array.isArray(d.ped)||!d.ped.length) return ''; const arm=role!=='guest'&&adm736(p)||!!(CG146&&CG146.eu); let h='<div class="sec">Pedidos das vilas</div>';
+  d.ped.forEach(x=>{ const L=(LABEL[x.item]||x.item).toLowerCase(), left=Math.max(0,x.n-x.got); h+=`<div class="row"><div class="grow"><b>${x.meu?'A sua vila':esc(x.vila)} ${x.meu?'pediu':'pede'} ${x.n} de ${L}</b><small>${x.done?'Pedido atendido.':`Faltam ${left}. ${x.meu?'As outras vilas é que ajudam.':`Mochila: ${p.bag[x.item]|0}. Armazém: ${S.stock[x.item]|0}.${x.eu?` A sua vila já mandou ${x.eu}.`:''}`}`}</small><div class="xpbar"><i style="width:${Math.round(100*Math.min(1,x.got/x.n))}%"></i></div></div>${x.done||x.meu?'':`<button class="small-btn" data-lp757="b:${x.id}"${(p.bag[x.item]|0)>0?'':' disabled'}>Da mochila</button>${arm?`<button class="small-btn ghost" data-lp757="s:${x.id}"${(S.stock[x.item]|0)>0?'':' disabled'}>Do armazém</button>`:''}`}</div>`; }); return h; }
+(function(){ try{
+  const h0=html741; html741=function(p){ let h=h0.apply(this,arguments); try{ if(h) h+=html757(p); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-lp757]'); if(!q||q.disabled) return; ev.stopPropagation(); q.disabled=true; const [o,i]=q.dataset.lp757.split(':'); const e=give757(+i,o==='s'); if(e) toast(e); },true);
+  window.__vila.u757={K757,give757,html757};
+}catch(e){ try{ console.warn('Parte 757',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
