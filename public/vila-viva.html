@@ -32179,6 +32179,32 @@ function inherit764(t){ const Q=S.vd737; if(!Q||!t||role==='guest'||S.praca) ret
   window.__vila.u764={K764,heir764,inherit764,clean764};
 }catch(e){ try{ console.warn('Parte 764',e); }catch(_){} } })();
 
+// ===== Parte 765: Crônica da vila — no Memorial da Vila, uma página que junta o que marcou a vila: as histórias dos moradores que terminaram, as Grandes Ameaças vencidas ou perdidas, as leis que começaram ou deixaram de valer, o caminho escolhido, as viagens de navio e os marcos; dá para filtrar por tipo, e a vila que já existia começa com as histórias e os marcos que já tinha =====
+// Só o anfitrião escreve; quem visita lê. Guarda as 60 últimas entradas no save.
+var K765={max:60,show:30};
+const CAT765={hist:'Histórias',ameaca:'Ameaças',lei:'Caminho e leis',viagem:'Viagens',marco:'Marcos'};
+var F765='', IN765=0;
+function clean765(a){ if(!Array.isArray(a)) return []; return a.filter(x=>x&&CAT765[x.k]).slice(-K765.max).map(x=>({d:Math.max(1,Math.round(+x.d)||1),k:x.k,t:String(x.t||'').replace(/[<>]/g,'').slice(0,200)})).filter(x=>x.t); }
+const can765=()=>!!S&&role!=='guest'&&!S.praca;
+function seed765(){ if(S.cr765) return S.cr765; const L=[]; try{ ((S.vd737&&S.vd737.dn)||[]).forEach(x=>{ const D=ST737[x.k]; L.push({d:x.d||1,k:'hist',t:`${D?D.n+': ':''}${x.t}`}); }); }catch(_){} try{ (S.marcos||[]).slice(-30).forEach(m=>L.push({d:m.d||1,k:'marco',t:m.txt})); }catch(_){} L.sort((a,b)=>a.d-b.d); S.cr765=clean765(L); return S.cr765; }
+function add765(k,t){ if(!can765()||!CAT765[k]||!t) return null; const L=seed765(), s=String(t).replace(/[<>]/g,'').slice(0,200), core=s.replace(/^[^:]{1,40}: /,''); if(L.slice(-6).some(x=>x.t===s||x.t.includes(core)||core.includes(x.t.replace(/^[^:]{1,40}: /,'')))) return null; const e={d:S.day|0||1,k,t:s}; L.push(e); while(L.length>K765.max) L.shift(); return e; }
+function html765(){ const L=(S.cr765||(can765()?seed765():[])).filter(x=>!F765||x.k===F765).slice(-K765.show).reverse();
+  let h=`<div class="sec">Crônica da vila</div><p class="hint">O que marcou ${esc(S.name||'a vila')}: histórias, ameaças, leis, viagens e marcos.</p><div class="seg">`+[['','Tudo']].concat(Object.entries(CAT765)).map(([k,n])=>`<button class="tab${F765===k?' on':''}" data-cr765="${k}">${n}</button>`).join('')+'</div>';
+  if(!L.length) return h+`<p class="hint">${F765?'Nada desse tipo ainda.':'A crônica começa quando algo marcante acontecer: uma história que termina, uma ameaça, uma lei nova, uma viagem.'}</p>`;
+  let last=-1; L.forEach(x=>{ if(x.d!==last){ last=x.d; h+=`<small class="hint">Dia ${x.d}</small>`; } h+=`<div class="row"><div class="grow"><b>${CAT765[x.k]}</b><small>${esc(x.t)}</small></div></div>`; }); return h; }
+(function(){ try{
+  const ch0=choose737; choose737=function(id){ const Q=S&&S.vd737, n=Q?Q.dn.length:0, x=Q&&Q.L.find(a=>a.i===id), k=x&&x.k; IN765++; let r; try{ r=ch0.apply(this,arguments); } finally{ IN765--; } try{ if(Q&&Q.dn.length>n){ const d=Q.dn[Q.dn.length-1], D=ST737[d.k||k]; add765('hist',`${D?D.n+': ':''}${d.t}${d.by?` Conselho de ${d.by}.`:''}`); } }catch(_){} return r; };
+  const e38=end738; end738=function(res){ const Q=S&&S.ga738, was=Q&&Q.ph==='luta', g=was?th738():null; const r=e38.apply(this,arguments); try{ if(was&&g&&Q.ph==='fim') add765('ameaca',res==='venceu'?`A vila venceu ${g.n}.`:`${g.n} passou pela vila e deixou estragos.`); }catch(_){} return r; };
+  const l40=law740; law740=function(k){ const r=l40.apply(this,arguments); try{ const C=cm740(); if(r&&C&&C.l[k]) add765('lei',`${C.l[k].n}: ${S.cm740.l[k]?'a lei começou a valer':'a lei deixou de valer'}.`); }catch(_){} return r; };
+  const e42=end742; end742=function(r){ let I=null, ok=false; try{ const N=DG&&DG.nv; if(N&&me()){ ok=true; I=isles176()[N.I]; } }catch(_){} const v=e42.apply(this,arguments); try{ if(ok) add765('viagem',r==='c'?`O navio chegou ${I?'à '+I.n:'ao destino'}.`:`O navio afundou ${I?'a caminho da '+I.n:'no mar'}; metade do que foi achado se perdeu.`); }catch(_){} return v; };
+  const am0=addMarco; addMarco=function(t){ const r=am0.apply(this,arguments); try{ if(!IN765&&typeof t==='string'&&t.trim()&&t!=='true') add765('marco',t); }catch(_){} return r; };
+  const rs0=renderSheet; renderSheet=function(){ const r=rs0.apply(this,arguments); try{ if(sheetOpen==='vila'&&tab==='memorial'&&S&&!S.praca){ const B=$('sheetBody'); if(B&&!B.querySelector('.cr765')){ const d=document.createElement('div'); d.className='cr765'; d.innerHTML=html765(); B.insertBefore(d,B.firstChild); } } }catch(_){} return r; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-cr765]'); if(!q) return; ev.stopPropagation(); F765=q.dataset.cr765||''; try{ renderSheet(); }catch(_){} },true);
+  if(!META.includes('cr765')) META.push('cr765'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.cr765&&S.cr765.length) d.cr765=clean765(S.cr765); }catch(_){} return d; };
+  const lf0=loadFrom; loadFrom=function(raw){ const ok=lf0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.cr765=d&&Array.isArray(d.cr765)?clean765(d.cr765):null; } }catch(_){} return ok; };
+  window.__vila.u765={K765,CAT765,add765,seed765,html765,clean765,F:v=>{ F765=v; }};
+}catch(e){ try{ console.warn('Parte 765',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
