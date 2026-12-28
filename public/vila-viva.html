@@ -32749,6 +32749,25 @@ function dec783(c,X,Y,o,time){ const F=(a,b,w2,h2,k)=>{ c.fillStyle=k; c.fillRec
   window.__vila.u783={K783,PD783,rd783,all783,cz783,place783,read783,choose783,altar783,day783};
 }catch(e){ try{ console.warn('Parte 783',e); }catch(_){} } })();
 
+// ===== Parte 784: regra extra no chefe da semana — cada semana o chefe do Abismo vem com uma regra (vencer em até 90 segundos depois do primeiro golpe, só com arco, ou só com golpes de impacto: martelo ou punhos); quem vence cumprindo a regra ganha 2 gemas, 1 brasa eterna e um título a mais; quem não cumpre ganha o prêmio de sempre =====
+// A regra muda junto com o chefe, na mesma ordem para todo mundo. O aviso aparece quando o chefe está no Bosque de Ossos e na hora em que a regra quebra.
+var K784={time:90000,gem:2,brasa:1};
+const RU784=[{k:'tempo',n:'em até 90 segundos',d:'Vença em até 90 segundos depois do primeiro golpe.'},{k:'arco',n:'só com arco',d:'Só golpes de arco valem; outro golpe quebra a regra.'},{k:'impacto',n:'só com impacto',d:'Só martelo ou punhos; outro golpe quebra a regra.'}];
+const rule784=w=>RU784[(((w==null?wk770():w)%RU784.length)+RU784.length)%RU784.length];
+// pura: este golpe respeita a regra?
+function okHit784(r,cat){ if(!r) return true; if(r.k==='arco') return cat==='arco'; if(r.k==='impacto'){ try{ const C=window.__vila.u458.CAT458[cat]; return !!C&&C.tipo==='impacto'; }catch(e){ return cat==='martelo'||cat==='punhos'; } } return true; }
+function hit784(a,cat){ if(!a||!a.w770) return null; const r=rule784(a.w770), now=performance.now(); const c=a.c784||(a.c784={t0:now,ok:true}); if(c.ok&&!okHit784(r,cat)){ c.ok=false; try{ floatText('regra quebrada',a.x,a.y-1,{col:'255,170,150'}); toast(`A regra da semana era ${r.n}. O prêmio a mais ficou para a próxima.`); }catch(e){} } return c; }
+function win784(m,p){ if(!m||!m.w770||!p||p!==me()) return null; const r=rule784(m.w770), c=m.c784; if(!c||!c.ok) return null; if(r.k==='tempo'&&performance.now()-c.t0>K784.time) return null; const C=CAD.c784; if(C&&C.w===m.w770) return null; CAD.c784={w:m.w770}; cadDirty=true; try{ cadSave(); }catch(e){}
+  p.bag.gema=(p.bag.gema|0)+K784.gem; p.bag.brasa_eterna=(p.bag.brasa_eterna|0)+K784.brasa; const nm=(typeof name770==='function'?name770(m.kind):m.kind); try{ titleAdd81(p,'c784_'+m.kind,`Desafio cumprido: ${nm}`,1); }catch(e){} setTimeout(()=>{ try{ toast(`Você cumpriu a regra da semana (${r.n}): ${K784.gem} gemas e ${K784.brasa} brasa eterna a mais.`); }catch(e){} },2200); try{ addLog(`${p.name} venceu ${nm} no Abismo ${r.n}.`); }catch(e){} return r.k; }
+(function(){ try{
+  try{ window.__vila.u458.MUL458.push(c=>{ try{ if(c&&c.a&&c.a.w770) hit784(c.a,c.cat); }catch(e){} return 1; }); }catch(e){}
+  const k0=dgKill; dgKill=function(m,p){ const w=m&&m.w770&&m.hp<=0; const r=k0.apply(this,arguments); try{ if(w) win784(m,p); }catch(e){ console.warn('Parte 784',e); } return r; };
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F&&F.mon&&F.mon.some(m=>m.w770)){ const r=rule784(); setTimeout(()=>{ try{ if(in761()) toast(`Regra da semana: vencer ${r.n}. ${r.d} Cumprindo, vem prêmio a mais.`); }catch(_){} },5200); } }catch(e){ console.warn('Parte 784',e); } return F; };
+  // o Espelho do lago também conta a regra
+  try{ const U=window.__vila.u779; if(U&&U.mirror779){ const m0=mirror779; mirror779=function(){ const h=m0.apply(this,arguments); try{ const r=rule784(); const h2=h.replace('</p><p class="hint">A água',`</p><p class="hint">Regra da semana: vencer ${r.n}.</p><p class="hint">A água`); if(h2!==h) dlg743(h2,'Espelho do lago'); return h2; }catch(e){} return h; }; } }catch(e){}
+  window.__vila.u784={K784,RU784,rule784,okHit784,hit784,win784};
+}catch(e){ try{ console.warn('Parte 784',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
