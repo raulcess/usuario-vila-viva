@@ -84,6 +84,13 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Era do Vapor (Parte 739)
+
+- Da Metrópole (era 7) em diante, com 58 moradores: Casa das Caldeiras, Estação do Trem e Fábrica (`VP739`), uma a cada 4 dias. Com as três, 66 moradores e o dia 70 (o esforço da vila adianta), vira Cidade a vapor (era 8).
+- 3 de carvão por dia dão vapor. Sem carvão, o trem e a Fábrica param e esperam.
+- O lugar do trem sai de `pos739(linha, S.t)`: não gasta rede e é igual para todos. Trilho não aceita construção em cima.
+- Linha de produção: material, até 4 máquinas (`MQ739`) e o produto. Nunca deixa menos de 30 do material no armazém.
+
 ## Grande Ameaça (Parte 738)
 
 - `GA738`: uma por estação (Maré Negra, Colosso da Serra, Fúria da Mata, Inverno Brutal). Da Vila (era 2) em diante, dia 12, a cada 8 dias, com 3 de aviso. Só começa com alguém jogando, às 17h.

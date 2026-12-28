@@ -1,5 +1,5 @@
 // Guardião que cresce por era (Partes 575 a 580) no jsdom. Uso: node gn-era.js <vila-viva.html>
-require('./_gn')(process.argv[2],(E,ok,tick,w)=>{
+require('./_gn')(process.argv[2]||'public/vila-viva.html',(E,ok,tick,w)=>{
   E(`lobby=false; auto=false; window.__p=S.ents.find(e=>!PROF[e.prof].child); S.ctrl=__p.id; __p.tr566={s:99,old:1}; S.inside=null; DG=null; window.__f=blds().find(b=>b.type==='fogueira');`);
   const U=E('window.__vila.u575');
   ok('8 formas, uma por era', U.FORM575.length===8&&E('ERAS.length')>=8);
