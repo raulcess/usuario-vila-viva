@@ -31821,6 +31821,15 @@ const path753=()=>S&&S.cm740&&CM740[S.cm740.k]?S.cm740.k:'';
   window.__vila.u753={K753,TXT753,path753};
 }catch(e){ try{ console.warn('Parte 753',e); }catch(_){} } })();
 
+// ===== Parte 754: o trem chega mais cedo — a Era do Vapor (Casa das Caldeiras, Estação do Trem e Fábrica) começa na Grande cidade, com 46 moradores, em vez de esperar a Metrópole com 58; assim a vila grande ganha o trem quando mais precisa de andar e trazer carga, e o Governo avisa quanto falta para os trilhos =====
+// A era "Cidade a vapor" continua pedindo as três construções prontas. Nada mais muda no trem e na Fábrica da Parte 739.
+var K754={era:6,pop:46};
+(function(){ try{
+  K739.era=K754.era; K739.pop=K754.pop;
+  const g0=governoHTML; governoHTML=function(p){ let h=g0.apply(this,arguments); try{ if(!S.praca&&(S.era|0)===K754.era-1) h+=`<p class="hint">Na ${ERAS[K754.era].n}, com ${K754.pop} moradores, a vila começa a Era do Vapor: caldeiras, trem e fábrica.</p>`; else if(!S.praca&&(S.era|0)>=K754.era&&pop()<K754.pop&&!blds().some(b=>b.type==='vp_caldeira')) h+=`<p class="hint">A Era do Vapor começa quando a vila tiver ${K754.pop} moradores (hoje são ${pop()}).</p>`; }catch(e){} return h; };
+  window.__vila.u754={K754};
+}catch(e){ try{ console.warn('Parte 754',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
