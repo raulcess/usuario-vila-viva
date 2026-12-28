@@ -32323,6 +32323,28 @@ function seen769(md){ if(!md||!S||role==='guest'||S.praca) return null; const mi
   window.__vila.u769={html769,seen769,MN769};
 }catch(e){ try{ console.warn('Parte 769',e); }catch(_){} } })();
 
+// ===== Parte 770: chefe semanal do Abismo — toda semana de verdade um chefe diferente sobe das profundezas e espera no Bosque de Ossos do Abismo, bem mais forte que o normal (o dobro de vida e mais dano); quem o vence ganha com certeza a peça única desse chefe (se ainda não tiver), 4 gemas, moedas e um título com o nome dele; cada pessoa pode vencer o chefe da semana uma vez, e na semana seguinte vem outro =====
+// Usa os chefes que o jogo já tem (os com 60 de vida ou mais), um por semana, na mesma ordem para todo mundo. O Titã de Magma continua no Coração da Ilha como antes. Guarda no aparelho de cada um a semana em que venceu.
+var K770={hp:2,dmg:1.4,min:60,gem:4,coin:120};
+const wk770=t=>Math.floor(((t||Date.now())/86400000+3)/7);
+function list770(){ return Object.keys(BOSS).filter(k=>k!=='r_tita'&&k!=='dragao'&&MON[k]&&BOSS[k]&&(BOSS[k].hp|0)>=K770.min).sort(); }
+function kind770(w){ const L=list770(); return L.length?L[(w==null?wk770():w)%L.length]:null; }
+const done770=()=>((CAD.w770||{}).w|0)===wk770();
+function name770(k){ const B=BOSS[k]; return B&&B.n?B.n:(MON[k]&&MON[k].n)||k; }
+function add770(F){ if(!F||!F.ab761||done770()) return null; const k=kind770(); if(!k) return null; const M=F.ab761, os=M.C[1], w=F.w, B=BOSS[k], m0=MON[k]; let bi=-1;
+  for(let r=0;r<8&&bi<0;r++) for(let a=0;a<12&&bi<0;a++){ const x=Math.round(os.x+Math.cos(a*.52)*r), y=Math.round(os.y+Math.sin(a*.52)*r), i=y*w+x; if(F.t[i]&&!F.obj.has(i)&&!F.mon.some(m=>m.x===x&&m.y===y)) bi=i; }
+  if(bi<0) return null; const hp=Math.round(B.hp*1.2*K770.hp); const m={id:F.mon.length+50,kind:k,x:bi%w,y:(bi/w)|0,fx:bi%w,fy:(bi/w)|0,moveP:1,speed:m0.run*1.15,face:1,hp,max:hp,dmg:(B.dmg||2)*1.2*K770.dmg,cd:1,bite:0,angry:0,boss:true,w770:wk770()}; F.mon.push(m); return m; }
+function win770(m,p){ if(!m||!m.w770||!p||p!==me()) return null; const k=m.kind, B=BOSS[k], nm=name770(k); CAD.w770={w:m.w770,k}; CAD.c770=(CAD.c770|0)+1; cadDirty=true; try{ cadSave(); }catch(e){}
+  let got=''; try{ if(B.item&&ITEMS[B.item]&&!(p.items||[]).includes(B.item)){ giveItem(p,B.item); got=ITEMS[B.item].n; try{ colMark('itens',B.item); }catch(_){} } }catch(_){}
+  p.bag.gema=(p.bag.gema|0)+K770.gem; p.bag.moedas=(p.bag.moedas|0)+(got?K770.coin/2:K770.coin); p.fame=(p.fame||0)+3; try{ titleAdd81(p,'w770_'+k,(p.fem?'Vencedora':'Vencedor')+' de '+nm+' do Abismo',1); }catch(_){}
+  setTimeout(()=>{ try{ toast(`Você venceu o chefe da semana! ${got?got+', ':''}${K770.gem} gemas e ${got?K770.coin/2:K770.coin} moedas.`); }catch(_){} },900);
+  try{ addLog(`${p.name} venceu ${nm}, o chefe da semana do Abismo.`); }catch(_){} try{ updateHUD(); }catch(_){} return {k,got}; }
+(function(){ try{
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F){ const m=add770(F); if(m) setTimeout(()=>{ try{ if(in761()) toast(`Chefe da semana: ${name770(m.kind)} espera no Bosque de Ossos.`); }catch(_){} },2600); } }catch(e){ console.warn('Parte 770',e); } return F; };
+  const k0=dgKill; dgKill=function(m,p){ const w=m&&m.w770; const r=k0.apply(this,arguments); try{ if(w) win770(m,p); }catch(e){ console.warn('Parte 770',e); } return r; };
+  window.__vila.u770={K770,wk770,list770,kind770,add770,win770,done770,name770};
+}catch(e){ try{ console.warn('Parte 770',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
