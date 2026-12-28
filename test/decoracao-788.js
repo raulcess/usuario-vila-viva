@@ -20,6 +20,8 @@ require('./_ia586')(process.argv[2]||require('path').join(__dirname,'../public/v
   // na vila modelo, um quadro usa a memória
   E(`mySala101=()=>'praca'; window.__vila.u729.build729(); 0`);
   const r=J(`(()=>{ const R=${U}.R788; render(10); R.hit=0; R.miss=0; render(10.1); return {hit:R.hit,miss:R.miss}; })()`);
+  // Parte 790: a peça guardada tem só o tamanho do desenho (colar uma tela grande e quase vazia pesava mais que os retângulos)
+  ok('a peça guardada tem só o tamanho do desenho',J(`(()=>{ const A=[...${U}.SC788.values()], L=A.filter(v=>v.w); /* no jsdom não há pixels: nada tem tinta */ return A.length>0&&L.every(v=>v.c.width===v.w&&v.w<=24&&v.h<=60); })()`)===true);
   ok('na vila modelo o segundo quadro cola as peças prontas',r.hit>20&&r.miss===0,r);
   ok('a memória não passa do limite',J(`(()=>{ const K=${U}.K788; for(let i=0;i<500;i++) piece136(document.createElement('canvas').getContext('2d'),'bloco',i%10,0,0,0,i); return ${U}.SC788.size<=K.max; })()`)===true);
   let err=null; for(let i=0;i<20;i++){ try{ step(.25); E(`render(performance.now()/1000)`); }catch(e){ err=String(e); break; } } ok('o jogo anda e desenha sem erro',!err,err);

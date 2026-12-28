@@ -32817,12 +32817,17 @@ function put787(k,src){ if(SC787.size>=K787.max){ let i=0; for(const kk of SC787
 var K788={on:true,max:400,W:48,H:104,ox:16,oy:84}, R788={hit:0,miss:0};
 var SC788=new Map();
 const DYN788=new Set(['tocha','bandeirola','fonte_peq','cristal_luz']), OWN788=new Set(['arvore_peq','fonte_peq','barril','caixote','cerca_branca','arbusto','mesa_praca']);
+// desenha a peça uma vez numa tela de rascunho e guarda só o retângulo que tem tinta (colar uma tela grande e quase vazia pesava mais que os retângulos)
+var TMP788=null;
+function mk788(self,p0,k,ci,yo){ if(!TMP788){ TMP788=document.createElement('canvas'); TMP788.width=K788.W; TMP788.height=K788.H; } const t=TMP788.getContext('2d',{willReadFrequently:true}); t.setTransform(1,0,0,1,0,0); t.clearRect(0,0,K788.W,K788.H); t.imageSmoothingEnabled=false; p0.call(self,t,k,ci,K788.ox,K788.oy,0,yo);
+  let x0=K788.W, y0=K788.H, x1=-1, y1=-1; try{ const d=t.getImageData(0,0,K788.W,K788.H).data; for(let y=0;y<K788.H;y++) for(let x=0;x<K788.W;x++) if(d[(y*K788.W+x)*4+3]){ if(x<x0) x0=x; if(x>x1) x1=x; if(y<y0) y0=y; if(y>y1) y1=y; } }catch(e){ x0=0; y0=0; x1=K788.W-1; y1=K788.H-1; }
+  if(x1<0) return {c:null,w:0,x:0,y:0}; const w=x1-x0+1, h=y1-y0+1, cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(TMP788,x0,y0,w,h,0,0,w,h); return {c:cv,w,h,x:x0,y:y0}; }
 function ok788(k,ci){ if(!K788.on||typeof k!=='string'||DYN788.has(k)||k.startsWith('trofeu_')) return false; try{ if(typeof has730==='function'&&has730(k)) return false; }catch(e){ return false; }
   const c=ci|0; if(c>=6&&c<=9&&OWN788.has(k)) return false; return true; }
 (function(){ try{
   const p0=piece136; piece136=function(c,k,ci,X,Y,t,yo){ if(!ok788(k,ci)) return p0.apply(this,arguments); const key=k+'|'+(ci|0)+'|'+(yo|0); let cv=SC788.get(key);
-    if(!cv){ cv=document.createElement('canvas'); cv.width=K788.W; cv.height=K788.H; const x=cv.getContext('2d'); x.imageSmoothingEnabled=false; p0.call(this,x,k,ci,K788.ox,K788.oy,0,yo); if(SC788.size>=K788.max) SC788.clear(); SC788.set(key,cv); R788.miss++; } else R788.hit++;
-    c.drawImage(cv,X-K788.ox,Y-K788.oy); };
+    if(!cv){ cv=mk788(this,p0,k,ci,yo); if(SC788.size>=K788.max) SC788.clear(); SC788.set(key,cv); R788.miss++; } else R788.hit++;
+    if(cv.w) c.drawImage(cv.c,X-K788.ox+cv.x,Y-K788.oy+cv.y); };
   window.__vila.u788={K788,R788,SC788,ok788};
 }catch(e){ try{ console.warn('Parte 788',e); }catch(_){} } })();
 
