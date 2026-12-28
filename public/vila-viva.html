@@ -32653,6 +32653,40 @@ function dec780(c,X,Y,o,time){ const F=(a,b,w2,h2,k)=>{ c.fillStyle=k; c.fillRec
   window.__vila.u780={K780,MON780,ci780,in780,rec780,mul780,fenda780,deep780,down780,upTo780,reach780};
 }catch(e){ try{ console.warn('Parte 780',e); }catch(_){} } })();
 
+// ===== Parte 781: expedição de moradores ao Abismo — no Elevador, quem governa pode mandar três moradores (guardas, mineiros, exploradores e caçadores têm preferência) numa expedição ao Abismo, com 6 pães e 2 remédios do armazém; eles somem da vila por dois dias e voltam com mithril, cinza do Coração, osso de guarda, vidro do lago, gemas e às vezes brasa eterna para o armazém; se a expedição der errado, um volta ferido e trazem só metade =====
+// Uma expedição por vez. Guardas aumentam a chance de dar certo. Só quem hospeda roda a expedição; nada é desenhado no mapa da vila (os que saíram ficam como se estivessem em casa).
+var K781={n:3,days:2,cost:{pao:6,remedio:2},base:.55,guard:.12,other:.05,max:.92,loot:{mithril:[2,4],cinza_coracao:[4,8],osso_guarda:[2,4],vidro_lago:[1,3],gema:[1,2]},brasa:.3};
+const PR781={guarda:3,mineiro:2,explorador:2,cacador:2};
+const ex781=()=>S.ex781&&S.ex781.ids&&S.ex781.ids.length?S.ex781:null;
+const away781=e=>{ const X=ex781(); return !!(X&&e&&X.ids.includes(e.id)); };
+// pura: quem pode ir (adultos sãos, fora de outra viagem), os de ofício de luta primeiro
+function pick781(ents){ return (ents||[]).filter(e=>e&&e.prof&&PROF[e.prof]&&!PROF[e.prof].child&&!e.sick&&!isHurt(e)&&e.id!==S.ctrl&&!(S.cp550&&S.cp550[e.id]&&S.cp550[e.id].away)&&!remoteCtrl.has(e.id)).sort((a,b)=>((PR781[b.prof]|0)-(PR781[a.prof]|0))||(a.id-b.id)).slice(0,K781.n); }
+// pura: chance de dar certo
+function odds781(L){ let c=K781.base; (L||[]).forEach(e=>{ c+=e.prof==='guarda'?K781.guard:K781.other; }); return Math.min(K781.max,c); }
+function send781(p){ if(role==='guest'||ex781()) return null; if(p&&typeof adm736==='function'&&!adm736(p)) return null; const L=pick781(S.ents); if(L.length<K781.n) return null; if(!Object.keys(K781.cost).every(k=>(S.stock[k]|0)>=K781.cost[k])) return null; pay(S.stock,K781.cost);
+  S.ex781={ids:L.map(e=>e.id),start:S.day|0,back:(S.day|0)+K781.days,ch:odds781(L)}; L.forEach(e=>{ try{ release(e); }catch(x){} e.path=[]; e.job=null; e.state='idle'; e.inHome=e.homeId||-1; });
+  try{ addLog(`${andList(L.map(e=>e.name))} desceram ao Abismo numa expedição. Voltam em ${K781.days} dias.`); }catch(e){} return S.ex781; }
+// volta: r é o sorteio (0..1); devolve o que trouxeram
+function back781(r){ const X=ex781(); if(!X) return null; const ok=(r==null?Math.random():r)<X.ch, L=X.ids.map(id=>entOf(id)).filter(Boolean), got={};
+  for(const k in K781.loot){ const [a,b]=K781.loot[k]; let n=a+Math.floor(Math.random()*(b-a+1)); if(!ok) n=Math.floor(n/2); if(n>0){ got[k]=n; S.stock[k]=(S.stock[k]|0)+n; } } if(ok&&Math.random()<K781.brasa){ got.brasa_eterna=1; S.stock.brasa_eterna=(S.stock.brasa_eterna|0)+1; }
+  let hurt=null; if(!ok&&L.length){ hurt=L[Math.floor(Math.random()*L.length)]; hurt.hurt=S.t+1; hurt.hp=3; }
+  L.forEach(e=>{ if(e.inHome===(e.homeId||-1)) e.inHome=0; try{ gainXP(e,e.prof,20); }catch(x){} }); S.ex781=null;
+  const txt=Object.keys(got).map(k=>`${got[k]} ${(LABEL[k]||k).toLowerCase()}`); try{ addLog(ok?`A expedição voltou do Abismo e trouxe para o armazém: ${andList(txt)}.`:`A expedição voltou do Abismo com problemas. ${hurt?hurt.name+' voltou ferido. ':''}Trouxeram só ${andList(txt)||'quase nada'}.`); }catch(e){} try{ toast(ok?'A expedição voltou do Abismo com o armazém cheio.':'A expedição voltou do Abismo com problemas.'); }catch(e){}
+  return {ok,got,hurt:hurt?hurt.id:null}; }
+const clean781=o=>{ if(!o||typeof o!=='object'||!Array.isArray(o.ids)) return null; const I=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(+v)?Math.round(+v):0)); const ids=[...new Set(o.ids.map(x=>x|0).filter(x=>x>0))].slice(0,K781.n); return ids.length?{ids,start:I(o.start,0,1e6),back:I(o.back,0,1e6),ch:Math.max(0,Math.min(K781.max,+o.ch||K781.base))}:null; };
+function html781(p){ const X=ex781(); if(X){ const L=X.ids.map(id=>entOf(id)).filter(Boolean).map(e=>esc(e.name)); return `<p class="hint"><b>Expedição ao Abismo:</b> ${andList(L)} voltam no dia ${X.back}.</p>`; }
+  const L=pick781(S.ents), can=role!=='guest'&&(!p||typeof adm736!=='function'||adm736(p)), okS=Object.keys(K781.cost).every(k=>(S.stock[k]|0)>=K781.cost[k]);
+  if(L.length<K781.n) return '<p class="hint"><b>Expedição ao Abismo:</b> faltam três moradores livres para ir.</p>';
+  return `<div class="row"><div class="grow"><b>Expedição ao Abismo</b><small>Vão: ${andList(L.map(e=>esc(e.name)))}. Voltam em ${K781.days} dias. Chance de dar certo: ${Math.round(odds781(L)*100)}%.</small>${costHTML(K781.cost,S.stock)}</div>${can?`<button class="small-btn" data-ex781="go"${okS?'':' disabled'}>Mandar</button>`:'<small>Quem governa decide</small>'}</div>`; }
+(function(){ try{
+  if(!META.includes('ex781')) META.push('ex781'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.ex781) d.ex781=clean781(S.ex781); }catch(e){} return d; }; const lf=loadFrom; loadFrom=function(raw){ const ok=lf.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.ex781=d&&d.ex781?clean781(d.ex781):null; } }catch(e){} return ok; };
+  const ai0=aiStep; aiStep=function(e,dt,night){ try{ if(away781(e)){ e.inHome=e.homeId||-1; e.path=[]; return; } }catch(x){} return ai0.apply(this,arguments); };
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ const X=ex781(); if(role!=='guest'&&X&&(S.day|0)>=X.back) back781(); }catch(e){ console.warn('Parte 781',e); } return r; };
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='eb_elevador'&&b.done&&typeof h==='string'&&(seen761().v.length||ex781())) h+=html781(p); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target&&ev.target.closest&&ev.target.closest('[data-ex781]'); if(!q||q.disabled) return; ev.stopPropagation(); try{ const X=send781(me()); if(X){ toast('A expedição desceu ao Abismo.'); try{ closeSheet(); }catch(e){} } else toast('Agora não dá para mandar a expedição.'); }catch(e){ console.warn('Parte 781',e); } },true);
+  window.__vila.u781={K781,clean781,pick781,odds781,send781,back781,html781,away781,ex781};
+}catch(e){ try{ console.warn('Parte 781',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
