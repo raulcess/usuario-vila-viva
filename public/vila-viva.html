@@ -31697,6 +31697,29 @@ function day748(){ const Q=HS737(), V=M748(), day=S.day|0; V.y=V.y.filter(y=>y.u
   window.__vila.u748={K748,NEW748,CONT748,M748,day748,clean748,mem748};
 }catch(e){ try{ console.warn('Parte 748',e); }catch(_){} } })();
 
+// ===== Parte 749: as histórias deixam marca na vila — quem abre a própria banca ganha uma barraca de verdade (guarda-sol e barril) ao lado de casa, a horta da rua aparece em canteiros na porta de quem plantou, e a obra da vida mostrada na praça entra na Mostra da vila (Parte 713) com o nome de quem fez; quando a história acaba ou a pessoa vai embora, a marca sai =====
+// Peças comuns da decoração (Parte 136), marcadas como da vila (dono -749), no máximo 2 por pessoa e 16 no total, para não pesar o desenho do mapa.
+var K749={own:-749,max:16,obra:{ferreiro:'lamina',armeiro:'lamina',lenhador:'machado',carpinteiro:'machado',mineiro:'picareta',pedreiro:'picareta',alfaiate:'manto',tecelao:'manto',curtidor:'botas',sapateiro:'botas'}};
+const KIT749={banca:['guarda_sol','barril'],horta:['canteiro','canteiro']};
+const DC749=()=>S.dc749&&Array.isArray(S.dc749.L)?S.dc749:(S.dc749={L:[]});
+function clean749(o){ const q={L:[]}; if(!o||!Array.isArray(o.L)) return q; o.L.slice(0,K749.max).forEach(x=>{ if(!x||!KIT749[x.k]) return; const i=(Array.isArray(x.i)?x.i:[]).filter(v=>Number.isInteger(v)&&v>=0&&v<W*H).slice(0,2); q.L.push({e:x.e|0,k:x.k,i}); }); return q; }
+// quem deve ter marca hoje: banca (Parte 737/748) e horta que ainda rende (Parte 748)
+function want749(){ const W2=[]; const Q=S.vd737; if(Q&&Array.isArray(Q.sh)) Q.sh.forEach(s=>{ if(entOf(s.e)) W2.push({e:s.e,k:'banca'}); }); const V=S.vd748; if(V&&Array.isArray(V.y)) V.y.forEach(y=>{ if(entOf(y.e)&&y.u>=(S.day|0)) W2.push({e:y.e,k:'horta'}); }); return W2.slice(0,K749.max); }
+function spots749(b,n){ const out=[]; if(!b) return out; for(let r=1;r<=3&&out.length<n;r++) for(let y=b.y-r;y<b.y+b.h+r&&out.length<n;y++) for(let x=b.x-r;x<b.x+b.w+r&&out.length<n;x++){ const edge=x===b.x-r||x===b.x+b.w+r-1||y===b.y-r||y===b.y+b.h+r-1; if(!edge) continue; if(y===b.y+b.h&&x>=b.x&&x<b.x+b.w) continue; if(!free525(x,y)) continue; if(out.some(i=>Math.abs(i%W-x)+Math.abs(((i/W)|0)-y)<1)) continue; out.push(idx(x,y)); } return out; }
+function unput749(i){ const D=S.dec136; if(!D||!D[i]) return false; const r=D[i], n=(r.s||[]).length; r.s=(r.s||[]).filter(pc=>pc[2]!==K749.own); if(!r.f&&!r.s.length) delete D[i]; return n!==(r.s||[]).length||!D[i]; }
+function sync749(){ if(!S||role==='guest'||S.praca) return 0; const M=DC749(), W2=want749(), key=x=>x.e+':'+x.k; let ch=0; const want=new Set(W2.map(key));
+  M.L=M.L.filter(x=>{ if(want.has(key(x))&&entOf(x.e)) return true; x.i.forEach(i=>{ if(unput749(i)) ch++; }); return false; });
+  for(const w of W2){ if(M.L.some(x=>key(x)===key(w))) continue; const e=entOf(w.e), b=e&&S.blds[e.homeId]; if(!b) continue; const kit=KIT749[w.k], sp=spots749(b,kit.length); if(sp.length<kit.length) continue; const D=S.dec136||(S.dec136={}); sp.forEach((i,j)=>{ const r=D[i]||(D[i]={f:null,s:[]}); r.s.push([kit[j],0,K749.own]); if(S.obj[i]===O.FLOWER) S.obj[i]=O.NONE; }); M.L.push({e:w.e,k:w.k,i:sp}); ch++; }
+  if(ch){ S.decV=(S.decV|0)+1; try{ dec136Rebuild(); }catch(e){} } return ch; }
+// obra da vida mostrada na praça vai para a Mostra
+function obra749(e,x){ try{ const k=K749.obra[e.prof]||Object.keys(OPS392)[h229(e,5)%Object.keys(OPS392).length]; show713(k,x.g?2:1,'a vila',[{w:0,n:e.name}]); return k; }catch(err){ console.warn('Parte 749',err); return null; } }
+(function(){ try{
+  const c0=choose737; choose737=function(id,n,p){ const Q=S&&S.vd737, x=Q&&Q.L.find(a=>a.i===id); let lb=''; try{ if(x) lb=ST737[x.k].st[x.s][1+(n|0)][0]; }catch(_){} const r=c0.apply(this,arguments); try{ if(!r&&x&&x.end){ if(x.k==='obra'&&x.ok&&lb==='Mostrar na praça'){ const e=entOf(x.e); if(e) obra749(e,x); } if(['banca','banca2','horta','horta2'].includes(x.k)) sync749(); } }catch(e){ console.warn('Parte 749',e); } return r; };
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(role!=='guest'&&!S.praca) sync749(); }catch(e){ console.warn('Parte 749',e); } return r; };
+  if(!META.includes('dc749')) META.push('dc749'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.dc749) d.dc749=clean749(S.dc749); }catch(_){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.dc749=d&&d.dc749?clean749(d.dc749):null; } }catch(_){} return ok; };
+  window.__vila.u749={K749,KIT749,DC749,want749,sync749,spots749,obra749,clean749};
+}catch(e){ try{ console.warn('Parte 749',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
