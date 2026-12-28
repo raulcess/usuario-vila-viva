@@ -9,7 +9,7 @@ require('./_ia586')(process.argv[2]||require('path').join(__dirname,'../public/v
   // vencer o Titã no Abismo
   E(`down743(me()); ${A}.down761(); 0`);
   ok('entrou no Abismo',J(`${A}.in761()`));
-  ok('vencer o Titã libera o acampamento',J(`(()=>{ const m=DG.mon.find(q=>q.kind==='r_tita'); if(!m) return 'sem tita'; m.hp=0; dgKill(m,me()); return ${V}.won774()&&CAD.ab774.w===1; })()`)===true);
+  ok('vencer o Titã libera o acampamento',J(`(()=>{ const m=DG.mon.find(q=>(q.kind==='r_tita'||q.kind==='tita_coracao')&&!q.w770); if(!m) return 'sem tita'; m.hp=0; dgKill(m,me()); return ${V}.won774()&&CAD.ab774.w===1; })()`)===true);
   ok('vencer o chefe da semana não libera sozinho',J(`(()=>{ const s=CAD.ab774; delete CAD.ab774; CAD.cav={}; const m={kind:'r_tita',boss:true,w770:1,x:1,y:1,hp:0,max:9}; try{ dgKill(m,me()); }catch(e){} const r=!(CAD.ab774&&CAD.ab774.w); CAD.ab774=s; return r; })()`));
   E(`DG=null; ${A}.down761||0; down743(me()); ${A}.down761(); 0`);
   const near=k=>E(`{ let at=-1; DG.obj.forEach((o,i)=>{ if(o.k==='${k}') at=i; }); const w=DG.w, s=DIRS.map(([a,b])=>[at%w+a,((at/w)|0)+b]).find(([x,y])=>DG.t[y*w+x]&&!DG.obj.has(y*w+x)); DG.px=DG.fx=s[0]; DG.py=DG.fy=s[1]; DG.face=[at%w-s[0],((at/w)|0)-s[1]]; DG.mon=DG.mon.filter(m=>Math.abs(m.x-s[0])+Math.abs(m.y-s[1])>3); 0 }`);

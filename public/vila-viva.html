@@ -32528,6 +32528,43 @@ function tick776(p,dt){ const D=DG; if(!D||!in761()) return; const now=performan
   window.__vila.u776={K776,DW776,SP776,tick776,rise776,yell776,nearFire776};
 }catch(e){ try{ console.warn('Parte 776',e); }catch(_){} } })();
 
+// ===== Parte 777: o Titã do Coração — no Abismo, o Titã de Magma emprestado do Grande Vulcão dá lugar a um chefe próprio: o Titã do Coração, maior, com desenho novo e dois golpes seus (o Pulso, anéis de calor que saem dele, um de cada vez, e os Rios de brasa, que esquentam o chão em cruz); com meia vida o Pulso vem em dois anéis; quem vence ganha brasa eterna, pode ganhar o Pulso do Coração (relíquia) e tem troféu para a vila =====
+// No Grande Vulcão o Titã de Magma continua como sempre. O acampamento e a brasa eterna do Abismo agora vêm deste chefe.
+var K777={every:6.5,ring:[[1.5,2.6],[3.2,4.3]],riv:5,hot:4500};
+const DW777={
+  tita_coracao(c,a,X,Y,m,f){ const t=performance.now()/1000, beat=Math.max(0,Math.sin(t*3.2))**6, hot=!!a.s777, low=a.hp<a.max*.5, w=m?Math.round(Math.sin(t*5)):0; DR746(c,X,Y,f,(F,g)=>{ oval730(g,8,14,16,4,'rgba(0,0,0,.45)'); for(const q of [-1+w,11-w]){ F(q-1,6,8,9,'#140806'); F(q,6,6,8,'#3a1a12'); F(q,12,6,2,'#5a2a1a'); } F(-6,-16,28,23,'#140806'); F(-5,-15,26,21,'#4a2018'); F(-5,-15,26,2,'#6a3020'); F(-5,-13,3,19,'#3a1810'); F(18,-13,3,19,'#2a120c');
+    for(const [x,y,h] of [[-2,-10,8],[4,-14,5],[12,-12,9],[16,-6,6],[0,0,5]]){ F(x,y,1,h,low?'#ffe0a0':'#ff7a2a'); }
+    const R=4+Math.round(beat*2); oval730(g,8,-4,R+2,R+2,'#140806'); oval730(g,8,-4,R+1,R+1,hot?'#fff0c0':'#c83a1a'); oval730(g,8,-4,R,R,hot?'#ffffff':'#ff8a3a'); oval730(g,7,-5,Math.max(1,R-2),Math.max(1,R-2),'#ffe0a0');
+    F(1,-27,14,12,'#140806'); F(2,-26,12,10,'#5a2418'); F(2,-26,12,1,'#7a3424'); F(4,-22,8,3,'#140806'); F(5,-21,2,2,low?'#ffffff':'#ffb040'); F(9,-21,2,2,low?'#ffffff':'#ffb040'); F(0,-30,3,5,'#3a1810'); F(13,-30,3,5,'#3a1810');
+    F(-11,-14,7,18,'#140806'); F(-10,-13,5,16,'#5a2418'); F(-12,3,9,8,'#140806'); F(-11,4,7,6,'#8a3a1a'); F(20,-14,7,18,'#140806'); F(21,-13,5,16,'#4a2018'); F(19,3,9,8,'#140806'); F(20,4,7,6,'#8a3a1a');
+    for(let k=0;k<4;k++){ const ph=(t*.9+k/4)%1; c.globalAlpha=(1-ph)*.6; F(-2+k*5,-30-ph*12,2,2,k%2?'#ff8a3a':'#ffe0a0'); c.globalAlpha=1; } }); }};
+(function(){ try{
+  const U80=window.__vila.u480, CR=Object.assign;
+  CR(ITEMS,{pulso_coracao:{n:'Pulso do Coração',slot:'amuleto',b:{warm:3,def:2,luck:1},boss:true,col:'#ff8a3a'}});
+  new346('tita_coracao',{m:{n:'Titã do Coração',g:'o',hp:Math.round(120/3),dmg:3.2,aggro:8,spd:.75,run:.5,bite:1.7,xp:260,loot:{brasa_eterna:2,cinza_coracao:4},sc:1.4,max:0},onde:'Abismo: Coração da Ilha',rar:4,dif:5,boss:{n:'Titã do Coração',a:'o',hp:120,dmg:3.2,loot:{brasa_eterna:2,cinza_coracao:5,gema:3,mithril:2,moedas:90},item:'pulso_coracao',chance:.3},draw:DW777.tita_coracao});
+  PAT152.tita_coracao='area';
+  const CH={t:'O calor que tomou forma',w:'Coração da Ilha, no Abismo',i:'(o chão bate como um coração)',f:'(as rachaduras ficam brancas de calor)',o:'(ele se deita e vira pedra quente de novo)',l:'Os Primeiros desceram para guardar o Coração. O Titã é o calor dele, que de vez em quando acorda com raiva. Quem o vence só o faz dormir mais um dia.'};
+  try{ U80.CH480.tita_coracao=CH; ['o Pulso sai em anéis: espere o anel passar e entre','os Rios de brasa esquentam o chão em cruz: fique na diagonal','com meia vida, o Pulso vem em dois anéis'].forEach(x=>U80.addTip480('tita_coracao',x)); const T=window.__vila.u454&&window.__vila.u454.TT454; if(T) T.tita_coracao=CH.t; const C=cat136(); C.trofeu_tita_coracao||(C.trofeu_tita_coracao={k:'trofeu_tita_coracao',g:'trofeus',n:'Troféu: Titã do Coração',c:{}}); }catch(e){}
+  try{ window.__vila.u491.ECO491.pulso_coracao=['guard',0,'Pulso do Coração']; }catch(e){}
+}catch(e){ try{ console.warn('Parte 777',e); }catch(_){} } })();
+// pura: as casas de um anel em volta de (x,y)
+function ring777(x,y,a,b){ const c=[], R=Math.ceil(b); for(let v=-R;v<=R;v++) for(let u=-R;u<=R;u++){ const d=Math.hypot(u,v); if(d>=a&&d<=b) c.push([x+u,y+v]); } return c; }
+// pura: a cruz dos rios de brasa
+function cross777(x,y,n,ok){ const c=[]; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) for(let i=1;i<=n;i++){ const X=x+dx*i, Y=y+dy*i; if(!ok(X,Y)) break; c.push([X,Y]); } return c; }
+function swap777(F){ if(!F||!F.ab761||!BOSS.tita_coracao) return null; const m=F.mon.find(q=>q.boss&&q.kind==='r_tita'&&!q.w770); if(!m) return null; const B=BOSS.tita_coracao, M=MON.tita_coracao; m.kind='tita_coracao'; m.hp=m.max=Math.round(B.hp*1.2); m.dmg=B.dmg*1.2; m.speed=M.run*1.15; F.boss='tita_coracao'; return m; }
+function sig777(m,k){ const D=DG; if(!D) return false; const ok=(x,y)=>dgWalk(x,y), low=m.hp<m.max*.5;
+  if(k==='pulso'){ let L=[]; const R=low?K777.ring:[K777.ring[0]]; R.forEach(([a,b],j)=>{ const t=.9+j*.7; ring777(m.x,m.y,a,b).filter(([x,y])=>ok(x,y)).forEach(([x,y])=>L.push({x,y,t,t0:t,dmg:m.dmg*1.1,k:'area',cx:m.x,cy:m.y})); }); if(!L.length) return false; D.tel152=(D.tel152||[]).concat(L); m.s777={k,t:1.6}; try{ floatText('O Coração bate!',m.x,m.y-1.2,{col:'255,180,120',big:1}); }catch(e){} return true; }
+  if(k==='rios'){ const c=cross777(m.x,m.y,K777.riv,ok); if(!c.length) return false; const now=performance.now(); D.hz485=(D.hz485||[]).filter(h=>h.e>now).concat(c.map(([x,y])=>({x,y,k:'brasa',e:now+K777.hot,dmg:.5}))).slice(-50); m.s777={k,t:1}; try{ floatText('Rios de brasa!',m.x,m.y-1.2,{col:'255,150,90',big:1}); }catch(e){} return true; }
+  return false; }
+function tick777(p,dt){ const D=DG; if(!D||!in761()) return; for(const m of D.mon){ if(m.kind!=='tita_coracao'||m.hp<=0) continue; if(m.s777){ m.s777.t-=dt; if(m.s777.t<=0) m.s777=null; } if(m.st273&&performance.now()<m.st273) continue; const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py); if(d>9) continue; m.sp777=(m.sp777==null?2.5:m.sp777)-dt; if(m.sp777>0) continue; m.n777=(m.n777|0)+1; m.sp777=sig777(m,m.n777%2?'pulso':'rios')?K777.every*(m.hp<m.max*.5?.8:1):1; } }
+(function(){ try{
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F) swap777(F); }catch(e){ console.warn('Parte 777',e); } return F; };
+  const k0=dg152Tick; dg152Tick=function(p,dt){ const r=k0.apply(this,arguments); try{ if(DG) tick777(p,dt); }catch(e){ if(!K777.er){ K777.er=1; console.warn('Parte 777',e); } } return r; };
+  // o acampamento (Parte 774) agora é liberado por este chefe
+  const kk=dgKill; dgKill=function(m,p){ const t=m&&m.boss&&m.kind==='tita_coracao'&&in761(); const r=kk.apply(this,arguments); try{ if(t&&!(CAD.ab774&&CAD.ab774.w)){ CAD.ab774={w:1,d:S.day|0}; cadDirty=true; try{ cadSave(); }catch(_){} setTimeout(()=>{ try{ toast('Um acampamento ficou pronto na Escada do Abismo, e o Elevador agora desce direto até aqui.'); }catch(_){} },2200); } }catch(e){ console.warn('Parte 777',e); } return r; };
+  window.__vila.u777={K777,DW777,ring777,cross777,swap777,sig777,tick777};
+}catch(e){ try{ console.warn('Parte 777',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
