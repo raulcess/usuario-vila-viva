@@ -1384,9 +1384,9 @@ function villagePlanner(){ if(S&&S.praca) return;
   if(act>=mx||wl.length>=mx+2) return; if(!urg&&act>=Math.max(1,mx-1)&&list.some(b=>b.st&&!b.rep&&S.day-(b.stDay||0)<=2)) return; // Parte 733: prédio quebrado segura uma obra, não todas
   const L=wants282();
   if(list.filter(b=>b.upg&&!STK282.has(b.id)).length<upgs721()){ // reformas automáticas
-    const c=list.filter(b=>b.done&&b.type!=='casa'||b.done&&b.owner!=='player').filter(b=>{ if(b.upg) return false; const u=upgInfo(b); return u&&S.era>=u.era&&has(st,u.cost); });
-    const casas=c.filter(b=>b.type==='casa').sort((a,b)=>(a.lvl||1)-(b.lvl||1));
-    const tgt=eraHouse733(c)||(L[0]==='casa'||p>=cap()-2)&&casas[0]?casas[0]:(casas[0]&&Math.random()<.6?casas[0]:c.find(b=>b.type!=='casa'&&b.owner==='vila'&&Math.random()<.3));
+    const c=list.filter(b=>b.done&&b.type!=='casa'||b.done&&b.owner!=='player').filter(b=>{ if(b.upg) return false; const u=upgInfo(b); return u&&S.era>=u.era&&has(st,u.cost)&&spare734(b,u.cost); });
+    const casas=(room734()?c:[]).filter(b=>b.type==='casa').sort((a,b)=>(a.lvl||1)-(b.lvl||1));
+    const tgt=eraHouse733(c)||((L[0]==='casa'||p>=cap()-2)&&casas[0]?casas[0]:(casas[0]&&Math.random()<.6?casas[0]:c.find(b=>b.type!=='casa'&&b.owner==='vila'&&Math.random()<.3)));
     if(tgt&&(tgt.type==='casa'||!tight282()||!Object.keys(upgInfo(tgt).cost).some(k=>BD.casa.cost[k]))){ startUpg(tgt); addLog(`A vila começou a reformar: ${(tgt.type==='casa'?HOUSE_LV[tgt.lvl||1].n:BD[tgt.type].n).toLowerCase()}.`); if(!urg&&L[0]==='casa'&&casas[0]===tgt) return; }
   }
   const hold=new Set(); let gated=false; // material que falta para algo mais urgente não é gasto em outra coisa
@@ -30667,6 +30667,60 @@ const sp0=spot282; spot282=function(w,h){ const t=CUR443, b=t?toB733(t):null; if
   const g0=growHTML285; growHTML285=function(){ const h=g0.apply(this,arguments); try{ if(!S.praca) return h+rumo733(); }catch(e){} return h; };
   window.__vila.u733={K733,amb733,free733,eraNeed733,eraHouse733,lack733,site733,road733,bairro733,cur733,cleanB733,raw733,busy733,rumo733,come733};
 }catch(e){ try{ console.warn('Parte 733',e); }catch(_){} } })();
+
+// ===== Parte 734: a vila gasta, pede e aproveita melhor as casas — a alegria deixa de ficar travada em 100 (quem vive em cidade espera mais, e cada coisa boa soma um pouco menos); de tempos em tempos a vila tem uma vontade (festa, dinheiro extra, roupa, algo fino, remédio ou mais um prédio) que o cofre pode pagar; o dinheiro que sobra no cofre paga mão de obra, compras da aldeia vizinha e um abono; e casa só é reformada quando há gente para morar =====
+// Vontade não atendida tira um pouco de alegria por 3 dias e passa: nada se perde. Quem hospeda decide (S.vt734); quem administra pode atender na hora, e se ninguém atender o prefeito paga no dia seguinte, se o cofre puder.
+var K734={base:20,era:28,every:3,prazo:4,bom:12,ruim:-8,dura:3,res:120,por:5,obra:.35,moe:6,abono:4};
+// pura: alegria a partir da soma do que é bom (P) e do que é ruim (R, negativo)
+function curve734(P,R,era){ const raw=45+P+R, c=45+55*(1-Math.exp(-P/(K734.base+K734.era*era)))+R; return Math.round(Math.max(0,Math.min(100,raw,c))); }
+const VT734={
+  festa:{n:'uma festa na praça',era:1,c:p=>({moedas:Math.ceil(p*1.5),frutas:Math.ceil(p/3)}),ok:()=>{ startParty('alegria'); },feito:'A praça virou festa'},
+  abono:{n:'um dinheiro a mais no bolso',era:1,c:p=>({moedas:p*3}),ok:()=>{ pay734(3); },feito:'Cada trabalhador recebeu 3 moedas a mais'},
+  roupa:{n:'roupa nova para o tempo que vem',era:2,cat:'roupa',feito:'Teve roupa nova para quem precisava'},
+  bebida:{n:'algo bom para beber depois do trabalho',era:2,cat:'bebida',feito:'A vila brindou ao fim do dia'},
+  fino:{n:'uma coisa fina para variar',era:4,cat:'fino',feito:'As coisas finas foram repartidas'},
+  remedio:{n:'remédio guardado para as famílias',era:2,c:p=>({remedio:Math.ceil(p/8)}),feito:'Cada família guardou um remédio em casa'},
+  predio:{n:'mais um prédio',era:1,feito:'O prédio que a vila pediu ficou pronto'}};
+const PR734=['taverna','praca','coreto','padaria','capela','escola','banhos','estalagem','mercado','enfermaria'];
+const adm734=p=>!!p&&(role!=='guest'||permOf89(p.id)>=2||S.mayor===p.id);
+function pay734(n){ S.ents.forEach(e=>{ if(PROF[e.prof]&&!PROF[e.prof].child&&!player721(e)) e.bag.moedas=(e.bag.moedas|0)+n; }); }
+function clean734(o){ if(!o||typeof o!=='object') return null; const q={d:o.d|0,st:['w','ok','no',''].includes(o.st)?o.st:'',k:VT734[o.k]?o.k:'',last:Array.isArray(o.last)?o.last.filter(k=>VT734[k]).slice(-3):[],it:LABEL[o.it]?o.it:'',n:Math.max(0,Math.min(200,o.n|0)),t:BD[o.t]?o.t:'',ab:o.ab|0,im:o.im|0}; return q.k?q:Object.assign(q,{st:''}); }
+const V734=()=>S.vt734&&typeof S.vt734==='object'?S.vt734:(S.vt734={d:S.day|0,st:'',k:'',last:[],it:'',n:0,t:'',ab:0,im:0});
+function cost734(v){ const X=VT734[v.k]; if(!X||v.k==='predio') return null; return X.cat?{[v.it]:v.n}:X.c(v.n); }
+function text734(v){ const X=VT734[v.k]; return !X?'':v.k==='predio'?`mais ${v.t&&bFem({type:v.t})?'uma':'um'} ${BD[v.t]?BD[v.t].n.toLowerCase():'prédio'}`:X.n; }
+// sorteia uma vontade que caiba na era, sem repetir as três últimas
+function want734(){ const v=V734(), p=pop(), L=Object.keys(VT734).filter(k=>S.era>=VT734[k].era&&!v.last.includes(k)&&(k!=='predio'||S.era>=2||p>=12)); while(L.length){ const k=L.splice((Math.random()*L.length)|0,1)[0], X=VT734[k]; let it='', n=p, t='';
+    if(X.cat){ let C=[]; try{ C=window.__vila.u661.CAT661[X.cat].k.filter(x=>LABEL[x]); }catch(e){} if(!C.length) continue; C.sort((a,b)=>(S.stock[b]||0)-(S.stock[a]||0)); it=C[Math.random()<.6?0:(Math.random()*Math.min(3,C.length))|0]; n=Math.max(2,Math.ceil(p/8)); }
+    if(k==='predio'){ const Q=PR734.filter(x=>BD[x]&&(!CITY446[x]||S.era>=CITY446[x].era)&&countType(x)<1+Math.floor(p/22)); if(!Q.length||blds().length>=K733.bld) continue; t=pick(Q); n=countType(t)+1; }
+    Object.assign(v,{k,it,n,t,st:'w',d:S.day|0,last:v.last.concat(k).slice(-3)}); addLog(`A vila anda com vontade: os moradores querem ${text734(v)}. Dá para atender em Clima social.`); try{ toast(`A vila quer ${text734(v)}.`); }catch(e){} computeJoy(); return v; } return null; }
+const met734=v=>v.k==='predio'?blds().filter(b=>b.type===v.t&&b.done).length>=v.n:has(S.stock,cost734(v));
+function meet734(by){ const v=V734(); if(v.st!=='w') return 'A vila não está pedindo nada agora.'; if(!met734(v)) return v.k==='predio'?'O prédio ainda não ficou pronto.':'Falta no armazém o que a vila pediu.'; const X=VT734[v.k], c=cost734(v); if(c){ pay(S.stock,c); if(c.moedas) try{ window.__vila.u650.book650().sp+=c.moedas; }catch(e){} } v.st='ok'; v.d=S.day|0; if(X.ok) X.ok(); addLog(`${by?`${by} atendeu a vila. `:''}${X.feito}. Os moradores estão mais alegres.`); computeJoy(); return null; }
+function reserve734(){ return K734.res+pop()*K734.por; }
+// o dinheiro que sobra vira trabalho, mercadoria e abono
+function spend734(){ const o={obra:0,compra:0,abono:0}; let left=(S.stock.moedas|0)-reserve734(); if(left<40) return o; const out=n=>{ S.stock.moedas-=n; left-=n; try{ window.__vila.u650.book650().sp+=n; }catch(e){} }, v=V734();
+  let purse=Math.floor(left*K734.obra); const W1=blds().filter(b=>workable(b)&&b.owner!=='player'&&!b.own).sort((a,b)=>obraNeed(b)-obraProg(b)-(obraNeed(a)-obraProg(a))); for(const b of W1){ if(purse<K734.moe) break; const n=Math.min(Math.floor(purse/K734.moe),Math.ceil((obraNeed(b)-obraProg(b))*.6)); if(n<1) continue; purse-=n*K734.moe; o.obra+=n*K734.moe; workBld(b,n); } if(o.obra) out(o.obra);
+  const a=nb557(); if(a&&a.rel>-30&&left>150&&(S.day|0)-v.im>=3){ let q=Math.floor(left*.3), g=[]; for(const k of NB557[a.k].spec){ if(!LABEL[k]||(S.stock[k]||0)>30+pop()) continue; const pr=(VALUE[k]||2)*K557.buy, n=Math.min(25,Math.floor(q/2/pr)); if(n<1) continue; const m=Math.ceil(n*pr); q-=m; o.compra+=m; S.stock[k]=(S.stock[k]||0)+n; g.push(`${n} ${LABEL[k].toLowerCase()}`); } if(o.compra){ out(o.compra); v.im=S.day|0; a.rel=Math.min(100,a.rel+2); addLog(`O cofre comprou ${andList(g)} ${a.n?`de ${a.n}`:'da aldeia vizinha'} por ${o.compra} moedas. As duas ficaram mais próximas.`); } }
+  if(left>250&&(S.day|0)-v.ab>=K734.abono){ const W2=S.ents.filter(e=>PROF[e.prof]&&!PROF[e.prof].child&&!player721(e)).length, n=W2?Math.min(12,Math.floor(left*.3/W2)):0; if(n>0){ o.abono=n*W2; pay734(n); out(o.abono); v.ab=S.day|0; addLog(`Cofre cheio, bolso cheio: a vila dividiu ${o.abono} moedas, ${n} para cada trabalhador.`); } }
+  if(o.obra>=30) addLog(`O cofre pagou ${o.obra} moedas de mão de obra e as construções adiantaram.`); return o; }
+function day734(){ const v=V734(); if(v.st==='w'){ if(v.k==='predio'){ if(met734(v)) meet734(''); } else if((S.day|0)-v.d>=1&&met734(v)&&(!cost734(v).moedas||(S.stock.moedas|0)-cost734(v).moedas>=reserve734()*.6)) meet734(S.mayor&&mayorE()?`${mayorE().fem?'A prefeita':'O prefeito'} ${mayorE().name}`:''); if(v.st==='w'&&(S.day|0)-v.d>=K734.prazo+(v.k==='predio'?2:0)){ v.st='no'; v.d=S.day|0; addLog(`A vila ficou sem ${text734(v)} e anda meio desanimada. Isso passa em uns dias.`); } } else if(v.st&&(S.day|0)-v.d>=K734.dura) v.st='';
+  if(!v.st&&pop()>=8&&S.era>=1&&(S.day|0)-v.d>=K734.every) want734(); return spend734(); }
+// casa só é reformada se houver gente para morar (ou se a próxima era pedir)
+const room734=()=>housing282().short>=-(6+Math.floor(pop()/8));
+// reforma que não é da próxima era só usa o que sobra depois de separar o material dela
+function spare734(b,cost){ const e=eraCost733(); if(!e||eraHouse733()===b) return true; if(b.type==='casa'&&eraNeed733()&&(b.lvl||1)<eraNeed733().l) return true; for(const k in cost) if((S.stock[k]||0)<cost[k]+(e[k]||0)) return false; return true; }
+function html734(p){ const v=V734(); if(!v.st) return ''; const c=cost734(v), T1=text734(v); let h='<div class="sec">Vontade da vila</div><div class="row"><div class="grow">'; if(v.st==='w') h+=`<b>Os moradores querem ${esc(T1)}</b><small>Atendida, a vila fica mais alegre por ${K734.dura} dias. ${v.k==='predio'?'A vila já pôs na lista de obras.':'O cofre e o armazém pagam:'}</small>${c?costHTML(c,S.stock):''}</div>${v.k!=='predio'&&adm734(p)?`<button class="small-btn" data-vt734="1"${met734(v)?'':' disabled'}>Atender</button>`:''}`; else h+=v.st==='ok'?`<b>Vontade atendida</b><small>A vila ganhou ${esc(T1)}.</small></div>`:`<b>Ficou para depois</b><small>A vila queria ${esc(T1)}. O desânimo passa em uns dias.</small></div>`; return h+'</div>'; }
+(function(){ try{
+  if(!META.includes('vt734')) META.push('vt734');
+  const cj=computeJoy; computeJoy=function(){ const r=cj.apply(this,arguments); try{ if(S&&!S.praca&&Array.isArray(S.joyF)){ const v=S.vt734; if(v&&v.st==='ok') S.joyF.push([K734.bom,'Vontade da vila atendida']); if(v&&v.st==='no') S.joyF.push([K734.ruim,'Vontade da vila ficou para depois']); let P=0,R0=0; S.joyF.forEach(f=>{ if(f[0]>0) P+=f[0]; else R0+=f[0]; }); const b=v&&v.st==='ok'?K734.bom:0, t=Math.min(100,curve734(P-b,R0,S.era|0)+b), raw=45+P+R0, d=t-Math.max(0,raw); if(d<0) S.joyF.push([d,`${ERAS[S.era].g==='f'?'Uma':'Um'} ${ERAS[S.era].n.toLowerCase()} espera mais`]); S.joyF.sort((a,b)=>b[0]-a[0]); S.joyT=t; } }catch(e){} return r; };
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(role!=='guest'&&!S.praca) day734(); }catch(e){ console.warn('Parte 734',e); } return r; };
+  const w0=wants282; wants282=function(){ const L=w0.apply(this,arguments); try{ const v=S.vt734; if(v&&v.st==='w'&&v.k==='predio'&&v.t&&countType(v.t)<v.n&&!nop733(v.t)){ const i=L.indexOf(v.t); if(i>=0) L.splice(i,1); L.splice(L[0]==='casa'?1:0,0,v.t); } }catch(e){} return L; };
+  const nu0=nextUpg721; nextUpg721=function(){ const o=nu0.apply(this,arguments); try{ if(o&&o.b.type==='casa'&&!eraHouse733()&&!room734()){ const L=blds().filter(b=>b.done&&!b.upg&&!b.st&&b.owner==='vila'&&b.type!=='casa').map(b=>({b,u:upgInfo(b)})).filter(x=>x.u&&S.era>=x.u.era).sort((a,b)=>(a.b.lvl||1)-(b.b.lvl||1)); return L[0]||null; } }catch(e){} return o; };
+  const hh=humorHTML; humorHTML=function(){ const h=hh.apply(this,arguments); try{ return html734(me())+h; }catch(e){ return h; } };
+  document.addEventListener('click',ev=>{ const el=ev.target.closest&&ev.target.closest('[data-vt734]'); if(!el) return; ev.stopPropagation(); const p=me(); if(!adm734(p)) return; if(role==='guest'){ reqQ.push(['vt734']); toast('Pedido enviado.'); return; } const w=meet734(p.name); if(w) toast(w); try{ renderSheet(); updateHUD(); }catch(e){} },true);
+  const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='vt734'){ const p=entOf(gid); if(p&&opRate89(gid)&&(permOf89(p.id)>=2||S.mayor===p.id)) meet734(p.name); return; } }catch(e){} return ra.apply(this,arguments); };
+  const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.vt734) d.vt734=clean734(S.vt734); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.vt734=d&&d.vt734?clean734(d.vt734):null; } }catch(e){} return ok; };
+  window.__vila.u734={K734,VT734,curve734,V734,want734,meet734,met734,cost734,text734,spend734,day734,clean734,html734,room734};
+}catch(e){ try{ console.warn('Parte 734',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

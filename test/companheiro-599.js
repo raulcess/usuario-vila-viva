@@ -1,5 +1,5 @@
 // Parte 599: companheiro recua, esquiva, faz sequência e não teletransporta. Uso: node test/companheiro-599.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; window.__X=__c.x+24, window.__Y=__c.y; for(let y=__Y-10;y<=__Y+10;y++) for(let x=__X-12;x<=__X+12;x++){ const i=idx(x,y); S.ground[i]=G.GRASS; S.obj[i]=O.NONE; if(S.decB) S.decB[i]=0; } for(const b of blds()) if(Math.abs(b.x-__X)<15&&Math.abs(b.y-__Y)<13) delete S.blds[b.id]; S.t=Math.floor(S.t)+0.5; S.animals=[];
      __p.x=__X; __p.y=__Y; __p.fx=__X; __p.fy=__Y; __p.moveP=1; window.__e=S.ents.find(e=>e!==__p&&!PROF[e.prof].child); __e.x=__X-1; __e.y=__Y; __e.fx=__e.x; __e.fy=__e.y; __e.moveP=1; __e.path=[]; S.cp550=S.cp550||{}; S.cp550[__e.id]={on:1,p:__p.id,xp:0,k:0};`);
   ok('companheiro ativo', !!E('cpOf550(__e)'));

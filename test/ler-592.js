@@ -1,5 +1,5 @@
 // Parte 592: bichos dão a volta em quem defende, preferem quem está fraco e perseguem arqueiro. Uso: node test/ler-592.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; window.__X=__c.x+24, window.__Y=__c.y; for(let y=__Y-8;y<=__Y+8;y++) for(let x=__X-10;x<=__X+10;x++){ const i=idx(x,y); S.ground[i]=G.GRASS; S.obj[i]=O.NONE; if(S.decB) S.decB[i]=0; } for(const b of blds()) if(Math.abs(b.x-__X)<13&&Math.abs(b.y-__Y)<11) delete S.blds[b.id]; S.t=Math.floor(S.t)+0.5;
      __p.x=__X; __p.y=__Y; __p.fx=__X; __p.fy=__Y; __p.moveP=1; __p.face=1; window.__a=mkAnimal('urso',__X+1,__Y); __a.hx=__a.x; __a.hy=__a.y; __a.mode='wild'; __a.hp=99; __a.angry=30; __a.sm592=1; __a.tgt=__p.id; S.animals=[__a];`);
   const U=E('__vila.u462'); ok('guarda existe', !!U);

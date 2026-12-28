@@ -1,5 +1,5 @@
 // Parte 595: quem vê o bicho avisa; crianças e idosos entram. Uso: node test/perigo-595.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; S.t=Math.floor(S.t)+0.5; __p.x=__c.x-20; __p.y=__c.y; window.__TN=TRAITS.findIndex(t=>t.n==='Trabalhador');
      window.__v=S.ents.find(e=>e!==__p&&!PROF[e.prof].child&&!isGuard(e)); __v.trait=__TN; __v.age=30; __v.hp=hpMax(__v); __v.x=__c.x+8; __v.y=__c.y+2; __v.path=[]; __v.state='idle'; __v.moveP=1;
      window.__o=S.ents.find(e=>e!==__p&&e!==__v&&!PROF[e.prof].child&&!isGuard(e)); __o.age=70; __o.trait=__TN; __o.hp=hpMax(__o); __o.x=__c.x+6; __o.y=__c.y+4; __o.path=[]; __o.state='idle'; __o.moveP=1;

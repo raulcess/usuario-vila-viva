@@ -1,5 +1,5 @@
 // Parte 602: aldeões com rotina e bichos que não atravessam parede. Uso: node test/vizinhos-602.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   ok('a roda girando foi trocada', E(`String(draw557).includes('folk602')`));
   E(`window.__c=S.center; window.__a={k:'pesca',x:__c.x+30,y:__c.y,pop:16,n:'Aldeia teste',h:null}; for(let y=__a.y-8;y<=__a.y+8;y++) for(let x=__a.x-8;x<=__a.x+8;x++){ const i=idx(x,y); S.ground[i]=G.GRASS; S.obj[i]=O.NONE; if(S.decB) S.decB[i]=0; } S.t=Math.floor(S.t)+0.4;`);
   E(`window.__L=__vila.u602.folkTick602(__a,.05); window.__p0=__L.map(f=>f.x+','+f.y).join(';'); for(let i=0;i<200;i++) __vila.u602.folkTick602(__a,.05);`);

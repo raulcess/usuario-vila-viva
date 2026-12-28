@@ -1,5 +1,5 @@
 // Parte 597: cada morador com seu horário de dormir e acordar. Uso: node test/relogio-597.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__U=__vila.u597; window.__A=S.ents.filter(e=>!PROF[e.prof].child&&e!==__p).slice(0,20); __A.forEach(e=>{ e.age=30; e.trait=0; });`);
   const C=E('JSON.stringify(__A.map(e=>__U.clock597(e)))'); const L=JSON.parse(C);
   ok('horários diferentes entre os moradores', new Set(L.map(x=>x.join())).size>=4, L.slice(0,6));

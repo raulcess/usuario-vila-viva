@@ -84,6 +84,13 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Alegria, vontades e cofre (Parte 734)
+
+- Alegria: `curve734`. Cada coisa boa soma um pouco menos, e a era sobe a exigência. Fica entre 55 e 80 numa vila bem cuidada; passar de 85 pede vontade atendida ou festa. Bônus novo entra em `S.joyF` antes dessa conta.
+- Vontade da vila a cada 3 dias (festa, abono, roupa, bebida, coisa fina, remédio ou prédio): +12 por 3 dias se atendida, -8 por 3 dias se não. Nunca tira nada de ninguém.
+- Cofre guarda 120 + 5 por morador. O que passa disso paga mão de obra (6 moedas por ponto de obra), compras da aldeia vizinha e abono a cada 4 dias.
+- Casa só é reformada com gente para morar, ou se a próxima era pedir (`eraHouse733`, a mais adiantada primeiro). O material da próxima era fica separado (`spare734`).
+
 ## Regras das partes
 
 - Sem PvP, sem saque, sem perda permanente e sem punir quem está fora.

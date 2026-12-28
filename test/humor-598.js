@@ -1,5 +1,5 @@
 // Parte 598: fome, cansaço e humor de cada morador. Uso: node test/humor-598.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__U=__vila.u598; S.t=Math.floor(S.t)+(9-6)/24; S.animals=[]; __p.x=S.center.x-25; window.__v=S.ents.find(e=>e!==__p&&!PROF[e.prof].child); __v.state='idle'; __v.timer=0; __v.path=[]; __v.moveP=1; __v.carry={type:null,n:0};`);
   E('__U.need598(__v); __v.fo598=90; __v.en598=90;'); step(20); ok('a fome e o cansaço sobem com o tempo', E('__v.fo598')<90&&E('__v.en598')<90, E('[__v.fo598,__v.en598]'));
   E(`__v.fo598=30; __v.state='idle'; __v.timer=0; __v.path=[]; __v.job=null; __v.moveP=1; __v.carry={type:null,n:0}; aiStep(__v,.05,false);`);

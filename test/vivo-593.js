@@ -1,5 +1,5 @@
 // Parte 593: fuga para perto de um parente, revide no guarda, caça de cervo e medo do fogo. Uso: node test/vivo-593.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; window.__X=__c.x+26, window.__Y=__c.y; for(let y=__Y-8;y<=__Y+8;y++) for(let x=__X-12;x<=__X+12;x++){ const i=idx(x,y); S.ground[i]=G.GRASS; S.obj[i]=O.NONE; if(S.decB) S.decB[i]=0; } for(const b of blds()) if(Math.abs(b.x-__X)<15&&Math.abs(b.y-__Y)<11) delete S.blds[b.id]; S.t=Math.floor(S.t)+0.5;
      __p.x=__c.x; __p.y=__c.y+2; __p.fx=__p.x; __p.fy=__p.y; __p.moveP=1;`);
   // fuga para o parente

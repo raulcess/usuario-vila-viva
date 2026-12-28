@@ -1,5 +1,5 @@
 // Parte 589: bicho em paz se cura e lembra de quem bateu. Uso: node test/curar-589.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; window.__X=__c.x+24, window.__Y=__c.y; for(let y=__Y-8;y<=__Y+8;y++) for(let x=__X-10;x<=__X+10;x++){ const i=idx(x,y); S.ground[i]=G.GRASS; S.obj[i]=O.NONE; if(S.decB) S.decB[i]=0; } for(const b of blds()) if(Math.abs(b.x-__X)<13&&Math.abs(b.y-__Y)<11) delete S.blds[b.id]; S.t=Math.floor(S.t)+0.5;
      __p.x=__c.x; __p.y=__c.y+3; __p.fx=__p.x; __p.fy=__p.y; __p.moveP=1; window.__a=mkAnimal('javali',__X+5,__Y); __a.hx=__a.x; __a.hy=__a.y; __a.mode='wild'; S.animals=[__a];`);
   E(`__a.hp=1; __a.lh589=performance.now();`); step(3); const h1=E('__a.hp'); step(6); const h2=E('__a.hp');

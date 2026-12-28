@@ -1,5 +1,5 @@
 // Parte 587: ritmo na mordida. Uso: node test/ritmo-587.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; window.__X=__c.x+20, window.__Y=__c.y; for(let y=__Y-4;y<=__Y+4;y++) for(let x=__X-6;x<=__X+6;x++){ const i=idx(x,y); S.ground[i]=G.GRASS; S.obj[i]=O.NONE; if(S.decB) S.decB[i]=0; } for(const b of blds()) if(Math.abs(b.x-__X)<9&&Math.abs(b.y-__Y)<7) delete S.blds[b.id]; S.t=Math.floor(S.t)+0.5;
      __p.x=__X; __p.y=__Y; __p.fx=__X; __p.fy=__Y; __p.moveP=1;  window.__a=mkAnimal('javali',__X+1,__Y); __a.hx=__a.x; __a.hy=__a.y; __a.mode='wild'; __a.hp=99; __a.angry=6; S.animals=[__a]; window.__hits=0; const ah=applyHit; applyHit=function(){ __hits++; return ah.apply(this,arguments); }; __p.hp=1e6;`);
   const ws=[]; for(let i=0;i<40;i++) ws.push(E('wuMs246(__a)')); ok('a preparação varia', new Set(ws).size>5&&Math.min(...ws)>=370&&Math.max(...ws)<=655, [Math.min(...ws),Math.max(...ws)]);

@@ -1,5 +1,5 @@
 // Parte 594: morador mordido foge e grita, guarda vem, Corajoso enfrenta. Uso: node test/reagir-594.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; S.t=Math.floor(S.t)+0.5; __p.x=__c.x-20; __p.y=__c.y; window.__TC=TRAITS.findIndex(t=>t.n==='Corajoso'); window.__TN=TRAITS.findIndex(t=>t.n==='Trabalhador');
      window.__v=S.ents.find(e=>e!==__p&&!PROF[e.prof].child&&!isGuard(e)); __v.trait=__TN; __v.hp=hpMax(__v); __v.x=__c.x+6; __v.y=__c.y+3; __v.path=[]; __v.state='idle'; __v.moveP=1;
      window.__g=S.ents.find(e=>e!==__p&&e!==__v&&!PROF[e.prof].child); __g.prof='guarda'; __g.x=__c.x-4; __g.y=__c.y; __g.path=[]; __g.state='idle'; __g.moveP=1;

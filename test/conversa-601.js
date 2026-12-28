@@ -1,5 +1,5 @@
 // Parte 601: conversa que continua. Uso: node test/conversa-601.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__U=__vila.u601; window.__e=S.ents.find(e=>e!==__p&&!PROF[e.prof].child); window.__o=S.ents.find(e=>e!==__p&&e!==__e&&!PROF[e.prof].child); Math.random=()=>0.99; window.__R=t=>replyTo(t,__p,__e);`);
   const f=E(`__R('onde fica a fogueira?')`); ok('responde onde fica um lugar', /fogueira|aqui do lado/i.test(f), f);
   const nm=E('__o.name.split(" ")[0]'); const o=E(`__R('e o ${nm}?')`); ok('fala de outro morador pelo nome', o&&o.includes(nm), o);

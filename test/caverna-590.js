@@ -1,5 +1,5 @@
 // Parte 590: bichos da caverna contornam parede, não veem através dela e ouvem a luta. Uso: node test/caverna-590.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step,w)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step,w)=>{
   // sala de teste 20x12 com uma parede em x=6 e uma passagem embaixo (y=10)
   E(`window.__mk=function(){ const D={ci:{t:'pedra',floors:1,x:0,y:0},floor:1,loot:{},spd:.27,w:20,h:12,t:new Uint8Array(240),obj:new Map(),mon:[],px:9,py:5,moveP:1,face:[1,0],lit:new Uint8Array(240)}; for(let y=1;y<11;y++) for(let x=1;x<19;x++) D.t[y*20+x]=1; for(let y=1;y<10;y++) D.t[y*20+6]=0; DG=D; const m={kind:'aranha',x:3,y:5,fx:3,fy:5,moveP:1,speed:.3,cd:0,bite:0,hp:9,dmg:1,face:1,angry:0}; D.mon.push(m); return m; };`);
   const run=(sec)=>{ for(let i=0;i<sec*20;i++){ w.__clk(w.__clk()+50); E('dgMonsters(__p,.05)'); } };

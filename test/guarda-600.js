@@ -1,5 +1,5 @@
 // Parte 600: guarda esquiva, recua para se curar e luta em dupla. Uso: node test/guarda-600.js <vila-viva.html>
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; S.t=Math.floor(S.t)+0.5; __p.x=__c.x-25; S.animals=[]; window.__G=S.ents.filter(e=>e!==__p&&!PROF[e.prof].child).slice(0,2); __G.forEach(g=>{ g.prof='guarda'; g.hp=hpMax(g); g.path=[]; g.moveP=1; g.state='idle'; });
      window.__g=__G[0]; window.__h=__G[1]; window.__X=__c.x+8; window.__Y=__c.y+8; for(let y=__Y-4;y<=__Y+4;y++) for(let x=__X-6;x<=__X+6;x++){ const i=idx(x,y); S.ground[i]=G.GRASS; S.obj[i]=O.NONE; if(S.decB) S.decB[i]=0; } for(const b of blds()) if(Math.abs(b.x-__X)<9&&Math.abs(b.y-__Y)<7) delete S.blds[b.id];
      __g.x=__X; __g.y=__Y; window.__a=mkAnimal('urso',__X+1,__Y); __a.hx=__a.x; __a.hy=__a.y; __a.hp=999; S.animals=[__a]; animalGrid=new Map(); animalGrid.set(idx(__a.x,__a.y),__a);`);
