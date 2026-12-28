@@ -25365,7 +25365,7 @@ const fast587=a=>{ const M=MON[a.kind]; return (M.run||.3)<=.24||!!a.elite; };
     try{ if(p&&bag0){ const d=Math.max(0,typeof r155==='function'?r155(+dmg||0):(+dmg||0)); if(hp0-d<=0&&hp0>0){ const sum=sum611(LOG611,now); const k=(sum.last&&sum.last.kind)||(sum.by[0]&&sum.by[0].kind)||'';
       let weak=''; try{ weak=k&&window.__vila.u478?window.__vila.u478.weakName478(k)||'':''; }catch(e){}
       let tip=''; try{ tip=tip611(k,{t498:window.__vila.u498&&window.__vila.u498.TIP498,t480:window.__vila.u480&&window.__vila.u480.TIPS480}); }catch(e){}
-      const o={sum,lost:lost611(bag0,p.bag),cave,tip,weak}; LOG611.length=0; setTimeout(()=>show611(o),cave?1500:700); } } }catch(e){}
+      const o={sum,lost:lost611(bag0,p.bag),cave,tip,weak}; LOG611.length=0; if(!cave&&typeof ON738!=='undefined'&&ON738()) setTimeout(()=>toast('Você caiu e acordou na fogueira. Volte para a frente mais próxima!'),900); else setTimeout(()=>show611(o),cave?1500:700); } } }catch(e){}
     return r; };
   VER214='611'; VERD214='25/12/2026';
   window.__vila.u611={sum611,lost611,tip611,card611,nameOf611,show611,LOG611,WIN611};
@@ -30964,7 +30964,7 @@ function mark737(c,e,time){ const x=of737(e.id); if(!x||!ready737(x)||e.inHome) 
 
 // ===== Parte 738: a Grande Ameaça da estação — a cada duas estações uma ameaça grande é anunciada com três dias de antecedência (a Maré Negra, o Colosso da Serra, a Fúria da Mata ou o Inverno Brutal); a vila se prepara junta (barricadas, comida, remédio e armas) e, no fim da tarde do dia marcado, luta em três frentes ao mesmo tempo contra ondas e um chefe que muda de frente quando cai =====
 // Só acontece com alguém jogando. Ninguém morre nem perde item; se a vila perder, até três prédios precisam de conserto e a alegria cai por três dias.
-var K738={era:2,day:12,pop:12,warn:3,every:8,h:17,tent:3,front:100,wave:50,boss:150,ready:40,r:12,max:16,up:15};
+var K738={era:2,day:12,pop:12,warn:3,every:8,h:17,tent:3,front:100,wave:45,boss:90,ready:40,r:12,max:16,up:15};
 const GA738=[
   {k:'mare',n:'A Maré Negra',boss:'caranguejo_rei',m:['caranguejo','sapo','p_sanguessuga'],av:'O mar escureceu e os peixes fugiram. Algo grande vem com a maré.',sky:'20,50,70',col:'#3a86ae'},
   {k:'serra',n:'O Colosso da Serra',boss:'colosso',m:['besouro','toupeira','besouro'],av:'A serra treme toda noite, um pouco mais perto. São passos.',sky:'120,70,20',col:'#a87a4a'},
@@ -30987,7 +30987,7 @@ function start738(){ const Q=Q738(), g=th738(); const F=fronts738(); if(!F.lengt
 function wave738(n){ const Q=Q738(), g=th738(), np=1+remoteCtrl.size, per=Math.round((2+n)*(1+.3*(np-1))+Math.min(3,(S.day|0)/30)); Q.w=n; R738.q=[]; for(let i=0;i<per;i++) Q.fr.forEach((f,j)=>{ if(f.hp>0) R738.q.push([g.m[(i+n)%g.m.length],j]); }); R738.u=Date.now()+K738.wave*1000; addLog(`${g.n}: ${n}ª onda de 3, por todas as frentes.`); }
 function put738(k,j,boss){ const Q=Q738(), f=Q.fr[j]; if(!f) return null; const sp=lsSpawnPt186(Math.hypot(f.x-S.center.x,f.y-S.center.y)+(boss?7:9),f.a); if(!sp) return null; const a=mkAnimal(k,sp.x,sp.y); a.hx=sp.x; a.hy=sp.y; a.mode='wild'; a.raid61=1; a.life61=999; a.ga738=j+1; a.path=[]; a.repath=0; if(boss){ a.boss=true; a.hp=BOSS[k].hp; a.bossDay=S.day; } S.animals.push(a); return a; }
 const mine738=a=>!!(a&&a.ga738);
-function boss738(){ const Q=Q738(), g=th738(); Q.w=4; R738.q=[]; const L=Q.fr.map((f,i)=>i).filter(i=>Q.fr[i].hp>0); const j=L[Q.bf%L.length]; const a=put738(g.boss,j,true)||put738(g.boss,L[0],true); if(!a){ end738('venceu'); return; } R738.u=Date.now()+(K738.boss+Q.bl*60)*1000; addLog(`${BOSS[g.boss].n} apareceu na frente ${dirName(Math.cos(Q.fr[j].a),Math.sin(Q.fr[j].a))}!`); try{ shake63(6,.6); sfx('boom'); }catch(e){} }
+function boss738(){ const Q=Q738(), g=th738(); Q.w=4; R738.q=[]; const L=Q.fr.map((f,i)=>i).filter(i=>Q.fr[i].hp>0); const j=L[Q.bf%L.length]; const a=put738(g.boss,j,true)||put738(g.boss,L[0],true); if(!a){ end738('venceu'); return; } R738.u=Date.now()+(K738.boss+Q.bl*25)*1000; addLog(`${BOSS[g.boss].n} apareceu na frente ${dirName(Math.cos(Q.fr[j].a),Math.sin(Q.fr[j].a))}!`); try{ shake63(6,.6); sfx('boom'); }catch(e){} }
 function near738(a){ let b=null,bd=3.2; for(const e of S.ents){ if(e.state==='sleep'||isHurt(e)||e.inHome) continue; if(!(e.id===S.ctrl&&!lobby||remoteCtrl.has(e.id)||isGuard(e))) continue; if(e.id===S.ctrl&&(S.inside||DG)) continue; const d=Math.hypot(e.x-a.x,e.y-a.y); if(d<bd){ bd=d; b=e; } } return b; }
 function step738(a,dt){ const M=MON[a.kind], Q=S.ga738; a.repath=(a.repath||0)-dt; a.bite=(a.bite||0)-dt; if(a.angry>0) a.angry-=dt; if(!ON738()){ killAnimal(a); return; } let f=Q.fr[a.ga738-1]; if(!f||f.hp<=0){ const L=Q.fr.map((q,i)=>i).filter(i=>Q.fr[i].hp>0).sort((p,q)=>Math.hypot(Q.fr[p].x-a.x,Q.fr[p].y-a.y)-Math.hypot(Q.fr[q].x-a.x,Q.fr[q].y-a.y)); if(!L.length) return; a.ga738=L[0]+1; f=Q.fr[L[0]]; a.path=[]; }
   const t=near738(a); if(t){ const d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y); if(d<=1){ faceTo2(a,t); if(a.bite<=0){ a.bite=M.bite; biteEnt(a,t); } a.path=[]; return; } if(a.tgt!==t.id||a.repath<=0||!a.path.length){ a.tgt=t.id; a.repath=.7; const r=bfs(a.x,a.y,nbGoal((x,y)=>x===t.x&&y===t.y),700); a.path=r?r.path:[]; } }
@@ -31032,7 +31032,7 @@ function draw738(c,time){ const Q=S.ga738; if(!ON738()||S.inside||DG) return; co
     if(o==='r'){ const e=fix738(p,1); if(e){ toast(e); return; } if((p.bag.tabuas|0)<2){ toast('Precisa de 2 tábuas na mochila.'); return; } p.bag.tabuas-=2; if(role==='guest') reqQ.push(['ga738','r']); else fix738(p); updateHUD(); return; }
     if(!PR738[k]||S.ga738.pr[k]>=100) return; if(o==='b'){ const c=PR738[k].c; for(const r in c) if((p.bag[r]||0)<c[r]){ toast('Falta material na mochila.'); return; } for(const r in c) p.bag[r]-=c[r]; } if(role==='guest'){ reqQ.push(['ga738',o,k]); toast('A sua ajuda está a caminho.'); } else { const e=give738(k,p,o); if(e) toast(e); } try{ updateHUD(); renderSheet(); }catch(e){} },true);
   const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='ga738'){ const p=entOf(gid); if(p&&opRate89(gid)){ if(r[1]==='r') fix738(p); else if(r[1]==='b'||r[1]==='s') give738(String(r[2]),p,r[1]); } return; } }catch(e){} return ra.apply(this,arguments); };
-  if(!PFIELDS.includes('ga738')) PFIELDS.push('ga738');
+  [PFIELDS,OWN,SV372].forEach(L=>{ if(!L.includes('ga738')) L.push('ga738'); });
   if(!META.includes('ga738')) META.push('ga738'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.ga738){ d.ga738=clean738(S.ga738); if(d.ga738.ph==='luta'){ d.ga738.ph='aviso'; d.ga738.fr=[]; d.ga738.d=S.day|0; } } if(Array.isArray(d.animals)) d.animals=d.animals.filter(a=>!a||!a.ga738); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.ga738=d&&d.ga738?clean738(d.ga738):null; R738.u=0; R738.q=[]; } }catch(e){} return ok; };
   window.__vila.u738={K738,GA738,PR738,Q738,warn738,give738,start738,fronts738,tick738,wave738,boss738,put738,end738,day738,fix738,self738,html738,hud738,clean738,mine738,R:()=>R738};
 }catch(e){ try{ console.warn('Parte 738',e); }catch(_){} } })();
@@ -31122,7 +31122,7 @@ function html739(){ if(S.praca||(S.era|0)<K739.era) return ''; const V=V739(), m
   setInterval(()=>{ try{ if(S&&role!=='guest'&&!S.praca) hour739(); }catch(e){} },2500);
   document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-vp739]'); if(!q) return; ev.stopPropagation(); const [i,op,v]=q.dataset.vp739.split(':'), p=me(); if(!p||!adm736(p)) return; if(role==='guest'){ reqQ.push(['vp739',+i,op,v||'']); toast('Pedido enviado.'); return; } const e=set739(+i,op,v); if(e) toast(e); try{ const D=[...document.querySelectorAll('#sheetBody details')].map(d=>d.open); renderSheet(); document.querySelectorAll('#sheetBody details').forEach((d,k)=>{ if(D[k]) d.open=true; }); }catch(x){} },true);
   const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='vp739'){ const p=entOf(gid); if(p&&opRate89(gid)&&(permOf89(p.id)>=2||S.mayor===p.id)) set739(r[1]|0,String(r[2]),String(r[3]||'')); return; } }catch(e){} return ra.apply(this,arguments); };
-  if(!PFIELDS.includes('tr739')) PFIELDS.push('tr739'); for(const k of ['vp739','tr739']) if(!META.includes(k)) META.push(k);
+  [PFIELDS,OWN].forEach(L=>{ if(!L.includes('tr739')) L.push('tr739'); }); for(const k of ['vp739','tr739']) if(!META.includes(k)) META.push(k);
   const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.vp739) d.vp739=cleanV739(S.vp739); if(S.tr739) d.tr739=cleanR739(S.tr739); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.vp739=d&&d.vp739?cleanV739(d.vp739):null; S.tr739=d&&d.tr739?cleanR739(d.tr739):null; RD739=null; RS739.k=''; S.ents.forEach(e=>{ if(e.tr739) e.tr739=0; }); } }catch(e){} return ok; };
   window.__vila.u739={K739,VP739,MQ739,BASE739,PRE739,flow739,batch739,next739,V739,R739,cleanV739,cleanR739,pos739,at739,plan739,lay739,day739,start739,hour739,set739,near739,board739,ride739,rails739,rail739,car739,panel739,html739,run739,ready739,RD:()=>RD739};
 }catch(e){ try{ console.warn('Parte 739',e); }catch(_){} } })();
@@ -31213,7 +31213,7 @@ function html741(p){ if(!okLiga741()) return ''; ask741(); let h='<div class="se
   if(d.vilas.length) h+=`<p class="hint">Vilas que estão ajudando: ${andList(d.vilas.map(v=>v.meu?`<b>${esc(v.vila)}</b>`:esc(v.vila)))}${d.total>d.vilas.length?` e mais ${d.total-d.vilas.length}`:''}.</p>`; const se=S.lg741&&S.lg741.se||[]; if(se.length) h+=`<p class="hint">Obras do mundo com a nossa mão: ${andList([...new Set(se)].map(k=>LG741[k].n))}.</p>`; return h; }
 (function(){ try{
   const l0=onLk148; onLk148=function(d){ try{ if(d&&typeof d.k==='string'&&d.k.startsWith('lg')&&on741(d)) return true; }catch(e){ return true; } return l0.apply(this,arguments); };
-  const ev=evHTML199; evHTML199=function(){ let h=ev.apply(this,arguments); try{ h=html741(me())+h; }catch(e){} return h; };
+  const ev=evHTML199; evHTML199=function(){ let h=ev.apply(this,arguments); try{ const Q=S.ga738, now=Q&&(Q.ph==='aviso'||Q.ph==='luta'); h=now?h+html741(me()):html741(me())+h; }catch(e){} return h; };
   const j0=joy53; joy53=function(add){ const r=j0.apply(this,arguments); try{ if(bless741()) add(4,'Bênção da Liga'); }catch(e){} return r; };
   const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(role!=='guest'&&!S.praca) day741(); }catch(e){ console.warn('Parte 741',e); } return r; };
   setInterval(()=>{ try{ if(role!=='guest'&&!lobby) ask741(true); }catch(e){} },K741.poll); setTimeout(()=>{ try{ if(role!=='guest') ask741(true); }catch(e){} },20000);
@@ -31389,6 +31389,25 @@ function elev743(c,X,Y,time){ const W2=TM730.madeira, I=TM730.ferro, F=(x,y,w,h,
   if(!META.includes('mb743')) META.push('mb743'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.mb743) d.mb743=clean743(S.mb743); }catch(e){} return d; }; const lf=loadFrom; loadFrom=function(raw){ const ok=lf.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.mb743=d&&d.mb743?clean743(d.mb743):null; } }catch(e){} return ok; };
   window.__vila.u743={K743,RG743,map743,gen743,down743,act743,day743,clean743,Q743,see743,sync743,region743,talk743,camp743,stone743,elev743,target743,use743,DG:()=>DG};
 }catch(e){ try{ console.warn('Parte 743',e); }catch(_){} } })();
+
+// ===== Parte 744: acertos da rodada com oito robôs — passageiro do trem e prêmio da Grande Ameaça agora valem igual para convidado (o prêmio não se repete), quem cai no meio da luta levanta logo e sem o cartão tapando a tela, ficar junto de uma frente também conta como ajuda, passageiro que perde a conexão não some, e o Guia explica as novidades =====
+var K744={near:8,every:15000,hurt:.06};
+function help744(){ const D=(t,x)=>`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">${t}</summary><div class="hint" style="padding:0 0 10px">${x}</div></details>`;
+  return D('Histórias dos moradores','Quando aparece um balão com estrela ou coração em cima de alguém, essa pessoa quer conversar. Abra a ficha dela e escolha o que dizer. Sem resposta em 3 dias, ela decide sozinha. A lista fica em Vila › Moradores.')
+  +D('Grande Ameaça','A vila avisa 3 dias antes. Prepare barricadas, comida, remédio e armas em Vila › Eventos. No dia marcado, às 17h, defenda as três frentes: lute, fique por perto e use o botão Reforçar com tábuas. O chefe corre para outra frente quando cai. Ninguém morre.')
+  +D('Caminho da vila','Na Cidade, todos votam em Vila › Governo: Reino, República, Porto Livre ou Povo da Mata. Cada um tem duas leis, uma festa e uma grande construção.')
+  +D('Trem e Fábrica','Depois da Metrópole a vila constrói a Casa das Caldeiras, a Estação e a Fábrica. Espere o trem parar no começo do trilho e use a ação para embarcar. Na Fábrica, monte as linhas escolhendo o material e as máquinas.')
+  +D('Liga das Vilas','Toda semana as vilas constroem uma obra do mundo juntas. Mande material em Vila › Eventos: sua vila ganha presentes no caminho e uma bênção no fim.')
+  +D('Navio','No Cais, abra a Carta náutica, escolha uma ilha e toque em Levar o navio no leme. Até 4 pessoas a bordo.')
+  +D('Mundo de Baixo','Da Pequena cidade em diante a vila ergue um Elevador. Leve resina e ervas para acender os lampiões, converse com os Luminos e leia as pedras.'); }
+(function(){ try{
+  let t744=0; setInterval(()=>{ try{ if(!S||role==='guest'||S.praca) return; S.ents.forEach(e=>{ if(e.tr739&&!(e.id===S.ctrl&&!lobby)&&!remoteCtrl.has(e.id)) e.tr739=0; }); if(!ON738()||S.ga738.w<1) return; const n=Date.now(); if(n-t744<K744.every) return; t744=n; const Q=S.ga738; [S.ctrl,...remoteCtrl.keys()].forEach(id=>{ const e=entOf(+id); if(!e||(+id===S.ctrl&&(lobby||auto||DG))) return; if(Q.fr.some(f=>f.hp>0&&Math.hypot(f.x-e.x,f.y-e.y)<=K744.near)) Q.co[e.id]=(Q.co[e.id]|0)+1; }); }catch(e){} },2000);
+  setInterval(()=>{ try{ if(!ON738()||lobby) return; const p=me(); if(p&&isHurt(p)&&p.hurt-S.t>K744.hurt) p.hurt=S.t+K744.hurt; }catch(e){} },500);
+  // vagão desenhado uma vez e guardado
+  const CC=new Map(), c0=car739; car739=function(c,k,X,Y,dx,dy,dir,time,ri){ const key=k+'|'+Math.sign(dx)+'|'+Math.sign(dy)+'|'+(k===0&&dx?Math.floor(time*8)%2:0)+'|'+(ri?1:0); let cv=CC.get(key); if(!cv){ cv=document.createElement('canvas'); cv.width=44; cv.height=40; c0(cv.getContext('2d'),k,12,18,dx,dy,dir,time,ri); CC.set(key,cv); } c.drawImage(cv,Math.round(X)-12,Math.round(Y)-18); };
+  const g0=guiaHTML; guiaHTML=function(){ let h=g0.apply(this,arguments); try{ h+=help744(); }catch(e){} return h; };
+  window.__vila.u744={K744,help744};
+}catch(e){ try{ console.warn('Parte 744',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

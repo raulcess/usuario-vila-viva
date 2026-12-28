@@ -150,6 +150,12 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Cofre guarda 120 + 5 por morador. O que passa disso paga mão de obra (6 moedas por ponto de obra), compras da aldeia vizinha e abono a cada 4 dias.
 - Casa só é reformada com gente para morar, ou se a próxima era pedir (`eraHouse733`, a mais adiantada primeiro). O material da próxima era fica separado (`spare734`).
 
+## Lições da rodada de robôs (Parte 744)
+
+- Campo de personagem que o próprio jogador muda precisa estar em `PFIELDS` e em `OWN` (e em `SV372` se for prêmio). Só em `PFIELDS`, quem hospeda desfaz a mudança do convidado, e um prêmio pode se repetir.
+- Relógio de luta é o de verdade, não o do jogo: com o aparelho lento, a luta continua terminando.
+- Duas máquinas lentas ao mesmo tempo dão falhas falsas nos testes de tempo. Confira sozinho antes de mexer.
+
 ## Regras das partes
 
 - Sem PvP, sem saque, sem perda permanente e sem punir quem está fora.
