@@ -84,6 +84,13 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Grandes construções (Parte 736)
+
+- `GW736`: Catedral, Grande Aqueduto, Teatro e Observatório. Da Grande cidade (era 6) em diante, com 40 moradores, uma por vez, 5 dias de intervalo.
+- Cinco etapas; cada uma paga material e 250 moedas e só libera 40 pontos de obra (`hold736`). Etapa sem material espera. Não quebram.
+- São o destino principal do dinheiro da Metrópole: numa vila simulada o cofre foi de 2.000 para menos de 1.000.
+- Com 90 moradores (`K733.pop`) a vila não abre mais vaga; só repõe quem parte.
+
 ## Bairros com jeito, começo e ruas (Parte 735)
 
 - `TM735`: pescadores (beira da água), mineiros (pé da serra), lavradores, comércio e jardins. Cada um tem prédios, enfeites, nomes e uma produção pequena por dia. Jeito novo entra nessa tabela.
