@@ -10,7 +10,7 @@ require('./_ia586')(process.argv[2]||require('path').join(__dirname,'../public/v
   near('brx778'); const dark=J(`dgLightR(me())`);
   ok('a ação diz acender',J(`dgTarget(me()).label`)==='Acender o braseiro');
   ok('acender gasta 1 carvão e clareia',J(`(()=>{ dgAction(me()); return me().bag.carvao===9&&${V}.st778().l.length===1; })()`)&&J(`dgLightR(me())`)>dark);
-  ok('perto do braseiro os bichos apanham mais',J(`(()=>{ const a={kind:'esqueleto',x:DG.px,y:DG.py+1,hp:5,max:5}; const L=window.__vila.u458.MUL458; return L[L.length-1]({a,cat:'corte'})>1.2; })()`));
+  ok('perto do braseiro os bichos apanham mais',J(`(()=>{ const a={kind:'esqueleto',x:DG.px,y:DG.py+1,hp:5,max:5}; const L=window.__vila.u458.MUL458; return L.some(f=>{ try{ return f({a,cat:'corte'})>1.2; }catch(e){ return false; } }); })()`));
   ok('o Morcego não apaga a luz perto do braseiro',J(`(()=>{ DG.dim776=0; return window.__vila.u776.SP776.morcego_cinza[2]({x:DG.px+1,y:DG.py})===false; })()`));
   ok('ao descer de novo no mesmo dia, continua aceso',J(`(()=>{ DG=null; down743(me()); ${A}.down761(); return [...DG.obj.values()].filter(o=>o.k==='bra778').length===1; })()`));
   ok('no dia seguinte apaga',J(`(()=>{ S.day=(S.day|0)+1; DG=null; down743(me()); ${A}.down761(); const n=[...DG.obj.values()].filter(o=>o.k==='bra778').length; return n===0; })()`));

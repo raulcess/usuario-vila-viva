@@ -165,6 +165,13 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Relógio de luta é o de verdade, não o do jogo: com o aparelho lento, a luta continua terminando.
 - Duas máquinas lentas ao mesmo tempo dão falhas falsas nos testes de tempo. Confira sozinho antes de mexer.
 
+## Regras confirmadas na revisão das Partes 763 a 785 (Parte 791)
+
+- `adm736(p)` só vale na tela de quem pede: no anfitrião ele aceita qualquer um. Em `reqApply`, confira `permOf89(gid)>=2||S.mayor===gid`.
+- A mochila é de cada pessoa (`OWN`). O anfitrião não pode pagar o convidado mexendo em `p.bag`: some na sincronia seguinte. Mande o placar e deixe cada aparelho se pagar (`pay791`).
+- Para escolher moradores, exclua `player721(e)`: `remoteCtrl` só conhece quem está na sala agora.
+- Progresso não pode depender de um item que dá para doar: guarde o que foi feito, não o objeto.
+
 ## Regras das partes
 
 - Sem PvP, sem saque, sem perda permanente e sem punir quem está fora.
