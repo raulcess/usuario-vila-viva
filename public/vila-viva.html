@@ -1937,7 +1937,8 @@ function sc117put(k,src){ if(SC117.size>=500){ let i=0; for(const kk of SC117.ke
 function pkey117(e){ if(!SC117on||e.swing>0||e.bowT>0||e.state==='sleep') return null; const P=PROF[e.prof]; if(!P) return null; const mv=e.moveP<1, bob=mv&&e.moveP>.25&&e.moveP<.75?1:0, st=mv&&e.moveP<.5?1:0, q=e.equip||{}, f=e.face||[0,1];
   return 'p|'+(P.child?1:0)+'|'+e.prof+'|'+bob+st+(mv?'m':'')+'|'+(P.child?'':hstyle125(e))+'|'+e.skin+'|'+e.hair+'|'+(e.fem?1:0)+'|'+f[0]+','+f[1]+'|'+(q.roupa||'')+'|'+(q.botas||'')+'|'+(q.chapeu||'')+'|'+(q.amuleto?1:0)+'|'+(S.mayor===e.id?1:0)+(S.cm740&&S.cm740.k&&!P.child?S.cm740.k+((e.id*7)%10<3?0:(e.id*7)%10<6?1:2)+(npc737(e)?1:0):'')+'|'+(e.carry&&e.carry.n>0?e.carry.type:'')+'|'+(held122(e,q)||'')+'|'+(q.bolsa||'')+'|'+(q.luz?1:0)+'|'+(q.roupa||'')+(q.botas||'')+(q.chapeu||''); }
 function drawPers54(c,e,time){
-  if(liteOn()){ pxA.setTransform(1,0,0,1,0,0); pxA.clearRect(0,0,64,64); pxA.setTransform(2,0,0,2,0,0); drawPersonAt(pxA,e,time,8,12); c.drawImage(pcA,-8,-12,32,32); return; }
+  if(liteOn()){ const kl=SC787?pkey117(e):null; if(kl){ const cv=SC787.get(kl); if(cv){ R787.hit++; c.drawImage(cv,-8,-12,32,32); return; } R787.miss++; } // Parte 787: no modo leve também guarda o boneco (sem sombreado)
+    pxA.setTransform(1,0,0,1,0,0); pxA.clearRect(0,0,64,64); pxA.setTransform(2,0,0,2,0,0); drawPersonAt(pxA,e,time,8,12); pxA.setTransform(1,0,0,1,0,0); if(kl) put787(kl,pcA); c.drawImage(pcA,-8,-12,32,32); return; }
   const k=pkey117(e); if(k){ const cv=sc117get(k); if(cv){ c.drawImage(cv,-8,-12,32,32); return; } SC117miss++; }
   pxA.setTransform(1,0,0,1,0,0); pxA.clearRect(0,0,64,64); pxA.setTransform(2,0,0,2,0,0); drawPersonAt(pxA,e,time,8,12); pxA.setTransform(1,0,0,1,0,0);
   const ok=sh57(pxA,64,64,{k:.3,cl:15,hi:14,lo:20,gy:42,gk:.35,rim:8,top:8,oc:[26,20,16,185]}); if(ok&&k) sc117put(k,pcA); c.drawImage(pcA,-8,-12,32,32); }
@@ -32799,6 +32800,17 @@ var CS786=null, D786=0;
   const a0=drawAll; drawAll=function(){ if(K786.on&&D786>0&&typeof K729!=='undefined'&&K729.build){ R786.skip++; return; } return a0.apply(this,arguments); };
   window.__vila.u786={K786,R786};
 }catch(e){ try{ console.warn('Parte 786',e); }catch(_){} } })();
+
+// ===== Parte 787: no modo leve os moradores usam o boneco guardado — antes, no modo leve (que liga sozinho a partir de 60 moradores), cada pessoa era desenhada do zero em todo quadro, o que deixava o modo leve mais pesado que o normal numa vila grande =====
+// O boneco do modo leve continua sem o sombreado (igual a antes); só passa a ser guardado pronto, pela mesma chave de aparência e pose do modo normal (Parte 117). Quem balança a ferramenta, mira o arco ou dorme continua sendo desenhado na hora. Nada novo vai para o save.
+var K787={max:600,drop:100}, R787={hit:0,miss:0};
+var SC787=new Map();
+function put787(k,src){ if(SC787.size>=K787.max){ let i=0; for(const kk of SC787.keys()){ SC787.delete(kk); if(++i>=K787.drop) break; } } const cv=document.createElement('canvas'); cv.width=src.width; cv.height=src.height; cv.getContext('2d').drawImage(src,0,0); SC787.set(k,cv); }
+(function(){ try{
+  // quem limpa os bonecos guardados do modo normal (barbeiro, aparência nova, ligar/desligar) limpa também os do modo leve
+  const cl=SC117.clear.bind(SC117); SC117.clear=function(){ try{ SC787.clear(); }catch(e){} return cl(); };
+  window.__vila.u787={K787,R787,SC787,put787};
+}catch(e){ try{ console.warn('Parte 787',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
