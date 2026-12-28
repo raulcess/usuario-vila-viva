@@ -31409,6 +31409,57 @@ function help744(){ const D=(t,x)=>`<details style="border-top:1px solid rgba(25
   window.__vila.u744={K744,help744};
 }catch(e){ try{ console.warn('Parte 744',e); }catch(_){} } })();
 
+// ===== Parte 745: o que o Mundo de Baixo dá — nove materiais novos (luzita, pedra-sombra, fibra de cogumelo, esporo de luz, seda das profundezas, quitina negra, osso antigo, engrenagem dos Primeiros e coração do Fundo), três materiais trabalhados e quinze itens: a Lanterna viva, armas com efeito, os conjuntos Quitina e Lume, escudo de sombra, comida que ilumina e enfeites para a vila =====
+// Veios, cogumelos gigantes e cristais agora se coletam. Nenhuma arma nova passa do dano que já existia: o ganho é luz, efeito e utilidade.
+var K745={hit:{veio745:4,gcog743:3,cris743:4}};
+const VEIO745={luzita:{n:'luzita',tier:3,c:['#1f7a74','#46c8b8','#b8fff0']},pedra_sombra:{n:'pedra-sombra',tier:4,c:['#1c1426','#4a3468','#9a78d0']}};
+(function(){ try{
+  Object.assign(IP346,{veio745:'........,...bb...,..baab..,.baacab.,.baaaabb,baacaaab,bbbbbbbb,........',barra745:'........,........,..bbbbb.,.bccaab.,baaaaab.,bbbbbb..,........,........',roda745:'...bb...,.b.aa.b.,..aaaa..,baabbaab,baabbaab,..aaaa..,.b.aa.b.,...bb...'});
+  mat346('luzita','Luzita','veio745','#46c8b8','#1f7a74',9,.6); mat346('pedra_sombra','Pedra-sombra','veio745','#6a4a98','#1c1426',14,.8); mat346('fibra_cogu','Fibra de cogumelo','rolo','#e0d4b8','#a89a78',4,.3); mat346('esporo_luz','Esporo de luz','saco','#8af0d8','#2f9a8c',7,.1); mat346('seda_funda','Seda das profundezas','rolo','#c8b8f0','#7a62cc',12,.2); mat346('quitina','Quitina negra','escama','#3a3448','#17121f',11,.5); mat346('osso_antigo','Osso antigo','garra','#d8c8a0','#8a7650',8,.4); mat346('engrenagem','Engrenagem dos Primeiros','roda745','#c89a4a','#6a4a1a',24,.6); mat346('coracao_fundo','Coração do Fundo','joia','#e0506a','#4a0f24',120,.4);
+  mat346('barra_luzita','Barra de luzita','barra745','#5ad8c8','#1f7a74',30,.8); mat346('tecido_fundo','Tecido das profundezas','rolo','#8a78d8','#3a2f6a',36,.4); mat346('caldo_lume','Caldo de lume','pote','#8af0d8','#5a3a22',14,.5);
+  rc346('barra_luzita','fornalha','ferraria','ferreiro','Fundir luzita',{luzita:3,carvao:1},{barra_luzita:1},30,2); rc346('tecido_fundo','costura','alfaiataria','curtidor','Tecer seda das profundezas',{seda_funda:2,fibra_cogu:3},{tecido_fundo:1},20,2); rc346('caldo_lume','forno_pao','padaria','padeiro','Cozinhar caldo de lume',{esporo_luz:1,ervas:1,agua:1},{caldo_lume:2},30); rc346('remedio_lume','mesa_ervas','herbario','coletor','Preparar remédio de lume',{esporo_luz:1,ervas:2},{remedio:2},30); rc346('tabua_cogu','serra','serraria','carpinteiro','Prensar fibra em tábuas',{fibra_cogu:3},{tabuas:2},30);
+  NUT62.caldo_lume=[16,12,4]; FOOD_FX.caldo_lume={b:{light:2,sight:1},d:.5,t:'+2 de luz e +1 de visão por meio dia'};
+  Object.assign(ITEMS,{
+    lanterna_viva:{n:'Lanterna viva',slot:'luz',b:{light:4,sight:1},cost:{esporo_luz:6,barra_luzita:2,vidro:1},at:'ferraria',lvl:2},
+    picareta_luzita:{n:'Picareta de luzita',slot:'picareta',tier:6,b:{stone:5,light:1},cost:{barra_luzita:3,madeira_negra:2},at:'ferraria',lvl:3},
+    machado_luzita:{n:'Machado de luzita',slot:'machado',tier:6,b:{wood:5,light:1},cost:{barra_luzita:3,fibra_cogu:6},at:'ferraria',lvl:3},
+    espada_luzita:{n:'Espada de luzita',slot:'arma',b:{dmg:5,light:2},cost:{barra_luzita:4,quitina:2},at:'ferraria',lvl:3,col:'#5ad8c8'},
+    martelo_sombra:{n:'Martelo de pedra-sombra',slot:'arma',b:{dmg:6,def:1},cost:{pedra_sombra:8,aco:2,engrenagem:1},at:'ferraria',lvl:3,col:'#6a4a98'},
+    lanca_quitina:{n:'Lança de quitina',slot:'arma',b:{dmg:5,hunt:1},cost:{quitina:5,osso_antigo:3,seda_funda:1},at:'ferraria',lvl:2,col:'#3a3448'},
+    adaga_esporo:{n:'Adaga de esporos',slot:'arma',b:{dmg:4,luck:1},cost:{esporo_luz:5,barra_luzita:1,quitina:1},at:'ferraria',lvl:2,col:'#8af0d8'},
+    escudo_sombra:{n:'Escudo de pedra-sombra',slot:'escudo',b:{def:3,blk462:.85,light:1},cost:{pedra_sombra:6,barra_luzita:2,quitina:2},at:'ferraria',lvl:3,col:'#6a4a98'},
+    elmo_quitina:{n:'Elmo de quitina',slot:'chapeu',b:{def:2},cost:{quitina:3,seda_funda:1},at:'ferraria',lvl:2,col:'#3a3448'},
+    armadura_quitina:{n:'Armadura de quitina',slot:'roupa',b:{def:5},cost:{quitina:6,osso_antigo:3,couro_curtido:1},at:'ferraria',lvl:3,col:'#3a3448'},
+    botas_quitina:{n:'Botas de quitina',slot:'botas',b:{def:1,speed:.08},cost:{quitina:3,seda_funda:1},at:'ferraria',lvl:2,col:'#3a3448'},
+    capuz_lume:{n:'Capuz de lume',slot:'chapeu',b:{light:1,sight:1},cost:{tecido_fundo:1,esporo_luz:2},at:'alfaiataria',lvl:2,col:'#8a78d8'},
+    manto_lume:{n:'Manto de lume',slot:'roupa',b:{def:1,light:1,luck:1,warm:1},cost:{tecido_fundo:3,esporo_luz:3},at:'alfaiataria',lvl:2,col:'#8a78d8'},
+    sandalia_lume:{n:'Sandálias de lume',slot:'botas',b:{speed:.18,light:1},cost:{tecido_fundo:1,fibra_cogu:4},at:'alfaiataria',lvl:2,col:'#8a78d8'},
+    luvas_engrenagem:{n:'Luvas de engrenagem',slot:'maos',b:{def:1,aspd:.1,stone:1},cost:{engrenagem:2,couro_curtido:2},at:'ferraria',lvl:3,col:'#c89a4a'}});
+  try{ MAT111.unshift([/luzita/,'#5ad8c8'],[/sombra/,'#6a4a98'],[/quitina/,'#3a3448'],[/lume|lanterna_viva/,'#8a78d8'],[/esporo/,'#8af0d8'],[/engrenagem/,'#c89a4a']); }catch(e){}
+  const U4=window.__vila.u464, U8=window.__vila.u468; if(U4) Object.assign(U4.FX464,{espada_luzita:{fx:'brasa',dps:.6,s:3,d:'Luz viva: cada golpe queima (0,6 por segundo por 3 s)'},martelo_sombra:{fx:'tremor',d:'Tremor: no golpe final (e às vezes antes) o chão treme e acerta quem está em volta'},lanca_quitina:{fx:'fura',d:'Fura-casca: ignora a casca dura e bate 25% mais em chefes'},adaga_esporo:{fx:'veneno',dps:.5,s:4,d:'Esporos: cada golpe envenena (0,5 por segundo por 4 s)'}});
+  if(U8) Object.assign(U8.SET468,{quitina:{n:'Conjunto de quitina',p:['armadura_quitina','elmo_quitina','botas_quitina'],b:{def:1,light:1,luck:1},d:'+1 defesa, +1 luz e +1 sorte'},lume:{n:'Conjunto de lume',p:['manto_lume','capuz_lume','sandalia_lume'],b:{light:1,speed:.08,luck:1},d:'+1 luz, +8% velocidade e +1 sorte'}});
+  try{ ['tag464'].forEach(k=>U4&&U4[k]&&U4[k]()); U8&&U8.tag468&&U8.tag468(); window.__vila.u458.tag458(); }catch(e){}
+  // a Fábrica também funde luzita
+  try{ MQ739.forno.f.luzita=[3,'barra_luzita',1]; if(!BASE739.includes('luzita')) BASE739.push('luzita'); PRE739.push(['luzita',['forno']]); }catch(e){}
+  // enfeites
+  const C=cat136(), dec=(g,k,n,c,o)=>{ C[k]=Object.assign({k,g,n,c},o||{}); }; dec('luzes','lume_lampada','Lampião de lume',{luzita:2,fibra_cogu:2},{lt:[3.4,'110,240,215']}); dec('plantas','cogu_gigante','Cogumelo gigante',{fibra_cogu:4,esporo_luz:1},{lt:[1.8,'110,240,215']}); dec('estatuas','automato_quebrado','Autômato dos Primeiros',{engrenagem:3,pedra_sombra:2});
+  Object.assign(DEC730,{
+    lume_lampada(c){ const I=TM730.ferro; c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(6,45,13,2); box730(c,7,42,10,4,TM730.pedra,5); cyl730(c,11,24,3,18,I); c.fillStyle=I[1]; c.fillRect(8,12,9,12); c.fillStyle='#8af0d8'; c.fillRect(9,13,7,10); c.fillStyle='#e8fff8'; c.fillRect(11,14,3,7); c.fillStyle=I[3]; c.fillRect(7,10,11,2); c.fillRect(10,8,5,2); c.fillStyle=I[1]; c.fillRect(12,13,1,10); },
+    cogu_gigante(c){ c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(5,45,14,2); c.fillStyle='#8e8676'; c.fillRect(10,26,5,19); c.fillStyle='#d8d0bc'; c.fillRect(10,26,3,19); oval730(c,12,22,11,8,'#1f6a62'); oval730(c,12,21,10,7,'#2f9a8c'); oval730(c,10,19,6,4,'#54ccb8'); c.fillStyle='#c8fff0'; c.fillRect(6,20,3,2); c.fillRect(14,17,3,2); c.fillRect(17,22,2,2); c.fillStyle='#54ccb8'; c.fillRect(3,27,19,1); },
+    automato_quebrado(c){ const A=TM730.areia, Au=TM730.ouro, I=TM730.ferro; box730(c,4,41,16,5,TM730.pedra,5); box730(c,6,24,12,14,A,5); c.fillStyle=I[1]; c.fillRect(8,38,3,4); c.fillRect(13,38,3,4); box730(c,8,14,8,9,A,4); c.fillStyle='#17141a'; c.fillRect(9,17,6,3); c.fillStyle='#46c8b8'; c.fillRect(13,18,1,1); oval730(c,12,31,3,3,Au[1]); oval730(c,12,31,1,1,I[0]); c.fillStyle=A[1]; c.fillRect(3,25,3,9); c.fillStyle=I[2]; c.fillRect(18,25,2,4); c.fillStyle='#46893b'; c.fillRect(6,24,4,2); c.fillRect(15,36,3,2); }});
+  // ---- coleta lá embaixo ----
+  Object.assign(TG743,{veio745:'Minerar',gcog743:'Cortar o cogumelo gigante',cris743:'Quebrar os cristais'});
+  const g0=gen743; gen743=function(){ const F=g0.apply(this,arguments); try{ const M=F.mb743, w=F.w, h=F.h, R2=rng32(((S.seed||1)*11+(S.day|0)*97+745)|0), PR={boca:[.02,0],mata:[.03,0],rio:[.03,.01],cristal:[.06,.01],ruina:[0,.05],lumi:[.05,0],fundo:[.01,.08]}; for(let y=2;y<h-2;y++) for(let x=2;x<w-2;x++){ const i=y*w+x; if(F.t[i]||M.wat[i]||F.obj.has(i)||!DIRS.some(([a,b])=>F.t[i+a+b*w])) continue; const p=PR[RG743[M.reg[i]].k]||[.03,.03], q=R2(); if(q<p[0]) F.obj.set(i,{k:'veio745',m:'luzita'}); else if(q<p[0]+p[1]) F.obj.set(i,{k:'veio745',m:'pedra_sombra'}); } }catch(e){ console.warn('Parte 745',e); } return F; };
+  const t0=target743; target743=function(){ const t=t0.apply(this,arguments); if(t&&t.o.k==='veio745') t.label='Minerar '+VEIO745[t.o.m].n; return t; };
+  const d0=dec743; dec743=function(c,D,i,x,y,X,Y,floor,o,time){ const r=d0.apply(this,arguments); if(!floor&&o&&o.k==='veio745'){ const C2=VEIO745[o.m].c, s=.7+.3*Math.sin(time*2.4+x*1.7+y); [[3,9,3,4],[8,6,2,5],[11,10,3,4],[6,12,2,3]].forEach(([a,b,w,h],k)=>{ c.fillStyle=C2[0]; c.fillRect(X+a-1,Y+b,w+2,h+1); c.fillStyle=C2[1]; c.fillRect(X+a,Y+b,w,h); c.fillStyle=k%2?C2[2]:C2[1]; c.globalAlpha=s; c.fillRect(X+a,Y+b,1,2); c.globalAlpha=1; }); } return r; };
+  const u0=use743; use743=function(p,t){ const o=t.o, k=o.k; if(k!=='veio745'&&k!=='gcog743'&&k!=='cris743') return u0.apply(this,arguments); const wood=k==='gcog743', slot=wood?'machado':'picareta', need=k==='veio745'?VEIO745[o.m].tier:1; if(toolTier(p,slot)<need){ toast(wood?'Precisa de um machado inteiro.':need>1?`${LABEL[o.m]} pede picareta de ${TIER_N[need]} ou melhor.`:'Precisa de uma picareta inteira.'); return; } if(bagFull(p)){ full167(p,'Mochila cheia.'); return; } wear(p,slot); sfx(wood?'chop':'pick'); const b=Math.min(2,Math.floor(bonus(p,wood?'wood':'stone')/3)); o.h=(o.h==null?K745.hit[k]:o.h)-1-(Math.random()<b*.5?1:0); if(o.h>0){ floatText('·'.repeat(o.h),t.x,t.y-.2); return; }
+    const L=k==='veio745'?{[o.m]:2+(Math.random()<.4+b*.2?1:0)}:wood?{fibra_cogu:3+b}:Math.random()<.5?{cristal:1}:{luzita:2}; if(wood&&Math.random()<.45) L.esporo_luz=1; if(k==='veio745'&&Math.random()<.04+bonus(p,'luck')*.02) L.gema=1; floatText(dgGive(p,L).slice(0,2).join(' '),t.x,t.y); DG.obj.delete(t.y*DG.w+t.x); gainXP(p,wood?'lenhador':'mineiro',6); updateHUD(); };
+  const m0=dgAction; dgAction=function(p){ const D=DG; let q=null; if(in743()){ const t=dgTarget(p); if(t&&t.k==='mush') q=t; } const r=m0.apply(this,arguments); try{ if(q&&DG===D&&!D.obj.has(q.y*D.w+q.x)&&Math.random()<.35) floatText(dgGive(p,{esporo_luz:1})[0],q.x,q.y-.6,{col:'150,255,225'}); }catch(e){} return r; };
+  // os Luminos trocam o que é de baixo
+  TR743.push([{pao:3},{esporo_luz:3}],[{tecido:2},{seda_funda:2}],[{aco:1},{luzita:5}],[{mel:3},{fibra_cogu:10}],[{gema:1},{engrenagem:1}]);
+  window.__vila.u745={VEIO745,K745};
+}catch(e){ try{ console.warn('Parte 745',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
