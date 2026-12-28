@@ -84,6 +84,12 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Liga das Vilas (Parte 741)
+
+- Um projeto por semana (`LG_PROJ` no servidor, `LG741` no jogo). A meta cresce com as vilas que jogaram nos últimos 7 dias. Quem não termina na semana ganha mais uma.
+- 600 unidades por vila por dia. Presente a 25, 50, 75 e 100% para quem mandou 30 ou mais. Ao terminar, bênção de 7 dias de verdade para quem ajudou.
+- Só cooperação: sem colocação e sem castigo. Uma gravação no banco a cada 3 s no máximo, só quando alguém doa.
+
 ## Caminhos da vila (Parte 740)
 
 - Na Cidade (era 5), com 28 moradores, a vila vota: Reino, República, Porto Livre ou Povo da Mata (`CM740`). Voto de jogador vale 8. Sem voto de jogador, espera 6 dias e decide.

@@ -176,7 +176,27 @@ async function encCmd(r,id,pe,d){ await encReady; const me=r.name, now=Date.now(
     if(Object.keys(o.need).every(k=>(o.got[k]||0)>=o.need[k])){ o.done=1; o.fim=now; const t=`🌉 O Marco da Amizade ${o.n} de ${vnOf(o.a)} e ${vnOf(o.b)} ficou pronto!`;
       await mailTo(o.a,{de:o.b,vila:vnOf(o.b),bens:{},oc:{n:o.n,com:vnOf(o.b)},msg:t}); await mailTo(o.b,{de:o.a,vila:vnOf(o.a),bens:{},oc:{n:o.n,com:vnOf(o.a)},msg:t}); lkBroadcast(o.a,{k:'ocmsg',t}); lkBroadcast(o.b,{k:'ocmsg',t}); }
     saveOc(); ocBroadcast(o); return; } }
-async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(typeof d.k==='string'&&/^(enc|oc)/.test(d.k)) return encCmd(r,id,pe,d); await linksReady; const me=r.name, now=Date.now(), okUser=podeDecidir(me,pe), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32);
+// ---- Parte 741: Liga das Vilas — um projeto por semana para todas as vilas; quem ajuda recebe os presentes de cada etapa ----
+const LG={p:null,h:[],bn:null}; let lgT=null; const LG_STEP=[25,50,75,100], LG_DAY=600, LG_MIN=30;
+const LG_PROJ=[['ponte',{madeira:900,pedra:900,tabuas:300}],['biblioteca',{tabuas:400,ervas:200,tecido:60}],['farol',{pedra:900,vidro:120,barras:150}],['celeiro',{trigo:600,peixe:400,frutas:600}],['relogio',{tijolo:500,barras:200,aco:60}]];
+const lgReady=(async()=>{ await accReady; try{ const t=await kvGet('vila:liga'); if(t){ const o=JSON.parse(t); if(o&&o.p&&LG_PROJ.some(x=>x[0]===o.p.k)){ LG.p=o.p; LG.h=Array.isArray(o.h)?o.h.slice(-12):[]; LG.bn=o.bn||null; } } }catch(e){} })();
+const lgFlush=()=>{ if(lgT){ clearTimeout(lgT); lgT=null; } return kvSet('vila:liga',JSON.stringify(LG)).catch(()=>{}); };
+function lgSave(){ if(!lgT) lgT=setTimeout(()=>{ lgT=null; kvSet('vila:liga',JSON.stringify(LG)).catch(()=>{}); },3000); }
+const lgWeek=t=>Math.floor(((t||Date.now())/86400000+3)/7);
+// a meta acompanha quantas vilas jogaram nos últimos 7 dias
+function lgRoll(){ const w=lgWeek(), now=Date.now(); if(LG.p&&(LG.p.w>=w||(!LG.p.done&&LG.p.w>=w-1))) return; if(LG.p) { LG.h.push({k:LG.p.k,w:LG.p.w,ok:LG.p.done?1:0,n:Object.keys(LG.p.g).length}); while(LG.h.length>12) LG.h.shift(); }
+  const act=Object.keys(META).filter(n=>n!==PRACA&&META[n]&&now-(META[n].at||0)<7*86400000).length, m=Math.max(1,Math.min(12,.6+act*.25)), P=LG_PROJ[w%LG_PROJ.length], need={}; for(const k in P[1]) need[k]=Math.round(P[1][k]*m/10)*10; LG.p={w,k:P[0],need,got:{},g:{},st:0,at:now}; lgSave(); }
+const lgPct=()=>{ let a=0,b=0; for(const k in LG.p.need){ b+=1; a+=Math.min(1,(LG.p.got[k]||0)/LG.p.need[k]); } return Math.floor(100*a/b+1e-9); };
+function lgState(me){ lgRoll(); const g=LG.p.g[me]||{}, L=Object.entries(LG.p.g).sort((a,b)=>b[1].t-a[1].t); return {k:'lgs',p:{k:LG.p.k,need:LG.p.need,got:LG.p.got,pct:lgPct(),done:LG.p.done?1:0,fim:((LG.p.w+(LG.p.done?1:2))*7-3)*86400000},eu:{t:g.t|0,hoje:g.dia===dayStamp()?g.hj|0:0,max:LG_DAY,min:LG_MIN},vilas:L.slice(0,12).map(x=>({vila:vnOf(x[0]),t:x[1].t,meu:x[0]===me?1:0})),total:L.length,bn:LG.bn&&LG.bn.ate>Date.now()&&Array.isArray(LG.bn.v)&&LG.bn.v.includes(me)?{k:LG.bn.k,ate:LG.bn.ate,n:LG.bn.v.length}:null,h:LG.h.slice(-6)}; }
+const LG_GIFT=[{moedas:60},{barras:10,tabuas:20},{vidro:6,tecido:6},{moedas:180,aco:5}];
+async function lgCmd(r,id,pe,d){ await lgReady; const me=r.name; if(me===PRACA&&d.k!=='lgs') return; if(d.k==='lgs'){ lkSend(pe.ws,lgState(me)); return; } if(d.k!=='lgdoa') return; lgRoll();
+  const item=String(d.item||''), arm=d.de==='arm', asked=Math.max(0,Math.min(200,Math.floor(+d.n||0))), back=n=>{ if(!arm&&n>0) lkSend(pe.ws,{k:'lgvolta',item,n}); }; if(!asked) return;
+  if(LG.p.done||!(item in LG.p.need)){ back(asked); lkSend(pe.ws,lgState(me)); return; } if(arm&&!podeDecidir(me,pe)){ lkSend(pe.ws,{k:'erro',t:'Só o dono ou um ajudante doa do armazém.'}); return; }
+  const g=LG.p.g[me]||(LG.p.g[me]={t:0,hj:0,dia:''}); if(g.dia!==dayStamp()){ g.dia=dayStamp(); g.hj=0; } const n=Math.min(asked,Math.max(0,LG.p.need[item]-(LG.p.got[item]||0)),Math.max(0,LG_DAY-g.hj)); back(asked-n); if(!n){ if(!g.t) delete LG.p.g[me]; lkSend(pe.ws,{k:'lgmsg',t:g.hj>=LG_DAY?'A vila já mandou o máximo de hoje para a Liga. Amanhã tem mais.':'Desse material o projeto já tem o bastante.'}); return; }
+  LG.p.got[item]=(LG.p.got[item]||0)+n; g.t+=n; g.hj+=n; if(arm) lkBroadcast(me,{k:'enctira',item,n,txt:`A vila mandou ${n} do armazém para a Liga das Vilas.`});
+  const pc=lgPct(); while(LG.p.st<4&&pc>=LG_STEP[LG.p.st]){ const s=LG.p.st++, fim=s===3; if(fim){ LG.p.done=Date.now(); LG.bn={k:LG.p.k,ate:Date.now()+7*86400000,v:Object.keys(LG.p.g).filter(q=>LG.p.g[q].t>=LG_MIN)}; } for(const q in LG.p.g) if(LG.p.g[q].t>=LG_MIN) mailTo(q,{de:'liga',vila:'Liga das Vilas',bens:LG_GIFT[s],enc:1,msg:fim?'A Liga das Vilas terminou o projeto da semana! Chegou o presente final, e a bênção vale por sete dias.':`O projeto da Liga das Vilas chegou a ${LG_STEP[s]}%. Chegou um presente para quem ajudou.`}).catch(()=>{}); }
+  lgSave(); rooms.forEach((q,n2)=>{ if(q.peers.size&&(LG.p.g[n2]||n2===me)) lkBroadcast(n2,lgState(n2)); }); }
+async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(typeof d.k==='string'&&/^lg/.test(d.k)) return lgCmd(r,id,pe,d); if(typeof d.k==='string'&&/^(enc|oc)/.test(d.k)) return encCmd(r,id,pe,d); await linksReady; const me=r.name, now=Date.now(), okUser=podeDecidir(me,pe), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32);
   if(d.k==='list'){ lkSend(pe.ws,lkState(me)); return; }
   if(d.k==='inv'){ const to=sl(d.to); if(!okUser){ lkSend(pe.ws,{k:'erro',t:'Só o dono ou um ajudante da vila pode convidar outra vila.'}); return; }
     if(!to||to===me||!(to in META)||linked(me,to)){ lkSend(pe.ws,{k:'erro',t:'Não dá para convidar essa vila.'}); return; }
@@ -195,7 +215,7 @@ async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(typeof
     lkSend(pe.ws,{k:'carok',to,vila:vnOf(to),bens}); lkBroadcast(to,{k:'avisa'}); return; }
   if(d.k==='pega'){ const L=await readDoc(r,'mail/caravanas'); if(Array.isArray(L)&&L.length){ writeDoc(r,'mail/caravanas',[]); lkSend(pe.ws,{k:'chegou',lista:L}); } return; }
 }
-async function deleteRoom(n){ const r=rooms.get(n); try{ await encReady; const e0=ENC.list.length, o0=OC.list.length; ENC.list=ENC.list.filter(o=>o.de!==n); OC.list=OC.list.filter(o=>o.a!==n&&o.b!==n); if(ENC.list.length!==e0) saveEnc(); if(OC.list.length!==o0) saveOc(); }catch(e){}
+async function deleteRoom(n){ const r=rooms.get(n); try{ await encReady; const e0=ENC.list.length, o0=OC.list.length; ENC.list=ENC.list.filter(o=>o.de!==n); if(LG.p&&LG.p.g[n]){ delete LG.p.g[n]; lgSave(); } OC.list=OC.list.filter(o=>o.a!==n&&o.b!==n); if(ENC.list.length!==e0) saveEnc(); if(OC.list.length!==o0) saveOc(); }catch(e){}
   if(r){ if(r.timer){ clearTimeout(r.timer); r.timer=null; } if(r.rtimer){ clearTimeout(r.rtimer); r.rtimer=null; } r.dirty.clear(); r.rdirty.clear(); r.deleted=true; for(const [,pe] of r.peers){ try{ pe.ws.close(4040,'vila excluida'); }catch(e){} } rooms.delete(n); }
   try{ for(const f of fs.readdirSync(DATA)){ if(f.startsWith(n+'__')&&f[n.length+2]!=='_'){ try{ fs.unlinkSync(path.join(DATA,f)); }catch(e){} } } }catch(e){}
   if(REMOTE){ try{ let cur='0', keys=[]; for(let i=0;i<50;i++){ const rs=await rcmd(['SCAN',cur,'MATCH','vila:'+n+':*','COUNT','200']); cur=String(rs[0]); keys=keys.concat(rs[1]||[]); if(cur==='0') break; } for(let i=0;i<keys.length;i+=50) await rcmd(['DEL',...keys.slice(i,i+50)]); }catch(e){ console.error('excluir remoto falhou',e.message); } }
@@ -423,7 +443,7 @@ async function onConn(ws,req,early,col){
   ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); bcast(r,{t:'leave',peer:id}); } });
 }
 setInterval(()=>{ wss.clients.forEach(ws=>{ if(ws.isAlive===false) return; }); rooms.forEach(r=>r.peers.forEach(pe=>{ if(!pe.alive){ try{ pe.ws.terminate(); }catch(e){} return; } pe.alive=false; try{ pe.ws.ping(); }catch(e){} })); },20000);
-for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>lrT?(clearTimeout(lrT),lrT=null,kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{})):null).then(()=>Promise.all([...rooms.values()].filter(r=>r.ownT).map(ownFlush))).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
+for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>lrT?(clearTimeout(lrT),lrT=null,kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{})):null).then(()=>lgT?lgFlush():null).then(()=>Promise.all([...rooms.values()].filter(r=>r.ownT).map(ownFlush))).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
 setInterval(()=>{ flushAll().catch(()=>{}); },60000);
 if(require.main===module) setTimeout(()=>{ try{ gameEnc('br'); gameEnc('gzip'); }catch(e){} },1500); // Parte 507: comprime antes do primeiro visitante
 if(require.main===module) srv.listen(PORT,()=>console.log('Vila Viva em http://localhost:'+PORT+' (dados em '+DATA+(REMOTE?', espelhado no armazenamento remoto':'')+')'));
