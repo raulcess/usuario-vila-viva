@@ -31574,6 +31574,129 @@ function dec747(c,D,i,x,y,X,Y,floor,o,time){ const M=D.mb743, E=M.ex, R2=(a,b,w,
   window.__vila.u747={VE747,PG747,QZ747,stamp747,act747,use747,ord747,go747,st747,obra747,gente747,vago747,page747,label747,spawn747};
 }catch(e){ try{ console.warn('Parte 747',e); }catch(_){} } })();
 
+// ===== Parte 748: histórias dos moradores com continuação — seis histórias novas (horta da rua, música na praça, bicho sem dono, memórias da vila, aprender a curar e ensinar as crianças) e, semanas depois de uma história que deu certo, uma segunda parte que lembra o que foi escolhido e quem aconselhou (o aprendiz que quer seguir sozinho, o casal que quer casa maior, o visitante de quem viajou, a banca que vira loja e outras) =====
+// Usa o motor da Parte 737. Só morador da vila, nunca personagem de jogador. Uma continuação por pessoa; se a pessoa ou o par não estiver mais na vila, a continuação some.
+var K748={newp:.4,min:8,max:14,keep:12,horta:20};
+const G748=(e,a,o)=>e&&e.fem?a:o;
+const M748=()=>S.vd748&&typeof S.vd748==='object'?S.vd748:(S.vd748={c:[],m:{},y:[]});
+const mem748=x=>{ const q=x&&S.vd748&&S.vd748.m[x.i]; return q||{m:[],by:''}; };
+const said748=(x,lb)=>mem748(x).m.includes(lb);
+const by748=x=>{ const b=mem748(x).by; return b?` ${b} me aconselhou da outra vez, e deu certo.`:''; };
+const NEW748=['horta','musica','bicho','memorias','curar','escola'];
+const CONT748={casa:'casa2',prefeito:'prefeito2',mestre:'mestre2',familia:'familia2',viagem:'viagem2',banca:'banca2',obra:'obra2',briga:'briga2',horta:'horta2',bicho:'bicho2'};
+const PAIR748=new Set(['mestre2','familia2','briga2']);
+const IF748={familia:m=>m.includes('Festa grande')||m.includes('Só vocês dois'),briga:m=>m.includes('Vá falar')||(m.length===1&&m[0]==='Sentar com os dois')};
+Object.assign(ST737,{
+  horta:{n:'Uma horta para todos',st:[
+    [(e)=>'Tem um terreno parado perto da minha casa. Dá para fazer uma horta para a rua inteira?',
+      ['Dar madeira e frutas para as mudas','A horta já começa rendendo.',{madeira:4,frutas:4},(e,X)=>{ X.x.g=1; X.go(1); return `${e.name} cercou o terreno e plantou as primeiras mudas.`; }],
+      ['Plantar com o que tem','Vai mais devagar.',0,(e,X)=>{ X.x.g=0; X.go(1,1); return `${e.name} começou a horta com sementes guardadas.`; }],
+      ['Dizer que o terreno serve para outra coisa','Fica chateado.',0,(e,X)=>{ X.mood(e,X.p,-5); X.end(0); return `${e.name} deixou o terreno como estava.`; }]],
+    [(e)=>'A horta pegou! Reparto com a rua ou mando tudo para o armazém?',
+      ['Repartir com a rua','Os vizinhos ficam mais próximos.',0,(e,X)=>{ X.folk(6).forEach(o=>relAdd(e,o,6)); X.joy(3,'Horta de '+e.name); X.yield(e,'horta',X.x.g?2:1); X.end(1); return `Toda manhã alguém passa na horta de ${e.name} e leva um pouco.`; }],
+      ['Mandar para o armazém','Mais frutas para a vila todo dia.',0,(e,X)=>{ X.yield(e,'horta',X.x.g?4:3); X.end(1); return `A horta de ${e.name} manda frutas para o armazém todo dia.`; }]]]},
+  musica:{n:'Música na praça',st:[
+    [(e)=>`Aprendi umas modas com ${G748(e,'a minha avó','o meu avô')}. Posso tocar na praça à noite?`,
+      ['Pagar um instrumento','Toca bonito desde o primeiro dia.',{tabuas:4,moedas:20},(e,X)=>{ X.x.g=1; X.go(1); return `${e.name} ganhou uma viola nova e foi ensaiar.`; }],
+      ['Tocar com o que tem','Lata, colher e boa vontade.',0,(e,X)=>{ X.x.g=0; X.go(1,1); return `${e.name} montou um tambor de barril.`; }],
+      ['Pedir silêncio à noite','Guarda a música.',0,(e,X)=>{ X.mood(e,X.p,-5); X.end(0); return `${e.name} guardou as modas para outro dia.`; }]],
+    [(e)=>'Tem gente querendo tocar junto. Formo um grupo ou sigo sozinho?',
+      ['Formar um grupo','A praça enche toda noite.',0,(e,X)=>{ X.folk(4).forEach(o=>relAdd(e,o,10)); S.tedio=Math.max(0,(S.tedio||0)-20); X.joy(X.x.g?6:4,'Música de '+e.name); X.title(e,'musica748',G748(e,'Musicista da praça','Músico da praça')); X.end(1); return `A roda de música de ${e.name} virou o ponto de encontro da vila.`; }],
+      ['Seguir sozinho','Fica famoso.',0,(e,X)=>{ X.fame(e,4); S.tedio=Math.max(0,(S.tedio||0)-25); X.end(1); return `Quando ${e.name} toca, a vila para para ouvir.`; }]]]},
+  bicho:{n:'Um bicho sem dono',st:[
+    [(e)=>'Apareceu um cachorro magrinho na minha porta. Posso ficar com ele?',
+      ['Dar carne do armazém','Ele engorda logo.',{carne:2},(e,X)=>{ X.go(1); return `${e.name} deu de comer ao cachorro, que não foi mais embora.`; }],
+      ['Deixar ficar','Divide o que tem.',0,(e,X)=>{ X.go(1,1); return `${e.name} arrumou um canto para o cachorro.`; }],
+      ['Mandar embora','Fica com pena.',0,(e,X)=>{ X.mood(e,X.p,-4); X.end(0); return `O cachorro foi embora devagar, olhando para trás. ${e.name} ficou na porta um tempão.`; }]],
+    [(e)=>'Ele não sai do meu lado. Ensino a guardar a casa ou a caçar comigo?',
+      ['Guardar a casa','A família se sente segura.',0,(e,X)=>{ X.home(e).forEach(o=>relAdd(e,o,10)); X.joy(3,'Cachorro de '+e.name); X.end(1); return `O cachorro de ${e.name} late para qualquer bicho que chega perto da casa.`; }],
+      ['Caçar junto','Traz carne para a vila.',0,(e,X)=>{ X.xp(e,'cacador',60); S.stock.carne=(S.stock.carne|0)+4; X.end(1); return `${e.name} e o cachorro voltaram da mata com carne para a vila.`; }]]]},
+  memorias:{n:'As memórias da vila',need:e=>e.age>=50,st:[
+    [(e)=>`Estou ficando ${G748(e,'velha','velho')}. Quero escrever tudo o que vi nesta vila antes que eu esqueça.`,
+      ['Dar tecido e tinta','Escreve com calma.',{tecido:1},(e,X)=>{ X.x.g=1; X.go(1); return `${e.name} começou a escrever as memórias da vila.`; }],
+      ['Sentar e ajudar a lembrar','Você ouve as histórias.',0,(e,X)=>{ if(X.p) relAdd(e,X.p,12); X.go(1,1); return `${e.name} passou a tarde contando a história da vila.`; }],
+      ['Dizer que ninguém vai ler','Desiste.',0,(e,X)=>{ X.mood(e,X.p,-8); X.end(0); return `${e.name} guardou as lembranças só para si.`; }]],
+    [(e)=>'Terminei. Leio na fogueira ou guardo para a família?',
+      ['Ler na fogueira','A vila inteira ouve.',0,(e,X)=>{ S.tedio=Math.max(0,(S.tedio||0)-30); X.joy(6,'Memórias de '+e.name); X.fame(e,3); try{ addMarco(`${e.name} leu as memórias da vila na fogueira.`); }catch(_){} X.end(1); return `Na fogueira, ${e.name} leu como tudo começou. Teve gente que riu e gente que chorou.`; }],
+      ['Guardar para a família','Fica para os netos.',0,(e,X)=>{ X.home(e).forEach(o=>relAdd(e,o,15)); X.title(e,'memoria748',G748(e,'Guardiã da memória','Guardião da memória')); X.end(1); return `As memórias de ${e.name} ficaram guardadas com a família.`; }]]]},
+  curar:{n:'Aprender a curar',need:e=>e.prof!=='curandeiro',st:[
+    [(e)=>'Vi gente sofrendo no último inverno. Quero aprender a fazer remédio.',
+      ['Dar ervas do armazém','Aprende mexendo nas ervas.',{ervas:6},(e,X)=>{ X.x.g=1; X.go(1); return `${e.name} encheu a casa de ervas penduradas.`; }],
+      ['Aprender com quem já sabe','Vai com mais cuidado.',0,(e,X)=>{ const c=X.folk(99).find(o=>o.prof==='curandeiro'); if(c) relAdd(e,c,12); X.x.g=0; X.go(1,1); return c?`${e.name} passou a acompanhar ${c.name} nas visitas.`:`${e.name} foi aprender no mato, com o que sabia.`; }],
+      ['Deixar para quem sabe','Melhor não arriscar.',0,(e,X)=>{ X.end(0); return `${e.name} achou melhor não mexer com remédio.`; }]],
+    [(e)=>'Fiz os meus primeiros remédios. Dou para quem está doente ou guardo no armazém?',
+      ['Dar para quem está doente','Quem está mal melhora hoje.',0,(e,X)=>{ let n=0; S.ents.forEach(o=>{ if(o!==e&&o.sick){ o.sick=0; n++; relAdd(e,o,10); } }); X.joy(3,'Remédios de '+e.name); X.end(1); return n?`${e.name} curou ${n} ${n>1?'pessoas':'pessoa'} com os próprios remédios.`:`Ninguém estava doente, mas ${e.name} passou de casa em casa perguntando.`; }],
+      ['Guardar no armazém','Para o próximo inverno.',0,(e,X)=>{ S.stock.remedio=(S.stock.remedio|0)+(X.x.g?4:2); X.end(1); return `${e.name} guardou remédios no armazém para o inverno.`; }]]]},
+  escola:{n:'Ensinar as crianças',need:e=>e.age>=22,st:[
+    [(e)=>'As crianças vivem soltas pela rua. Posso ensinar a ler na minha casa?',
+      ['Dar bancos e lousa','Aula de verdade.',{tabuas:4,tecido:1},(e,X)=>{ X.x.g=1; X.go(1); return `${e.name} montou uma salinha na própria casa.`; }],
+      ['Ensinar no quintal','Debaixo da árvore.',0,(e,X)=>{ X.x.g=0; X.go(1,1); return `${e.name} juntou as crianças debaixo da árvore do quintal.`; }],
+      ['Deixar as crianças brincarem','Ainda são pequenas.',0,(e,X)=>{ X.end(0); return `As crianças continuaram correndo pela rua, e ${e.name} riu de longe.`; }]],
+    [(e)=>'Uma das crianças aprende rápido demais. Puxo mais por ela ou sigo no ritmo de todas?',
+      ['Puxar mais','Ela vai longe.',0,(e,X)=>{ const k=S.ents.filter(o=>isKid(o)).sort(()=>Math.random()-.5)[0]; if(k){ relAdd(e,k,15); try{ titleAdd81(k,'aluna748',G748(k,'Aluna de ','Aluno de ')+e.name,1); }catch(_){} } X.title(e,'prof748',G748(e,'Professora','Professor')); X.end(1); return k?`${k.name} já lê sozinh${G748(k,'a','o')}. ${e.name} não esconde o orgulho.`:`${e.name} vai esperar a próxima turma.`; }],
+      ['No ritmo de todas','Ninguém fica para trás.',0,(e,X)=>{ S.ents.filter(o=>isKid(o)).forEach(o=>relAdd(e,o,8)); X.joy(X.x.g?5:3,'Aulas de '+e.name); X.title(e,'prof748',G748(e,'Professora','Professor')); X.end(1); return `As crianças da vila agora sabem escrever o próprio nome.`; }]]]},
+  // continuações: aparecem semanas depois e lembram o que foi escolhido
+  casa2:{n:'A rua inteira quer casa bonita',st:[
+    [(e,o,x)=>`Depois que eu arrumei a minha casa, a rua inteira quer fazer igual.${said748(x,'Um jardim para todos')?' Até pedem mudas do meu jardim.':''}${by748(x)} Faço um concurso?`,
+      ['Concurso com prêmio','A rua floresce.',{moedas:30},(e,X)=>{ X.folk(3).forEach(o=>{ relAdd(e,o,6); X.flowers(o); }); X.joy(5,'Concurso da rua de '+e.name); X.end(1); return `A rua de ${e.name} virou a mais florida da vila.`; }],
+      ['Ajudar vizinho por vizinho','Mais amigos.',0,(e,X)=>{ X.folk(5).forEach(o=>relAdd(e,o,10)); X.fame(e,2); X.end(1); return `${e.name} passou a semana ajudando os vizinhos a pintar a fachada.`; }]]]},
+  prefeito2:{n:'A promessa da praça',st:[
+    [(e,o,x)=>`O povo cobra o que eu prometi na praça${said748(x,'Festa e descanso')?': festa e descanso':said748(x,'Trabalho e obra')?': trabalho e obra':''}. Cumpro agora ou peço paciência?`,
+      ['Cumprir agora','Custa, mas vale.',{pao:4,frutas:6},(e,X)=>{ X.fame(e,4); X.folk(99).forEach(o=>relAdd(e,o,3)); X.joy(4,'Promessa cumprida por '+e.name); X.end(1); return `${e.name} cumpriu a promessa, e a praça lembrou disso.`; }],
+      ['Pedir paciência','Uns entendem, outros não.',0,(e,X)=>{ X.folk(6).forEach(o=>relAdd(e,o,X.luck(.5)?4:-4)); X.end(1); return `${e.name} explicou o que falta, e metade da praça aplaudiu.`; }]]]},
+  mestre2:{n:'O aprendiz quer voar',st:[
+    [(e,o,x)=>`${o.name} diz que já pode trabalhar sem mim.${said748(x,'Cobrar com firmeza')?' Ainda lembra das minhas broncas.':' Aprendeu com paciência.'}${by748(x)} Deixo seguir ou peço mais um tempo?`,
+      ['Deixar seguir','Os dois ficam orgulhosos.',0,(e,X)=>{ X.xp(X.o,e.prof,120); relAdd(e,X.o,15); X.title(X.o,'mestre748',`Formad${G748(X.o,'a','o')} por ${e.name}`); X.end(1); return `${X.o.name} abriu caminho sozinh${G748(X.o,'a','o')}, e ${e.name} foi o primeiro a elogiar.`; }],
+      ['Pedir mais um tempo','Aprende mais, com pressa de sair.',0,(e,X)=>{ X.xp(X.o,e.prof,160); relAdd(e,X.o,-6); X.end(1); return `${X.o.name} ficou mais um tempo, de cara fechada, e aprendeu ainda mais.`; }]]]},
+  familia2:{n:'Casa para dois',st:[
+    [(e,o,x)=>`Eu e ${o.name} já estamos juntos faz um tempo${said748(x,'Festa grande')?', desde aquela festa':''}. Queremos uma casa mais nossa. Ajuda?`,
+      ['Dar material para a casa','A casa ganha jardim.',{tabuas:10,tijolo:6},(e,X)=>{ X.flowers(e); relAdd(e,X.o,15); X.joy(3,`Casa de ${e.name} e ${X.o.name}`); X.end(1); return `${e.name} e ${X.o.name} plantaram flores na porta da casa nova.`; }],
+      ['Uma tarde só dos dois','Simples e alegre.',0,(e,X)=>{ relAdd(e,X.o,20); S.tedio=Math.max(0,(S.tedio||0)-10); X.end(1); return `${e.name} e ${X.o.name} chamaram os vizinhos para um bolo.`; }]]]},
+  viagem2:{n:'Visita de longe',st:[
+    [(e,o,x)=>`Lembra da minha viagem? Uma pessoa que conheci lá fora chegou para conhecer a vila.${mem748(x).m.includes('Mandar com farnel')?' Disse que nunca esqueceu o farnel que a gente levou.':''} Como recebo?`,
+      ['Festa de boas-vindas','A visita fala bem da vila lá fora.',{pao:4,carne:2},(e,X)=>{ S.stock.moedas=(S.stock.moedas|0)+70; X.joy(4,'Visita de longe'); X.fame(e,2); X.end(1); return `A visita de ${e.name} foi embora encantada e deixou 70 moedas de presente para a vila.`; }],
+      ['Mostrar o trabalho da vila','Troca de ofícios.',0,(e,X)=>{ X.folk(5).forEach(o=>{ if(SKILLS.includes(o.prof)) X.xp(o,o.prof,40); }); X.end(1); return `A visita ensinou um jeito novo de trabalhar a quem quis aprender.`; }]]]},
+  banca2:{n:'A banca virou loja',st:[
+    [(e,o,x)=>`A minha banca cresceu${said748(x,'Caro para as caravanas')?' com as caravanas':' com o povo'}. Abro uma loja de verdade ou divido o ponto com um vizinho?`,
+      ['Loja de verdade','Rende mais todo dia.',{tabuas:10,moedas:30},(e,X)=>{ const Q=HS737(), s=Q.sh.find(q=>q.e===e.id); X.shop(e,Math.min(5,(s?s.v:1)+2)); X.fame(e,3); X.end(1); return `A loja de ${e.name} abriu as portas na praça.`; }],
+      ['Dividir o ponto','Mais gente ganha.',0,(e,X)=>{ X.folk(3).forEach(o=>relAdd(e,o,10)); X.joy(3,'Feira de '+e.name); X.end(1); return `${e.name} dividiu o ponto, e a banca virou uma feirinha.`; }]]]},
+  obra2:{n:'Ensinar o que fez',st:[
+    [(e,o,x)=>`Depois da minha obra, vem gente pedir para aprender comigo.${by748(x)} Abro as portas da oficina ou faço mais uma peça?`,
+      ['Abrir a oficina','Muita gente aprende.',0,(e,X)=>{ X.folk(6).forEach(o=>{ if(o.prof===e.prof||SKILLS.includes(o.prof)) X.xp(o,o.prof,o.prof===e.prof?80:25); }); X.fame(e,2); X.end(1); return `A oficina de ${e.name} encheu de aprendizes.`; }],
+      ['Mais uma peça','Vende para fora.',{barras:2,tabuas:4},(e,X)=>{ S.stock.moedas=(S.stock.moedas|0)+90; X.fame(e,2); X.end(1); return `A segunda peça de ${e.name} rendeu 90 moedas ao cofre.`; }]]]},
+  briga2:{n:'De inimigos a amigos',st:[
+    [(e,o)=>`Quem diria: eu e ${o.name} agora somos amigos. Queremos fazer alguma coisa juntos pela vila.`,
+      ['Consertar a praça','Pedra e suor.',{pedra:6},(e,X)=>{ relAdd(e,X.o,15); X.joy(4,`${e.name} e ${X.o.name} consertaram a praça`); X.end(1); return `${e.name} e ${X.o.name} consertaram a praça lado a lado.`; }],
+      ['Uma pescaria juntos','Peixe para a vila.',0,(e,X)=>{ relAdd(e,X.o,15); S.stock.peixe=(S.stock.peixe|0)+6; X.end(1); return `${e.name} e ${X.o.name} voltaram da pescaria rindo, com peixe para a vila.`; }]]]},
+  horta2:{n:'A horta cresceu',st:[
+    [(e,o,x)=>`A horta cresceu demais. Abro para os vizinhos plantarem também?`,
+      ['Abrir para todos','Rende por mais tempo.',0,(e,X)=>{ X.folk(5).forEach(o=>relAdd(e,o,8)); X.yield(e,'horta',4); X.end(1); return `A horta de ${e.name} virou a horta da rua inteira.`; }],
+      ['Manter pequena','Cuida melhor.',0,(e,X)=>{ S.stock.frutas=(S.stock.frutas|0)+15; X.end(1); return `${e.name} colheu tudo de uma vez: 15 frutas para o armazém.`; }]]]},
+  bicho2:{n:'Filhotes!',st:[
+    [(e)=>'O cachorro apareceu com filhotes! Dou para os vizinhos ou fico com um?',
+      ['Dar para os vizinhos','Cada casa ganha um amigo.',0,(e,X)=>{ X.folk(4).forEach(o=>relAdd(e,o,12)); X.joy(4,'Filhotes de '+e.name); X.end(1); return `Os filhotes de ${e.name} foram para as casas vizinhas.`; }],
+      ['Ficar com um','A família cresce.',0,(e,X)=>{ X.home(e).forEach(o=>relAdd(e,o,10)); X.end(1); return `${e.name} ficou com o filhote mais bagunceiro.`; }]]]}});
+for(const k in CONT748){ const c=CONT748[k]; if(PAIR748.has(c)) ST737[c].o=()=>null; }
+function clean748(o){ if(!o||typeof o!=='object') return null; const I=v=>Number.isFinite(+v)?Math.round(+v):0, T=s=>String(s||'').replace(/[<>]/g,'').slice(0,60), A=a=>Array.isArray(a)?a:[], m={};
+  if(o.m&&typeof o.m==='object') Object.keys(o.m).slice(-12).forEach(k=>{ const q=o.m[k]; if(q&&typeof q==='object') m[I(k)]={m:A(q.m).slice(0,4).map(T),by:T(q.by)}; });
+  return {c:A(o.c).filter(x=>x&&ST737[x.k]).slice(0,K748.keep).map(x=>({e:I(x.e),o:I(x.o),k:x.k,d:I(x.d),m:A(x.m).slice(0,4).map(T),by:T(x.by)})),m,y:A(o.y).slice(0,12).map(x=>({e:I(x&&x.e),n:Math.max(1,Math.min(6,I(x&&x.n))),u:I(x&&x.u)}))}; }
+function day748(){ const Q=HS737(), V=M748(), day=S.day|0; V.y=V.y.filter(y=>y.u>=day&&entOf(y.e)); let f=0; V.y.forEach(y=>f+=y.n); if(f) S.stock.frutas=(S.stock.frutas|0)+f;
+  const live=new Set(Q.L.map(x=>x.i)); Object.keys(V.m).forEach(k=>{ if(!live.has(+k)) delete V.m[k]; });
+  if(pop()<K737.pop||Q.L.length>=K737.max||day-Q.d<K737.gap) return false;
+  // 1) continuação que já venceu o prazo
+  for(const c of V.c.slice()){ if(day<c.d) continue; const e=entOf(c.e), o=c.o?entOf(c.o):null; if(!npc737(e)||(PAIR748.has(c.k)&&!npc737(o))){ V.c.splice(V.c.indexOf(c),1); continue; } if(of737(e.id)) continue; const x=begin737(c.k,e,o); V.c.splice(V.c.indexOf(c),1); if(x){ V.m[x.i]={m:c.m,by:c.by}; return true; } }
+  // 2) história nova, de vez em quando
+  if(Math.random()>=K748.newp) return false; const seen=new Set(Q.dn.slice(-10).map(x=>x.n)), F=folk737().filter(e=>!seen.has(e.name)&&!e.sick&&!isHurt(e)); for(let i=0;i<6&&F.length;i++){ const e=pick737(F), k=pick737(NEW748); if(begin737(k,e)) return true; } return false; }
+(function(){ try{
+  // lembrar a escolha e marcar a continuação
+  const c0=choose737; choose737=function(id,n,p){ const Q=S&&S.vd737, x=Q&&Q.L.find(a=>a.i===id); let lb=''; try{ if(x) lb=ST737[x.k].st[x.s][1+(n|0)][0]; }catch(_){} const r=c0.apply(this,arguments); try{ if(!r&&x){ const V=M748(), q=V.m[x.i]||(V.m[x.i]={m:[],by:''}); if(lb&&q.m.length<4) q.m.push(lb); if(p&&!q.by) q.by=p.name; if(x.end){ const k2=CONT748[x.k]; if(x.ok&&k2&&(!IF748[x.k]||IF748[x.k](q.m))&&!V.c.some(c=>c.e===x.e)){ V.c.push({e:x.e,o:x.o,k:k2,d:(S.day|0)+K748.min+Math.floor(Math.random()*(K748.max-K748.min+1)),m:q.m.slice(),by:q.by||x.by||''}); while(V.c.length>K748.keep) V.c.shift(); } delete V.m[x.i]; } } }catch(e){ console.warn('Parte 748',e); } return r; };
+  // efeito "rende por alguns dias" das histórias novas
+  const x0=ctx737; ctx737=function(x,p){ const X=x0.apply(this,arguments); X.yield=(a,k,n)=>{ const V=M748(); V.y=V.y.filter(y=>y.e!==a.id); V.y.push({e:a.id,n,u:(S.day|0)+K748.horta}); }; return X; };
+  const d0=day737; day737=function(){ let r=false; try{ if(role!=='guest'&&!S.praca&&day748()) HS737().d=S.day|0; }catch(e){ console.warn('Parte 748',e); } return d0.apply(this,arguments); };
+  if(!META.includes('vd748')) META.push('vd748'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.vd748) d.vd748=clean748(S.vd748); }catch(_){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.vd748=d&&d.vd748?clean748(d.vd748):null; } }catch(_){} return ok; };
+  window.__vila.u748={K748,NEW748,CONT748,M748,day748,clean748,mem748};
+}catch(e){ try{ console.warn('Parte 748',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
