@@ -32687,6 +32687,34 @@ function html781(p){ const X=ex781(); if(X){ const L=X.ids.map(id=>entOf(id)).fi
   window.__vila.u781={K781,clean781,pick781,odds781,send781,back781,html781,away781,ex781};
 }catch(e){ try{ console.warn('Parte 781',e); }catch(_){} } })();
 
+// ===== Parte 782: os nomes dos guardiões — no Bosque de Ossos do Abismo há dez plaquinhas de pedra, cada uma com o nome de um Primeiro que ficou de guarda; quem lê leva a plaquinha na mochila e pode entregá-la no Memorial da Vila, onde o nome fica gravado (e entra na Crônica da vila); com os dez nomes gravados vem a Bênção dos Guardiões: +1 de defesa sempre que estiver no Abismo ou nas Profundezas =====
+// As plaquinhas ficam sempre no mesmo lugar em cada ilha. O que cada um já leu e gravou fica no aparelho, então quem visita também ganha a bênção.
+var K782={n:10,def:1};
+const NM782=['Ubiratã','Jandira','Potira','Caiubi','Araci','Moema','Aimberê','Guaraci','Inaiê','Tainá-Ru'];
+const st782=()=>{ const s=(S.seed|0)||1, C=CAD.gn782; return C&&C.s===s?C:(CAD.gn782={s,r:[],g:[]}); };
+// pura: onde ficam as dez plaquinhas (sempre as mesmas para a ilha)
+function spots782(M,F){ if(!M) return []; const w=M.w, os=M.C[1], R2=rng32(((M.seed|0)*23+782)|0), out=[]; for(let t=0;t<2000&&out.length<K782.n;t++){ const a=R2()*6.283, r=1+R2()*(os.r+3), x=Math.round(os.x+Math.cos(a)*r*1.2), y=Math.round(os.y+Math.sin(a)*r), i=y*w+x; if(x<3||y<3||x>w-4||y>M.h-4||!M.t[i]||M.dist[i]<5||RG761[M.reg[i]].k!=='ossos') continue; if(F&&F.obj.has(i)) continue; if(out.some(j=>Math.abs(j%w-x)+Math.abs(((j/w)|0)-y)<3)) continue; let open=0; for(const [p,q] of DIRS) if(M.t[(y+q)*w+x+p]) open++; if(open<3) continue; out.push(i); } return out; }
+function place782(F){ const M=F&&F.ab761; if(!M) return 0; const C=st782(), w=F.w; let n=0; spots782(M,F).forEach((i,k)=>{ if(C.r.includes(k)||F.obj.has(i)) return; F.mon=F.mon.filter(m=>m.boss||m.y*w+m.x!==i); F.obj.set(i,{k:'placa782',n:k}); n++; }); return n; }
+function read782(p,t){ const C=st782(), k=t.o.n; if(C.r.includes(k)) return false; C.r.push(k); p.bag.placa_nome=(p.bag.placa_nome|0)+1; DG.obj.delete(t.y*DG.w+t.x); cadDirty=true; try{ cadSave(); gainXP(p,'explorador',10); }catch(e){} try{ floatText(`“${NM782[k]}”`,t.x,t.y-.6,{col:'235,220,190',big:1}); }catch(e){} toast(`Você pegou a plaquinha de ${NM782[k]}. Leve ao Memorial da Vila (${C.r.length} de ${K782.n}).`); try{ updateHUD(); }catch(e){} return true; }
+const bless782=()=>{ try{ return st782().g.length>=K782.n; }catch(e){ return false; } };
+function give782(p){ const C=st782(), have=p.bag.placa_nome|0; if(!have) return []; const todo=C.r.filter(k=>!C.g.includes(k)).slice(0,have), out=[]; todo.forEach(k=>{ C.g.push(k); out.push(NM782[k]); try{ if(typeof add765==='function') add765('marco',`O nome de ${NM782[k]}, guardião do Abismo, foi gravado no Memorial.`); }catch(e){} }); p.bag.placa_nome=Math.max(0,have-todo.length); if(!p.bag.placa_nome) delete p.bag.placa_nome; p.fame=(p.fame||0)+out.length; cadDirty=true; try{ cadSave(); }catch(e){}
+  if(out.length){ toast(`Nomes gravados no Memorial: ${andList(out)}.`); if(C.g.length>=K782.n&&!C.b){ C.b=1; try{ titleAdd81(p,'gn782',p.fem?'Guardiã dos Nomes':'Guardião dos Nomes',1); }catch(e){} toast('Os dez nomes estão no Memorial. A Bênção dos Guardiões protege você no Abismo.'); try{ addLog(`${p.name} gravou no Memorial os dez nomes dos guardiões do Abismo.`); }catch(e){} } } try{ updateHUD(); }catch(e){} return out; }
+function html782(p){ const C=st782(); if(!C.r.length&&!C.g.length) return ''; const have=p?(p.bag.placa_nome|0):0; let h=`<div class="sec">Guardiões do Abismo</div><p class="hint">Nomes gravados: ${C.g.length} de ${K782.n}.${C.g.length>=K782.n?' A Bênção dos Guardiões dá +1 de defesa no Abismo.':' Com os dez, vem a Bênção dos Guardiões.'}</p>`;
+  if(C.g.length) h+=`<p class="hint">${C.g.map(k=>esc(NM782[k])).join(' · ')}</p>`; if(have) h+=`<button class="small-btn" data-gn782="g">Gravar ${have} nome${have>1?'s':''}</button>`; return h; }
+function dec782(c,X,Y,o,time){ const F=(a,b,w2,h2,k)=>{ c.fillStyle=k; c.fillRect(X+a,Y+b,w2,h2); }, s=.5+.4*Math.sin(time*2+o.n); F(4,13,8,2,'rgba(0,0,0,.3)'); F(4,6,8,8,'#1e1a17'); F(5,7,6,6,'#8a8076'); F(5,7,6,1,'#a89e92'); c.globalAlpha=s; F(6,9,4,1,'#ffd8a0'); F(6,11,3,1,'#ffd8a0'); c.globalAlpha=1; }
+(function(){ try{
+  mat346('placa_nome','Plaquinha com nome','escama','#a89e92','#4a423a',1,.1);
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F&&F.ab761) place782(F); }catch(e){ console.warn('Parte 782',e); } return F; };
+  const t0=dgTarget; dgTarget=function(p){ try{ if(DG&&in761()){ const m=dgMonAt(DG.px+DG.face[0],DG.py+DG.face[1])||DIRS.map(([a,b])=>dgMonAt(DG.px+a,DG.py+b)).find(Boolean); if(!m) for(const [x,y] of [[DG.px+DG.face[0],DG.py+DG.face[1]],...DIRS.map(([a,b])=>[DG.px+a,DG.py+b])]){ const o=DG.obj.get(y*DG.w+x); if(o&&o.k==='placa782') return {k:'ab782',o,x,y,label:'Pegar a plaquinha com nome'}; } } }catch(e){} return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ try{ if(DG&&in761()){ const t=dgTarget(p); if(t&&t.k==='ab782'){ p.swing=.25; read782(p,t); return; } } }catch(e){ console.warn('Parte 782',e); } return a0.apply(this,arguments); };
+  const dc0=dec761; dec761=function(c,D,i,x,y,X,Y,floor,o,time){ const r=dc0.apply(this,arguments); try{ if(floor&&o&&o.k==='placa782') dec782(c,X,Y,o,time); }catch(e){} return r; };
+  // bênção: +1 de defesa no Abismo e nas Profundezas
+  const b0=bonus; bonus=function(e,k){ const r=b0.apply(this,arguments); try{ if(k==='def'&&DG&&DG.ci&&(DG.ci.ab761||DG.ci.pf780)&&e===me()&&bless782()) return r+K782.def; }catch(x){} return r; };
+  const rs0=renderSheet; renderSheet=function(){ const r=rs0.apply(this,arguments); try{ if(sheetOpen==='vila'&&tab==='memorial'&&S&&!S.praca){ const B=$('sheetBody'); if(B&&!B.querySelector('.gn782')){ const h=html782(me()); if(h){ const d=document.createElement('div'); d.className='gn782'; d.innerHTML=h; B.insertBefore(d,B.firstChild); } } } }catch(_){} return r; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-gn782]'); if(!q) return; ev.stopPropagation(); try{ give782(me()); renderSheet(); }catch(e){ console.warn('Parte 782',e); } },true);
+  window.__vila.u782={K782,NM782,st782,spots782,place782,read782,give782,html782,bless782};
+}catch(e){ try{ console.warn('Parte 782',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
