@@ -84,6 +84,13 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Mundo de Baixo (Parte 743)
+
+- `map743(semente)`: 104 por 76 casas, sete lugares, sempre igual na mesma ilha. Conferido em 40 sementes: tudo dá para alcançar. Minério, baú e bicho mudam a cada dia.
+- A vila ergue o Elevador da Pequena cidade (era 4) em diante, com 24 moradores.
+- Da vila inteira (`S.mb743`): 12 lampiões, amizade dos Luminos (0 a 100) e o bairro em 5 etapas. De cada um, no aparelho: o que já viu, pedras lidas e trocas do dia.
+- Usa o motor das cavernas: grupo, luz e memória do dia já valem. Lugar novo entra em `RG743`, `MN743` e `OR743`.
+
 ## Navio de verdade (Parte 742)
 
 - Pela Carta náutica, com uma ilha escolhida. O convés usa o motor das cavernas (`DG.nv`), então grupo, combate e bichos divididos já funcionam. Até 4 pessoas.
