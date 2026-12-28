@@ -32394,6 +32394,16 @@ function help772(){ const D=(t,x)=>`<details style="border-top:1px solid rgba(25
   window.__vila.u772={help772};
 }catch(e){ try{ console.warn('Parte 772',e); }catch(_){} } })();
 
+// ===== Parte 773: acertos do chefe semanal do Abismo (Parte 770) — o chefe da semana agora vem só de uma lista fixa de chefes comuns de terra (fora ficam O Adormecido, o Devorador do Fundo, os chefes da história e os de arena do Mundo de Baixo, o Kraken e o Leviatã), para não estragar a história nem pôr bicho de água em terra; e vencer o chefe da semana não faz mais o Titã de Magma sumir até o dia seguinte =====
+// Nada novo vai para o save. Quem já venceu o chefe desta semana continua sem outro até a semana que vem.
+const OK773=['basilisco','boiuna','caranguejo_rei','colosso','corpo_seco','cuca','iara','mapinguari','r_farao','r_hidra','x_ferreiro','x_guardiao','x_rainha'];
+(function(){ try{
+  list770=function(){ return OK773.filter(k=>MON[k]&&BOSS[k]); };
+  const k0=dgKill; dgKill=function(m,p){ const w=m&&m.w770, key=DG&&DG.ci&&DG.ci.key, C=CAD.cav&&key?CAD.cav[key]:null, had=!!C, bd=C?C.bossDay:undefined; const r=k0.apply(this,arguments);
+    try{ if(w&&key&&CAD.cav&&CAD.cav[key]){ if(had&&bd!==undefined) CAD.cav[key].bossDay=bd; else delete CAD.cav[key].bossDay; cadDirty=true; try{ cadSave(); }catch(_){} } }catch(e){} return r; };
+  window.__vila.u773={OK773};
+}catch(e){ try{ console.warn('Parte 773',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
