@@ -32768,6 +32768,24 @@ function win784(m,p){ if(!m||!m.w770||!p||p!==me()) return null; const r=rule784
   window.__vila.u784={K784,RU784,rule784,okHit784,hit784,win784};
 }catch(e){ try{ console.warn('Parte 784',e); }catch(_){} } })();
 
+// ===== Parte 785: pedidos dos Luminos para o Abismo — quem já desceu ao Abismo passa a ver, na conversa com cada Lumino, um pedido do dia com coisas de lá (osso de guarda, vidro do lago ou cinza do Coração); atender dá mais amizade da vila com os Luminos do que um favor comum, 25 moedas e um pouco de esporo de luz, e cada Lumino conta uma lembrança do tempo dos Primeiros =====
+// Um pedido por Lumino por dia, guardado no aparelho de cada um. Quem nunca desceu ao Abismo continua vendo só os favores de sempre.
+var K785={am:6,coin:25,esp:2};
+const PA785=[{osso_guarda:3},{vidro_lago:2},{cinza_coracao:3},{osso_guarda:2,vidro_lago:1},{cinza_coracao:2,vidro_lago:1}];
+const LB785=['Minha avó dizia que os ossos lá de baixo ainda ficam de pé quando alguém passa. É a guarda que não sabe que acabou.','Os Primeiros usavam vidro do lago nas lanternas. A luz sai azul e não esquenta.','A cinza do Coração cura rachadura de panela. Não pergunte como, só funciona.','Dizem que o Titã já subiu uma vez até aqui. Ficou tudo quente por uma estação.','Quando a água do lago baixa, a gente escuta alguém cantando lá no fundo.'];
+const lu785=()=>{ const s=(S.seed|0)||1, C=CAD.lu785; return C&&C.s===s?C:(CAD.lu785={s,d:{}}); };
+const want785=(n,d)=>PA785[(((d==null?S.day|0:d)+n*3)%PA785.length+PA785.length)%PA785.length];
+const can785=()=>{ try{ return seen761().v.length>0; }catch(e){ return false; } };
+function row785(n,p){ if(!can785()) return ''; const d=S.day|0, C=lu785(); if(C.d[n]===d) return '<p class="hint">Pedido do Abismo atendido hoje. Volte amanhã.</p>'; const W=want785(n,d), nm=andList(Object.entries(W).map(([k,q])=>`${q} ${(LABEL[k]||k).toLowerCase()}`));
+  return `<div class="row lu785"><div class="grow"><b>Pedido do Abismo</b><small>Gostaria de ${esc(nm)}.</small>${costHTML(W,p.bag)}</div><button class="small-btn" data-lu785="${n}"${has(p.bag,W)?'':' disabled'}>Levar</button></div>`; }
+function give785(n,p){ if(!p||!can785()) return null; const d=S.day|0, C=lu785(); if(C.d[n]===d) return null; const W=want785(n,d); if(!has(p.bag,W)) return null; pay(p.bag,W); C.d[n]=d; cadDirty=true; try{ cadSave(); }catch(e){} try{ send743('am',K785.am); }catch(e){} p.bag.moedas=(p.bag.moedas|0)+K785.coin; p.bag.esporo_luz=(p.bag.esporo_luz|0)+K785.esp; p.fame=(p.fame||0)+1; try{ sfx('coin'); }catch(e){}
+  const L=LB785[(n+d)%LB785.length]; try{ updateHUD(); }catch(e){} return L; }
+(function(){ try{
+  const t0=talk743; talk743=function(n){ const r=t0.apply(this,arguments); try{ const o=document.getElementById('mb743'), p=me(); if(o&&p&&!o.querySelector('.lu785')){ const h=row785(n,p); if(h) o.insertAdjacentHTML('beforeend',h.includes('class="row lu785"')?h:`<div class="lu785">${h}</div>`); } }catch(e){ console.warn('Parte 785',e); } return r; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-lu785]'); if(!q||q.disabled) return; ev.stopPropagation(); try{ const n=+q.dataset.lu785, L=give785(n,me()); if(L){ talk743(n); const o=document.getElementById('mb743'); if(o) o.insertAdjacentHTML('beforeend',`<p class="hint">“${esc(L)}”</p><p class="hint">Os Luminos agradecem: ${K785.coin} moedas e ${K785.esp} esporos de luz.</p>`); } }catch(e){ console.warn('Parte 785',e); } },true);
+  window.__vila.u785={K785,PA785,LB785,want785,row785,give785,can785,lu785};
+}catch(e){ try{ console.warn('Parte 785',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
