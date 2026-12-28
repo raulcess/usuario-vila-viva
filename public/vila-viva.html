@@ -32437,6 +32437,58 @@ function dec774(c,X,Y,o,time){ const F=(a,b,w2,h2,k)=>{ c.fillStyle=k; c.fillRec
   window.__vila.u774={K774,won774,spots774,camp774,rest774,stash774,down774};
 }catch(e){ try{ console.warn('Parte 774',e); }catch(_){} } })();
 
+// ===== Parte 775: o que o Abismo dá — quatro materiais que só existem lá (cinza do Coração, osso de guarda, vidro do lago e brasa eterna), o aço de brasa feito na fornalha e oito itens: Espada de brasa, Escudo de ossos, o conjunto do Guardião (elmo, couraça e botas), Luvas de brasa, Lente do lago e Amuleto da brasa eterna =====
+// Veios de cinza nas paredes do Coração, pilhas de ossos no Bosque e cacos de vidro na beira do Lago Espelho. Bichos do Abismo às vezes deixam o material do lugar, e o Titã deixa brasa eterna. Nenhuma arma passa do dano que já existia: o ganho é calor, defesa e utilidade.
+var K775={hit:{veio775:4,ossos775:2,vidro775:2},tier:4,drop:.22};
+const RG775={ossos:'osso_guarda',lago:'vidro_lago',coracao:'cinza_coracao',boca:'osso_guarda'};
+(function(){ try{
+  Object.assign(IP346,{cinza775:'........,..bbbb..,.baaaab.,baacaaab,baaaacab,.baaaab.,..bbbb..,........',caco775:'........,....b...,...bab..,..baab..,.bacaab.,baaaaab.,bbbbbbb.,........'});
+  mat346('cinza_coracao','Cinza do Coração','cinza775','#8a6a62','#3a2624',10,.3); mat346('osso_guarda','Osso de guarda','garra','#e8dcc0','#8a7a5a',9,.4); mat346('vidro_lago','Vidro do lago','caco775','#a8d0f0','#3a5a7a',12,.3); mat346('brasa_eterna','Brasa eterna','joia','#ff8a3a','#6a1a0a',60,.2);
+  mat346('aco_brasa','Aço de brasa','barra745','#d86a3a','#5a2214',40,.8);
+  rc346('aco_brasa','fornalha','ferraria','ferreiro','Temperar aço com cinza do Coração',{aco:1,cinza_coracao:3},{aco_brasa:1},20,3);
+  Object.assign(ITEMS,{
+    espada_brasa:{n:'Espada de brasa',slot:'arma',b:{dmg:6,warm:1},cost:{aco_brasa:3,osso_guarda:2},at:'ferraria',lvl:3,col:'#d86a3a'},
+    escudo_osso:{n:'Escudo de ossos',slot:'escudo',b:{def:3,blk462:.85},cost:{osso_guarda:8,couro_curtido:1},at:'ferraria',lvl:2,col:'#e8dcc0'},
+    elmo_guarda:{n:'Elmo do Guardião',slot:'chapeu',b:{def:2,sight:1},cost:{osso_guarda:4,aco_brasa:1},at:'ferraria',lvl:3,col:'#e8dcc0'},
+    couraca_brasa:{n:'Couraça do Guardião',slot:'roupa',b:{def:5,warm:2},cost:{aco_brasa:4,osso_guarda:3},at:'ferraria',lvl:3,col:'#d86a3a'},
+    botas_cinza:{n:'Botas do Guardião',slot:'botas',b:{def:1,speed:.1,warm:1},cost:{cinza_coracao:4,couro_curtido:2},at:'ferraria',lvl:2,col:'#8a6a62'},
+    luvas_brasa:{n:'Luvas de brasa',slot:'maos',b:{def:1,aspd:.12,warm:1},cost:{cinza_coracao:3,aco_brasa:1,couro_curtido:1},at:'ferraria',lvl:3,col:'#d86a3a'},
+    lente_lago:{n:'Lente do lago',slot:'luz',b:{light:3,sight:2},cost:{vidro_lago:6,aco_brasa:1},at:'ferraria',lvl:3,col:'#a8d0f0'},
+    amuleto_brasa:{n:'Amuleto da brasa eterna',slot:'amuleto',b:{warm:2,luck:1,def:1},cost:{brasa_eterna:2,vidro_lago:2,ouro:2},at:'ferraria',lvl:3,col:'#ff8a3a'}});
+  try{ MAT111.unshift([/brasa|cinza/,'#d86a3a'],[/osso_guarda|guarda/,'#e8dcc0'],[/lago/,'#a8d0f0']); }catch(e){}
+  const U4=window.__vila.u464, U8=window.__vila.u468; if(U4) Object.assign(U4.FX464,{espada_brasa:{fx:'brasa',dps:.8,s:3,d:'Brasa do Coração: cada golpe queima (0,8 por segundo por 3 s)'}});
+  if(U8) Object.assign(U8.SET468,{guardiao775:{n:'Conjunto do Guardião',p:['elmo_guarda','couraca_brasa','botas_cinza'],b:{def:1,warm:1,luck:1},d:'+1 defesa, +1 calor e +1 sorte'}});
+  try{ U4&&U4.tag464&&U4.tag464(); U8&&U8.tag468&&U8.tag468(); window.__vila.u458.tag458(); }catch(e){}
+}catch(e){ try{ console.warn('Parte 775',e); }catch(_){} } })();
+// pura: onde ficam os veios, ossos e cacos num Abismo já gerado (sem mexer no que existe)
+function place775(F,seed,day){ const M=F&&F.ab761; if(!M) return 0; const w=F.w,h=F.h, R2=rng32(((seed||1)*13+(day|0)*151+775)|0); let n=0;
+  for(let y=2;y<h-2;y++) for(let x=2;x<w-2;x++){ const i=y*w+x; if(F.obj.has(i)) continue; const g=RG761[M.reg[i]].k;
+    if(!F.t[i]&&!M.wat[i]){ if(g==='coracao'&&DIRS.some(([a,b])=>F.t[i+a+b*w])&&R2()<.08){ F.obj.set(i,{k:'veio775'}); n++; } continue; }
+    if(!F.t[i]||M.dist[i]<5||F.mon.some(m=>m.x===x&&m.y===y)) continue; if(i===F.sy*w+F.sx) continue;
+    if(g==='ossos'&&R2()<.02){ F.obj.set(i,{k:'ossos775'}); n++; }
+    else if(g==='lago'&&DIRS.some(([a,b])=>M.wat[i+a+b*w])&&R2()<.06){ F.obj.set(i,{k:'vidro775'}); n++; } }
+  return n; }
+const TG775={veio775:'Minerar cinza do Coração',ossos775:'Recolher os ossos',vidro775:'Juntar os cacos de vidro'};
+function use775(p,t){ const o=t.o, k=o.k, D=DG; if(k==='veio775'&&toolTier(p,'picareta')<K775.tier){ toast(`A cinza do Coração pede picareta de ${TIER_N[K775.tier]} ou melhor.`); return false; } if(bagFull(p)){ try{ full167(p,'Mochila cheia.'); }catch(e){ toast('Mochila cheia.'); } return false; }
+  if(k==='veio775'){ wear(p,'picareta'); try{ sfx('pick'); }catch(e){} } else { try{ sfx('rustle'); }catch(e){} }
+  const b=k==='veio775'?Math.min(2,Math.floor(bonus(p,'stone')/3)):0; o.h=(o.h==null?K775.hit[k]:o.h)-1-(Math.random()<b*.5?1:0); if(o.h>0){ floatText('·'.repeat(o.h),t.x,t.y-.2); return true; }
+  const L=k==='veio775'?{cinza_coracao:2+(Math.random()<.4+b*.2?1:0)}:k==='ossos775'?{osso_guarda:2+(Math.random()<.3?1:0)}:{vidro_lago:1+(Math.random()<.5?1:0)}; if(k==='veio775'&&Math.random()<.06+bonus(p,'luck')*.02) L.brasa_eterna=1;
+  floatText(dgGive(p,L).slice(0,2).join(' '),t.x,t.y); D.obj.delete(t.y*D.w+t.x); try{ gainXP(p,k==='veio775'?'mineiro':'coletor',6); }catch(e){} try{ updateHUD(); }catch(e){} return true; }
+function drop775(m,p){ if(!m||!p||!DG||!in761()||!DG.ab761) return null; if(m.boss){ if(m.kind!=='r_tita'||m.w770) return null; return dgGive(p,{brasa_eterna:1+(Math.random()<.4?1:0),cinza_coracao:3}); } const g=RG761[DG.ab761.reg[m.y*DG.w+m.x]]; const k=g&&RG775[g.k]; if(!k||Math.random()>=K775.drop) return null; return dgGive(p,{[k]:1}); }
+function dec775(c,X,Y,o,time,x,y){ const F=(a,b,w2,h2,k)=>{ c.fillStyle=k; c.fillRect(X+a,Y+b,w2,h2); };
+  if(o.k==='veio775'){ const s=.6+.4*Math.sin(time*2+x*1.3+y); [[3,9,3,4],[8,6,2,5],[11,10,3,4],[6,12,2,3]].forEach(([a,b,w,h],k)=>{ F(a-1,b,w+2,h+1,'#3a2624'); F(a,b,w,h,'#8a6a62'); if(k%2){ c.globalAlpha=s; F(a,b,1,2,'#ff8a3a'); c.globalAlpha=1; } }); return; }
+  if(o.k==='ossos775'){ F(2,12,12,3,'rgba(0,0,0,.3)'); F(3,10,10,2,'#d8ccb4'); F(5,8,6,2,'#e8dcc0'); F(4,9,1,3,'#e8dcc0'); F(11,9,1,3,'#e8dcc0'); F(6,5,4,3,'#e8dcc0'); F(7,6,1,1,'#2a2420'); F(9,6,1,1,'#2a2420'); return; }
+  if(o.k==='vidro775'){ const s=.5+.5*Math.sin(time*3+x+y*2); [[3,10,3,3],[8,8,2,4],[11,11,3,2]].forEach(([a,b,w,h])=>{ F(a,b+1,w,h,'#3a5a7a'); F(a,b,w,h,'#a8d0f0'); c.globalAlpha=s; F(a,b,1,1,'#ffffff'); c.globalAlpha=1; }); } }
+(function(){ try{
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F&&F.ab761) place775(F,(S.seed|0)||1,S.day|0); }catch(e){ console.warn('Parte 775',e); } return F; };
+  const t0=dgTarget; dgTarget=function(p){ try{ if(DG&&in761()){ const m=dgMonAt(DG.px+DG.face[0],DG.py+DG.face[1])||DIRS.map(([a,b])=>dgMonAt(DG.px+a,DG.py+b)).find(Boolean); if(!m) for(const [x,y] of [[DG.px+DG.face[0],DG.py+DG.face[1]],...DIRS.map(([a,b])=>[DG.px+a,DG.py+b])]){ const o=DG.obj.get(y*DG.w+x); if(o&&TG775[o.k]) return {k:'ab775',o,x,y,label:TG775[o.k]}; } } }catch(e){} return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ try{ if(DG&&in761()){ const t=dgTarget(p); if(t&&t.k==='ab775'){ p.swing=.25; use775(p,t); return; } } }catch(e){ console.warn('Parte 775',e); } return a0.apply(this,arguments); };
+  const k0=dgKill; dgKill=function(m,p){ const D=DG, mx=m&&m.x, my=m&&m.y; const r=k0.apply(this,arguments); try{ if(DG===D&&m){ const got=drop775(m,p); if(got&&got.length) floatText(got.slice(0,2).join(' '),mx,my-.6,{col:'255,170,110'}); } }catch(e){ console.warn('Parte 775',e); } return r; };
+  const dc0=dec761; dec761=function(c,D,i,x,y,X,Y,floor,o,time){ const r=dc0.apply(this,arguments); try{ if(o&&TG775[o.k]) dec775(c,X,Y,o,time,x,y); }catch(e){} return r; };
+  try{ Object.assign(LT335,{veio775:[1.2,'255,140,70',.12]}); }catch(e){}
+  window.__vila.u775={K775,RG775,place775,use775,drop775,TG775};
+}catch(e){ try{ console.warn('Parte 775',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
