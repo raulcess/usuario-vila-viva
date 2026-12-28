@@ -69,6 +69,21 @@ O começo varia bastante de uma vila para outra: outra rodada tinha 14 moradores
 - Salário de 2 a 14 moedas por dia. Antes ninguém saía de Lavrador; desde a Parte 725 surgem artesãos (7 de 59 em 5 dias de teste). Burguês continua raro: não faça nada depender só dele.
 - Vila antiga tem 10 dias de adaptação: no máximo 1 morte de velhice por dia. Depois, no máximo 4% da vila por dia.
 
+## Crescimento da vila (Parte 733)
+
+Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam de uma vila para outra.
+
+| Dia | Moradores | Prédios | Era |
+|---|---|---|---|
+| 13 | 25 | 43 | Vilarejo |
+| 21 | 39 | 72 | Cidade |
+
+- Vila que estava presa no Vilarejo no dia 25 (59 prédios) chegou a Metrópole no dia 45, com 112 prédios e 65 moradores.
+- A vila sempre quer pelo menos 3 coisas (`amb733`). Quando fica satisfeita, `S.bn733.a` sobe um degrau e ela quer mais de cada serviço. Tetos: 90 moradores e 260 prédios (`K733`).
+- Bairro novo a partir de 22 moradores e era 2, até 5: estrada, poço, torre, casas e um comércio. Cada tipo é tentado uma vez só, para não repetir sem fim.
+- Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
+- Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
+
 ## Regras das partes
 
 - Sem PvP, sem saque, sem perda permanente e sem punir quem está fora.

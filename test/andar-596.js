@@ -1,6 +1,6 @@
 // Parte 596: moradores cortam quinas, desviam de quem está parado e acham outro caminho. Uso: node test/andar-596.js <vila-viva.html>
 let __got=false;
-require('./_ia586')(process.argv[2],(E,ok,step)=>{
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__c=S.center; window.__X=__c.x+24, window.__Y=__c.y; for(let y=__Y-8;y<=__Y+8;y++) for(let x=__X-10;x<=__X+10;x++){ const i=idx(x,y); S.ground[i]=G.GRASS; S.obj[i]=O.NONE; if(S.decB) S.decB[i]=0; } for(const b of blds()) if(Math.abs(b.x-__X)<13&&Math.abs(b.y-__Y)<11) delete S.blds[b.id]; S.t=Math.floor(S.t)+0.5; S.animals=[]; __p.x=__c.x-20;
      window.__v=S.ents.find(e=>e!==__p&&!PROF[e.prof].child); __v.x=__X-5; __v.y=__Y-5; __v.moveP=1; __v.path=[]; __v.state='idle';`);
   const P=E(`(()=>{ const r=bfs(__v.x,__v.y,(x,y)=>x===__X+5&&y===__Y+5?{x,y}:null,9000); setPath(__v,r,{kind:'test596'}); return JSON.stringify([r.path.length,__v.path.length]); })()`);
