@@ -32152,6 +32152,33 @@ function far763(e){ if(!liteOn()||!big763()) return false; if(e.id===S.ctrl||rem
   window.__vila.u763={K763,R:()=>R763,auto763,far763,big763,fog763,C:()=>C763};
 }catch(e){ try{ console.warn('Parte 763',e); }catch(_){} } })();
 
+// ===== Parte 764: a família herda a história — quando um morador morre no meio da própria história (a casa bonita, a banca, a obra da vida, o tesouro e as outras), um filho adulto, o par ou um irmão continua o sonho do ponto em que parou; a conversa lembra de quem era o sonho e, se der certo, quem herdou ganha o título de quem continuou o sonho =====
+// Histórias de amor, de briga e de ensinar o ofício não passam adiante. Só o anfitrião decide; nada muda para personagens de jogador. Vai para o save só o nome de quem deixou o sonho.
+var K764={no:['familia','briga','mestre']};
+const HD764=()=>S.hd764&&typeof S.hd764==='object'?S.hd764:(S.hd764={});
+function clean764(o){ const r={}; if(!o||typeof o!=='object') return r; let n=0; for(const k in o){ if(n>=8) break; const i=Math.round(+k); if(!Number.isFinite(i)) continue; r[i]=String(o[k]||'').replace(/[<>]/g,'').slice(0,40); n++; } return r; }
+// quem continua: filho adulto mais velho, depois o par, depois um irmão; precisa estar livre de outra história
+function heir764(t,x){ const Q=S.vd737, D=ST737[x.k]; if(!Q||!D||K764.no.includes(x.k)) return null;
+  const free=o=>o&&o!==t&&npc737(o)&&!of737(o.id)&&!Q.L.some(y=>y.o===o.id)&&o.id!==x.o&&(!D.need||D.need(o));
+  const kids=S.ents.filter(o=>free(o)&&(o.par||[]).includes(t.id)).sort((a,b)=>b.age-a.age); if(kids.length) return [kids[0],(kids[0].fem?'filha':'filho')];
+  const pa=S.ents.find(o=>free(o)&&(o.partner===t.id||t.partner===o.id)); if(pa) return [pa,'par'];
+  const tp=t.par||[], sib=S.ents.filter(o=>free(o)&&tp.length&&(o.par||[]).some(i=>tp.includes(i))).sort((a,b)=>b.age-a.age); if(sib.length) return [sib[0],(sib[0].fem?'irmã':'irmão')];
+  return null; }
+function inherit764(t){ const Q=S.vd737; if(!Q||!t||role==='guest'||S.praca) return null; const x=Q.L.find(y=>y.e===t.id); if(!x) return null; const h=heir764(t,x); if(!h) return null;
+  const [o,rel]=h; x.e=o.id; x.aw=0; x.d=(S.day|0)+1; HD764()[x.i]=t.name;
+  try{ relAdd(o,t,10); memAdd72(o,'v',t.id,3,1); }catch(_){}
+  addLog(`${o.name}, ${rel} de ${t.name}, vai continuar o sonho que ficou pela metade: “${ST737[x.k].n}”.`); return x; }
+(function(){ try{
+  const ag0=addGrave; addGrave=function(t){ try{ if(S&&S.vd737&&t&&!player721(t)) inherit764(t); }catch(err){ try{ console.warn('Parte 764',err); }catch(_){} } return ag0.apply(this,arguments); };
+  const ch0=choose737; choose737=function(id){ const Q=S&&S.vd737, x=Q&&Q.L.find(a=>a.i===id), from=x&&S.hd764&&S.hd764[x.i]; const r=ch0.apply(this,arguments);
+    try{ if(from&&x.end){ delete S.hd764[x.i]; const e=entOf(x.e), d=Q.dn[Q.dn.length-1]; if(d&&e&&d.n===e.name) d.t=(d.t+` (sonho que ${from} deixou)`).slice(0,160); if(x.ok&&e){ titleAdd81(e,'her764',(e.fem?'Continuadora':'Continuador')+' do sonho de '+from,1); addLog(`${e.name} terminou o sonho de ${from}. A vila vai lembrar dos dois.`); } } }catch(err){} return r; };
+  const cd0=card737; card737=function(x){ const h=cd0.apply(this,arguments); try{ const f=S.hd764&&S.hd764[x.i]; if(f&&h) return `<p class="hint">Este sonho era de ${esc(f)}. Agora é de ${esc(entOf(x.e).name)}.</p>`+h; }catch(_){} return h; };
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(S.hd764){ const L=(S.vd737&&S.vd737.L)||[]; for(const k in S.hd764) if(!L.some(x=>x.i===+k)) delete S.hd764[k]; } }catch(_){} return r; };
+  if(!META.includes('hd764')) META.push('hd764'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.hd764&&Object.keys(S.hd764).length) d.hd764=clean764(S.hd764); }catch(_){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.hd764=d&&d.hd764?clean764(d.hd764):null; } }catch(_){} return ok; };
+  window.__vila.u764={K764,heir764,inherit764,clean764};
+}catch(e){ try{ console.warn('Parte 764',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
