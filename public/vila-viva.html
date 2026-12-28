@@ -31885,6 +31885,33 @@ function html757(p){ const d=ST741; if(!d||!Array.isArray(d.ped)||!d.ped.length)
   window.__vila.u757={K757,give757,html757};
 }catch(e){ try{ console.warn('Parte 757',e); }catch(_){} } })();
 
+// ===== Parte 758: o Estaleiro melhora o navio — no painel do Estaleiro a vila dá nome ao navio e o melhora em quatro partes, até o nível 3 cada: casco reforçado (pedra bate e às vezes não fura), velas novas (anda mais rápido), canhões melhores (recarregam mais depressa e ferem mais) e porão maior (às vezes o barril e o naufrágio dão o dobro); o nome aparece quando alguém embarca =====
+// As melhorias são da vila inteira e valem para todo mundo que leva o navio. Pagas pelo armazém; só quem governa decide.
+var K758={max:3};
+const UP758={casco:{n:'Casco reforçado',d:'pedra que bate às vezes não fura o casco',c:{tabuas:20,barras:6}},vela:{n:'Velas novas',d:'o navio anda mais rápido',c:{tecido:8,corda:4}},canhao:{n:'Canhões melhores',d:'recarregam mais depressa e ferem mais',c:{barras:10,carvao:4}},porao:{n:'Porão maior',d:'às vezes o barril e o naufrágio dão o dobro',c:{tabuas:15,corda:4}}};
+const NV758=()=>S.nv758&&typeof S.nv758==='object'?S.nv758:(S.nv758={nm:'',lv:{}});
+const lv758=k=>S&&S.nv758&&S.nv758.lv?Math.max(0,Math.min(K758.max,S.nv758.lv[k]|0)):0;
+const cost758=k=>{ const c={}, n=lv758(k)+1; for(const r in UP758[k].c) c[r]=UP758[k].c[r]*n; return c; };
+function clean758(o){ if(!o||typeof o!=='object') return null; const lv={}; for(const k in UP758){ const v=o.lv&&o.lv[k]|0; if(v>0) lv[k]=Math.min(K758.max,v); } return {nm:String(o.nm||'').replace(/[<>&"]/g,'').trim().slice(0,24),lv}; }
+function up758(k,by){ if(!UP758[k]) return 'Melhoria desconhecida.'; if(lv758(k)>=K758.max) return 'Essa parte já está no máximo.'; const c=cost758(k); for(const r in c) if((S.stock[r]||0)<c[r]) return 'O armazém não tem o que falta.'; pay(S.stock,c); const N=NV758(); N.lv[k]=lv758(k)+1; addLog(`${by?by.name+' mandou o Estaleiro fazer':'O Estaleiro fez'}: ${UP758[k].n} (nível ${N.lv[k]}).`); return null; }
+function name758(t,by){ const s=String(t||'').replace(/[<>&"]/g,'').trim().slice(0,24); if(s.length<2) return 'Escolha um nome com pelo menos 2 letras.'; NV758().nm=s; addLog(`O navio da vila foi batizado: ${s}${by?`, por ${by.name}`:''}.`); return null; }
+const shipName758=()=>S&&S.nv758&&S.nv758.nm?S.nv758.nm:'';
+function panel758(p){ const ad=adm736(p), N=NV758(); let h=`<div class="sec">O navio da vila</div><p class="hint">${N.nm?`Nome: <b>${esc(N.nm)}</b>.`:'O navio ainda não tem nome.'} As melhorias valem para todo mundo que leva o navio pela carta náutica.</p>`;
+  if(ad) h+=`<div class="row"><div class="grow"><input id="nm758" maxlength="24" placeholder="Nome do navio" value="${esc(N.nm||'')}" style="width:100%"></div><button class="small-btn" data-nv758="nm">Batizar</button></div>`;
+  for(const k in UP758){ const U=UP758[k], v=lv758(k), mx=v>=K758.max; h+=`<div class="row"><div class="grow"><b>${U.n}: nível ${v} de ${K758.max}</b><small>${U.d.charAt(0).toUpperCase()+U.d.slice(1)}.</small>${mx?'':costHTML(cost758(k),S.stock)}</div>${mx?'<span class="tag on">Máximo</span>':ad?`<button class="small-btn" data-nv758="up:${k}">Melhorar</button>`:''}</div>`; } return h; }
+(function(){ try{
+  const t2=tick742; tick742=function(dt){ const v=K742.v, l=K742.leak; K742.v=v*(1+.08*lv758('vela')); try{ return t2.apply(this,arguments); } finally { K742.v=v; K742.leak=l; } };
+  const h2=hole742; hole742=function(N,why){ if(/pedra/i.test(String(why||''))&&Math.random()<.2*lv758('casco')){ try{ note742('O casco reforçado aguentou a pancada!'); }catch(e){} return; } return h2.apply(this,arguments); };
+  const o2=op742; op742=function(op,a){ if(op!=='fire') return o2.apply(this,arguments); const c=K742.can; K742.can=c*(1-.2*lv758('canhao')); const N=DG&&DG.nv, hp=N?N.en.map(e=>e.hp):null; try{ return o2.apply(this,arguments); } finally { K742.can=c; try{ if(N&&lv758('canhao')) N.en.forEach((e,i)=>{ if(e.hp<hp[i]&&e.hp>0) e.hp=Math.max(0,e.hp-lv758('canhao')); }); }catch(e){} } };
+  const g2=gift742; gift742=function(kind){ const r=g2.apply(this,arguments); try{ if((kind==='barrel'||kind==='wreck')&&Math.random()<.2*lv758('porao')){ g2.apply(this,arguments); note742('O porão maior guardou o dobro!'); } }catch(e){} return r; };
+  const b2=begin742; begin742=function(p,I,J){ const r=b2.apply(this,arguments); try{ if(r&&DG&&DG.ci&&shipName758()){ DG.ci.n=shipName758(); toast(`A bordo do ${shipName758()}.`); } }catch(e){} return r; };
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='estaleiro'&&b.done) h+=panel758(p); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-nv758]'); if(!q) return; ev.stopPropagation(); const p=me(); if(!p||!adm736(p)) return; const [o,k]=q.dataset.nv758.split(':'), nm=o==='nm'?((document.getElementById('nm758')||{}).value||''):''; if(role==='guest'){ reqQ.push(['nv758',o,o==='nm'?nm.slice(0,24):k]); toast('Pedido enviado.'); return; } const e=o==='nm'?name758(nm,p):up758(k,p); if(e) toast(e); try{ renderSheet(); }catch(_){} },true);
+  const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='nv758'){ const p=entOf(gid); if(p&&opRate89(gid)&&(permOf89(p.id)>=2||S.mayor===p.id)){ if(r[1]==='nm') name758(String(r[2]||''),p); else up758(String(r[2]||''),p); } return; } }catch(e){} return ra.apply(this,arguments); };
+  if(!META.includes('nv758')) META.push('nv758'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.nv758) d.nv758=clean758(S.nv758); }catch(_){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.nv758=d&&d.nv758?clean758(d.nv758):null; } }catch(_){} return ok; };
+  window.__vila.u758={K758,UP758,NV758,lv758,up758,name758,panel758,clean758,cost758};
+}catch(e){ try{ console.warn('Parte 758',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
