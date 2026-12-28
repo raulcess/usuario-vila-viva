@@ -32826,6 +32826,16 @@ function ok788(k,ci){ if(!K788.on||typeof k!=='string'||DYN788.has(k)||k.startsW
   window.__vila.u788={K788,R788,SC788,ok788};
 }catch(e){ try{ console.warn('Parte 788',e); }catch(_){} } })();
 
+// ===== Parte 789: colher sem redesenhar à toa — cada vez que alguém tirava um pouco de uma árvore, pedra ou arbusto, o pedaço do mapa em volta (com os prédios e o sombreado deles) era redesenhado, mesmo quando nada mudava na tela; na vila modelo eram umas 3 vezes por segundo =====
+// Agora só redesenha quando a coisa muda de verdade (vira toco, arbusto sem fruta, some). Colmeia, flor e planta silvestre, cujo desenho depende da quantidade, e as fazendas continuam redesenhando sempre. Nada novo vai para o save.
+var K789={on:true}, R789={skip:0,cur:null};
+(function(){ try{
+  const SAFE=new Set([O.TREE,O.PINE,O.OAK,O.ROCK,O.ORE,O.BUSH,O.GOLD,O.CRYSTAL,O.CLAY,O.COPPER,O.TIN,O.COAL,O.MARBLE,O.MITHRIL].filter(v=>v!=null));
+  const h0=harvest0; harvest0=function(x,y){ const prev=R789.cur; let o=null; try{ o=S.obj[idx(x,y)]; }catch(e){} R789.cur=(K789.on&&SAFE.has(o))?{x,y,o}:null; try{ return h0.apply(this,arguments); } finally{ R789.cur=prev; } };
+  const r0=redrawArea; redrawArea=function(x0,y0,x1,y1){ const C=R789.cur; if(C&&x0===C.x&&x1===C.x&&y0===C.y&&y1===C.y){ let same=false; try{ same=S.obj[idx(C.x,C.y)]===C.o; }catch(e){} if(same){ R789.skip++; return; } } return r0.apply(this,arguments); };
+  window.__vila.u789={K789,R789,SAFE};
+}catch(e){ try{ console.warn('Parte 789',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
