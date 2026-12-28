@@ -32565,6 +32565,38 @@ function tick777(p,dt){ const D=DG; if(!D||!in761()) return; for(const m of D.mo
   window.__vila.u777={K777,DW777,ring777,cross777,swap777,sig777,tick777};
 }catch(e){ try{ console.warn('Parte 777',e); }catch(_){} } })();
 
+// ===== Parte 778: escuro de verdade no Abismo — lá embaixo se enxerga menos do que nas cavernas (a Lanterna viva, a Lente do lago e o Capuz de lume fazem muita falta); seis braseiros dos Primeiros, dois no Bosque, dois no Lago e dois no Coração, acendem com 1 carvão e ficam acesos até o fim do dia: clareiam em volta, os bichos perto deles apanham mais e o Morcego de cinza não consegue apagar a sua luz ali; acender os seis no mesmo dia dá um título e 2 gemas uma vez =====
+// O que está aceso fica no aparelho de cada um até virar o dia. Nada muda nas cavernas, no Mundo de Baixo nem na vila.
+var K778={dark:.6,min:1.2,n:2,r:3.5,weak:1.3,cost:{carvao:1}};
+const B778={ossos:0,lago:1,coracao:2};
+const st778=()=>{ const s=(S.seed|0)||1, d=S.day|0, C=CAD.ab778; if(C&&C.s===s&&C.d===d) return C; return CAD.ab778={s,d,l:[],t:C&&C.s===s?C.t|0:0}; };
+// pura: dois lugares por região, longe da escada e um do outro
+function spots778(F){ const M=F&&F.ab761; if(!M) return []; const w=F.w, out=[], R2=rng32(((M.seed|0)*17+778)|0);
+  for(const g of ['ossos','lago','coracao']){ const c=M.C[RG761.findIndex(r=>r.k===g)]; let got=0; for(let t=0;t<600&&got<K778.n;t++){ const a=R2()*6.283, r=2+R2()*(c.r-1), x=Math.round(c.x+Math.cos(a)*r), y=Math.round(c.y+Math.sin(a)*r), i=y*w+x; if(x<3||y<3||x>w-4||y>F.h-4||!F.t[i]||F.obj.has(i)||M.dist[i]<6||RG761[M.reg[i]].k!==g) continue; if(out.some(q=>Math.hypot(q.i%w-x,((q.i/w)|0)-y)<5)) continue; let open=0; for(const [p,q] of DIRS) if(F.t[(y+q)*w+x+p]) open++; if(open<3) continue; out.push({i,g,n:out.length}); got++; } }
+  return out; }
+function place778(F){ const L=spots778(F), lit=st778().l, w=F.w; L.forEach(q=>{ F.mon=F.mon.filter(m=>m.boss||m.x!==q.i%w||m.y!==((q.i/w)|0)); F.obj.set(q.i,{k:lit.includes(q.n)?'bra778':'brx778',n:q.n}); }); return L.length; }
+function litList778(){ const D=DG; if(!D) return []; if(D.br778&&D.br778.v===D.v778) return D.br778.L; const L=[]; D.obj.forEach((o,i)=>{ if(o.k==='bra778') L.push([i%D.w,(i/D.w)|0]); }); D.br778={v:D.v778,L}; return L; }
+const near778=(x,y,r)=>litList778().some(([a,b])=>Math.hypot(a-x,b-y)<=(r||K778.r));
+function light778(p,t){ const o=t.o, D=DG, C=st778(); if(o.k==='bra778'){ toast('Este braseiro já está aceso.'); return false; } if(!has(p.bag,K778.cost)){ toast('Para acender, traga 1 carvão.'); return false; } pay(p.bag,K778.cost); o.k='bra778'; if(!C.l.includes(o.n)) C.l.push(o.n); D.v778=(D.v778|0)+1; cadDirty=true; try{ cadSave(); }catch(e){} try{ sfx('magic'); gainXP(p,'explorador',10); }catch(e){} try{ floatText('O braseiro acendeu!',t.x,t.y-.6,{col:'255,190,110',big:1}); }catch(e){} try{ dgReveal(); }catch(e){}
+  if(C.l.length>=K778.n*3&&!C.t){ C.t=1; p.bag.gema=(p.bag.gema|0)+2; try{ titleAdd81(p,'br778',p.fem?'Guardiã das Brasas':'Guardião das Brasas',1); }catch(e){} toast('Os seis braseiros do Abismo estão acesos: 2 gemas.'); try{ addLog(`${p.name} acendeu os seis braseiros do Abismo.`); }catch(e){} } try{ updateHUD(); }catch(e){} return true; }
+function dec778(c,X,Y,o,time){ const F=(a,b,w2,h2,k)=>{ c.fillStyle=k; c.fillRect(X+a,Y+b,w2,h2); }; F(3,13,10,2,'rgba(0,0,0,.35)'); F(5,9,6,5,'#2a2420'); F(4,8,8,2,'#4a403a'); F(6,13,1,2,'#2a2420'); F(9,13,1,2,'#2a2420'); F(5,8,6,1,'#6a5e56');
+  if(o.k==='bra778'){ const f=.65+Math.sin(time*9+o.n)*.2+Math.sin(time*13)*.1; F(5,4+Math.round(f*2),6,4,`rgba(255,120,40,${f.toFixed(2)})`); F(6,2+Math.round(f*2),4,4,`rgba(255,190,80,${f.toFixed(2)})`); F(7,1+Math.round(f*3),2,2,'rgba(255,240,180,.9)'); } else { F(6,7,4,1,'#3a3230'); F(7,6,2,1,'#5a4a40'); } }
+(function(){ try{
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F&&F.ab761) place778(F); }catch(e){ console.warn('Parte 778',e); } return F; };
+  const l0=dgLightR; dgLightR=function(p){ const r=l0.apply(this,arguments); try{ if(DG&&in761()&&!near778(DG.px,DG.py)) return Math.max(K778.min,r-K778.dark); }catch(e){} return r; };
+  const v0=dgReveal; dgReveal=function(){ const r=v0.apply(this,arguments); try{ const D=DG; if(D&&in761()) litList778().forEach(([tx,ty])=>{ if(!D.seen[ty*D.w+tx]) return; for(let y=ty-3;y<=ty+3;y++) for(let x=tx-3;x<=tx+3;x++) if(x>=0&&y>=0&&x<D.w&&y<D.h&&Math.hypot(x-tx,y-ty)<=3.2) D.seen[y*D.w+x]=1; }); }catch(e){} return r; };
+  const i0=dgLit; dgLit=function(x,y){ if(i0.apply(this,arguments)) return true; try{ return !!(DG&&in761()&&near778(x,y,3.2)); }catch(e){ return false; } };
+  const t0=dgTarget; dgTarget=function(p){ try{ if(DG&&in761()){ const m=dgMonAt(DG.px+DG.face[0],DG.py+DG.face[1])||DIRS.map(([a,b])=>dgMonAt(DG.px+a,DG.py+b)).find(Boolean); if(!m) for(const [x,y] of [[DG.px+DG.face[0],DG.py+DG.face[1]],...DIRS.map(([a,b])=>[DG.px+a,DG.py+b])]){ const o=DG.obj.get(y*DG.w+x); if(o&&(o.k==='brx778'||o.k==='bra778')) return {k:'ab778',o,x,y,label:o.k==='bra778'?'Braseiro aceso':'Acender o braseiro'}; } } }catch(e){} return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ try{ if(DG&&in761()){ const t=dgTarget(p); if(t&&t.k==='ab778'){ p.swing=.25; light778(p,t); return; } } }catch(e){ console.warn('Parte 778',e); } return a0.apply(this,arguments); };
+  const dc0=dec761; dec761=function(c,D,i,x,y,X,Y,floor,o,time){ const r=dc0.apply(this,arguments); try{ if(floor&&o&&(o.k==='bra778'||o.k==='brx778')) dec778(c,X,Y,o,time); }catch(e){} return r; };
+  try{ Object.assign(LT335,{bra778:[3.2,'255,160,80',.26]}); }catch(e){}
+  // perto do fogo os bichos ficam fracos
+  try{ window.__vila.u458.MUL458.push(c=>{ const a=c.a; try{ if(a&&!a.boss&&DG&&in761()&&near778(a.x,a.y,4)) return K778.weak; }catch(e){} return 1; }); }catch(e){}
+  // o Morcego de cinza (Parte 776) não apaga a luz perto de um braseiro aceso
+  try{ const U=window.__vila.u776; if(U&&U.SP776&&U.SP776.morcego_cinza){ const f0=U.SP776.morcego_cinza[2]; U.SP776.morcego_cinza[2]=function(m){ try{ if(DG&&near778(DG.px,DG.py,5)) return false; }catch(e){} return f0.apply(this,arguments); }; } }catch(e){}
+  window.__vila.u778={K778,spots778,place778,light778,near778,st778,litList778};
+}catch(e){ try{ console.warn('Parte 778',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
