@@ -150,6 +150,15 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Cofre guarda 120 + 5 por morador. O que passa disso paga mão de obra (6 moedas por ponto de obra), compras da aldeia vizinha e abono a cada 4 dias.
 - Casa só é reformada com gente para morar, ou se a próxima era pedir (`eraHouse733`, a mais adiantada primeiro). O material da próxima era fica separado (`spare734`).
 
+## Mundo de Baixo ampliado (Partes 745, 746, 747 e 762)
+
+- 745: nove materiais, veios e quinze itens. Arma nova não passa do dano que já existia; o ganho é luz, efeito ou utilidade.
+- 746: bicho novo entra em `DW746` (desenho), `SP746` (golpe) e nas listas `MN743` da região.
+- 747: o mapa tem 144×104 e doze regiões. `stamp747` ergue as casas antes da conferência de caminhos: tudo precisa ser alcançável em qualquer semente. O estágio de cada vila esquecida fica em `S.mb743.v` (0 covil, 1 a 3 obra, 4 viva) e é da vila inteira. O que se vasculhou, páginas e trocas são de cada pessoa.
+- 762: chefe novo entra em `BO762`, `AT762`, `SIG762` e `DW762`. O dia de cada um fica em `CAD.mb743.bk`, porque `bossDay` guarda um só por lugar. O altar gasta quatro selos.
+- Aviso de golpe: use `k:'salto'` para um círculo de raio 1,5, `'investida'` para linha e `'casa'` para qualquer outra forma. O desenho de `'area'` tem raio fixo e engana quando a forma é outra.
+- Quem está em grupo tem a própria cópia dos bichos, com os mesmos números. Bicho que nasce no meio da visita precisa ser avisado com `dgEmit177`.
+
 ## Lições da rodada de robôs (Parte 744)
 
 - Campo de personagem que o próprio jogador muda precisa estar em `PFIELDS` e em `OWN` (e em `SV372` se for prêmio). Só em `PFIELDS`, quem hospeda desfaz a mudança do convidado, e um prêmio pode se repetir.
