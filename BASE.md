@@ -84,6 +84,13 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Só construção inédita passa por votação; espera de 0,12 dia (0,3 se o prefeito é jogador).
 - Caminho na diagonal precisa conferir a própria casa de destino, além das duas ao lado (`oct596`).
 
+## Grande Ameaça (Parte 738)
+
+- `GA738`: uma por estação (Maré Negra, Colosso da Serra, Fúria da Mata, Inverno Brutal). Da Vila (era 2) em diante, dia 12, a cada 8 dias, com 3 de aviso. Só começa com alguém jogando, às 17h.
+- Preparo de 0 a 100% (`PR738`); a vila sozinha chega a 60%. Três frentes, três ondas e um chefe que troca de frente quando cai.
+- Simulado com um jogador de dano 3 na Grande cidade: sem preparo perde, com 60% vence com as frentes entre 25% e 65%, com tudo pronto vence folgado.
+- Perder custa até 3 consertos e 6 de alegria por 3 dias. Ninguém morre.
+
 ## Moradores com história própria (Parte 737)
 
 - O sonho da Parte 229 vira história em passos: `ST737` tem a fala e as opções `[texto, dica, custo, efeito]`. Todo passo precisa de uma opção sem custo.
