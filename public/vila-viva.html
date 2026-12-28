@@ -32404,6 +32404,39 @@ const OK773=['basilisco','boiuna','caranguejo_rei','colosso','corpo_seco','cuca'
   window.__vila.u773={OK773};
 }catch(e){ try{ console.warn('Parte 773',e); }catch(_){} } })();
 
+// ===== Parte 774: acampamento e atalho do Abismo — depois de vencer o Titã de Magma no Abismo uma vez, a Escada do Abismo ganha um acampamento: uma fogueira que cura toda a vida (uma vez a cada 2 minutos) e um baú que guarda o que você já achou na viagem (se desmaiar depois, isso não se perde); e o Elevador da vila ganha o botão "Descer direto ao Abismo", sem atravessar o Mundo de Baixo =====
+// Fica no aparelho de cada um (como as pedras lidas). Quem já tinha vencido um chefe no Abismo antes desta parte já ganha o acampamento. Nada é desenhado no mapa da vila.
+var K774={cd:120000,r0:2,r1:5};
+let T774=0;
+const won774=()=>{ try{ if(CAD.ab774&&CAD.ab774.w) return true; const C=(CAD.cav||{}).abismo; return !!(C&&C.bossDay!=null); }catch(e){ return false; } };
+// pura: dois lugares livres perto da escada, longe da saída
+function spots774(F){ const M=F&&F.ab761; if(!M) return []; const bo=M.C[0], w=F.w, out=[], bad=new Set([F.sy*w+F.sx]);
+  for(let r=K774.r0;r<=K774.r1&&out.length<2;r++) for(let a=0;a<16&&out.length<2;a++){ const x=Math.round(bo.x+Math.cos(a*Math.PI/8)*r), y=Math.round(bo.y+Math.sin(a*Math.PI/8)*r), i=y*w+x; if(x<3||y<3||x>w-4||y>F.h-4||!F.t[i]||F.obj.has(i)||bad.has(i)||out.includes(i)) continue; if(F.mon.some(m=>m.x===x&&m.y===y)) continue; if(out.length&&Math.abs(out[0]%w-x)+Math.abs(((out[0]/w)|0)-y)<2) continue; let open=0; for(const [p,q] of DIRS) if(F.t[(y+q)*w+x+p]&&!F.obj.has((y+q)*w+x+p)) open++; if(open<2) continue; out.push(i); }
+  return out; }
+function camp774(F){ if(!F||!F.ab761||!won774()) return false; const S2=spots774(F); if(S2.length<2) return false; F.obj.set(S2[0],{k:'fogo774'}); F.obj.set(S2[1],{k:'bau774'}); const w=F.w; F.mon=F.mon.filter(m=>m.boss||S2.every(i=>Math.abs(i%w-m.x)+Math.abs(((i/w)|0)-m.y)>4)); return true; }
+function rest774(p,x,y){ const left=K774.cd-(Date.now()-T774); if(left>0){ toast(`A fogueira ainda está fraca. Volte em ${Math.ceil(left/1000)} segundos.`); return false; } T774=Date.now(); const hurt=hpOf(p)<hpMax(p); delete p.hp; try{ sfx('magic'); }catch(e){} try{ floatText(hurt?'Vida cheia':'Você descansou',x,y-.5,{col:'255,190,120',big:1}); }catch(e){} toast(hurt?'Você descansou na fogueira e recuperou toda a vida.':'Você descansou um pouco na fogueira.'); try{ updateHUD(); }catch(e){} return true; }
+function stash774(){ const D=DG; if(!D) return null; const L=D.loot||{}, S2=D.safe774||(D.safe774={}), got=[]; for(const k in L){ const n=(L[k]|0)-(S2[k]|0); if(n>0){ S2[k]=(S2[k]|0)+n; got.push(`${n} ${(LABEL[k]||k).toLowerCase()}`); } } if(!got.length){ toast('Você ainda não achou nada novo para guardar.'); return null; } try{ sfx('pop'); }catch(e){} toast(`Guardado no baú: ${got.slice(0,3).join(', ')}${got.length>3?'…':''}. Se desmaiar, isso não se perde.`); return got; }
+function down774(p){ if(DG||!p||S.inside||S.praca||lobby||!won774()) return false; if(p.riding) try{ toggleRide(); }catch(e){} work=null; try{ closeSheet(); }catch(e){} try{ const e=document.getElementById('mb743'); if(e) e.remove(); }catch(e){} DG={ci:ci761(),floor:1,loot:{},spd:.27}; dgFloor(1); dgReveal(); DG.rg761=-1; hudCache=''; updateHUD(); try{ sfx('pop'); }catch(e){} toast('O Elevador desce direto, passando pelo Mundo de Baixo sem parar.'); return true; }
+function dec774(c,X,Y,o,time){ const F=(a,b,w2,h2,k)=>{ c.fillStyle=k; c.fillRect(X+a,Y+b,w2,h2); };
+  if(o.k==='fogo774'){ const f=.6+Math.sin(time*9)*.2+Math.sin(time*13)*.1, ready=Date.now()-T774>=K774.cd; F(2,12,12,3,'rgba(0,0,0,.35)'); F(3,11,10,2,'#5a3a22'); F(5,10,6,2,'#6e4a2c'); F(4,12,3,1,'#7a7068'); F(9,12,3,1,'#7a7068'); if(ready){ F(5,5+Math.round(f*2),6,6,`rgba(255,120,40,${f.toFixed(2)})`); F(6,3+Math.round(f*2),4,6,`rgba(255,190,80,${f.toFixed(2)})`); F(7,2+Math.round(f*3),2,3,'rgba(255,240,180,.85)'); } else { F(6,8,4,3,`rgba(255,110,50,${(f*.6).toFixed(2)})`); } return; }
+  if(o.k==='bau774'){ F(2,13,12,2,'rgba(0,0,0,.35)'); F(2,6,12,8,'#6a4424'); F(2,5,12,3,'#7c5230'); F(2,8,12,1,'#3e2814'); F(7,8,2,3,'#c8a24a'); F(2,6,1,8,'#4a2e16'); F(13,6,1,8,'#4a2e16'); } }
+(function(){ try{
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F) camp774(F); }catch(e){ console.warn('Parte 774',e); } return F; };
+  const k0=dgKill; dgKill=function(m,p){ const t=m&&m.boss&&m.kind==='r_tita'&&!m.w770&&in761(); const r=k0.apply(this,arguments); try{ if(t&&!(CAD.ab774&&CAD.ab774.w)){ CAD.ab774={w:1,d:S.day|0}; cadDirty=true; try{ cadSave(); }catch(_){} setTimeout(()=>{ try{ toast('Um acampamento ficou pronto na Escada do Abismo, e o Elevador agora desce direto até aqui.'); }catch(_){} },2200); } }catch(e){ console.warn('Parte 774',e); } return r; };
+  const t0=dgTarget; dgTarget=function(p){ try{ if(DG&&in761()){ const m=dgMonAt(DG.px+DG.face[0],DG.py+DG.face[1])||DIRS.map(([a,b])=>dgMonAt(DG.px+a,DG.py+b)).find(Boolean); if(!m) for(const [x,y] of [[DG.px+DG.face[0],DG.py+DG.face[1]],...DIRS.map(([a,b])=>[DG.px+a,DG.py+b])]){ const o=DG.obj.get(y*DG.w+x); if(o&&o.k==='fogo774') return {k:'ab774',o,x,y,label:'Descansar na fogueira'}; if(o&&o.k==='bau774') return {k:'ab774',o,x,y,label:'Guardar o que achou'}; } } }catch(e){} return t0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ try{ if(DG&&in761()){ const t=dgTarget(p); if(t&&t.k==='ab774'){ p.swing=.25; if(t.o.k==='fogo774') rest774(p,t.x,t.y); else stash774(); return; } } }catch(e){ console.warn('Parte 774',e); } return a0.apply(this,arguments); };
+  // o que foi guardado não entra na metade que se perde ao desmaiar
+  const f0=dgFaint; dgFaint=function(p){ try{ const D=DG, S2=D&&D.safe774; if(S2&&D.loot){ for(const k in S2) D.loot[k]=Math.max(0,(D.loot[k]|0)-S2[k]); } }catch(e){} return f0.apply(this,arguments); };
+  // o guardado acompanha quem sobe e desce pela escada
+  const d0=down761; down761=function(){ const s=DG&&DG.safe774; const r=d0.apply(this,arguments); try{ if(r&&s&&DG) DG.safe774=s; }catch(e){} return r; };
+  const u0=upTo743; upTo743=function(){ const s=DG&&DG.safe774; const r=u0.apply(this,arguments); try{ if(r&&s&&DG) DG.safe774=s; }catch(e){} return r; };
+  const dc0=dec761; dec761=function(c,D,i,x,y,X,Y,floor,o,time){ const r=dc0.apply(this,arguments); try{ if(floor&&o&&(o.k==='fogo774'||o.k==='bau774')) dec774(c,X,Y,o,time); }catch(e){} return r; };
+  try{ Object.assign(LT335,{fogo774:[2.8,'255,160,80',.26]}); }catch(e){}
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='eb_elevador'&&b.done&&won774()&&typeof h==='string') h=h.replace('Descer ao Mundo de Baixo</button>','Descer ao Mundo de Baixo</button> <button class="small-btn" data-ab774="d">Descer direto ao Abismo</button>'); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target&&ev.target.closest&&ev.target.closest('[data-ab774]'); if(!q) return; ev.stopPropagation(); try{ if(!down774(me())) toast('Agora não dá para descer.'); }catch(e){ console.warn('Parte 774',e); } },true);
+  window.__vila.u774={K774,won774,spots774,camp774,rest774,stash774,down774};
+}catch(e){ try{ console.warn('Parte 774',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
