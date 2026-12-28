@@ -31751,6 +31751,32 @@ function rollVar750(st,r){ const n=st>=K750.v2?2:st>=1?1:0, K=Object.keys(VAR750
   window.__vila.u750={K750,GA750,VAR750,M750,pick750,rollVar750,vars750,clean750,SE750};
 }catch(e){ try{ console.warn('Parte 750',e); }catch(_){} } })();
 
+// ===== Parte 751: moradores defendem a vila na Grande Ameaça — durante as ondas, guardas, caçadores e quem tem arma vão para as frentes (até 3 em cada uma) e lutam com os bichos que chegam perto; construtores, carpinteiros e pedreiros levam tábuas do armazém e reforçam a frente onde estão (2 tábuas por vez, nunca deixando o armazém com menos de 10); no fim a vila agradece pelo nome a quem lutou e a quem consertou =====
+// Ninguém morre: quem cai na luta levanta no fim, como na Parte 738. Só o anfitrião decide; o convidado vê os moradores andando como sempre.
+var K751={per:3,fix:1,rng:9,cd:1.1,fixCd:4,fixHp:10,keep:10,cost:2};
+var R751={a:new Map(),t:0,fought:new Set(),fixed:new Set(),say:0};
+const fixer751=e=>['construtor','carpinteiro','pedreiro'].includes(e.prof);
+const npc751=e=>!!e&&!!PROF[e.prof]&&!PROF[e.prof].child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!e.sick&&!isHurt(e)&&e.state!=='sleep'&&!e.inHome&&!(typeof player721==='function'&&player721(e));
+// quem vai para qual frente: guardas primeiro, depois quem conserta
+function assign751(){ const Q=S.ga738, A=new Map(); if(!ON738()||!Q||(Q.w|0)<1) return A; const F=Q.fr.map((f,i)=>i).filter(i=>Q.fr[i].hp>0); if(!F.length) return A; const near=(e,j)=>Math.hypot(Q.fr[j].x-e.x,Q.fr[j].y-e.y);
+  const D=S.ents.filter(e=>npc751(e)&&isGuard(e)), cnt=F.map(()=>0); D.sort((a,b)=>Math.min(...F.map(j=>near(a,j)))-Math.min(...F.map(j=>near(b,j)))).forEach(e=>{ let best=-1,bd=1e9; F.forEach((j,k)=>{ if(cnt[k]>=K751.per) return; const d=near(e,j)+cnt[k]*6; if(d<bd){ bd=d; best=k; } }); if(best>=0){ cnt[best]++; A.set(e.id,{r:'d',j:F[best]}); } });
+  const R=S.ents.filter(e=>npc751(e)&&!isGuard(e)&&fixer751(e)), used=new Set(); F.forEach(j=>{ const e=R.filter(x=>!used.has(x.id)).sort((a,b)=>near(a,j)-near(b,j))[0]; if(e&&used.size<F.length*K751.fix){ used.add(e.id); A.set(e.id,{r:'r',j}); } }); return A; }
+function goNear751(e,x,y,r){ if(Math.abs(e.x-x)+Math.abs(e.y-y)<=r) return true; e.grp=(e.grp||0)-1; if(e.grp>0&&e.path.length) return false; e.grp=1; const res=bfs(e.x,e.y,(a,b)=>Math.abs(a-x)+Math.abs(b-y)<=r&&walk(a,b)?{x:a,y:b}:null,2500); e.path=res&&res.path?res.path.slice(0,4):[]; e.state='guard'; e.job={kind:'f751'}; return false; }
+function step751(e,dt,a){ const Q=S.ga738, f=Q.fr[a.j]; if(!f||f.hp<=0) return false; e.gcd=(e.gcd||0)-dt; e.fcd=(e.fcd||0)-dt;
+  if(a.r==='d'){ let w=null,bd=K751.rng; for(const m of S.animals){ if(!mine738(m)||m.hp<=0) continue; if(Math.hypot(m.x-f.x,m.y-f.y)>K751.rng+2) continue; const d=Math.abs(m.x-e.x)+Math.abs(m.y-e.y); if(d<bd){ bd=d; w=m; } }
+    if(!w){ goNear751(e,f.x,f.y,2); if(e.path.length===0){ e.state='idle'; e.timer=.4; } return true; }
+    if(bd<=1){ faceTo(e,w.x,w.y); e.path=[]; if(e.gcd<=0){ e.gcd=K751.cd; e.swing=.25; const dmg=1+Math.floor(lvlOf(e,'cacador')/15)+Math.floor(bonus(e,'dmg')/2)+Math.floor(lvlOf(e,'guarda')/12); w.hp-=dmg; w.angry=2; floatText(`-${dmg}`,w.x,w.y); R751.fought.add(e.id); try{ gainXP(e,'cacador',2); if(e.prof==='guarda') gainXP(e,'guarda',3); }catch(_){} if(w.hp<=0) monDie(w,e); else if(Math.random()<.04&&performance.now()-R751.say>5000){ R751.say=performance.now(); npcSay(e,pick(['Segurem a frente!','Aqui não passa!','Mais um vindo!'])); } } return true; }
+    e.grp=(e.grp||0)-dt; if(e.grp<=0||!e.path.length){ e.grp=.7; const r=bfs(e.x,e.y,nbGoal((x,y)=>x===w.x&&y===w.y),1500); e.path=r?r.path.slice(0,3):[]; } e.state='guard'; e.job={kind:'f751'}; return true; }
+  if(!goNear751(e,f.x,f.y,1)) return true; e.path=[]; faceTo(e,f.x,f.y); e.state='idle'; e.timer=.5;
+  if(e.fcd<=0&&f.hp<f.mx&&(S.stock.tabuas|0)>=K751.keep+K751.cost){ e.fcd=K751.fixCd; e.swing=.25; S.stock.tabuas-=K751.cost; f.hp=Math.min(f.mx,f.hp+K751.fixHp); floatText(`+${K751.fixHp}`,f.x,f.y-.6,{col:'140,230,140'}); R751.fixed.add(e.id); try{ gainXP(e,e.prof,3); }catch(_){} } return true; }
+function tick751(){ try{ if(!S||role==='guest'||S.praca){ R751.a=new Map(); return; } if(!ON738()){ if(R751.a.size) R751.a=new Map(); return; } const had=R751.a.size; R751.a=assign751(); if(!had&&R751.a.size){ const nd=[...R751.a.values()].filter(a=>a.r==='d').length, nr=R751.a.size-nd; addLog(`${nd?`${nd} ${nd>1?'moradores pegaram em armas e foram':'morador pegou em armas e foi'} para as frentes`:''}${nd&&nr?' e ':''}${nr?`${nr} ${nr>1?'levam':'leva'} tábuas para reforçar`:''}.`.replace(/^./,m=>m.toUpperCase())); } }catch(e){ if(!R751.er2){ R751.er2=1; console.warn('Parte 751',e); } } }
+(function(){ try{
+  const ai0=aiStep; aiStep=function(e,dt,night){ try{ if(role!=='guest'&&R751.a.size&&ON738()){ const a=R751.a.get(e.id); if(a&&e.moveP>=1&&!e.path.length&&npc751(e)){ if(step751(e,dt,a)) return; } } }catch(err){ if(!R751.er){ R751.er=1; console.warn('Parte 751',err); } } return ai0.apply(this,arguments); };
+  setInterval(()=>tick751(),1000);
+  const en=end738; end738=function(res){ const was=S&&S.ga738&&S.ga738.ph==='luta'; const r=en.apply(this,arguments); try{ if(was&&role!=='guest'){ const F=[...R751.fought].map(entOf).filter(Boolean), X=[...R751.fixed].map(entOf).filter(Boolean); F.forEach(e=>{ e.fame=(e.fame||0)+2; }); X.forEach(e=>{ e.fame=(e.fame||0)+1; }); if(F.length||X.length) addLog(`A vila agradece${F.length?` a quem lutou nas frentes: ${andList(F.slice(0,8).map(e=>e.name))}`:''}${F.length&&X.length?'; e':''}${X.length?` a quem consertou as barricadas: ${andList(X.slice(0,6).map(e=>e.name))}`:''}.`); R751.fought=new Set(); R751.fixed=new Set(); R751.a=new Map(); } }catch(e){ console.warn('Parte 751',e); } return r; };
+  window.__vila.u751={K751,tick751,R:()=>R751,assign751,step751,npc751};
+}catch(e){ try{ console.warn('Parte 751',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
