@@ -32231,6 +32231,47 @@ function list766(){ const L=S.tr766&&S.tr766.L||[]; if(!L.length) return ''; ret
   window.__vila.u766={K766,PC766,TR766,win766,fix766,spot766,list766,clean766,piece766};
 }catch(e){ try{ console.warn('Parte 766',e); }catch(_){} } })();
 
+// ===== Parte 767: a festa de cada caminho com um minijogo — no dia de festa do caminho (Dia da Coroa, Dia da Carta, Festa do Mar, Noite das Árvores) a praça ganha um jogo de 4 horas do jogo: Torneio das argolas no Reino, Gincana das cartas na República, Caça às conchas no Porto Livre e Corrida das sementes no Povo da Mata; quem joga passa por cima das peças espalhadas perto da fogueira para pegar, cada uma vale 5 moedas, e quem pegar mais ganha o título do dia; jogando só, vale bater o recorde da vila =====
+// Só personagens de jogador pegam as peças; quem visita joga junto e o anfitrião conta. Até 10 peças ao mesmo tempo, desenhadas só perto da praça. Guarda o recorde no save.
+var K767={n:10,r0:3,r1:10,len:4/24,pay:5,reach:.75};
+const GM767={reino:{n:'Torneio das argolas',p:'argola',ps:'argolas',col:['#e8c050','#9a7420']},republica:{n:'Gincana das cartas',p:'carta',ps:'cartas',col:['#f4f0e0','#3a6aa8']},porto:{n:'Caça às conchas',p:'concha',ps:'conchas',col:['#f0c8b0','#c07a6a']},mata:{n:'Corrida das sementes',p:'semente',ps:'sementes',col:['#8ac050','#5a3a1a']}};
+const FZ767=()=>S.fz767&&typeof S.fz767==='object'?S.fz767:(S.fz767={on:0,k:'',u:0,id:0,t:[],sc:{},rec:0,rn:''});
+function clean767(o){ const q={on:0,k:'',u:0,id:0,t:[],sc:{},rec:0,rn:''}; if(!o||typeof o!=='object') return q; q.rec=Math.max(0,Math.min(999,o.rec|0)); q.rn=String(o.rn||'').replace(/[<>]/g,'').slice(0,40); return q; }
+const on767=()=>!!(S&&S.fz767&&S.fz767.on&&GM767[S.fz767.k]);
+function spot767(){ const c=S.center, T2=FZ767().t; for(let k=0;k<60;k++){ const r=K767.r0+Math.random()*(K767.r1-K767.r0), a=Math.random()*Math.PI*2, x=Math.round(c.x+Math.cos(a)*r), y=Math.round(c.y+Math.sin(a)*r); if(!inb(x,y)||!walk(x,y)) continue; if(T2.some(t=>Math.abs(t.x-x)+Math.abs(t.y-y)<2)) continue; return [x,y]; } return null; }
+function fill767(){ const Q=FZ767(); while(Q.t.length<K767.n){ const s=spot767(); if(!s) break; Q.t.push({i:++Q.id,x:s[0],y:s[1]}); } }
+function start767(k){ if(!S||role==='guest'||S.praca||!GM767[k]) return false; const Q=FZ767(); Q.on=1; Q.k=k; Q.u=S.t+K767.len; Q.t=[]; Q.sc={}; fill767(); addLog(`Começou o ${GM767[k].n} na praça! Passe por cima das ${GM767[k].ps} perto da fogueira para pegar. Cada uma vale ${K767.pay} moedas.`); try{ toast(`${GM767[k].n}: pegue as ${GM767[k].ps} perto da fogueira!`); }catch(_){} return true; }
+const players767=()=>S.ents.filter(e=>e.id===S.ctrl||remoteCtrl.has(e.id));
+function tick767(){ const Q=FZ767(); if(!Q.on) return 0; if(S.t>=Q.u) return end767(), 0; let got=0; const P=players767(); if(!P.length) return 0;
+  Q.t=Q.t.filter(t=>{ const p=P.find(e=>{ const [ex,ey]=entPos(e); return Math.hypot(ex-t.x,ey-t.y)<=K767.reach; }); if(!p) return true; const s=Q.sc[p.id]||(Q.sc[p.id]={n:p.name,v:0}); s.v++; got++; try{ p.bag.moedas=(p.bag.moedas|0)+K767.pay; }catch(_){} return false; });
+  if(got){ fill767(); try{ sfx('coin'); }catch(_){} } return got; }
+function end767(){ const Q=FZ767(), G=GM767[Q.k]; Q.on=0; Q.t=[]; if(!G) return null; const L=Object.entries(Q.sc).map(([id,s])=>({id:+id,n:s.n,v:s.v})).sort((a,b)=>b.v-a.v);
+  if(!L.length){ addLog(`O ${G.n} acabou sem ninguém jogar.`); return null; }
+  const w=L[0], e=entOf(w.id); if(e) try{ titleAdd81(e,'fz767',`Campeão do ${G.n}`.replace('Campeão',e.fem?'Campeã':'Campeão')); }catch(_){}
+  let rec=''; if(w.v>Q.rec){ rec=Q.rec?` Novo recorde da vila (era ${Q.rec}).`:' É o primeiro recorde da vila.'; Q.rec=w.v; Q.rn=w.n; }
+  S.tedio=Math.max(0,(S.tedio||0)-10); try{ computeJoy(); }catch(_){}
+  addLog(L.length>1?`${w.n} venceu o ${G.n} com ${w.v} ${w.v===1?G.p:G.ps}. ${L.slice(1,3).map(x=>`${x.n}: ${x.v}`).join(', ')}.${rec}`:`${w.n} pegou ${w.v} ${w.v===1?G.p:G.ps} no ${G.n}.${rec}`);
+  try{ add765&&add765('marco',`${G.n}: ${w.n} venceu com ${w.v}.`); }catch(_){} return w; }
+function draw767(c,time){ if(!on767()||S.inside||DG) return; const G=GM767[S.fz767.k], [a,b]=G.col;
+  for(const t of S.fz767.t){ const X=t.x*T+T/2, Y=t.y*T+T/2+Math.sin(time*4+t.i)*2, F=(x,y,w,h,k)=>{ c.fillStyle=k; c.fillRect(Math.round(X+x),Math.round(Y+y),w,h); };
+    F(-4,6,8,2,'rgba(0,0,0,.25)');
+    if(G.p==='argola'){ F(-4,-4,8,2,a); F(-4,2,8,2,a); F(-5,-2,2,4,a); F(3,-2,2,4,a); F(-3,-4,2,1,'#fff6c0'); }
+    else if(G.p==='carta'){ F(-5,-3,10,7,a); F(-5,-3,10,1,b); F(-4,-2,2,1,b); F(2,-2,2,1,b); F(-2,-1,4,1,b); F(-1,0,2,1,'#c03a3a'); }
+    else if(G.p==='concha'){ F(-4,-1,8,4,a); F(-3,-3,6,2,a); F(-2,-4,4,1,a); F(-3,-1,1,4,b); F(0,-3,1,6,b); F(2,-1,1,4,b); }
+    else { F(-2,-3,4,6,b); F(-1,-4,2,1,b); F(-1,-6,2,3,a); F(1,-7,3,2,a); F(-4,-6,3,2,a); } } }
+function txt767(){ if(!on767()) return ''; const Q=S.fz767, G=GM767[Q.k], p=me(), s=p&&Q.sc[p.id], left=Math.max(0,Math.ceil((Q.u-S.t)*DAY)); return `${G.n}: você pegou ${s?s.v:0} ${(s&&s.v===1)?G.p:G.ps} · faltam ${left} s${Q.rec?` · recorde ${Q.rec}`:''}`; }
+var HN767=0;
+function hud767(){ let o=document.getElementById('fz767'); const t=(!lobby&&!DG)?txt767():''; if(!t){ if(o) o.remove(); return; } if(!o){ o=document.createElement('div'); o.id='fz767'; o.setAttribute('role','status'); o.style.cssText='position:fixed;z-index:24;left:50%;transform:translateX(-50%);top:112px;max-width:min(94vw,520px);background:#1d120a;color:#ecdcb4;border:2px solid #5c3b1f;border-radius:4px;padding:4px 8px;font:800 12px "Nunito Sans",sans-serif;pointer-events:none'; document.body.appendChild(o); } if(o.textContent!==t) o.textContent=t; }
+(function(){ try{
+  const d40=day740; day740=function(){ const Q=S&&S.cm740, f0=Q&&Q.f, was=partyOn(); const r=d40.apply(this,arguments); try{ if(Q&&Q.k&&GM767[Q.k]&&f0&&Q.f!==f0&&!was&&partyOn()) start767(Q.k); }catch(e){ try{ console.warn('Parte 767',e); }catch(_){} } return r; };
+  const sf=stepFrame; stepFrame=function(){ const r=sf.apply(this,arguments); try{ if(role!=='guest'&&S&&S.fz767&&S.fz767.on) tick767(); if(++HN767%15===0&&(on767()||document.getElementById('fz767'))) hud767(); }catch(e){} return r; };
+  const dw=lsDrawW186; lsDrawW186=function(c,time){ try{ draw767(c,time); }catch(e){} return dw.apply(this,arguments); };
+  const h40=html740; html740=function(p){ let h=h40.apply(this,arguments); try{ const Q=S.fz767, C=cm740(); if(h&&C&&GM767[S.cm740.k]){ const G=GM767[S.cm740.k]; h+=`<p class="hint">No ${esc(C.fe)} tem ${G.n} na praça: pegue as ${G.ps} perto da fogueira.${Q&&Q.rec?` Recorde: ${Q.rec}, de ${esc(Q.rn)}.`:''}${on767()?' Está acontecendo agora!':''}</p>`; } }catch(_){} return h; };
+  if(!META.includes('fz767')) META.push('fz767'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.fz767&&S.fz767.rec) d.fz767=clean767(S.fz767); }catch(_){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.fz767=d&&d.fz767?clean767(d.fz767):null; } }catch(_){} return ok; };
+  window.__vila.u767={K767,GM767,FZ767,start767,tick767,end767,draw767,hud767,clean767,fill767};
+}catch(e){ try{ console.warn('Parte 767',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
