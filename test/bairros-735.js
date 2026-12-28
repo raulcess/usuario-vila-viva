@@ -1,0 +1,19 @@
+// Parte 735: bairros com personalidade e começo mais vivo. Uso: node test/bairros-735.js public/vila-viva.html
+require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
+  const U='window.__vila.u735';
+  ok('parte carregada',E(`!!${U}`));
+  ok('o lugar decide o jeito, sem repetir',E(`(()=>{ const t=${U}.theme735; return t(9,0,[])==='pesca'&&t(0,9,[])==='mina'&&t(9,0,['pesca'])==='roca'&&t(0,0,['roca'])==='comercio'&&t(0,0,['roca','comercio'])==='jardim'; })()`));
+  ok('todo jeito tem prédio, enfeite e nome que existem',E(`Object.values(${U}.TM735).every(q=>Object.keys(q.sv).every(t=>BD[t])&&q.dec.every(k=>cat136()[k])&&q.nm.length>=3&&Object.keys(q.dia||{}).every(k=>k==='moedas'||LABEL[k]))`));
+  ok('vila de 6 já quer casa, poço, plantação e serraria',E(`(()=>{ const L=${U}.early735(6,1,()=>0,-3); return ['casa','poco','fazenda','serraria'].every(t=>L.includes(t))&&!${U}.early735(14,1,()=>0,-3).length; })()`));
+  ok('duas obras por vez já com 5 moradores',E(`works282()>=2`),E(`[pop(),works282()]`));
+  E(`window.__h83=humans83; humans83=()=>0; while(pop()<30) spawnVillager(pickProf(),S.center.x,S.center.y+2); S.era=3; S.day=20; S.t=20.4; S.explored.fill(1); S.animals=[]; DZ62.length=0; for(const k in S.stock) S.stock[k]=900; S.bn733=null; FL282.t=-9; window.__b=window.__vila.u733.bairro733();`);
+  ok('bairro nasce com um jeito e um nome dele',E(`!!__b&&!!${U}.TM735[__b.tm]&&${U}.TM735[__b.tm].nm.includes(list530raw().find(q=>q.x===__b.x&&q.y===__b.y).n)`),E(`JSON.stringify(__b)`));
+  E(`for(let i=0;i<60;i++){ for(const k in S.stock) S.stock[k]=900; S.t+=.0001; HC282.t=-9; villagePlanner(); blds().forEach(b=>{ if(!b.done) completeBld(b); }); }`);
+  ok('ganha pelo menos um prédio do seu jeito',E(`blds().some(b=>${U}.TM735[__b.tm].sv[b.type]&&Math.hypot(b.x+1-__b.x,b.y+1-__b.y)<=11)`),E(`[__b.tm,blds().filter(b=>Math.hypot(b.x+1-__b.x,b.y+1-__b.y)<=11).map(b=>b.type)]`));
+  ok('pronto, ganha enfeites e produz todo dia',E(`(()=>{ const n=Object.keys(S.dec136||{}).length; __b.ok=1; __b.tm='roca'; __b.dc=0; const t=S.stock.trigo=10, g=${U}.day735(); return Object.keys(S.dec136||{}).length>n&&S.stock.trigo===t+4&&__b.dc===1; })()`));
+  ok('enfeite não fecha caminho: as casas do bairro continuam com porta livre',E(`(()=>{ FL282.t=-9; const m=flood282(); return blds().filter(b=>b.done&&Math.hypot(b.x-__b.x,b.y-__b.y)<=11).every(b=>touch282(m,b.x,b.y,b.w,b.h)); })()`));
+  ok('muita gente passando não vira pátio de pedra',E(`(()=>{ const x0=S.center.x-14>4?S.center.x-14:S.center.x+12, y0=S.center.y; for(let y=0;y<5;y++) for(let x=0;x<5;x++){ const i=idx(x0+x,y0+y); if(bldAt(x0+x,y0+y)) return 'prédio'; S.ground[i]=G.GRASS; S.obj[i]=O.NONE; S.traffic[i]=0; } for(let k=0;k<60;k++) for(let y=0;y<5;y++) for(let x=0;x<5;x++) footstep(x0+x,y0+y); for(let y=0;y<4;y++) for(let x=0;x<4;x++) if([[0,0],[1,0],[0,1],[1,1]].every(([a,b])=>S.ground[idx(x0+x+a,y0+y+b)]===G.PATH)) return false; for(let y=0;y<5;y++) for(let x=0;x<5;x++) S.ground[idx(x0+x,y0+y)]=G.PATH; return ${U}.grass735(400)>0; })()`));
+  ok('cais só na beira da água',E(`(()=>{ const q=SPOT443[SPOT443.length-1]; let seco=null, mol=null; for(let y=3;y<H-4&&(!seco||!mol);y++) for(let x=3;x<W-4;x++){ let w=0; for(let b=-1;b<=2;b++) for(let a=-1;a<=2;a++) if(S.ground[idx(x+a,y+b)]<=G.WATER) w++; if(w) mol=[x,y]; else seco=[x,y]; } return q(seco[0],seco[1],2,2,'cais')===null&&q(mol[0],mol[1],2,2,'cais')>0; })()`));
+  ok('fica no save; bairro antigo sem jeito continua valendo',E(`(()=>{ const r=JSON.stringify(snapshot()); const o=window.__vila.u733.cleanB733({L:[{x:20,y:20,tm:'zz'}]}); return loadFrom(r)&&S.bn733.L[0].tm==='roca'&&S.bn733.L[0].dc===1&&o.L[0].tm===''&&window.__vila.u733.lack733(o.L[0]).length>=3; })()`));
+  ok('o Governo mostra o jeito do bairro',E(`(()=>{ LC530.t=0; LC530.k=''; return /Bairro de lavradores/.test(html530(me())); })()`));
+});

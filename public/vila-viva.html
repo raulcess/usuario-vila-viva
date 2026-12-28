@@ -1980,7 +1980,7 @@ function fogRegion47(x0,y0,x1,y1){ x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math
   fctx.putImageData(img,x0*FS47,y0*FS47); }
 function drawFog(){ if(nd394) return; fctx.clearRect(0,0,W*FS47,H*FS47); fogRegion47(0,0,W-1,H-1); }
 function reveal(cx,cy,r){ let n=0; for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){ if(!inb(x,y)) continue; if((x-cx)**2+(y-cy)**2>r*r+1) continue; const i=idx(x,y); if(!S.explored[i]){ S.explored[i]=1; n++; } } if(n) fogRegion47(cx-r-1,cy-r-1,cx+r+1,cy+r+1); return n; }
-function footstep(x,y){ const i=idx(x,y); if(S.ground[i]!==G.GRASS) return; if(S.traffic[i]<255) S.traffic[i]++; if(S.traffic[i]>=45){ S.ground[i]=G.PATH; redrawArea(x,y,x,y); } }
+function footstep(x,y){ const i=idx(x,y); if(S.ground[i]!==G.GRASS) return; if(S.traffic[i]<255) S.traffic[i]++; if(S.traffic[i]>=45&&!fat735(x,y)){ S.ground[i]=G.PATH; redrawArea(x,y,x,y); } }
 
 // ================= Coleta =================
 function validTarget(x,y,types,e){
@@ -30024,7 +30024,7 @@ function births721(){ if(!S||S.praca||pop()<24||pop()>=cap()||!S.fed||S.joy<45||
 // coleta: quando falta, cada golpe rende mais
 function need721(k){ const p=pop(), b=k==='madeira'?40+p*2:k==='pedra'?30+p*2:k==='argila'?20+p:k==='minerio'?16+p:0; const v=S.stock[k]||0; return !b||v>=b?0:v<b*.4?2:1; }
 // obras ao mesmo tempo, conforme o tamanho da vila
-const works721=()=>{ const p=pop(); return Math.min(6,1+(p>=9?1:0)+(p>=16?1:0)+(p>=26?1:0)+(p>=38?1:0)+(housing282().short>=4?1:0)); };
+const works721=()=>{ const p=pop(); return Math.min(6,1+(p>=5?1:0)+(p>=16?1:0)+(p>=26?1:0)+(p>=38?1:0)+(housing282().short>=4?1:0)); };
 // com madeira e pedra sobrando a vila constrói mais cedo o próximo de cada tipo
 const rich721=()=>(S.stock.madeira|0)>=150&&(S.stock.pedra|0)>=100&&pop()>=16;
 // quantas reformas ao mesmo tempo
@@ -30619,7 +30619,7 @@ const nop733=t=>NOP733.s===S&&NOP733.m[t]!=null&&S.t-NOP733.m[t]<1&&S.t>=NOP733.
 var EC733={t:-9,s:null,c:null};
 function eraCost733(){ if(EC733.s===S&&Math.abs(S.t-EC733.t)<.006) return EC733.c; const b=eraHouse733(); EC733={t:S.t,s:S,c:b?upgInfo(b).cost:null}; return EC733.c; }
 // ----- bairros novos -----
-function cleanB733(o){ return {a:Math.max(0,Math.min(K733.amax,o&&o.a|0)),L:(o&&Array.isArray(o.L)?o.L:[]).filter(b=>b&&inb(b.x|0,b.y|0)).slice(0,K733.bmax).map(b=>({x:b.x|0,y:b.y|0,d:b.d|0,ok:b.ok?1:0,n:Object.fromEntries(Object.entries(b.n&&typeof b.n==='object'?b.n:{}).filter(([k])=>BD[k]).slice(0,8).map(([k,v])=>[k,Math.max(0,Math.min(20,v|0))]))}))}; }
+function cleanB733(o){ return {a:Math.max(0,Math.min(K733.amax,o&&o.a|0)),L:(o&&Array.isArray(o.L)?o.L:[]).filter(b=>b&&inb(b.x|0,b.y|0)).slice(0,K733.bmax).map(b=>({x:b.x|0,y:b.y|0,d:b.d|0,ok:b.ok?1:0,tm:TM735[b.tm]?b.tm:'',dc:b.dc?1:0,n:Object.fromEntries(Object.entries(b.n&&typeof b.n==='object'?b.n:{}).filter(([k])=>BD[k]).slice(0,8).map(([k,v])=>[k,Math.max(0,Math.min(20,v|0))]))}))}; }
 const bairros733=()=>S&&S.bn733&&Array.isArray(S.bn733.L)?S.bn733.L:[];
 const cur733=()=>bairros733().find(b=>!b.ok)||null;
 // cama vazia demais não: o bairro espera a gente chegar
@@ -30632,7 +30632,7 @@ function site733(){ const c=S.center, m=flood282(), B=blds().filter(b=>b.type!==
 // estrada do bairro até a rua mais perto: só grama vira caminho
 function road733(b){ const s=nearestWalk(b.x,b.y), r=bfs(s.x,s.y,(x,y)=>S.ground[idx(x,y)]===G.PATH?{x,y}:null,N); if(!r) return 0; let n=0; [[s.x,s.y],...r.path].forEach(([x,y])=>{ const i=idx(x,y); if(S.ground[i]===G.GRASS&&(S.obj[i]===O.NONE||S.obj[i]===O.FLOWER||S.obj[i]===O.STUMP)){ S.ground[i]=G.PATH; S.obj[i]=O.NONE; S.amt[i]=0; n++; redrawArea(x,y,x,y); } }); return n; }
 function bairro733(){ if(!S||role==='guest'||S.praca||(S.era|0)<K733.bera||pop()<K733.bpop) return null; if(!S.bn733) S.bn733={L:[],a:0}; const L=bairros733(), c=cur733(); if(c){ const f=lack733(c); if(!f.length||S.day-c.d>=12&&f.length<4){ c.ok=1; let n='O bairro novo'; try{ const q=of530(c.x,c.y,list530raw()); if(q) n=q.n; }catch(e){} addLog(`${n} ficou pronto: a vila cresceu para mais longe.`); } else if(S.day-c.d>=12){ L.splice(L.indexOf(c),1); } return null; }
-  if(L.length>=Math.min(K733.bmax,Math.floor((pop()-K733.bpop)/K733.per)+1)||pop()>=K733.pop||blds().length>=K733.bld) return null; const s=site733(); if(!s) return null; const b={x:s.x,y:s.y,d:S.day|0,ok:0,n:{}}; L.push(b); road733(b); let n=''; try{ LC530.t=0; const q=list530raw().find(q=>q.x===b.x&&q.y===b.y); if(q) n=q.n; }catch(e){} addLog(`A vila vai fundar um bairro ${dirName(b.x-S.center.x,b.y-S.center.y)}${n?`: ${n}`:''}. A estrada já foi aberta; agora vêm o poço, a torre, as casas e um comércio.`); toast(`Bairro novo${n?`: ${n}`:''}!`); return b; }
+  if(L.length>=Math.min(K733.bmax,Math.floor((pop()-K733.bpop)/K733.per)+1)||pop()>=K733.pop||blds().length>=K733.bld) return null; const s=site733(); if(!s) return null; const b={x:s.x,y:s.y,d:S.day|0,ok:0,tm:s.tm||'',dc:0,n:{}}; L.push(b); road733(b); let n=''; try{ LC530.t=0; const q=list530raw().find(q=>q.x===b.x&&q.y===b.y); if(q) n=q.n; }catch(e){} addLog(`A vila vai fundar um bairro ${dirName(b.x-S.center.x,b.y-S.center.y)}${n?`: ${n}`:''}. ${txt735(b)}`); toast(`Bairro novo${n?`: ${n}`:''}!`); return b; }
 const toB733=t=>{ const b=role!=='guest'&&S&&!S.praca?cur733():null; return b&&lack733(b).includes(t)?b:null; };
 // ----- mão de obra: o que falta para os próximos planos, em matéria-prima -----
 var RAW733={t:-9,s:null,v:{}};
@@ -30656,7 +30656,7 @@ function busy733(e){ if(!npc284(e)||S.praca||partyOn()||e.sick||isHurt(e)||(e.ca
   // lugar: o que falta no bairro novo vai para o bairro novo
 const sp0=spot282; spot282=function(w,h){ const t=CUR443, b=t?toB733(t):null; if(b){ b.n=b.n||{}; b.n[t]=(b.n[t]||0)+1; const s=spotB733(b,w,h,t); if(s){ CUR443=null; return s; } } const o=sp0.apply(this,arguments); if(!o&&t){ if(NOP733.s!==S){ NOP733.s=S; NOP733.m={}; } NOP733.m[t]=S.t; } return o; };
   function spotB733(b,w,h,t){ const m=flood282(); let best=null, bs=-1e9; for(const ok of [(x,y)=>fits(x,y,w,h,true),(x,y)=>loose282(x,y,w,h)]){ for(let dy=-K733.r;dy<=K733.r;dy++) for(let dx=-K733.r;dx<=K733.r;dx++){ const x=b.x+dx, y=b.y+dy; if(!ok(x,y)||!touch282(m,x,y,w,h)) continue; const q=score443(x,y,w,h,t); if(q==null) continue; const v=q-Math.hypot(x+w/2-b.x,y+h/2-b.y)*.5; if(v>bs){ bs=v; best={x,y}; } } if(best) return best; } return null; }
-  const lr0=list530raw; list530raw=function(){ const out=lr0.apply(this,arguments); try{ const cu=cleanBn530(S.bn530); bairros733().forEach(z=>{ if(out.some(b=>Math.hypot(b.x-z.x,b.y-z.y)<8)) return; const i=out.length, b={key:`z:${z.x},${z.y}`,x:z.x,y:z.y,kind:'casas',i,col:N530.cols[i%N530.cols.length]}; let n=cu[b.key]||genName530('casas',z.x,z.y,i); if(!cu[b.key]&&out.some(q=>q.n===n)) n=NM530.casas.find(v=>!out.some(q=>q.n===v))||n; b.n=n; out.push(b); }); }catch(e){} return out; };
+  const lr0=list530raw; list530raw=function(){ const out=lr0.apply(this,arguments); try{ const cu=cleanBn530(S.bn530); bairros733().forEach(z=>{ if(out.some(b=>Math.hypot(b.x-z.x,b.y-z.y)<8)) return; const i=out.length, b={key:`z:${z.x},${z.y}`,x:z.x,y:z.y,kind:'casas',i,col:N530.cols[i%N530.cols.length]}; let n=cu[b.key]||name735(z)||genName530('casas',z.x,z.y,i); if(!cu[b.key]&&out.some(q=>q.n===n)) n=NM530.casas.find(v=>!out.some(q=>q.n===v))||n; b.n=n; out.push(b); }); }catch(e){} return out; };
   // gente: casas vagas e vila feliz chamam mais
   function come733(){ if(!S.fed||S.joy<55||pop()<8||pop()>=K733.pop||cap()-pop()<3||Math.random()>.55) return 0; const n=cap()-pop()>=8&&Math.random()<.5?2:1, W1=[]; for(let i=0;i<n;i++){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2); if(e) W1.push(e); } if(W1.length>1) try{ relAdd(W1[0],W1[1],60); }catch(e){} if(W1.length) addLog(`${andList(W1.map(e=>e.name))} ${W1.length>1?'souberam que a vila está crescendo e vieram':'soube que a vila está crescendo e veio'} fazer parte.`); return W1.length; }
   const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(role!=='guest'&&!S.praca){ bairro733(); come733(); if(!wants282().length&&pop()>=K733.bpop&&blds().length<K733.bld){ if(!S.bn733) S.bn733={L:[],a:0}; if((S.bn733.a|0)<K733.amax) S.bn733.a=(S.bn733.a|0)+1; } } // satisfeita? sobe um degrau na ambição
@@ -30721,6 +30721,46 @@ function html734(p){ const v=V734(); if(!v.st) return ''; const c=cost734(v), T1
   const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.vt734) d.vt734=clean734(S.vt734); }catch(e){} return d; }; const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.vt734=d&&d.vt734?clean734(d.vt734):null; } }catch(e){} return ok; };
   window.__vila.u734={K734,VT734,curve734,V734,want734,meet734,met734,cost734,text734,spend734,day734,clean734,html734,room734};
 }catch(e){ try{ console.warn('Parte 734',e); }catch(_){} } })();
+
+// ===== Parte 735: bairros com personalidade e começo mais vivo — cada bairro novo nasce com um jeito, conforme o lugar: pescadores na beira da água, mineiros ao pé da serra, lavradores no campo, comércio ou jardim; cada um tem os seus prédios, enfeites, nome e uma produção pequena por dia; e nos primeiros dias a vila já quer casa, poço, plantação e serraria, com duas obras por vez =====
+// O jeito fica no bairro (S.bn733.L[].tm). Bairro antigo, sem jeito, continua como estava.
+const TM735={
+  pesca:{n:'de pescadores',nm:['Enseada dos Pescadores','Vila do Cais','Praia das Redes'],sv:{cais:1,mercado:1},dec:['ancora','barril','caixote','lampiao','barril','caixote'],dia:{peixe:4},t:'peixe'},
+  mina:{n:'de mineiros',nm:['Vila da Pedra','Bairro do Lampião','Pé da Mina'],sv:{pedreira:1,posto_min:1},dec:['tocha','barril','estatua_pedra','tocha','caixote','barril'],dia:{pedra:4,minerio:2},t:'pedra e minério'},
+  roca:{n:'de lavradores',nm:['Chácara Boa Terra','Bairro da Colheita','Roça Nova'],sv:{fazenda:2,moinho:1},dec:['canteiro','arvore_peq','cerca_branca','arbusto','canteiro','barril'],dia:{trigo:4,frutas:2},t:'trigo e frutas'},
+  comercio:{n:'de comércio',nm:['Rua das Lojas','Largo do Comércio','Bairro da Feira'],sv:{mercado:1,taverna:1},dec:['bandeirola','mesa_praca','guarda_sol','lampiao','vaso_flor','banco_praca'],dia:{moedas:10},t:'moedas para o cofre'},
+  jardim:{n:'de jardins',nm:['Jardim das Flores','Recanto das Árvores','Alameda Verde'],sv:{praca:1,capela:1},dec:['fonte_peq','banco_praca','arbusto','arvore_peq','vaso_flor','canteiro','arco_flores'],joy:3,t:'alegria'}};
+const near735=(x,y,f)=>{ let n=0; for(let dy=-7;dy<=7;dy+=2) for(let dx=-7;dx<=7;dx+=2) if(inb(x+dx,y+dy)&&f(S.ground[idx(x+dx,y+dy)])) n++; return n; };
+// pura: o jeito do bairro pelo que há em volta e pelo que a vila ainda não tem
+function theme735(w,m,used){ if(w>=5&&!used.includes('pesca')) return 'pesca'; if(m>=5&&!used.includes('mina')) return 'mina'; const L=['roca','comercio','jardim'].filter(k=>!used.includes(k)); return L[0]||(w>=5?'pesca':m>=5?'mina':['jardim','comercio','roca'][used.length%3]); }
+site733=function(){ const c=S.center, m=flood282(), B=blds().filter(b=>b.type!=='poste'), nb=S.nb557, P=bairros733(), used=P.map(b=>b.tm).filter(Boolean); let best=null, bs=-1e9;
+  for(let y=6;y<H-6;y+=2) for(let x=6;x<W-6;x+=2){ const d=Math.hypot(x-c.x,y-c.y); if(d<15||d>38||!m[idx(x,y)]||danger62(x,y)) continue; if(nb&&Math.hypot(nb.x-x,nb.y-y)<16) continue; if(P.some(q=>Math.hypot(q.x-x,q.y-y)<15)) continue; let near=0; for(const b of B) if(Math.hypot(b.x-x,b.y-y)<K733.r) near++; if(near>4) continue;
+    let n=0; for(let dy=-6;dy<=5;dy+=3) for(let dx=-6;dx<=5;dx+=3) if(loose282(x+dx,y+dy,2,2)&&touch282(m,x+dx,y+dy,2,2)) n++; if(n<8) continue; const w=near735(x,y,g=>g<=G.WATER), k=near735(x,y,g=>g>=G.MOUNT), tm=theme735(w,k,used); const s=Math.min(n,16)*1.2-d*.35-near*1.5+((tm==='pesca'||tm==='mina')&&!used.includes(tm)?9:0); if(s>bs){ bs=s; best={x,y,tm}; } }
+  return best; };
+const lk735=lack733; lack733=function(b){ const Q=TM735[b.tm]; if(!Q) return lk735(b); const c={}, T1=b.n||{}, L=[]; blds().forEach(q=>{ if(Math.hypot(q.x+q.w/2-b.x,q.y+q.h/2-b.y)<=K733.r+2) c[q.type]=(c[q.type]||0)+1; }); if(!c.poco) L.push('poco'); if((c.casa||0)<2) L.push('casa'); for(const t in Q.sv) if((c[t]||0)<Q.sv[t]) L.push(t); if(!c.torre) L.push('torre'); if((c.casa||0)<(room733()?K733.casas:3)) L.push('casa');
+  return [...new Set(L)].filter(t=>BD[t]&&(T1[t]||0)<(t==='casa'?K733.casas:Q.sv[t]||1)); };
+function name735(z){ const Q=TM735[z.tm]; return Q?Q.nm[(z.x*7+z.y*13)%Q.nm.length]:''; }
+const txt735=b=>TM735[b.tm]?`O bairro vai ser ${TM735[b.tm].n}: a estrada já foi aberta e agora vêm ${andList(Object.keys(TM735[b.tm].sv).map(t=>BD[t].n.toLowerCase()))}, poço, torre e casas.`:'A estrada já foi aberta; agora vêm o poço, a torre, as casas e um comércio.';
+// enfeites do jeito do bairro, sem tapar caminho nem porta
+function deco735(b){ const Q=TM735[b.tm]; if(!Q||b.dc||role==='guest') return 0; b.dc=1; const C=cat136(), D=S.dec136||(S.dec136={}); let n=0; const pts=[]; for(let dy=-7;dy<=7;dy++) for(let dx=-7;dx<=7;dx++) pts.push([Math.hypot(dx,dy)+hash2(b.x+dx,b.y+dy,7)*3,b.x+dx,b.y+dy]); pts.sort((a,q)=>a[0]-q[0]); const put=[];
+  for(const k of Q.dec.concat(Q.dec.slice(0,4))){ if(!C[k]) continue; const p=pts.find(([,x,y])=>free525(x,y,false)&&!put.some(q=>Math.max(Math.abs(q[0]-x),Math.abs(q[1]-y))<2)); if(!p) break; const i=idx(p[1],p[2]); const r=D[i]||(D[i]={f:null,s:[]}); if(S.obj[i]===O.FLOWER){ S.obj[i]=O.NONE; S.amt[i]=0; } r.s.push([k,(b.x+n*3)%7,-1]); put.push([p[1],p[2]]); n++; }
+  if(n){ S.decV=(S.decV|0)+1; dec136Rebuild(); try{ redrawArea(b.x-8,b.y-8,b.x+8,b.y+8); }catch(e){} } return n; }
+function day735(){ const got={}; bairros733().forEach(b=>{ const Q=TM735[b.tm]; if(!Q||!b.ok) return; if(!b.dc) deco735(b); for(const k in Q.dia||{}) if(k==='moedas'||LABEL[k]){ S.stock[k]=(S.stock[k]||0)+Q.dia[k]; got[k]=(got[k]||0)+Q.dia[k]; } }); try{ capStock62(); }catch(e){} return got; }
+// primeiros dias: a vila pequena já sabe o que quer
+function early735(p,day,cnt,short){ const L=[]; if(p>=12) return L; if(p>=4&&short>=-3) L.push('casa'); if(p>=5&&!cnt('poco')) L.push('poco'); if(p>=5&&!cnt('fazenda')) L.push('fazenda'); if(p>=6&&!cnt('serraria')) L.push('serraria'); if(day>=2&&!cnt('torre')) L.push('torre'); if(p>=7&&cnt('fazenda')&&!cnt('moinho')) L.push('moinho'); return L; }
+// rua é rua, não pátio: pisar muito não vira caminho quando fecharia um quadrado de pedra, e o miolo dos pátios que já existem volta a ser grama aos poucos (menos no centro da vila)
+const pth735=(x,y)=>inb(x,y)&&S.ground[idx(x,y)]===G.PATH;
+function fat735(x,y){ if(S.center&&Math.hypot(x-S.center.x,y-S.center.y)<=6) return false; for(const [a,b] of [[-1,-1],[0,-1],[-1,0],[0,0]]){ let n=0; for(let q=0;q<2;q++) for(let w=0;w<2;w++){ const X=x+a+w, Y=y+b+q; if((X!==x||Y!==y)&&pth735(X,Y)) n++; } if(n===3) return true; } return false; }
+function grass735(max){ if(!S||role==='guest'||S.praca) return 0; const L=[], U=window.__vila.u672; for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ if(!pth735(x,y)||Math.hypot(x-S.center.x,y-S.center.y)<=7) continue; const i=idx(x,y), r=S.dec136&&S.dec136[i]; if((r&&(r.f||r.s.length))||S.obj[i]!==O.NONE||br159i(i)||bldAt(x,y-1)||(U&&U.onRoad672&&U.onRoad672(x,y))) continue; let n=0; for(const [a,b] of NB8) if(pth735(x+a,y+b)) n++; if(n>=6) L.push([n+hash2(x,y,S.day|0),i]); }
+  L.sort((a,b)=>b[0]-a[0]); let k=0; for(const [,i] of L){ if(k>=max) break; const x=i%W, y=(i/W)|0; let n=0; for(const [a,b] of NB8) if(pth735(x+a,y+b)) n++; if(n<6) continue; S.ground[i]=G.GRASS; S.traffic[i]=0; if(hash2(x,y,5)<.22){ S.obj[i]=O.FLOWER; S.amt[i]=0; } k++; redrawArea(x-1,y-1,x+1,y+1); } return k; }
+(function(){ try{
+  SPOT443.push((x,y,w,h,t)=>{ if(t!=='cais') return 0; for(let b=-1;b<=h;b++) for(let a=-1;a<=w;a++) if(inb(x+a,y+b)&&S.ground[idx(x+a,y+b)]<=G.WATER) return 12; return null; });
+  const w0=wants282; wants282=function(){ const L=w0.apply(this,arguments); try{ if(!S||S.praca||pop()>=12||(S.era|0)>1) return L; const H=housing282(); early735(pop(),S.day|0,countType,H.short).forEach(t=>{ if(L.includes(t)||nop733(t)||(t==='casa'&&H.wip>=HOUSE_LV[0].cap)) return; L.push(t); }); }catch(e){} return L; };
+  const cj=joy53; joy53=function(add){ const r=cj.apply(this,arguments); try{ const n=bairros733().filter(b=>b.ok&&b.tm==='jardim').length; if(n) add(3*n,'Bairro de jardins'); }catch(e){} return r; };
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ if(role!=='guest'&&!S.praca){ day735(); grass735(24); const v=cap()-pop(); if(pop()>=4&&pop()<14&&v>=2&&S.fed&&S.joy>=50&&Math.random()<.45){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2); addLog(`${e.name} viu a fumaça da fogueira e pediu para ficar. A vila ganhou mais ${e.fem?'uma moradora':'um morador'}.`); } } }catch(e){ console.warn('Parte 735',e); } return r; };
+  const h0=html530; html530=function(p){ let h=h0.apply(this,arguments); try{ const L=list530(); bairros733().forEach(z=>{ const Q=TM735[z.tm], b=L.find(q=>q.x===z.x&&q.y===z.y); if(!Q||!b) return; h=h.replace(`<b>${esc(b.n)}</b><small>`,`<b>${esc(b.n)}</b><small>Bairro ${Q.n}${z.ok?`, dá ${Q.t}`:', em construção'} · `); }); }catch(e){} return h; };
+  window.__vila.u735={TM735,theme735,early735,fat735,grass735,deco735,day735,name735,txt735};
+}catch(e){ try{ console.warn('Parte 735',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
