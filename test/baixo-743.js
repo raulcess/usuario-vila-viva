@@ -1,7 +1,7 @@
 // Parte 743: o Mundo de Baixo. Uso: node test/baixo-743.js public/vila-viva.html
 require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   const U='window.__vila.u743';
-  E(`while(pop()<30) spawnVillager(pickProf(),S.center.x,S.center.y+2,24); S.era=4; S.day=31; S.t=30.4; for(const k in LABEL) S.stock[k]=500; S.stock.moedas=2000; S.animals=[]; me().bag={};`);
+  E(`while(pop()<38) spawnVillager(pickProf(),S.center.x,S.center.y+2,24); S.era=5; S.day=31; S.t=30.4; for(const k in LABEL) S.stock[k]=500; S.stock.moedas=2000; S.animals=[]; me().bag={};`);
   ok('em 30 ilhas, todo lugar dá para alcançar e nada fica sem posição',E(`(()=>{ for(let s=1;s<=30;s++){ const M=${U}.map743(s*104729+3); if(!M.C.every(c=>M.dist[c.y*M.w+c.x]>=0)||[...M.lamp,...M.ped,...M.lum,...M.bai].some(i=>i<0||M.dist[i]<0)) return false; } return true; })()`));
   ok('o mapa é sempre o mesmo na mesma ilha',E(`(()=>{ const a=${U}.gen743(), d=S.day; S.day+=3; const b=${U}.gen743(); S.day=d; return a.t.join('')===b.t.join('')&&a.sx===b.sx; })()`));
   ok('nada tapa a passagem para lampião, pedra e morador',E(`(()=>{ const F=${U}.gen743(), M=F.mb743, w=F.w, q=[F.sy*w+F.sx], v=new Set(q); for(let k=0;k<q.length;k++){ const x=q[k]%w,y=(q[k]/w)|0; for(const [a,b] of DIRS){ const n=(y+b)*w+x+a; if(!F.t[n]||v.has(n)||F.obj.has(n)) continue; v.add(n); q.push(n); } } return [...M.lamp,...M.ped,...M.lum,M.bai[0]].every(i=>DIRS.some(([a,b])=>v.has(i+a+b*w))); })()`));

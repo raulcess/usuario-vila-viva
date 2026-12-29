@@ -32902,6 +32902,38 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
   window.__vila.u795={K795,R795,extra795};
 }catch(e){ try{ console.warn('Parte 795',e); }catch(_){} } })();
 
+// ===== Parte 796: o Elevador só da Cidade em diante — a vila só ergue o Elevador para o Mundo de Baixo quando já é Cidade (36 moradores, dia 30, 3 casas de nível 3), para quem desce já estar preparado; a Prefeitura, a lista de eras e o diário mostram o que falta (era, moradores, material e obras na fila), e o registro avisa quando só falta material; vila que já tem Elevador, ou já começou a obra, continua com ele =====
+// Nada é desenhado no mapa da vila. O Elevador continua sendo obra da própria vila, feita por quem hospeda.
+(function(){ try{
+  const U=window.__vila.u743; if(typeof K743==='undefined'||typeof day743!=='function') throw new Error('precisa da Parte 743');
+  var K796={era:5,pop:36,obras:4,warn:3};
+  K743.era=K796.era; K743.pop=K796.pop;
+  const has796=()=>{ try{ return countType('eb_elevador')>0; }catch(e){ return false; } };
+  const done796=()=>blds().some(b=>b.type==='eb_elevador'&&b.done);
+  const fila796=()=>blds().filter(b=>!b.done&&b.owner==='vila').length;
+  const nm796=k=>((typeof LABEL!=='undefined'&&LABEL[k])||k).toLowerCase();
+  // o que ainda falta para a vila começar o Elevador (lista vazia = começa no próximo dia)
+  function miss796(){ if(has796()) return []; const m=[];
+    if((S.era|0)<K796.era) m.push(`a vila ser ${ERAS[K796.era].n} (hoje é ${ERAS[S.era|0].n.toLowerCase()})`);
+    else if(pop()<K796.pop) m.push(`${K796.pop} moradores (tem ${pop()})`);
+    for(const k in EL743.c){ const n=EL743.c[k], t=S.stock[k]|0; if(t<n) m.push(`${n} ${nm796(k)} no armazém (tem ${t})`); }
+    const f=fila796(); if(f>=K796.obras) m.push(`menos de ${K796.obras} obras na fila (tem ${f})`);
+    return m; }
+  // de 0 a 100: quanto a vila já tem do que o Elevador pede
+  function pct796(){ const a=Math.min(1,(S.era|0)/K796.era), b=Math.min(1,pop()/K796.pop); let need=0,got=0; for(const k in EL743.c){ need+=EL743.c[k]; got+=Math.min(EL743.c[k],S.stock[k]|0); } return Math.round((a+b+got/Math.max(1,need))/3*100); }
+  function row796(){ if(done796()) return ''; if(has796()) return `<div class="row"><div class="grow"><b>⛏️ Elevador</b><small>A obra está em andamento.</small></div></div>`;
+    const m=miss796(); return `<div class="row"><div class="grow"><b>⛏️ Elevador para o Mundo de Baixo</b><small>${m.length?'Falta: '+esc(m.join(' · ')):'Tudo pronto: a vila começa a obra no próximo dia.'}</small></div></div>`; }
+  const g0=governoHTML; governoHTML=function(p,atHall){ let h=g0.apply(this,arguments); try{ if(typeof h==='string') h+=row796(); }catch(e){} return h; };
+  const e0=erasHTML; erasHTML=function(){ let h=e0.apply(this,arguments); try{ if(typeof h==='string') h+=`<p class="hint">O Elevador para o Mundo de Baixo libera na era ${ERAS[K796.era].n}.</p>`; }catch(e){} return h; };
+  JR370.push(p=>{ if(done796()||(S.era|0)<3) return null; if(has796()) return {k:'elev',ic:'E',col:'#7a6a5a',t:'Elevador para o Mundo de Baixo',sub:'A obra está em andamento',c:90,m:100};
+    const m=miss796(); return {k:'elev',ic:'E',col:'#7a6a5a',t:'Elevador para o Mundo de Baixo',sub:m.length?`Falta: ${m.join(' · ')}`:'A vila começa a obra no próximo dia',c:pct796(),m:100}; });
+  // quando a vila já é Cidade e só falta material ou espaço na fila, o registro lembra (a cada 3 dias)
+  const d0=day743; day743=function(){ const r=d0.apply(this,arguments); try{ if(!has796()&&(S.era|0)>=K796.era&&pop()>=K796.pop&&((S.day|0)%K796.warn===0)){ const m=miss796(); if(m.length) addLog(`A vila quer erguer o Elevador para o Mundo de Baixo. Falta: ${m.join(', ')}.`); } }catch(e){ console.warn('Parte 796',e); } return r; };
+  try{ U.day743=day743; }catch(e){}
+  const h0=help744; help744=function(){ let h=h0.apply(this,arguments); try{ if(typeof h==='string') h=h.replace('Da Pequena cidade em diante a vila ergue um Elevador.',`Da ${ERAS[K796.era].n} em diante a vila ergue um Elevador (a Prefeitura e o diário mostram o que falta).`); }catch(e){} return h; };
+  window.__vila.u796={K796,miss796,pct796,row796};
+}catch(e){ try{ console.warn('Parte 796',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
