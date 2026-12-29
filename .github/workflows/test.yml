@@ -50,5 +50,6 @@ jobs:
           node test/anfitriao-818.js
           node test/documentos-819.js
           node test/armazem-834.js
+          node test/conexao-842.js
           node test/mundo-protegido-514.js
           node test/mod-test.js

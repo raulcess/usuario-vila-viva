@@ -23,9 +23,9 @@
   function connect(){
     var url=WSURL+'?sala='+encodeURIComponent(SALA)+'&id='+SELF+(GK818?'&gk='+GK818:'')+(OWNK?'&own='+OWNK:'')+(TOK&&!guestMode?'&tok='+encodeURIComponent(TOK):''); var proto=ADMIN?['vv-adm-'+Array.prototype.map.call(new TextEncoder().encode(ADMIN),function(b){ return ('0'+b.toString(16)).slice(-2); }).join('')]:undefined;
     try{ ws=(proto?new WebSocket(url,proto):new WebSocket(url)); }catch(e){ return retry(); }
-    ws.onopen=function(){ open=true; tries=0; send({t:'pres',p:myPres}); };
+    ws.onopen=function(){ open=true; send({t:'pres',p:myPres}); }; // Parte 842: a espera só zera quando a sala responde (welcome), não ao abrir a conexão
     ws.onmessage=function(ev){ var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
-      if(m.t==='welcome'){ netBar(false); isAdmin=!!m.admin; if(m.self) SELF=m.self; GK818=typeof m.gk==='string'?m.gk:''; SINCE818=+m.since||0; HS818=null; if(m.nick) NICK=m.nick; LINK=m.link|0; if(m.own) OWN440=m.own; var lostMs=lostAt?Date.now()-lostAt:0, back=lostMs>10000; lostAt=0; if(lostMs&&welcomed&&typeof window.__vvResync==='function'){ applyList(m.peers||[]); try{ window.__vvResync(lostMs); }catch(e){ if(back){ location.reload(); return; } } return; } if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); ready_cbs.splice(0).forEach(function(f){ f(true); }); }
+      if(m.t==='welcome'){ netBar(false); tries=0; isAdmin=!!m.admin; if(m.self) SELF=m.self; GK818=typeof m.gk==='string'?m.gk:''; SINCE818=+m.since||0; HS818=null; if(m.nick) NICK=m.nick; LINK=m.link|0; if(m.own) OWN440=m.own; var lostMs=lostAt?Date.now()-lostAt:0, back=lostMs>10000; lostAt=0; if(lostMs&&welcomed&&typeof window.__vvResync==='function'){ applyList(m.peers||[]); try{ window.__vvResync(lostMs); }catch(e){ if(back){ location.reload(); return; } } return; } if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); if(slowC842){ slowC842=null; closeUi(); } ready_cbs.splice(0).forEach(function(f){ f(true); }); }
       else if(m.t==='join'){ var rec=mk(m); peers.set(m.peer,rec); fire({joined:[rec],left:[],updated:[]}); }
       else if(m.t==='leave'){ var r=peers.get(m.peer); if(r){ peers.delete(m.peer); fire({joined:[],left:[r],updated:[]}); } }
       else if(m.t==='pres'){ var q=peers.get(m.peer); if(q){ q.presence=m.p||{}; if(!notify){ notify=setTimeout(function(){ notify=0; fire({joined:[],left:[],updated:[]}); },250); } } }
@@ -34,7 +34,7 @@
       else if(m.t==='own'){ OWN440=m; OWNV440++; LINK=m.l|0; }
       else if(m.t==='po'){ if(typeof m.k==='number'){ NETQ.rtt=Math.max(0,Date.now()-m.k); NETQ.at=Date.now(); } }
       else if(m.t==='dr'){ var w=waits.get(m.id); if(w){ waits.delete(m.id); w(m); } } };
-    ws.onclose=function(ev){ open=false; if(ev&&ev.code===4001){ kicked=true; return showKicked(); } if(ev&&ev.code===4040){ kicked=true; return fatal('Esta vila foi excluída por quem a criou. Escolha outra vila no lobby.'); } if(ev&&(ev.code===4011||ev.code===4012)){ kicked=true; return fatal('Você foi removido desta sala por um moderador. Tente de novo mais tarde.'); } if(ev&&ev.code===4030){ kicked=true; try{ fatal('A vila voltou a um ponto salvo por um moderador. Recarregando…'); }catch(e){} setTimeout(function(){ location.reload(); },2500); return; } if(ev&&(ev.code===4002||ev.code===4003)){ try{ localStorage.removeItem('vila-tok'); }catch(e){} location.reload(); return; } if(ev&&ev.code===1013){ return fatal('Esta sala está cheia. Tente outra sala.'); } if(!lostAt) lostAt=Date.now(); retry(); };
+    ws.onclose=function(ev){ open=false; if(ev&&ev.code===4001){ kicked=true; return showKicked(); } if(ev&&ev.code===4040){ kicked=true; return fatal('Esta vila foi excluída por quem a criou. Escolha outra vila no lobby.'); } if(ev&&(ev.code===4011||ev.code===4012)){ kicked=true; return fatal('Você foi removido desta sala por um moderador. Tente de novo mais tarde.'); } if(ev&&ev.code===4030){ kicked=true; try{ fatal('A vila voltou a um ponto salvo por um moderador. Recarregando…'); }catch(e){} setTimeout(function(){ location.reload(); },2500); return; } if(ev&&(ev.code===4002||ev.code===4003)){ try{ localStorage.removeItem('vila-tok'); }catch(e){} location.reload(); return; } if(ev&&ev.code===1013){ return fatal('Esta sala está cheia. Tente outra sala.'); } if(ev&&ev.code===1008){ kicked=true; return fatal('O servidor está sem espaço para vilas novas agora. Escolha uma vila que já existe no lobby.'); } if(!lostAt) lostAt=Date.now(); retry(); };
     ws.onerror=function(){ try{ ws.close(); }catch(e){} };
   }
   // qualidade da conexão para o jogo mostrar (Parte 145)
@@ -201,7 +201,7 @@
     document.head.appendChild(css); ov=h('div',{id:'vv',role:'dialog','aria-modal':'true'}); document.body.appendChild(ov); try{ vv307(); }catch(e){} }
   function closeUi(){ if(ov){ ov.remove(); ov=null; } if(css){ css.remove(); css=null; } var s7=document.getElementById('css307'); if(s7) s7.remove(); clearInterval(salasT); }
   function card(logo){ ensureUi(); ov.textContent=''; if(logo) ov.appendChild(logo307()); var c=h('div',{class:'card'}); ov.appendChild(c); return c; }
-  function api(path,body){ return fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.err||'Erro de conexão.'); return j; }); }); }
+  function api(path,body){ return fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok){ var e=new Error(j.err||'Erro de conexão.'); e.status=r.status; throw e; } return j; }); }); } // Parte 842: o erro leva o código da resposta
   function fatal(msg){ var c=card(true); c.appendChild(h('p',{text:msg})); c.appendChild(h('button',{class:'pri',text:'Voltar ao lobby',on:{click:function(){ account.switchRoom(); }}})); }
   function showKicked(){ var c=card(true); c.appendChild(h('p',{text:'Sua conta entrou em outro lugar (outra aba ou aparelho). Só uma sessão por conta fica aberta.'})); c.appendChild(h('button',{class:'pri',text:'Entrar aqui de novo',on:{click:function(){ location.reload(); }}})); }
   var guestOk=true;
@@ -237,7 +237,12 @@
     if(guestOk) c.appendChild(h('button',{class:'linkb',text:'Jogar sem conta (o personagem não fica salvo)',on:{click:function(){ guestMode=true; viewLobby(); }}}));
     setTimeout(function(){ nick.focus(); },50); }
   var ERAS=['Acampamento','Pequena vila','Vila','Vilarejo','Pequena cidade','Cidade','Grande cidade','Metrópole'];
-  function enter(sala){ SALA=sala; try{ history.replaceState(null,'',location.pathname+'?sala='+encodeURIComponent(sala)+(guestMode?'&visitante=1':'')); }catch(e){} closeUi(); started=true; connect(); setTimeout(function(){ ready_cbs.splice(0).forEach(function(f){ f(false); }); },9000); }
+  function enter(sala){ SALA=sala; try{ history.replaceState(null,'',location.pathname+'?sala='+encodeURIComponent(sala)+(guestMode?'&visitante=1':'')); }catch(e){} closeUi(); started=true; connect(); setTimeout(slow842,9000); }
+  // Parte 842: se a vila do servidor demora, o jogo não cai sozinho na vila deste aparelho: avisa, continua tentando e entra quando o servidor responder; jogar sozinho só se a pessoa escolher
+  var slowC842=null;
+  function slow842(){ if(welcomed||kicked||!ready_cbs.length) return; var c=card(true); slowC842=c; c.appendChild(h('p',{text:'A vila ainda está chegando do servidor. Ele pode estar acordando ou em atualização; o jogo continua tentando e entra sozinho quando ele responder.'})); c.appendChild(loader316());
+    c.appendChild(h('div',{class:'row'},[h('button',{class:'pri',text:'Tentar de novo',on:{click:function(){ location.reload(); }}}),h('button',{text:'Jogar sozinho neste aparelho',on:{click:function(){ kicked=true; try{ if(ws) ws.close(); }catch(e){} closeUi(); slowC842=null; ready_cbs.splice(0).forEach(function(f){ f(false); }); }}})]));
+    c.appendChild(h('p',{class:'hint',text:'Jogando sozinho, você joga a vila guardada neste aparelho, não a vila do servidor.'})); }
   function salasUrl(){ return '/api/salas?own='+encodeURIComponent(OWNK)+(TOK&&!guestMode?'&tok='+encodeURIComponent(TOK):''); }
   function viewDelete(r){ clearInterval(salasT); var c=card(), err=h('p',{class:'err'}), inp=h('input',{maxlength:'32',autocapitalize:'off',spellcheck:'false',placeholder:r.sala});
     var del=h('button',{class:'danger',text:'Excluir para sempre',disabled:''});
@@ -321,7 +326,9 @@
       var skip=false, wasGuest=false; try{ skip=sessionStorage.getItem('vila-lobby')==='1'; sessionStorage.removeItem('vila-lobby'); wasGuest=sessionStorage.getItem('vila-guest')==='1'; sessionStorage.removeItem('vila-guest'); }catch(e){}
       if(skip&&wasGuest&&guestOk&&!TOK){ guestMode=true; viewLobby(); return; }
       if(P.get('visitante')==='1'&&guestOk&&!TOK){ guestMode=true; enter(SALA||'vila'); return; }
-      if(TOK){ api('/api/eu?tok='+encodeURIComponent(TOK)).then(function(r){ NICK=r.nick; if(SALA&&!skip) enter(SALA); else viewLobby(); }).catch(function(){ try{ localStorage.removeItem('vila-tok'); }catch(e){} TOK=''; viewLogin('Sua sessão expirou. Entre de novo.'); }); }
+      if(TOK){ var eu842=function(n){ api('/api/eu?tok='+encodeURIComponent(TOK)).then(function(r){ NICK=r.nick; if(SALA&&!skip) enter(SALA); else viewLobby(); }).catch(function(e){ if(e&&e.status===401){ try{ localStorage.removeItem('vila-tok'); }catch(x){} TOK=''; viewLogin('Sua sessão expirou. Entre de novo.'); return; }
+        // Parte 842: servidor acordando, em atualização ou sem rede: a conta continua, e tenta de novo sozinho
+        var c=card(true); c.appendChild(h('p',{text:'O servidor está acordando ou em atualização. A sua conta continua guardada; tentando de novo…'})); c.appendChild(loader316()); c.appendChild(h('button',{class:'pri',text:'Tentar agora',on:{click:function(){ eu842(n+1); }}})); setTimeout(function(){ if(c.isConnected) eu842(n+1); },Math.min(15000,3000+n*2000)); }); }; eu842(0); }
       else viewLogin(); }); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();

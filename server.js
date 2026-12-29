@@ -121,9 +121,11 @@ async function restoreRoom(r,d){ if(r.peers.size) return {code:409,err:'A sala t
 const kvFile=k=>path.join(DATA,'kv__'+crypto.createHash('sha1').update(k).digest('hex').slice(0,20)+'.json');
 async function kvGet(k){ if(REMOTE){ try{ const v=await rcmd(['GET',k]); if(v!=null) return v; }catch(e){ console.error('kv leitura falhou',e.message); } } try{ return fs.readFileSync(kvFile(k),'utf8'); }catch(e){ return null; } }
 async function kvSet(k,v){ try{ fs.writeFileSync(kvFile(k),v); }catch(e){} if(REMOTE){ try{ await rcmd(['SET',k,v]); }catch(e){ console.error('kv gravação falhou',e.message); } } }
+// Parte 842: para as contas, se o armazenamento remoto falhar e não houver cópia no disco, é erro (servidor acordando), não "conta não existe" — assim ninguém é deslogado nem tem a conta trocada por uma falha passageira
+async function kvGetAcc842(k){ if(REMOTE){ let bad=null; for(let i=0;i<2;i++){ try{ const v=await rcmd(['GET',k]); if(v!=null) return v; bad=null; break; }catch(e){ bad=e; } } if(bad){ try{ return fs.readFileSync(kvFile(k),'utf8'); }catch(e){} throw new Error('contas indisponíveis agora'); } } try{ return fs.readFileSync(kvFile(k),'utf8'); }catch(e){ return null; } }
 let ACC=null, SECRET=''; const ajRate542=new Map();
 const accReady=(async()=>{ SECRET=process.env.SESSION_SECRET||await kvGet('vila:secret'); if(!SECRET){ SECRET=crypto.randomBytes(32).toString('hex'); await kvSet('vila:secret',SECRET); }
-  ACC=createAccounts({kvGet,kvSet,secret:SECRET}); try{ const t=await kvGet('vila:rooms'); if(t) Object.assign(META,JSON.parse(t)); }catch(e){} })();
+  ACC=createAccounts({kvGet:kvGetAcc842,kvSet,secret:SECRET}); try{ const t=await kvGet('vila:rooms'); if(t) Object.assign(META,JSON.parse(t)); }catch(e){} })();
 const META={}; let metaDirty=false, metaT=null;
 // notícias de outras vilas (Parte 101): os marcos mais recentes de cada sala, só texto limpo
 const cleanNews=t=>typeof t!=='string'||t==='true'?'':String(t==null?'':t).replace(/<[^>]*>/g,'').replace(/(https?:\/\/|www\.)\S+/gi,'[link]').replace(/\s+/g,' ').trim().slice(0,140);
@@ -414,7 +416,7 @@ async function api(req,res,u){
     if(req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); } const nick=await ACC.valid(b.tok); if(!nick) return jsonRes(res,401,{err:'Entre na conta de novo.'});
       const now=Date.now(), k='aj:'+nick.toLowerCase(), rl=(ajRate542.get(k)||[]).filter(t=>now-t<60000); if(rl.length>=20) return jsonRes(res,429,{err:'Devagar.'}); rl.push(now); ajRate542.set(k,rl);
       const r=await ACC.setAj(nick,b.aj); return r.err?jsonRes(res,r.code||400,{err:r.err}):jsonRes(res,200,{ok:true}); } }
-  if(u==='/api/eu'&&req.method==='GET'){ const tok=new URL(req.url,'http://x').searchParams.get('tok'); const nick=await ACC.valid(tok); return nick?jsonRes(res,200,{nick,rec:await ACC.hasCode(nick)}):jsonRes(res,401,{err:'Sessão inválida.'}); }
+  if(u==='/api/eu'&&req.method==='GET'){ const tok=new URL(req.url,'http://x').searchParams.get('tok'); let nick=null; try{ nick=await ACC.valid(tok); }catch(e){ return jsonRes(res,503,{err:'O servidor está acordando.'}); } return nick?jsonRes(res,200,{nick,rec:await ACC.hasCode(nick)}):jsonRes(res,401,{err:'Sessão inválida.'}); }
   if((u==='/api/registrar'||u==='/api/entrar')&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
     const r=u==='/api/registrar'?await ACC.register(b.nick,b.senha,clientIp(req)):await ACC.login(b.nick,b.senha,clientIp(req)); return r.err?jsonRes(res,r.code||400,{err:r.err}):jsonRes(res,200,{nick:r.nick,tok:r.tok,rec:r.rec}); }
   if((u==='/api/recuperar'||u==='/api/conta/senha')&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); }
@@ -491,7 +493,7 @@ wss.on('connection',(ws,req)=>{
 async function onConn(ws,req,early,col){
   const q=new URL(req.url,'http://x').searchParams, name=slug(q.get('sala')); let id=String(q.get('id')||'').replace(/[^\w]/g,'').slice(0,24);
   const tok=q.get('tok'); let nick=null, link=0;
-  if(tok){ nick=await ACC.valid(tok); if(!nick){ ws.close(4002,'sessao invalida'); return; } id=accId(nick); link=await ACC.getLink(nick,name); }
+  if(tok){ try{ nick=await ACC.valid(tok); }catch(e){ ws.close(1011,'tente de novo'); return; } if(!nick){ ws.close(4002,'sessao invalida'); return; } id=accId(nick); link=await ACC.getLink(nick,name); }
   else if(!ALLOW_GUESTS){ ws.close(4003,'login necessario'); return; }
   let gk=null; if(!nick){ const r0=rooms.get(name), g0=String(q.get('gk')||'').slice(0,40), old0=r0&&id&&r0.peers.get(id); if(!id||ACC_ID818.test(id)||(old0&&(old0.nick||!old0.gk||old0.gk!==g0))) id=newGid818(); gk=old0&&!old0.nick&&old0.gk===g0?g0:crypto.randomBytes(12).toString('hex'); }
   const r=getRoom(name); if(!r||!id){ ws.close(1008,'sala indisponivel'); return; } await ownLoad(r);
