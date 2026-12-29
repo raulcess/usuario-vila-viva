@@ -3174,7 +3174,7 @@ $('ecard').addEventListener('click',ev=>{
   else if(t.dataset.as) enterAs(+t.dataset.as);
   else if(t.dataset.etab){ syncBorn(); entryTab=t.dataset.etab; ST326=entryTab==='assumir'?'lista':'visual'; renderEntry(); }
   else if(t.dataset.step326){ syncBorn(); go326(t.dataset.step326); }
-  else if(t.dataset.bsex!=null){ syncBorn(); const f=t.dataset.bsex==='1'; if(f!==born.fem){ born.fem=f; born.name=pick(f?NAMES_F:NAMES_M); } renderEntry(); }
+  else if(t.dataset.bsex!=null){ syncBorn(); const f=t.dataset.bsex==='1'; if(f!==born.fem){ born.fem=f; if(!born.name||NAMES_F.includes(born.name)||NAMES_M.includes(born.name)) born.name=pick(f?NAMES_F:NAMES_M); } renderEntry(); } // Parte 844: nome digitado continua ao trocar Feminino/Masculino
   else if(t.dataset.blook){ syncBorn(); born.hair=pick(HAIR164()); born.skin=pick(SKIN); born.hs=pick(born.fem?[0,1,2,3]:[0,2,3,4]); renderEntry(); }
   else if(t.dataset.bprof){ syncBorn(); born.prof=t.dataset.bprof; renderEntry(); }
   else if(t.dataset.inv103){ copyLink64(); }
@@ -3523,7 +3523,7 @@ let hitQ=[], lastBiteLog=0;
 function biteEnt(a,t){ varBite(a,t); if(a.kind==='ladrao') thief62(a,t); let dmg=def508((MON[a.kind]?monDmg(a):a.alpha?2:1),bonus(t,'def')); a.face=Math.sign(t.x-a.x)||a.face;
   if(t.id===S.ctrl&&!lobby) applyHit(dmg,a);
   else if(remoteCtrl.has(t.id)) hitQ.push([t.id,Math.round(dmg*10)/10,a.x,a.y,a.kind,a.elite?1:0,a.id||0]); // Parte 520: com a origem
-  else { dmg=r155(dmg); t.hp=hpOf(t)-dmg; floatText(`-${dmg}`,t.x,t.y); if(t.hp<=0){ if(npcFall(t,'ataque de '+(MON[a.kind]?monName(a).toLowerCase():'lobo'))){ a.mode='flee'; a.path=[]; a.repath=0; return; } t.hp=3; t.hurt=S.t+4/24; release(t); t.path=[]; t.job=null; t.state='idle'; t.timer=.2; if(S.t-lastBiteLog>.05){ lastBiteLog=S.t; addLog(MON[a.kind]?`${t.name} foi ferido por ${monArt(a)} e foi para casa se recuperar.`:`${t.name} foi mordido por um lobo e foi para casa se recuperar.`); } a.mode='flee'; a.path=[]; a.repath=0; } } }
+  else { dmg=r155(dmg); t.hp=hpOf(t)-dmg; floatText(`-${dmg}`,t.x,t.y); if(t.hp<=0){ if(npcFall(t,'ataque de '+(MON[a.kind]?monName(a).toLowerCase():'lobo'))){ a.mode='flee'; a.path=[]; a.repath=0; return; } t.hp=3; t.hurt=S.t+4/24; release(t); t.path=[]; t.job=null; t.state='idle'; t.timer=.2; if(S.t-lastBiteLog>.05){ lastBiteLog=S.t; addLog(MON[a.kind]?`${t.name} foi ${t.fem?'ferida':'ferido'} ${por844(monArt(a))} e foi para casa se recuperar.`:`${t.name} foi ${t.fem?'mordida':'mordido'} por um lobo e foi para casa se recuperar.`); } a.mode='flee'; a.path=[]; a.repath=0; } } }
 // Parte 508: a defesa tira uma parte do golpe (até 75%), em vez de um valor fixo que deixava quase imune com equipamento completo
 function def508(d,def){ d=+d||0; def=Math.max(0,+def||0); const k=Math.min(.75,def/(def+8)); return Math.max(.25,Math.round(d*(1-k)*100)/100); }
 function applyHit(dmg,src){ const p=me(); if(!p) return; dmg=r155(dmg); sfx('hurt'); p.hp=hpOf(p)-dmg; floatText(`-${dmg}`,p.x,p.y,{col:'255,110,90',big:dmg>=2}); shake63(Math.min(8,2+dmg*1.6),.24); burst63(p.x,p.y,['#d33','#8a1f1f','#f0b0a0'],7,3.2); const app=$('app'); app.classList.remove('hurtfx'); void app.offsetWidth; app.classList.add('hurtfx');
@@ -6556,7 +6556,7 @@ Object.assign(FIRSTS,{ovo:['Primeiro ovo de boss','cacador'],chocado:['Primeiro 
 const P34=1;
 const FALL_WIN=3, FALL_MAX=3, Q_DAYS=5, RUIN_DAYS=8;
 const NODMG=new Set(['fogueira','poco','horta','praca']);
-const FEM_B=/^(Casa|Taverna|Ferraria|Serraria|Padaria|Olaria|Capela|Escola|Praça|Prefeitura|Torre|Alfaiataria|Tenda|Cozinha|Fazenda|Guilda|Pedreira|Fogueira|Horta|Cabana|Estalagem|Estátua|Grande Estátua)/; // Parte 544: + fogueira, horta, cabana, estalagem e grande estátua
+const FEM_B=/^(Casa|Taverna|Ferraria|Serraria|Padaria|Olaria|Capela|Escola|Praça|Prefeitura|Torre|Alfaiataria|Tenda|Cozinha|Fazenda|Guilda|Pedreira|Fogueira|Horta|Cabana|Estalagem|Estátua|Grande Estátua|Estação|Fábrica|Catedral|Cisterna|Ferramentaria|Enfermaria)/; // Parte 844: + estação, fábrica, catedral, cisterna, ferramentaria e enfermaria // Parte 544: + fogueira, horta, cabana, estalagem e grande estátua
 const bFem=b=>FEM_B.test(BD[b.type].n);
 const graveAt=(x,y)=>(S.graves||[]).find(g=>g.x===x&&g.y===y);
 // ----- quedas e morte -----
@@ -9827,7 +9827,7 @@ function bldTags144(c){ const p=me(); if(!p||lobby||DG||S.inside) return; const 
 (function(){ try{ const bar=$('mapBtn').parentNode, mb=document.createElement('button'); mb.className='iconbtn'; mb.id='menuBtn144'; mb.setAttribute('aria-label','Menu'); mb.textContent='☰'; bar.appendChild(mb);
   const st=document.createElement('style'); st.textContent='#menuBtn144{display:none}@media (max-width:600px){#mapBtn,#cfgBtn,#zoomBtn,#invBtn{display:none!important}#menuBtn144{display:inline-flex}}#menu144{position:fixed;z-index:60;right:8px;top:64px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#3a2c1a,#24190f);border:2px solid #a8782a;border-radius:10px;padding:8px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.5)}#menu144 button{min-height:44px;text-align:left;padding:0 12px;border-radius:7px;border:1px solid #8a6a3a;background:#2a2016;color:#f3e6c8;font-weight:800;font-size:15px;cursor:pointer}#tip144{position:fixed;z-index:44;left:50%;transform:translateX(-50%);top:120px;width:min(420px,calc(100vw - 24px));background:#f3e6c8;color:#2c1d10;border:2px solid #a8782a;border-radius:10px;padding:10px 12px;box-shadow:0 8px 20px rgba(0,0,0,.35);font-size:14px;line-height:1.4}#tip144 b{display:block;color:#7a4a14;margin-bottom:2px}#tip144 button{float:right;margin-top:6px;min-height:34px;padding:0 12px;border-radius:7px;border:1px solid #8a6a3a;background:#e8a83a;color:#2a1a08;font-weight:800;cursor:pointer}#auto144{position:fixed;z-index:43;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 170px);background:rgba(20,14,8,.88);color:#ffe7b0;border:1px solid #a8782a;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}@media (min-width:601px){#auto144{bottom:110px}}'; document.head.appendChild(st);
   mb.addEventListener('click',ev=>{ ev.stopPropagation(); let m=document.getElementById('menu144'); if(m){ m.remove(); return; } m=document.createElement('div'); m.id='menu144';
-    const it=[['🗺️ Mapa',()=>$('mapBtn').click()],['🔍 Aproximar / afastar',()=>$('zoomBtn').click()],['⚙ Configurações',()=>$('cfgBtn').click()]]; if(!$('invBtn').hidden) it.push(['🔗 Convidar amigos',()=>$('invBtn').click()]); const A=window.claude&&window.claude.account; if(A&&A.switchRoom) it.push(['🚪 Voltar ao lobby',()=>goLobby143()]);
+    const it=[['🎒 Mochila',()=>openSheet('mochila')],['📒 Caderno',()=>openSheet('caderno','pedidos')],['❓ Guia',()=>openSheet('vila','guia')],['🗺️ Mapa',()=>$('mapBtn').click()],['🔍 Aproximar / afastar',()=>$('zoomBtn').click()],['⚙ Configurações',()=>$('cfgBtn').click()]]; if(!$('invBtn').hidden) it.push(['🔗 Convidar amigos',()=>$('invBtn').click()]); const A=window.claude&&window.claude.account; if(A&&A.switchRoom) it.push(['🚪 Voltar ao lobby',()=>goLobby143()]);
     it.forEach(([t,f])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=e=>{ e.stopPropagation(); m.remove(); setTimeout(f,0); }; m.appendChild(b); }); document.body.appendChild(m); });
   document.addEventListener('click',ev=>{ const m=document.getElementById('menu144'); if(m&&!m.contains(ev.target)&&ev.target.id!=='menuBtn144') m.remove(); }); }catch(e){} })();
 // aviso do modo automático
@@ -19516,7 +19516,7 @@ function regroup444(){ if(role==='guest') return 0; let n=0; const done=new Set(
     const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; if(!main) continue; const hb=S.blds[main];
     for(const o of [e,...S.ents.filter(x=>F.has(x.id))]){ done.add(o.id); if(playerE444(o)||o.homeId==hb.id||!bedOk51(hb,o)) continue; const occ=occ444(o);
       if(bedCap51(hb)-(occ[hb.id]||0)>0){ o.homeId=hb.id; mv.add(o.id); n++; continue; }
-      const out=S.ents.find(x=>x.homeId==hb.id&&!playerE444(x)&&!F.has(x.id)&&x!==e&&!famIds444(o,S.ents).has(x.id)); if(!out) continue;
+      const out=S.ents.find(x=>x.homeId==hb.id&&!playerE444(x)&&!F.has(x.id)&&x!==e&&!famIds444(o,S.ents).has(x.id)&&famIn844(x,hb)<(cnt[hb.id]||0)); if(!out) continue; // Parte 844: não tira de casa quem tem tanta família ali quanto
       const old=o.homeId!=null?S.blds[o.homeId]:null; out.homeId=old&&bedOk51(old,out)?old.id:null; o.homeId=hb.id; mv.add(o.id); n++; }
     const pt=e.partner&&S.ents.find(o=>o.id===e.partner); if(pt&&pt.homeId===e.homeId&&e.homeId!=null&&(mv.has(e.id)||mv.has(pt.id))){ addLog(`${e.name} e ${pt.name} agora moram na mesma casa${e.sn?`: a casa dos ${e.sn}`:''}.`); } }
   FAM444.fc.t=-1e9; return n; }
@@ -24770,7 +24770,7 @@ function caveProg570(c,p){ const k=Math.min(3,(c&&c.cav)|0); const w=has570()&&p
   function buddy570(p){ const busy=e=>typeof cpOf550==='function'&&!!cpOf550(e)&&cpOf550(e).p!==p.id; return pickBuddy570(S.ents,S.center.x,S.center.y,isPl,busy); }
   U.M566[4]={k:'caverna',t:'Desça numa caverna com companhia',keys:['cav'],
     ini:has570()?'Quarta missão: ninguém precisa explorar sozinho. Vou te apresentar a alguém corajoso da vila. Chame essa pessoa na ficha dela e derrotem 3 monstros numa caverna.':'Quarta missão: as cavernas guardam minério e tesouros. Desça numa e derrote 3 monstros lá dentro.',
-    start:(p,T)=>{ if(!has570()) return; const e=buddy570(p); if(!e) return; T.c.who=e.id; if(role==='guest') reqQ.push(['tr566','apr',e.id]); else intro570(e,p); U.talk566('apr',[`Este é ${e.name}. Falei de você para ${e.fem?'ela':'ele'}.`,`Abra a ficha de ${e.name} (toque ou clique na pessoa) e escolha Chamar para ir junto.`]); },
+    start:(p,T)=>{ if(!has570()) return; const e=buddy570(p); if(!e) return; T.c.who=e.id; if(role==='guest') reqQ.push(['tr566','apr',e.id]); else intro570(e,p); U.talk566('apr',[`${e.fem?'Esta':'Este'} é ${e.name}. Falei de você para ${e.fem?'ela':'ele'}.`,`Abra a ficha de ${e.name} (toque ou clique na pessoa) e escolha Chamar para ir junto.`]); },
     prog:(p,T)=>caveProg570(T.c,p),
     arrow:(p,T)=>{ if(has570()&&!cpFor550(p.id)){ const e=entOf(T.c.who|0); if(e&&!e.inHome) return {x:e.x,y:e.y}; } return N.near567(p.x,p.y,(x,y)=>S.obj[idx(x,y)]===O.CAVE&&(!S.explored||S.explored[idx(x,y)]),30); },
     dica:(p,T)=>{ if(has570()&&!cpFor550(p.id)){ const e=entOf(T.c.who|0); return e?`Chame ${e.name} na ficha (toque na pessoa). Se ${e.fem?'ela':'ele'} estiver dormindo, espere amanhecer.`:'Chame um morador amigo na ficha dele para ir junto.'; } return 'Procure no mapa uma entrada de caverna: um buraco escuro nas pedras. Leve comida e uma tocha se tiver.'; },
@@ -26969,7 +26969,7 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
     const T=trees644(); if(T.length>=want644(S.era)||!canPay644()) return; const sp=spot644(); if(!sp) return; const W5=window.__vila.u525; let e=null; try{ const F=S.ents.filter(o=>(o.prof==='fazendeiro'||o.prof==='coletor')&&o.state==='idle'&&o.id!==S.ctrl&&!remoteCtrl.has(o.id)&&!o.sick); e=F[0]||W5.worker525(sp.x,sp.y); }catch(x){ e=W5&&W5.worker525(sp.x,sp.y); } if(!e) return;
     const r=bfs(e.x,e.y,nbGoal((x,y)=>x===sp.x&&y===sp.y),6000); if(!r) return; release(e); setPath(e,r,{kind:'o644',x:sp.x,y:sp.y,k:next644k(T)}); PEND644={eid:e.id,t:Date.now()}; }
   function daily644(){ if(!S||role==='guest') return 0; const T=trees644(); if(!T.length) return 0; const se=season(), n=yield644(T,S.day,se); if(n>0){ S.stock.frutas=(S.stock.frutas||0)+n; const ks=[...new Set(T.filter(t=>stage644(S.day-t.d)>=2&&inSeason644(t.k,se)).map(t=>t.k))]; if(Math.random()<.35) addLog(`O pomar deu ${n} frutas hoje (${ks.map(k=>SP644[k].n.toLowerCase()).join(', ')}).`); }
-    T.forEach(t=>{ if(stage644(S.day-t.d)===2&&!t.ad){ S.pm644[t.i].ad=1; if(Math.random()<.5) addLog(`A ${SP644[t.k].n.toLowerCase()} do pomar ficou adulta.`); } }); return n; }
+    T.forEach(t=>{ if(stage644(S.day-t.d)===2&&!t.ad){ S.pm644[t.i].ad=1; if(Math.random()<.5){ const fm=/a$/.test(SP644[t.k].n); addLog(`${fm?'A':'O'} ${SP644[t.k].n.toLowerCase()} do pomar ficou ${fm?'adulta':'adulto'}.`); } } }); return n; }
   // desenho: muda, árvore nova e adulta com frutas na época
   function draw644(c,t,X,b,tm){ const Rr=(x,y,w,h,cc)=>{ c.fillStyle=cc; c.fillRect(X+x,y,w,h); }; const sp=SP644[t.k]||SP644.laranja; let se=0; try{ se=season(); }catch(e){} const st=stage644((S.day|0)-(t.d|0)), sw=Math.round(Math.sin((tm||0)*1.2+X*.07)*.6), win=se===3&&t.k!=='laranja'&&t.k!=='banana';
     Rr(3,b-2,10,2,'rgba(0,0,0,.18)');
@@ -27242,13 +27242,13 @@ function run639(){ const L=crowdedList639(); for(const o of L.slice(0,6)){ const
   try{ if(!META.includes('cf650')) META.push('cf650'); }catch(e){}
   try{ LAWS527.imposto={n:'Imposto da feira',d:'10% das moedas de cada venda no mercado vão para o cofre da vila. O cofre compra madeira e pedra quando o armazém fica sem.',ap:.4}; TRL527[0]=Object.assign({},TRL527[0],{imposto:.1}); TRL527[1]=Object.assign({},TRL527[1],{imposto:-.15}); }catch(e){}
   // pura: quanto vai para o cofre de um ganho
-  function tax650(gain,on){ return on&&gain>0?Math.floor(gain*K650.tax):0; }
+  function tax650(gain,on,p){ if(!on||!(gain>0)) return 0; if(!p) return Math.floor(gain*K650.tax); const d=S.day|0; if(!p.tx844||p.tx844.d!==d) p.tx844={d,f:0}; const v=gain*K650.tax+p.tx844.f, t=Math.floor(v+1e-9); p.tx844.f=v-t; return t; } // Parte 844: a fração do imposto fica guardada no dia, e quem vende de 1 em 1 também paga
   // pura: o que o cofre compra hoje
   function buy650(stock,coins){ if((coins|0)<K650.min) return null; const k=['madeira','pedra'].filter(k=>(stock[k]|0)<K650.low).sort((a,b)=>(stock[a]|0)-(stock[b]|0))[0]; if(!k) return null; return {k,n:K650.buy,c:K650.buy*K650.price}; }
   function book650(){ const B=S.cf650||(S.cf650={L:[]}); B.L=B.L||[]; let r=B.L[0]; if(!r||r.d!==(S.day|0)){ r={d:S.day|0,m0:S.stock.moedas|0,tx:0,sp:0,bt:''}; B.L.unshift(r); B.L=B.L.slice(0,K650.days); } return r; }
   function addCofre650(n,why){ if(!(n>0)) return; S.stock.moedas=(S.stock.moedas|0)+n; const r=book650(); if(why==='tax') r.tx+=n; }
   // vendas: a parte do imposto sai da mochila e vai para o cofre
-  function wrapSale650(f){ return function(p){ const m0=p&&p.bag?(p.bag.moedas|0):0; const r=f.apply(this,arguments); try{ if(p&&p.bag&&on527('imposto')){ const g=(p.bag.moedas|0)-m0, t=tax650(g,true); if(t>0){ p.bag.moedas-=t; if(role==='guest') reqQ.push(['cf650',t]); else addCofre650(t,'tax'); setTimeout(()=>{ try{ toast(`Imposto da feira: ${t} ${t===1?'moeda foi':'moedas foram'} para o cofre da vila.`); }catch(e){} },350); } } }catch(e){} return r; }; }
+  function wrapSale650(f){ return function(p){ const m0=p&&p.bag?(p.bag.moedas|0):0; const r=f.apply(this,arguments); try{ if(p&&p.bag&&on527('imposto')){ const g=(p.bag.moedas|0)-m0, t=tax650(g,true,p); if(t>0){ p.bag.moedas-=t; if(role==='guest') reqQ.push(['cf650',t]); else addCofre650(t,'tax'); setTimeout(()=>{ try{ toast(`Imposto da feira: ${t} ${t===1?'moeda foi':'moedas foram'} para o cofre da vila.`); }catch(e){} },350); } } }catch(e){} return r; }; }
   try{ sell126=wrapSale650(sell126); }catch(e){} try{ dishSell=wrapSale650(dishSell); }catch(e){}
   function daily650(){ if(!S||role==='guest') return null; const r=book650(); const b=buy650(S.stock,S.stock.moedas|0); if(b){ S.stock.moedas-=b.c; S.stock[b.k]=(S.stock[b.k]|0)+b.n; r.sp+=b.c; r.bt=`${b.n} ${(LABEL[b.k]||b.k).toLowerCase()}`; addLog(`O cofre da vila comprou ${b.n} ${(LABEL[b.k]||b.k).toLowerCase()} por ${b.c} moedas para as obras não pararem.`); } return b; }
   function html650(){ const B=(S.cf650&&S.cf650.L)||[], c=S.stock.moedas|0; let h=`<div class="sec">Cofre da vila</div><div class="row"><div class="grow"><b>${c} ${c===1?'moeda':'moedas'} no cofre</b><small>Imposto da feira: ${on527('imposto')?'valendo (10% de cada venda vem para cá)':'não está valendo (dá para propor na votação de leis)'}. O cofre compra madeira e pedra quando o armazém tem menos de ${K650.low} e há pelo menos ${K650.min} moedas.</small></div></div>`;
@@ -33827,6 +33827,12 @@ function big843(){ try{ return !!S&&((S.ents||[]).length>=K843.pop||Object.keys(
     redrawArea(x0,y0,x1,y1); blocks843(W,H,x0+1,y0+1,x1-1,y1-1).forEach(([bx,by])=>rdTile91(bx,by)); }
   window.__vila.u843={K843,holeSpr843,blocks843,big843};
 }catch(e){ try{ console.warn('Parte 843',e); }catch(_){} } })();
+// ===== Parte 844: pequenos acertos — imposto da feira também para quem vende de 1 em 1 (a fração fica guardada no dia), famílias não trocam mais de casa em ciclo todo dia, gênero certo em prédios (estação, fábrica, catedral, cisterna, ferramentaria, enfermaria), em "Esta é", "ferida pela" e no pomar, nome digitado continua ao trocar Feminino/Masculino, e Mochila, Caderno e Guia no menu ☰ do celular =====
+// pura: "por o X" vira "pelo X", "por a X" vira "pela X"
+function por844(art){ const t=String(art||''); if(/^o /.test(t)) return 'pelo '+t.slice(2); if(/^a /.test(t)) return 'pela '+t.slice(2); if(/^os /.test(t)) return 'pelos '+t.slice(3); if(/^as /.test(t)) return 'pelas '+t.slice(3); return 'por '+t; }
+// quantos da família de x (com x) moram na casa b
+function famIn844(x,b){ try{ const F=famIds444(x,S.ents); let n=x.homeId==b.id?1:0; S.ents.forEach(o=>{ if(F.has(o.id)&&o.homeId==b.id) n++; }); return n; }catch(e){ return 0; } }
+window.__vila.u844={por844,famIn844};
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
