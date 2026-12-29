@@ -6,7 +6,7 @@ require('./_ia586')(process.argv[2]||require('path').join(__dirname,'../public/v
   E(`lobby=false; auto=false; while(S.ents.length<34) spawnVillager(pickProf(),S.center.x,S.center.y+2,24); 0`);
   ok('a vila conta como grande',J(`${V}.big843()`));
   // noite: quantos degradês novos por quadro
-  E(`window.__rg843=0; const P=CanvasRenderingContext2D.prototype; if(!P.__rg843){ P.__rg843=P.createRadialGradient; P.createRadialGradient=function(){ window.__rg843++; return P.__rg843.apply(this,arguments); }; } S.t=DAY*0.95; 0`);
+  E(`window.__rg843=0; [lctx,ctx].forEach(c=>{ if(c&&c.createRadialGradient&&!c.__rg843){ const f=c.createRadialGradient; c.__rg843=1; c.createRadialGradient=function(){ window.__rg843++; return f.apply(this,arguments); }; } }); S.t=DAY*0.95; 0`);
   step(.1); E(`__rg843=0; 0`); step(.5);
   ok('à noite os buracos de luz não criam degradê novo por luz',J(`darkness()>0&&__rg843<40`),J(`[darkness(),__rg843]`));
   // chegada da vila grande: desenha em volta e o resto aos poucos
