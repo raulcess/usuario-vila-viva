@@ -33100,6 +33100,26 @@ function html802(p){ if(!S||S.praca) return ''; const Q=S.mt802||new802(), L=lef
   window.__vila.u802={K802,MT802,Q802,clean802,pace802,era802,need802,tick802,day802,done802,pick802,claim802,html802,build802,lv802};
 }catch(e){ try{ console.warn('Parte 802',e); }catch(_){} } })();
 
+// ===== Parte 803: Kit do Abismo — na Enfermaria dá para montar um Kit do Abismo com 2 remédios, 3 carvões, 3 pães e 2 ervas da sua mochila; ele pesa menos que tudo isso solto e, quando você desce ao Abismo (pela escada ou direto pelo Elevador), abre sozinho e vira 3 remédios, 3 carvões e 3 pães (as ervas viram um remédio a mais); o aviso de força da escada conta o kit como preparo =====
+// O kit é seu, como qualquer coisa da mochila. Abre um por descida. Nada é desenhado no mapa da vila.
+(function(){ try{
+  if(typeof mat346!=='function'||!window.__vila.u761) throw new Error('precisa das Partes 346 e 761');
+  var K803={cost:{remedio:2,carvao:3,pao:3,ervas:2},out:{remedio:3,carvao:3,pao:3},w:1.2};
+  try{ IP346.kit803='........,..bbbb..,.baaaab.,bacaacab,baaccaab,bacaacab,.bbbbbb.,........'; }catch(e){}
+  mat346('kit_abismo','Kit do Abismo','kit803','#c8a24a','#5a3a1e',40,K803.w);
+  const txt803=o=>Object.entries(o).map(([k,n])=>`${n} ${(LABEL[k]||k).toLowerCase()}`).join(', ');
+  function make803(p){ if(!p||!has(p.bag,K803.cost)) return false; pay(p.bag,K803.cost); p.bag.kit_abismo=(p.bag.kit_abismo|0)+1; try{ sfx('pop'); }catch(e){} toast('Kit do Abismo pronto. Ele abre sozinho quando você descer ao Abismo.'); try{ gainXP(p,'curandeiro',6); }catch(e){} return true; }
+  function open803(p){ if(!p||!p.bag||(p.bag.kit_abismo|0)<1) return false; p.bag.kit_abismo--; for(const k in K803.out) p.bag[k]=(p.bag[k]|0)+K803.out[k]; try{ sfx('pop'); }catch(e){} setTimeout(()=>{ try{ toast(`Você abriu um Kit do Abismo: ${txt803(K803.out)}.`); }catch(e){} },1400); return true; }
+  function html803(p){ const ok=has(p.bag,K803.cost); return `<div class="sec">Kit do Abismo</div><div class="row"><div class="grow"><b>Montar Kit do Abismo</b><small>Abre sozinho ao descer ao Abismo e vira ${esc(txt803(K803.out))}. Você tem ${p.bag.kit_abismo|0}.</small>${costHTML(K803.cost,p.bag)}</div><button class="small-btn" data-b="k803:1"${ok?'':' disabled'}>Montar</button></div>`; }
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='enfermaria'&&b.done&&p&&typeof h==='string') h+=html803(p); }catch(e){ console.warn('Parte 803',e); } return h; };
+  const ba=bldAction; bldAction=function(a,p){ try{ const s=String(a).split(':'); if(s[0]==='k803'){ if(!make803(p)) toast('Faltam coisas na mochila para o kit.'); return; } }catch(e){ console.warn('Parte 803',e); return; } return ba.apply(this,arguments); };
+  // abre ao chegar no Abismo, pela escada ou pelo Elevador
+  const d0=down761; down761=function(){ const r=d0.apply(this,arguments); try{ if(r) open803(me()); }catch(e){ console.warn('Parte 803',e); } return r; };
+  try{ window.__vila.u761.down761=down761; }catch(e){}
+  try{ const U=window.__vila.u774; if(typeof down774==='function'){ const e0=down774; down774=function(p){ const r=e0.apply(this,arguments); try{ if(r) open803(p||me()); }catch(e){} return r; }; if(U) U.down774=down774; } }catch(e){}
+  window.__vila.u803={K803,make803,open803,html803};
+}catch(e){ try{ console.warn('Parte 803',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
