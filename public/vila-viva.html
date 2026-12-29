@@ -33525,6 +33525,48 @@ function boss812(e,k){ let v=0; for(const s in (e&&e.equip)||{}){ const id=e.equ
   const dk=dgKill; dgKill=function(m,p){ const ti=m&&m.boss&&m.kind==='tita_coracao'&&m.hp<=0&&in761()&&U.hc807(), x=m&&m.x, y=m&&m.y, was=m&&m.kind==='sem_nome'&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(ti) setTimeout(()=>{ try{ rise(x,y); }catch(e){ console.warn('Parte 812',e); } },2500); if(was&&p&&p===me()){ if(DG) DG.fg812=0; titleAdd81(p,'hb812',p.fem?'A que lembrou o nome apagado':'O que lembrou o nome apagado',1); addLog(`${p.name} venceu O Sem-Nome no hardcore do Abismo.`); } }catch(e){ console.warn('Parte 812',e); } return r; };
   window.__vila.u812={K812,DW812,x812,boss812,rise,read7};
 }catch(e){ try{ console.warn('Parte 812',e); }catch(_){} } })();
+// ===== Parte 813: o Verme-Rei — no hardcore, nas Profundezas, a cada cinco andares (5, 10, 15…) uma arena guarda o Verme-Rei: faminto, barulhento e meio bobo, ele mergulha na rocha (lá embaixo quase nada o machuca, mas martelo ou punhos o fazem subir tonto), sai em linha na sua direção e fica com a cauda de fora (bata nela!), tenta engolir quem está na frente e, com meia vida, faz o teto tremer e chama Vermes de magma =====
+// Uma vez por dia, só no hardcore. A arena fica longe da escada de chegada. A Parte 817 passa a sortear outros chefes nos andares de chefe.
+var K813={hp:170,dmg:3.2,ug:.2,tail:2600,tailMul:1.8,every:5};
+const DW813={
+  verme_rei(c,a,X,Y,m,f){ const t=performance.now()/1000, ug=a.ug813>performance.now(), tl=a.tl813>performance.now(); DR746(c,X,Y,f,(F,g)=>{ if(ug){ oval730(g,8,12,10,3,'#2a1208'); oval730(g,8,11,8,2,'#4a2a1a'); for(let k=0;k<4;k++) F(1+k*4,9+((t*8+k)|0)%3,2,2,'#7a5a3a'); F(6,10,4,1,'#ff6a2a'); return; } oval730(g,8,14,16,3,'rgba(0,0,0,.5)');
+    for(let k=6;k>=0;k--){ const x=-6+k*4+Math.round(Math.sin(t*4-k*.7)*1.5), y=12-k*(tl?1:4)+(tl?6:0), r=k<2?6:5; oval730(g,x,y,r+1,r,'#1a0804'); oval730(g,x,y,r,r-1,k%2?'#8a3a1a':'#a84a22'); oval730(g,x-1,y-1,r-3,r-3,'#c86a3a'); if(k%2) F(x-1,y-r+1,3,1,'#ff8a3a'); }
+    if(!tl){ oval730(g,20,-14,9,8,'#1a0804'); oval730(g,20,-14,8,7,'#b0502a'); F(14,-14,13,6,'#2a0804'); for(let k=0;k<6;k++){ F(14+k*2,-14,1,2,'#fff0d0'); F(15+k*2,-10,1,2,'#fff0d0'); } F(17,-20,2,2,'#ffe060'); F(22,-21,2,2,'#ffe060'); }
+    else { F(10,-4,4,4,'#ffe060'); } }); }};
+// pura: um lugar da arena longe da chegada
+function far813(F,minD){ const w=F.w; let best=null, bd=-1; for(let y=4;y<F.h-4;y++) for(let x=4;x<w-4;x++){ const i=y*w+x; if(!F.t[i]||F.obj.has(i)) continue; let n=0; for(let v=-2;v<=2;v++) for(let u=-2;u<=2;u++) if(F.t[(y+v)*w+x+u]) n++; if(n<18) continue; const d=Math.hypot(x-F.sx,y-F.sy); if(d>=minD&&(bd<0||Math.abs(d-minD-4)<Math.abs(bd-minD-4))){ bd=d; best=[x,y]; } } return best; }
+(function(){ try{
+  const U=window.__vila.u807, U80=window.__vila.u480, U58=window.__vila.u458; if(!U) throw new Error('precisa da Parte 807');
+  const CR=Object.assign, now=()=>performance.now();
+  CR(ITEMS,{manopla_verme:{n:'Manoplas do Verme-Rei',slot:'arma',b:{dmg:5,stone:2,aspd:.06},boss:true,col:'#a84a22'}});
+  new346('verme_rei',{m:{n:'Verme-Rei',g:'o',hp:Math.round(K813.hp/3),dmg:K813.dmg,aggro:9,spd:.65,run:.46,bite:1.6,xp:320,loot:{cinza_coracao:3},sc:1.45,max:0},onde:'Profundezas (hardcore): andares de chefe',rar:4,dif:5,boss:{n:'Verme-Rei',a:'o',hp:K813.hp,dmg:K813.dmg,loot:{cinza_coracao:5,mithril:3,gema:4,moedas:150},item:'manopla_verme',chance:.3},draw:DW813.verme_rei});
+  PAT152.verme_rei='salto';
+  const CH={t:'A fome que cava',w:'Profundezas, nos andares de chefe do hardcore',i:'FOME! FOOOME!',f:'MAIS! COMIDA! AGORA!',o:'...barriga... cheia...',l:'Os Vermes de magma são filhotes dele. Ele cava sem parar procurando o Coração da Ilha para comer, e sempre erra o caminho.'};
+  try{ U80.CH480.verme_rei=CH; ['debaixo da rocha quase nada o machuca; martelo ou punhos o fazem subir tonto','quando ele sai em linha, a cauda fica de fora: bata nela','não fique na frente da boca: ele engole e prende você um instante','com meia vida o teto treme e chegam Vermes de magma'].forEach(x=>U80.addTip480('verme_rei',x)); const T=window.__vila.u454&&window.__vila.u454.TT454; if(T) T.verme_rei=CH.t; const C=cat136(); C.trofeu_verme_rei||(C.trofeu_verme_rei={k:'trofeu_verme_rei',g:'trofeus',n:'Troféu: Verme-Rei',c:{}}); }catch(e){}
+  try{ window.__vila.u491.ECO491.manopla_verme=['area',.12,'Soco do Verme-Rei']; }catch(e){}
+  function up(m,stun){ m.ug813=0; m.s807=null; if(stun){ m.st273=now()+2000; m.tl813=now()+2000; try{ floatText('saiu tonto!',m.x,m.y-1.6,{col:'255,230,140',big:1}); shake63(4,.3); }catch(e){} } }
+  U.REG807.verme_rei={ph:[.5],every:[5.6,4],
+    sig:m=>(m.ph807|0)>=1?['mergulho','engolir','tremor','mergulho','filhotes']:['mergulho','engolir','mergulho'],
+    go(m,k){ const D=DG;
+      if(k==='mergulho'){ m.ug813=now()+1600; m.bite=Math.max(m.bite,1.6); try{ burst63(m.x,m.y,['#7a5a3a','#4a2a1a'],14,3); floatText('*cava cava*',m.x,m.y-1.2,{col:'220,180,140'}); }catch(e){} m.s807={k,t:1.6}; U.say807(m,'merg813','O Verme-Rei mergulhou: debaixo da rocha quase nada o machuca. Martelo ou punhos o fazem subir!'); return true; }
+      if(k==='engolir'){ const d=U.dir807(m), c=[]; for(let i=1;i<=2;i++) for(const o of [-1,0,1]) c.push([m.x+d[0]*i+(d[0]?0:o),m.y+d[1]*i+(d[1]?0:o)]); const L=U.tel807(m,c,.8,1.7,'casa'); if(!L) return false; m.s807={k,t:.8,c:L}; if(d[0]) m.face=d[0]; U.say807(m,'eng813','O Verme-Rei abriu a boca: saia da frente!'); return true; }
+      if(k==='tremor'){ const c=[[D.px,D.py]]; for(let n=0;n<20&&c.length<7;n++){ const x=D.px+((Math.random()*7)|0)-3, y=D.py+((Math.random()*7)|0)-3; if(!c.some(q=>q[0]===x&&q[1]===y)) c.push([x,y]); } if(!U.tel807(m,c,1.2,1.3,'chuva')) return false; m.s807={k,t:1.2}; return true; }
+      if(k==='filhotes') return U.sum807(m,'verme_magma',2,.8)>0;
+      return false; },
+    run(m,dt){ const D=DG, s=m.s807; if(s.k==='mergulho'){ m.bite=Math.max(m.bite,.4); } s.t-=dt; if(s.t>0) return;
+      if(s.k==='mergulho'){ const d=U.dir807(m), c=U.ray807(m.x,m.y,d[0],d[1],7); const L=c.length?U.tel807(m,c,.6,1.5,'investida'):null; m.s807=null; setTimeout(()=>{ try{ if(!DG||!DG.mon.includes(m)) return; const e=(L||[]).slice().reverse().find(([x,y])=>!dgMonAt(x,y)&&!(x===DG.px&&y===DG.py)); if(e){ m.fx=m.x; m.fy=m.y; m.x=e[0]; m.y=e[1]; m.moveP=0; } m.ug813=0; m.tl813=now()+K813.tail; m.st273=now()+K813.tail; try{ floatText('a cauda ficou de fora!',m.x,m.y-1.6,{col:'255,230,140',big:1}); shake63(5,.35); }catch(_){} }catch(_){} },600); return; }
+      if(s.k==='engolir'){ if(s.c.some(([x,y])=>x===D.px&&y===D.py)){ D.slow152=2; D.poi152={n:2,t:.6,d:Math.max(.4,m.dmg*.35)}; try{ floatText('Engolido!',D.px,D.py-1,{col:'255,160,120',big:1}); }catch(e){} } }
+      m.s807=null; },
+    tick(m,dt){ if(m.ug813&&m.ug813<now()&&!(m.s807&&m.s807.k==='mergulho')) m.ug813=0; },
+    mul(c){ const a=c.a; if(a.ug813>now()){ try{ const C=U58.CAT458[c.cat]; if(C&&C.tipo==='impacto'){ up(a,true); return .6; } }catch(e){} return K813.ug; } return a.tl813>now()?K813.tailMul:1; },
+    phase(m,n){ try{ floatText('“FOME! O TETO TREME!”',m.x,m.y-2.4,{col:'255,190,140',big:1}); }catch(e){} U.sum807(m,'verme_magma',2,.8); }};
+  // andares de chefe nas Profundezas (a Parte 817 troca quem aparece)
+  const DEEP807=U.DEEP807||(U.DEEP807={every:K813.every,pick:(n,F)=>'verme_rei'});
+  function arena813(F,n){ if(!F||!F.mon||!F.hc807||n%DEEP807.every!==0) return null; const k=DEEP807.pick(n,F); if(!k||!MON[k]||!BOSS[k]||(DEEP807.ok?!DEEP807.ok(k,n):U.done807(k))||F.mon.some(m=>m.kind===k)) return null; const s=far813(F,10); if(!s) return null; const w=F.w; for(let v=-4;v<=4;v++) for(let u=-4;u<=4;u++){ const i=(s[1]+v)*w+s[0]+u, o=F.obj.get(i); if(o&&o.k!=='down'&&o.k!=='up'&&Math.hypot(u,v)<=4) F.obj.delete(i); } F.mon=F.mon.filter(o=>o.boss||Math.hypot(o.x-s[0],o.y-s[1])>5); const m=U.mk807(k,s[0],s[1],1+Math.min(1,(n/DEEP807.every-1)*.15)); if(!m) return null; m.pf813=n; F.mon.push(m); F.ar813={x:s[0],y:s[1],k}; return m; }
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.pf780&&F&&F.hc807){ const m=arena813(F,floor|0); if(m) setTimeout(()=>{ try{ if(DG&&DG.ar813) toast(`Andar de chefe: ${BOSS[m.kind].n} dorme numa arena longe da escada.`); }catch(_){} },2400); } }catch(e){ console.warn('Parte 813',e); } return F; };
+  const dk=dgKill; dgKill=function(m,p){ const was=m&&m.kind==='verme_rei'&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(was&&p&&p===me()){ titleAdd81(p,'hb813',p.fem?'A que encheu a barriga do Verme-Rei':'O que encheu a barriga do Verme-Rei',1); addLog(`${p.name} venceu o Verme-Rei nas Profundezas, no hardcore.`); } }catch(e){ console.warn('Parte 813',e); } return r; };
+  window.__vila.u813={K813,DW813,far813,arena813,DEEP807};
+}catch(e){ try{ console.warn('Parte 813',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
