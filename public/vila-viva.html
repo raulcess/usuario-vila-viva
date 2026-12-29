@@ -33963,6 +33963,16 @@ var K853={ids:['enxada_mithril','enxada_luzita','regador_mithril','regador_luzit
     pa_luzita:{n:'Pá de luzita',slot:'pa',tier:6,b:{dig:3,light:1},cost:{barra_luzita:2,cabo:1},at:'ferraria',lvl:3,col:'#7ae8d0'}});
   window.__vila.u853={K853};
 }catch(e){ try{ console.warn('Parte 853',e); }catch(_){} } })();
+// ===== Parte 854: peças do criador — o que vem do celeiro, do galinheiro e das colmeias vira roupa: Avental do criador (lã e tecido), Luvas enceradas (cera), Chapéu de lã fina (lã da lhama) e Amuleto do ovo dourado (o ovo raro das galinhas) =====
+var K854={ids:['avental_criador','luvas_enceradas','chapeu_la_fina','amuleto_ovo_dourado']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    avental_criador:{n:'Avental do criador',slot:'roupa',b:{harvest:1,warm:1,carry:4},cost:{tecido:3,la:2,couro_curtido:1},at:'alfaiataria',col:'#c8a878',d:'Bolsos fundos para ração, ovos e ferramentas.'},
+    luvas_enceradas:{n:'Luvas enceradas',slot:'maos',b:{aspd:.08,harvest:1,fish:1},cost:{cera:3,couro_curtido:1},at:'alfaiataria',col:'#e8c860',d:'Cera de abelha no couro: não molha nem escorrega.'},
+    chapeu_la_fina:{n:'Chapéu de lã fina',slot:'chapeu',b:{warm:2,luck:1},cost:{la_fina:3,linha:1},at:'alfaiataria',col:'#f2e8d4',d:'A lã da lhama é macia e esquenta muito.'},
+    amuleto_ovo_dourado:{n:'Amuleto do ovo dourado',slot:'amuleto',b:{luck:3,harvest:1},cost:{ovo_dourado:1,barra_ouro:1},at:'ferraria',lvl:2,col:'#f0c040',d:'A casca do ovo dourado, guardada num aro de ouro.'}});
+  window.__vila.u854={K854};
+}catch(e){ try{ console.warn('Parte 854',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
