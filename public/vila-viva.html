@@ -34132,6 +34132,23 @@ var K863={p:.7,ids:['chapeu_capitao','sabre_corsario','luneta_bronze']};
   if(ITEMS.punho_colosso_eng) ITEMS.punho_colosso_eng.n='Punhos do Colosso de Engrenagem';
   mat346('escama_boitata','Escama do Boitatá','escama','#f07a20','#6a1a0a',60,.2);
 }catch(e){ try{ console.warn('Parte 864',e); }catch(_){} } })();
+// ===== Parte 865: a lembrança da festa cai para todos — antes só quem hospeda ganhava o material da festa da estação; agora cada jogador que estiver na vila quando a festa começa (convidado também) ganha o seu na própria mochila, uma vez por festa (2 se a vila juntou tudo, 1 se foi modesta) =====
+// O convidado recebe vendo a festa começar no estado da vila que chega de quem hospeda; a mochila é dele, então ninguém mexe no armazém nem na mochila de outro.
+var K865={keep:8};
+// pura: a marca de uma festa (a mesma em todos os aparelhos)
+function key865(f){ return f&&f.k?`${f.k}:${f.day|0}`:null; }
+function got865(p,key){ return !!(p&&Array.isArray(p.fz865)&&p.fz865.includes(key)); }
+function mark865(p,key){ if(!p||!key) return; p.fz865=Array.isArray(p.fz865)?p.fz865.filter(x=>typeof x==='string').slice(-(K865.keep-1)):[]; if(!p.fz865.includes(key)) p.fz865.push(key); }
+// dá a lembrança a quem está jogando neste aparelho, se a festa já começou e ainda não ganhou
+function tick865(){ const f=S&&S.fest, p=me(); if(!f||f.st!=='on'||!p||!p.bag||lobby) return 0; const key=key865(f), m=window.__vila.u859&&window.__vila.u859.K859.mat[f.k]; if(!key||!m||got865(p,key)) return 0;
+  const n=window.__vila.u859.amt859(!!f.grand); p.bag[m]=(p.bag[m]|0)+n; mark865(p,key); try{ toast(`Lembrança da festa: +${n} ${LABEL[m].toLowerCase()}. Na alfaiataria vira roupa de festa.`); colMark('res',m); }catch(e){} return n; }
+(function(){ try{
+  // quem hospeda já ganha dentro da Parte 859: só marca para não ganhar de novo
+  const fr0=festResolve; festResolve=function(){ const r=fr0.apply(this,arguments); try{ const p=me(), f=S.fest; if(p&&f&&f.st==='on') mark865(p,key865(f)); }catch(e){} return r; };
+  setInterval(()=>{ try{ tick865(); }catch(e){} },1500);
+  try{ if(!PFIELDS.includes('fz865')) PFIELDS.push('fz865'); if(!OWN.includes('fz865')) OWN.push('fz865'); if(typeof SV372!=='undefined'&&!SV372.includes('fz865')) SV372.push('fz865'); }catch(e){}
+  window.__vila.u865={K865,key865,got865,mark865,tick865};
+}catch(e){ try{ console.warn('Parte 865',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
