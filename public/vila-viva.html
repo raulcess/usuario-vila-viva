@@ -33021,6 +33021,28 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
   window.__vila.u800={K800,spot800,place800,all800};
 }catch(e){ try{ console.warn('Parte 800',e); }catch(_){} } })();
 
+// ===== Parte 801: quadro do Abismo no Elevador — o painel do Elevador ganha "Seu Abismo": a grade da escada, os lugares descobertos, as sete pedras, as dez plaquinhas, os braseiros de hoje, o Titã do Coração, o recorde da semana nas Profundezas e o destino do Coração, cada um com ✓ ou com quanto falta, e uma linha com o próximo passo =====
+// Só lê o que já existe (o que fica no aparelho de cada um e na vila). Não muda nada no jogo nem no mapa.
+(function(){ try{
+  const A=window.__vila.u761; if(!A) throw new Error('precisa da Parte 761');
+  const U=k=>window.__vila[k]||null;
+  const sf=(f,d)=>{ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } };
+  // a lista do quadro: {t: texto, ok: feito?, nx: próximo passo}
+  function rows801(){ const R=[], v=sf(()=>A.seen761(),{p:[],v:[]});
+    const open=sf(()=>U('u798').open798(),true); R.push({t:open?'Grade da escada aberta':'Grade da escada fechada',ok:open,nx:'Vencer o Devorador do Fundo, no Mundo de Baixo'});
+    const lv=(v.v||[]).length; R.push({t:`Lugares descobertos: ${lv} de ${RG761.length}`,ok:lv>=RG761.length,nx:'Andar pelo Bosque de Ossos, pelo Lago Espelho e pelo Coração da Ilha'});
+    const p1=(v.p||[]).length, p2=sf(()=>U('u783').rd783().p.length,0), pt=PD761.length+sf(()=>U('u783').PD783.length,0); R.push({t:`Pedras lidas: ${p1+p2} de ${pt}`,ok:p1+p2>=pt,nx:'Ler as pedras escritas que faltam'});
+    const g=sf(()=>U('u782').st782(),null), gn=sf(()=>U('u782').K782.n,10); if(g) R.push({t:`Plaquinhas dos guardiões: ${g.g.length} de ${gn} gravadas no Memorial${g.r.length>g.g.length?` (${g.r.length-g.g.length} na mochila)`:''}`,ok:g.g.length>=gn,nx:g.r.length>g.g.length?'Levar as plaquinhas ao Memorial da Vila':'Achar as plaquinhas no Bosque de Ossos'});
+    const br=sf(()=>st778().l.length,0); R.push({t:`Braseiros acesos hoje: ${br} de 6${br>=6?' (fogueira do lago acesa)':''}`,ok:br>=6,nx:'Acender os braseiros com carvão'});
+    const won=sf(()=>U('u774').won774(),false); R.push({t:won?'Titã do Coração vencido: acampamento e atalho abertos':'Titã do Coração ainda não vencido',ok:won,nx:'Vencer o Titã no Coração da Ilha'});
+    if(won){ const b=sf(()=>U('u780').rec780().b|0,0); R.push({t:`Profundezas: recorde da semana no andar ${b}`,ok:b>=3,nx:'Descer pela fenda das Profundezas'}); }
+    if(p1+p2>=pt){ const c=sf(()=>U('u783').cz783(),null); R.push({t:c?`Coração: escolheram ${c==='dormir'?'deixar dormir':'acordar'}`:'Coração: quem governa ainda não escolheu',ok:!!c,nx:'Quem governa escolhe o destino no Altar do Coração'}); }
+    return R; }
+  function html801(){ const R=rows801(), nx=R.find(r=>!r.ok); return `<div class="sec">Seu Abismo</div>`+R.map(r=>`<div class="row"><div class="grow"><small>${r.ok?'✓':'○'} ${esc(r.t)}</small></div></div>`).join('')+`<p class="hint">${nx?'Próximo passo: '+esc(nx.nx)+'.':'Você fez tudo o que o Abismo tem. Volte para o chefe da semana e para as Profundezas.'}</p>`; }
+  const bp=bldPanel; bldPanel=function(b,p){ let h=bp.apply(this,arguments); try{ if(b&&b.type==='eb_elevador'&&b.done&&typeof h==='string') h+=html801(); }catch(e){ console.warn('Parte 801',e); } return h; };
+  window.__vila.u801={rows801,html801};
+}catch(e){ try{ console.warn('Parte 801',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
