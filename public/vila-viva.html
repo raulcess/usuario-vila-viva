@@ -32859,6 +32859,18 @@ function free791(){ const X=S&&ex781(); if(!X||role==='guest'||S.praca) return 0
   window.__vila.u791={pay791,rios791,ask791,free791};
 }catch(e){ try{ console.warn('Parte 791',e); }catch(_){} } })();
 
+// ===== Parte 792: Tainá chega pela praia também em ilha grande — conserto da Parte 688: numa ilha grande, em que não há areia com água por perto a até 30 casas do centro da vila, a Velha do Caixote ainda aparecia no meio da terra e o caixote não tinha onde boiar (aconteceu em 1 de 25 ilhas testadas); agora, se a areia perto da vila não tem água, ela chega na areia com água mais próxima da vila, esteja onde estiver na ilha =====
+// Só muda onde Tainá aparece no capítulo 1. Ilha sem nenhuma areia com água continua como antes. Nada novo vai para o save.
+(function(){ try{
+  const W688=window.__vila.u688; if(!W688||typeof spot405!=='function') throw new Error('precisa das Partes 405 e 688');
+  var K792={min:30};
+  // pura: a areia com água mais perto do centro, a partir de min casas
+  function near792(cx,cy,ok,min){ let best=null, bd=1e9; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const d=Math.hypot(x-cx,y-cy); if(d<min||d>=bd) continue; if(!ok(x,y)||!W688.wet688(x,y,W688.K688.r)) continue; bd=d; best={x,y}; } return best; }
+  const s0=spot405; spot405=function(cx,cy,r0,r1,ok,tries){ const r=s0.apply(this,arguments); try{ if(S&&S.center&&cx===S.center.x&&cy===S.center.y&&r0===6&&r1===30&&tries===800&&typeof ok==='function'&&r&&!W688.wet688(r.x,r.y,W688.K688.r)){ const q=near792(cx,cy,ok,K792.min); if(q) return q; } }catch(e){} return r; };
+  try{ VER214='792'; VERD214='29/12/2026'; }catch(e){}
+  window.__vila.u792={K792,near792};
+}catch(e){ try{ console.warn('Parte 792',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
