@@ -53,7 +53,7 @@ async function readDoc(r,p){ if(r.docs.has(p)) return r.docs.get(p); let v=null;
 // Parte 514: o mundo (world/*) só é gravado por quem hospeda a vila agora; se ninguém hospeda (vila solo, primeira vez), quem chega primeiro grava.
 // Dois anfitriões ao mesmo tempo: vale o que hospeda há mais tempo (menor 'ha').
 function canWrite514(r,id,pe,p){ if(!/^world\//.test(p)) return true; const me=pe&&pe.presence||{}; let best=null; for(const [pid,q] of r.peers){ const pr=q&&q.presence; if(pr&&pr.h===1&&(!best||((pr.ha||9e15)<(best.ha||9e15))||((pr.ha||9e15)===(best.ha||9e15)&&pid<best.id))) best={id:pid,ha:pr.ha}; } if(!best) return true; return best.id===id; }
-function writeDoc(r,p,data){ if(r.deleted) return; if(p==='world/state'){ noteMeta(r,data); ownSeed(r,data); } r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
+function writeDoc(r,p,data){ if(r.deleted) return; if(p==='world/state'){ guardLoss(r,data); noteMeta(r,data); ownSeed(r,data); } else if(p==='world/tiles') r.tilesPrev=r.docs.get(p); r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
 function flush(r){ r.timer=null; for(const p of r.dirty){ const f=roomFile(r,p), tmp=f+'.tmp'; try{ fs.writeFileSync(tmp,JSON.stringify(r.docs.get(p))); fs.renameSync(tmp,f); r.lastLocal=Date.now(); }catch(e){ r.localFails=(r.localFails||0)+1; console.error('falha ao salvar',p,e.message); } } r.dirty.clear(); }
 async function flushRemote(r){ r.rtimer=null; if(!REMOTE) return; const ps=[...r.rdirty]; r.rdirty.clear();
   for(const p of ps){ try{ await rcmd(['SET',rkey(r,p),JSON.stringify(r.docs.get(p))]); r.lastRemote=Date.now(); r.remoteFails=0; }catch(e){ r.remoteFails=(r.remoteFails||0)+1; console.error('salvar remoto falhou',p,e.message); r.rdirty.add(p); } }
@@ -66,17 +66,35 @@ const bakKey=(r,d,p)=>'vila:'+r.name+':bak:'+d+':'+p.replace(/[^\w-]/g,'_');
 const bakIdxKey=r=>'vila:'+r.name+':bak_idx';
 const dayStamp=()=>new Date().toISOString().slice(0,10).replace(/-/g,'');
 async function bakIndex(r){ if(r.bakIdx) return r.bakIdx; let a=[]; try{ const t=await rcmd(['GET',bakIdxKey(r)]); if(t) a=JSON.parse(t); }catch(e){ if(!REMOTE) return []; throw e; } return (r.bakIdx=Array.isArray(a)?a:[]); }
-async function bakSave(r,d){ const ps=[...r.docs.keys()].filter(p=>p.startsWith('world/')&&r.docs.get(p)!=null); const idx=await bakIndex(r);
-  for(const p of ps) await rcmd(['SET',bakKey(r,d,p),JSON.stringify(r.docs.get(p))]);
-  idx.push({d,ps,at:Date.now()}); while(idx.length>BAK_DAYS+3){ const old=idx.shift(); for(const p of old.ps){ try{ await rcmd(['DEL',bakKey(r,old.d,p)]); }catch(e){} } }
-  await rcmd(['SET',bakIdxKey(r),JSON.stringify(idx)]); }
-async function backupRoom(r){ if(!REMOTE||r.bakBusy) return; const st=r.docs.get('world/state');
-  if(!st||typeof st!=='object'||!Array.isArray(st.ents)||!st.ents.length) return;
-  r.bakBusy=true; try{ const d=dayStamp(), idx=await bakIndex(r); if(idx.some(e=>e.d===d)) return; await bakSave(r,d); r.lastBackup=Date.now(); console.log('backup do mundo',r.name,d); } finally{ r.bakBusy=false; } }
+// Parte 806: a cópia vai comprimida, é lida de volta e conferida antes de entrar na lista, e além dos últimos dias fica uma por semana
+const BAK_WEEKS=4, BAK_EXTRA=4;
+const bakPack=v=>'gz1:'+zlib.gzipSync(Buffer.from(JSON.stringify(v))).toString('base64');
+const bakUnpack=t=>typeof t==='string'&&t.startsWith('gz1:')?JSON.parse(zlib.gunzipSync(Buffer.from(t.slice(4),'base64')).toString()):JSON.parse(t);
+const bakSum=t=>crypto.createHash('sha1').update(t).digest('hex').slice(0,16);
+const bakOkState=st=>!!(st&&typeof st==='object'&&Array.isArray(st.ents)&&st.ents.length);
+// o mapa e o estado são gravados em dois recados: só vale o par da mesma gravação
+const bakPair=(st,ti)=>!(st&&ti&&st.rev&&ti.rev&&st.rev!==ti.rev);
+// pura: quais cópias ficam (últimos dias, uma por semana antes disso e as últimas feitas à parte)
+function bakKeep(idx){ const dia=idx.filter(e=>/^\d{8}$/.test(e.d)), ex=idx.filter(e=>!/^\d{8}$/.test(e.d)), keep=new Set([...dia.slice(-BAK_DAYS),...ex.slice(-BAK_EXTRA)]), wk=new Map(); dia.slice(0,-BAK_DAYS||undefined).forEach(e=>{ const w=Math.floor((e.at||0)/6048e5); if(!wk.has(w)) wk.set(w,e); }); [...wk.values()].slice(-BAK_WEEKS).forEach(e=>keep.add(e)); return idx.filter(e=>keep.has(e)); }
+async function bakSave(r,d,from){ const M=from||r.docs, ps=[...M.keys()].filter(p=>p.startsWith('world/')&&M.get(p)!=null); if(!ps.length) return; const st=M.get('world/state'), sums={};
+  for(const p of ps){ const t=bakPack(M.get(p)), k=bakKey(r,d,p), h=bakSum(t); let ok=false; for(let i=0;i<2&&!ok;i++){ await rcmd(['SET',k,t]); const v=await rcmd(['GET',k]); try{ ok=typeof v==='string'&&bakSum(v)===h&&bakUnpack(v)!=null; }catch(e){} } if(!ok) throw new Error('cópia de '+r.name+' não conferiu ('+p+')'); sums[p]=h; }
+  const old=await bakIndex(r), all=[...old.filter(e=>e.d!==d),{d,ps,at:Date.now(),h:sums,dia:st&&st.day|0,pop:st&&Array.isArray(st.ents)?st.ents.length:0,pr:st&&st.blds?Object.keys(st.blds).length:0}], idx=bakKeep(all);
+  r.bakIdx=idx; await rcmd(['SET',bakIdxKey(r),JSON.stringify(idx)]);
+  for(const e of all) if(!idx.includes(e)) for(const p of e.ps){ try{ await rcmd(['DEL',bakKey(r,e.d,p)]); }catch(x){} } }
+// confere uma cópia guardada sem mexer na vila: lê tudo, compara a soma e vê se abre
+async function bakCheck(r,d){ const e=(await bakIndex(r)).find(x=>x.d===d); if(!e) return {ok:false,err:'Backup não encontrado.'}; const docs={}; for(const p of e.ps){ const t=await rcmd(['GET',bakKey(r,d,p)]); if(t==null) return {ok:false,err:'Backup incompleto: '+p}; if(e.h&&e.h[p]&&bakSum(t)!==e.h[p]) return {ok:false,err:'Backup alterado: '+p}; try{ docs[p]=bakUnpack(t); }catch(x){ return {ok:false,err:'Backup ilegível: '+p}; } }
+  if(e.ps.includes('world/state')&&!bakOkState(docs['world/state'])) return {ok:false,err:'Backup sem moradores.'}; if(!bakPair(docs['world/state'],docs['world/tiles'])) return {ok:false,err:'Mapa e moradores de gravações diferentes.'}; return {ok:true,e,docs}; }
+// pura: a gravação nova parece perda (metade da gente sumiu ou o dia voltou)?
+function looksLoss(a,b){ if(!bakOkState(a)||a.ents.length<8||!b||typeof b!=='object') return false; const n=Array.isArray(b.ents)?b.ents.length:0; return n<a.ents.length/2||(b.day|0)<(a.day|0)-2; }
+// antes de uma gravação dessas valer, a vila de antes vai para uma cópia à parte (no máximo uma por hora)
+function guardLoss(r,data){ if(!REMOTE) return; const a=r.docs.get('world/state'); if(!looksLoss(a,data)||Date.now()-(r.lossAt||0)<3600000) return; r.lossAt=Date.now(); let ti=r.docs.get('world/tiles'); if(ti&&!bakPair(a,ti)) ti=r.tilesPrev&&bakPair(a,r.tilesPrev)?r.tilesPrev:null; const M=new Map([['world/state',a]]); if(ti) M.set('world/tiles',ti); for(const [p,v] of r.docs) if(p.startsWith('world/')&&!M.has(p)&&p!=='world/tiles') M.set(p,v);
+  console.log('cópia antes de queda',r.name,a.ents.length,'->',data&&Array.isArray(data.ents)?data.ents.length:0); bakSave(r,'queda-'+Date.now(),M).catch(e=>console.error('backup falhou',e.message)); }
+async function backupRoom(r){ if(!REMOTE||r.bakBusy||Date.now()<(r.bakNext||0)) return; const st=r.docs.get('world/state');
+  if(!bakOkState(st)||!bakPair(st,r.docs.get('world/tiles'))) return;
+  r.bakBusy=true; try{ const d=dayStamp(), idx=await bakIndex(r); if(idx.some(e=>e.d===d)) return; await bakSave(r,d); r.lastBackup=Date.now(); r.bakFails=0; console.log('backup do mundo',r.name,d); } catch(e){ r.bakFails=(r.bakFails||0)+1; r.bakNext=Date.now()+600000; throw e; } finally{ r.bakBusy=false; } }
 const adminOk=req=>{ const k=String(req.headers['x-admin-key']||''); if(!ADMIN_KEY||k.length!==ADMIN_KEY.length) return false; return crypto.timingSafeEqual(Buffer.from(k),Buffer.from(ADMIN_KEY)); };
 async function restoreRoom(r,d){ if(r.peers.size) return {code:409,err:'A sala tem jogadores. Peça que saiam antes de restaurar.'};
-  const idx=await bakIndex(r), e=idx.find(x=>x.d===d); if(!e) return {code:404,err:'Backup não encontrado.'};
-  const docs={}; for(const p of e.ps){ const t=await rcmd(['GET',bakKey(r,d,p)]); if(t==null) return {code:500,err:'Backup incompleto: '+p}; try{ docs[p]=JSON.parse(t); }catch(x){ return {code:500,err:'Backup ilegível: '+p}; } }
+  const q=await bakCheck(r,d); if(!q.ok) return {code:/encontrado/.test(q.err)?404:500,err:q.err}; const e=q.e, docs=q.docs;
   for(const p of e.ps) await readDoc(r,p);
   await bakSave(r,'antes-'+Date.now()); // cópia do estado atual, para desfazer a restauração
   for(const p of e.ps){ await rcmd(['SET',rkey(r,p),JSON.stringify(docs[p])]); r.docs.set(p,docs[p]); try{ const f=roomFile(r,p), tmp=f+'.tmp'; fs.writeFileSync(tmp,JSON.stringify(docs[p])); fs.renameSync(tmp,f); }catch(x){} }
@@ -363,7 +381,8 @@ async function api(req,res,u){
     if(String(b.confirma||'')!==n) return jsonRes(res,400,{err:'Confirme digitando o nome da sala.'});
     await deleteRoom(n); return jsonRes(res,200,{ok:true}); }
   if(u.startsWith('/api/admin/')){ if(!adminOk(req)) return jsonRes(res,403,{err:'Proibido.'}); if(u==='/api/admin/saude'&&req.method==='GET') return jsonRes(res,200,statusInfo(true)); if(!REMOTE) return jsonRes(res,501,{err:'Sem armazenamento remoto.'});
-    if(u==='/api/admin/backups'&&req.method==='GET'){ const out={}; for(const n of new Set([...rooms.keys(),...Object.keys(META)])){ const r=getRoom(n); if(!r) continue; try{ out[n]=(await bakIndex(r)).map(e=>({dia:e.d,docs:e.ps.length,em:e.at})); }catch(e){ out[n]='erro'; } } return jsonRes(res,200,{backups:out}); }
+    if(u==='/api/admin/backups'&&req.method==='GET'){ const out={}; for(const n of new Set([...rooms.keys(),...Object.keys(META)])){ const r=getRoom(n); if(!r) continue; try{ out[n]=(await bakIndex(r)).map(e=>({dia:e.d,docs:e.ps.length,em:e.at,diaDaVila:e.dia,moradores:e.pop,predios:e.pr})); }catch(e){ out[n]='erro'; } } return jsonRes(res,200,{backups:out}); }
+    if(u==='/api/admin/conferir'&&req.method==='GET'){ const out={}; for(const n of new Set([...rooms.keys(),...Object.keys(META)])){ const r=getRoom(n); if(!r) continue; const L=out[n]=[]; try{ for(const e of await bakIndex(r)){ const q=await bakCheck(r,e.d); L.push({dia:e.d,ok:q.ok,erro:q.err}); } }catch(e){ L.push({ok:false,erro:'sem resposta do armazenamento'}); } } return jsonRes(res,200,{conferidos:out}); }
     if(u==='/api/admin/backup'&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); } const r=rooms.get(b.sala); if(!r||!r.docs.get('world/state')) return jsonRes(res,404,{err:'Sala não carregada.'}); await bakSave(r,'manual-'+Date.now()); return jsonRes(res,200,{ok:true}); }
     if(u==='/api/admin/restaurar'&&req.method==='POST'){ let b; try{ b=await readBody(req); }catch(e){ return jsonRes(res,400,{err:'Pedido inválido.'}); } const r=getRoom(String(b.sala||'')); if(!r) return jsonRes(res,404,{err:'Sala desconhecida.'}); const o=await restoreRoom(r,String(b.dia||'')); return jsonRes(res,o.code,o); } }
   jsonRes(res,404,{err:'nao encontrado'}); }
@@ -371,6 +390,7 @@ function statusInfo(adm){ const now=Date.now(), ago=t=>t?Math.round((now-t)/1000
   rooms.forEach((r,n)=>{ const st=r.docs.get('world/state'); players+=r.peers.size;
     rooms_[n]={jogadores:r.peers.size,populacao:st&&Array.isArray(st.ents)?st.ents.length:null,salvoLocalHa:ago(r.lastLocal),salvoRemotoHa:ago(r.lastRemote),falhasRemoto:r.remoteFails||0,falhasLocal:r.localFails||0,pendente:r.rdirty.size+r.dirty.size,backupHa:ago(r.lastBackup)};
     if(r.remoteFails>=2) alerts.push('Sala '+n+': salvamento remoto falhando ('+r.remoteFails+'x seguidas).'); if(r.localFails) alerts.push('Sala '+n+': falha ao gravar no disco.');
+    if(r.bakFails) alerts.push('Sala '+n+': cópia de segurança falhando ('+r.bakFails+'x).');
     if(REMOTE&&r.rdirty.size&&r.lastRemote&&now-r.lastRemote>180000) alerts.push('Sala '+n+': há mais de 3 min sem salvar no Redis.'); });
   const recent=HEALTH.errs.filter(e=>now-e.t<600000).length; if(recent>=10) alerts.push(recent+' erros nos últimos 10 min.');
   const mem=process.memoryUsage(); if(mem.rss>400*1024*1024) alerts.push('Memória alta ('+Math.round(mem.rss/1048576)+' MB).');
@@ -463,4 +483,4 @@ for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout((
 setInterval(()=>{ flushAll().catch(()=>{}); },60000);
 if(require.main===module) setTimeout(()=>{ try{ gameEnc('br'); gameEnc('gzip'); }catch(e){} },1500); // Parte 507: comprime antes do primeiro visitante
 if(require.main===module) srv.listen(PORT,()=>console.log('Vila Viva em http://localhost:'+PORT+' (dados em '+DATA+(REMOTE?', espelhado no armazenamento remoto':'')+')'));
-module.exports={srv,flushAll,rooms};
+module.exports={srv,flushAll,rooms,bakKeep,looksLoss,bakPack,bakUnpack};

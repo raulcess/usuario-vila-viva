@@ -1,6 +1,6 @@
 # Como restaurar uma vila a partir do backup
 
-O servidor guarda no Redis um backup por dia de cada sala (últimos 7 dias). Antes de restaurar, ele guarda uma cópia do estado atual, então dá para desfazer.
+O servidor guarda no Redis um backup por dia de cada sala (últimos 7 dias, mais uma por semana das 4 semanas anteriores). A cópia é lida de volta e conferida antes de entrar na lista. Antes de restaurar, ele guarda uma cópia do estado atual, então dá para desfazer.
 
 ## Antes de começar
 
@@ -18,6 +18,13 @@ O servidor guarda no Redis um backup por dia de cada sala (últimos 7 dias). Ant
    `curl -X POST -H "x-admin-key: $ADMIN_KEY" -H "content-type: application/json" -d '{"sala":"NOME","dia":"20261214"}' https://SEU-SITE/api/admin/restaurar`
 5. Entre na sala e confira: dia, moradores e construções.
 6. Se der errado, restaure de novo com o dia mais recente: a cópia feita antes da restauração também fica na lista.
+
+## Cópias automáticas e conferência (Parte 806)
+
+- Se uma gravação chega com metade dos moradores a menos, ou com o dia voltando, a vila de antes vai para uma cópia `queda-…` (no máximo uma por hora). Ficam as 4 últimas cópias feitas à parte.
+- Para conferir todas as cópias sem mexer em nenhuma vila: `curl -H "x-admin-key: $ADMIN_KEY" https://SEU-SITE/api/admin/conferir`
+- Cópia estragada não é restaurada: o servidor responde erro e a vila fica como está.
+- `test/backup-test.js` ensaia tudo com o servidor real e um Redis simulado, com uma vila de 90 moradores que volta idêntica.
 
 ## Ensaio feito (Parte 103)
 
