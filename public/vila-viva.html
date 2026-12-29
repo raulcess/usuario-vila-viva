@@ -33043,6 +33043,63 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
   window.__vila.u801={rows801,html801};
 }catch(e){ try{ console.warn('Parte 801',e); }catch(_){} } })();
 
+// ===== Parte 802: a força dos jogadores — quem joga pesa mais na vila: cada jogador que trabalhou no dia acelera as obras e adianta a próxima era (até um terço do dia pedido, antes era só até a metade), e o trabalho de quem joga, em qualquer ofício, ergue os mutirões: seis obras que morador nenhum faz sozinho, cada uma com um ganho para sempre e até cinco níveis =====
+// Mede pela experiência de ofício ganha no dia, então vale lenhador, cozinheira ou guerreiro, no aparelho de quem hospeda ou de quem visita. Sem ninguém jogando nada anda e nada se perde.
+var K802={min:6,cap:240,work:.05,workMax:.75,base:300,grow:1.3,lv:5,every:.02};
+const MT802={
+  estrada:{n:'Caminho de carroças',ic:'🛤️',d:l=>`obras da vila ${8*l}% mais rápidas`},
+  deposito:{n:'Depósito do mutirão',ic:'📦',d:l=>`todo dia ${6*l} do material que mais falta no armazém`},
+  despensa:{n:'Despensa cheia',ic:'🧺',d:l=>`todo dia ${4*l} pães e ${4*l} frutas`},
+  oficina:{n:'Oficina de mestres',ic:'🛠️',d:l=>`${4*l}% mais experiência para todos`},
+  caixa:{n:'Caixa do mutirão',ic:'🪙',d:l=>`todo dia ${20*l} moedas no cofre`},
+  roda:{n:'Roda de histórias',ic:'🔥',d:l=>`+${2*l} de alegria`}};
+const MK802=Object.keys(MT802), MAT802=['madeira','pedra','tabuas','tijolo','pedra_lapidada','barras'];
+const new802=()=>({f:0,n:0,k:'estrada',p:0,L:{},b:{},g:{},by:{},H:[]});
+const Q802=()=>S.mt802&&typeof S.mt802==='object'?S.mt802:(S.mt802=new802());
+function clean802(o){ const q=new802(); if(!o||typeof o!=='object') return q; const N=(v,m)=>Math.max(0,Math.min(m,Number.isFinite(+v)?+v:0)), M=(a,m,r)=>{ const z={}; if(a&&typeof a==='object') Object.keys(a).slice(0,60).forEach(k=>{ if(/^\d{1,10}$/.test(k)) z[k]=r?{n:String(a[k]&&a[k].n||'').replace(/[<>]/g,'').slice(0,30),v:N(a[k]&&a[k].v,m)}:N(a[k],m); }); return z; };
+  q.f=Math.round(N(o.f,999)*100)/100; q.n=N(o.n,99)|0; q.p=Math.round(N(o.p,1e6)); q.k=MT802[o.k]?o.k:'estrada'; MK802.forEach(k=>{ const v=N(o.L&&o.L[k],K802.lv)|0; if(v) q.L[k]=v; }); q.b=M(o.b,1e8); q.g=M(o.g,1e6); q.by=M(o.by,1e6,1);
+  q.H=(Array.isArray(o.H)?o.H:[]).slice(-30).filter(h=>h&&MT802[h.k]).map(h=>({k:h.k,l:Math.max(1,N(h.l,K802.lv)|0),d:Math.max(1,N(h.d,1e6)|0),ids:(Array.isArray(h.ids)?h.ids:[]).filter(Number.isInteger).slice(0,40),t:String(h.t||'').replace(/[<>]/g,'').slice(0,140)})); return q; }
+const lv802=k=>S&&S.mt802&&S.mt802.L?S.mt802.L[k]|0:0;
+const tot802=()=>MK802.reduce((a,k)=>a+lv802(k),0);
+const need802=n=>Math.round(K802.base*Math.pow(K802.grow,Math.min(n,29))/10)*10;
+const left802=()=>MK802.filter(k=>lv802(k)<K802.lv);
+// pura: quantos dias de espera n jogadores ativos tiram num dia
+const pace802=n=>n>0?Math.round(.06*Math.pow(n,.9)*100)/100:0;
+// pura: dia que uma era pede, com a força dos jogadores por cima do esforço
+function era802(day,now,f){ return Math.max(Math.min(now,Math.ceil(day/3)),now-Math.floor(f||0)); }
+const xp802=e=>{ let t=0; const s=e&&e.sk; if(s) for(const k in s) if(Number.isFinite(+s[k])) t+=+s[k]; return t; };
+// de tempo em tempo vê quanto cada jogador trabalhou; quem deixa de jogar para de contar
+function tick802(){ if(!S||role==='guest'||S.praca) return; const Q=Q802(); S.ents.forEach(e=>{ if(!plays794(e)){ if(Q.b[e.id]!=null) delete Q.b[e.id]; return; } const t=xp802(e), b=Q.b[e.id]; if(b!=null&&t>b){ const g=Q.g[e.id]||0, d=Math.min(t-b,Math.max(0,K802.cap-g)); if(d>0){ Q.g[e.id]=g+d; add802(e,d); } } Q.b[e.id]=t; }); }
+function add802(e,v){ const Q=Q802(); if(!left802().length) return; if(lv802(Q.k)>=K802.lv) Q.k=left802()[0]; Q.p+=v; const r=Q.by[e.id]||(Q.by[e.id]={n:fullName74(e),v:0}); r.n=fullName74(e); r.v+=v; if(Q.p>=need802(tot802())) done802(); }
+function done802(){ const Q=Q802(), k=Q.k, l=lv802(k)+1, A=Object.entries(Q.by).sort((a,b)=>b[1].v-a[1].v), all=A.reduce((s,x)=>s+x[1].v,0)||1; Q.p=Math.max(0,Q.p-need802(tot802())); Q.L[k]=l; const t=A.slice(0,5).map(x=>x[1].n).join(', ');
+  Q.H.push({k,l,d:S.day|0||1,ids:A.filter(x=>x[1].v/all>=.03).map(x=>+x[0]).slice(0,40),t}); while(Q.H.length>30) Q.H.shift(); Q.by={}; const L=left802(); if(L.length) Q.k=L.slice().sort((a,b)=>lv802(a)-lv802(b))[0];
+  addLog(`Mutirão pronto: ${MT802[k].n}${l>1?', nível '+l:''}! Agora são ${MT802[k].d(l)}. Quem fez: ${t}.`); try{ add765('marco',`Os jogadores terminaram o mutirão ${MT802[k].n}${l>1?' (nível '+l+')':''}: ${t}.`); }catch(e){} S.joyDay=S.day; try{ esfAdd374(6,'mutirão'); }catch(e){} }
+function day802(){ if(!S||role==='guest'||S.praca) return; tick802(); const Q=Q802(); Q.n=Object.keys(Q.g).filter(i=>Q.g[i]>=K802.min).length; Q.g={}; Q.f=Math.min(999,Math.round((Q.f+pace802(Q.n))*100)/100); for(const i in Q.b) if(!S.ents.some(e=>e.id===+i)) delete Q.b[i];
+  let l=lv802('deposito'); if(l){ const M=MAT802.filter(k=>k in S.stock&&(S.stock[k]||0)<(stockCap62(k)||1e9)).sort((a,b)=>(S.stock[a]||0)*(VALUE[a]||1)-(S.stock[b]||0)*(VALUE[b]||1)); if(M.length) S.stock[M[0]]=(S.stock[M[0]]||0)+6*l; } l=lv802('despensa'); if(l) ['pao','frutas'].forEach(k=>{ if((S.stock[k]||0)<(stockCap62(k)||1e9)) S.stock[k]=(S.stock[k]||0)+4*l; }); l=lv802('caixa'); if(l) S.stock.moedas=(S.stock.moedas|0)+20*l; }
+const build802=()=>S&&S.mt802?(1+Math.min(K802.workMax,K802.work*(S.mt802.n|0)))*(1+.08*lv802('estrada')):1;
+function pick802(k){ if(!MT802[k]||lv802(k)>=K802.lv) return; Q802().k=k; addLog(`O próximo mutirão dos jogadores vai ser: ${MT802[k].n}.`); }
+// cada aparelho paga o próprio personagem, uma vez por mutirão
+function claim802(){ const p=me(), Q=S&&S.mt802; if(!p||!Q||lobby||!Q.H) return 0; const C=CAD.mt802||(CAD.mt802={}); let n=0; Q.H.forEach(h=>{ const id=((S.seed|0)||1)+':'+h.k+h.l+':'+p.id; if(C[id]||!h.ids.includes(p.id)) return; C[id]=1; cadDirty=true; const c=30+15*h.l; bagAdd(p,'moedas',c); p.fame=(p.fame||0)+2; n+=c; toast(`Mutirão pronto: ${MT802[h.k].n}. Você ajudou e ganhou ${c} moedas.`); }); const K=Object.keys(C); if(K.length>200) K.slice(0,K.length-200).forEach(k=>delete C[k]); if(n) try{ sfx('craft'); }catch(e){} return n; }
+function html802(p){ if(!S||S.praca) return ''; const Q=S.mt802||new802(), L=left802(), nd=need802(tot802()), E=ERAS[(S.era|0)+1]; let h=`<div class="sec" style="margin-top:0">Mutirão dos jogadores</div><p class="hint">Só quem joga faz esta parte: tudo o que você trabalha, em qualquer ofício, conta sozinho. ${Q.n?`Ontem ${Q.n===1?'1 jogador trabalhou':Q.n+' jogadores trabalharam'}: obras ${Math.round(Math.min(K802.workMax,K802.work*Q.n)*100)}% mais rápidas hoje.`:'Cada jogador que trabalha deixa as obras do dia seguinte 5% mais rápidas.'}${E&&E.day&&Q.f>=1?` A espera pela próxima era já caiu ${Math.floor(Q.f)} ${Q.f<2?'dia':'dias'}, no máximo até um terço do pedido.`:''}</p>`;
+  if(L.length){ const g=MT802[Q.k], l=lv802(Q.k)+1, by=Object.values(Q.by).sort((a,b)=>b.v-a.v); h+=`<div class="row"><div class="grow"><b>${g.ic} ${g.n}${l>1?' '+l:''}</b><small>Quando ficar pronto: ${g.d(l)}, para sempre.</small><div class="xpbar"><i style="width:${Math.min(100,Math.round(100*Q.p/nd))}%"></i></div><small>${Math.floor(Q.p)} de ${nd} de trabalho${by.length?` · ${by.slice(0,5).map(r=>`${esc(r.n)} (${Math.round(r.v)})`).join(', ')}`:''}</small></div></div>`; }
+  const H=MK802.filter(lv802); if(H.length) h+=`<p class="hint">Já prontos: ${H.map(k=>`${MT802[k].n} ${lv802(k)} (${MT802[k].d(lv802(k))})`).join('; ')}.</p>`; if(L.length>1&&adm736(p)) h+=`<details><summary>Escolher o mutirão</summary>${L.map(k=>`<div class="row"><div class="grow"><b>${MT802[k].ic} ${MT802[k].n} ${lv802(k)+1}</b><small>${MT802[k].d(lv802(k)+1)}</small></div>${Q.k===k?'<span class="tag on">Agora</span>':`<button class="small-btn ghost" data-mt802="${k}">Escolher</button>`}</div>`).join('')}</details>`; return h; }
+(function(){ try{
+  let nx=0; const sf=stepFrame; stepFrame=function(){ const r=sf.apply(this,arguments); if(S&&(S.t>=nx||nx-S.t>1)){ nx=S.t+K802.every; try{ tick802(); }catch(e){} } return r; };
+  const ed=eraDay374; eraDay374=function(k){ const d=ed.apply(this,arguments), E=ERAS[k]; return d&&S&&S.mt802?era802(E.day,d,S.mt802.f):d; };
+  const wb=workBld; workBld=function(b,n){ try{ n*=build802(); }catch(e){} return wb.call(this,b,n); };
+  const gx=gainXP; gainXP=function(e,s,n){ const l=lv802('oficina'); return gx.call(this,e,s,l?n*(1+.04*l):n); };
+  const cj=joy53; joy53=function(add){ const r=cj.apply(this,arguments); try{ const l=lv802('roda'); if(l) add(2*l,'Roda de histórias'); }catch(e){} return r; };
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ day802(); }catch(e){ console.warn('Parte 802',e); } return r; };
+  const mh0=metasHTML; metasHTML=function(p){ let h=mh0.apply(this,arguments); try{ h=html802(p)+h.replace('tiram 1 dia da espera da próxima era, até a metade.','tiram 1 dia da espera da próxima era, até a metade; a força dos jogadores leva até um terço.'); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-mt802]'); if(!q) return; ev.stopPropagation(); const k=q.dataset.mt802, p=me(); if(!p||!adm736(p)) return; if(role==='guest'){ reqQ.push(['mt802',k]); toast('Pedido enviado.'); return; } pick802(k); try{ renderSheet(); }catch(e){} },true);
+  const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='mt802'){ const p=entOf(gid); if(p&&opRate89(gid)&&(permOf89(p.id)>=2||S.mayor===p.id)&&typeof r[1]==='string') pick802(r[1]); return; } }catch(e){} return ra.apply(this,arguments); };
+  setInterval(()=>{ try{ claim802(); }catch(e){} },3000);
+  if(!META.includes('mt802')) META.push('mt802'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.mt802) d.mt802=clean802(S.mt802); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.mt802=d&&d.mt802?clean802(d.mt802):null; nx=0; } }catch(e){} return ok; };
+  const g7=help744; help744=function(){ let h=g7.apply(this,arguments); try{ h+=`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">Mutirão dos jogadores</summary><div class="hint" style="padding:0 0 10px">O trabalho de quem joga, em qualquer ofício, ergue os mutirões em Vila › Metas: seis obras com ganho para sempre, até cinco níveis cada. Quanto mais gente trabalha no dia, mais rápidas ficam as obras do dia seguinte e mais cedo chega a próxima era. Se ninguém joga, nada anda e nada se perde.</div></details>`; }catch(e){} return h; };
+  window.__vila.u802={K802,MT802,Q802,clean802,pace802,era802,need802,tick802,day802,done802,pick802,claim802,html802,build802,lv802};
+}catch(e){ try{ console.warn('Parte 802',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
