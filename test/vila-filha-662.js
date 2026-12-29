@@ -20,7 +20,7 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`window.__k0=(()=>{ for(const k of ['mata','serra','mar']) if(${U}.spot662(k)) return k; return null; })();`);
   ok('acha um lugar para algum tipo', E(`!!__k0`));
   E(`window.__n0=S.ents.length;`);
-  ok('funda e gasta o material', E(`${U}.found662(__k0,me())===null&&!!S.vf662&&S.stock.madeira===60&&S.stock.pedra===80&&S.stock.tabuas===40`), E(`[${U}.found662(__k0,me()),S.stock.madeira]`));
+  ok('funda e gasta o material', E(`${U}.found662(__k0,me())===null&&!!S.vf662&&S.stock.madeira>=60&&S.stock.pedra>=80&&S.stock.tabuas===40 /* Parte 839: o que foi limpo no lugar vai para o armazém */`), E(`[${U}.found662(__k0,me()),S.stock.madeira]`));
   ok('as famílias saíram da vila', E(`S.vf662.ppl.length>=2&&S.ents.length===__n0-S.vf662.ppl.length&&S.vf662.ppl.every(o=>!S.ents.some(e=>e.id===o.id))`));
   ok('você continua na vila', E(`!!me()&&S.ents.includes(me())`));
   ok('não funda duas', E(`/já tem/.test(${U}.found662('mar',me())||'')`));
