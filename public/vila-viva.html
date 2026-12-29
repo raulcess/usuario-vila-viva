@@ -34043,6 +34043,25 @@ function temper858(p,k){ if(!p||!ids858().includes(k)||!(p.items||[]).includes(k
   try{ if(!PFIELDS.includes('lun858')) PFIELDS.push('lun858'); if(!OWN.includes('lun858')) OWN.push('lun858'); if(typeof SV372!=='undefined'&&!SV372.includes('lun858')) SV372.push('lun858'); }catch(e){}
   window.__vila.u858={K858,ids858,stat858,lv858,amt858,temper858,html858};
 }catch(e){ try{ console.warn('Parte 858',e); }catch(_){} } })();
+// ===== Parte 859: lembrança de cada festa — quando a festa da estação acontece, você ganha o material dela (2 se a vila juntou tudo, 1 se a festa foi modesta): flor da festa (Festa das Flores), fita do arraial (Arraial de Verão), palha da colheita (Festa da Colheita) e cera de lanterna (Noite das Lanternas); na alfaiataria cada uma vira uma roupa de festa =====
+var K859={mat:{flores:'flor_festa',arraial:'fita_arraial',colheita:'palha_colheita',lanternas:'cera_lanterna'},ids:['coroa_flores','camisa_arraial','chapeu_colheita','manto_lanternas']};
+(function(){ try{
+  mat346('flor_festa','Flor da festa','folhas','#f08ab8','#8a2a5a',8,.1);
+  mat346('fita_arraial','Fita do arraial','folhas','#f0c040','#c0443a',8,.1);
+  mat346('palha_colheita','Palha da colheita','folhas','#e8c870','#8a6a2a',6,.2);
+  mat346('cera_lanterna','Cera de lanterna','joia','#f8e8a0','#a87a2a',8,.2);
+  Object.assign(ITEMS,{
+    coroa_flores:{n:'Coroa de flores da festa',slot:'chapeu',b:{luck:2,sight:1},cost:{flor_festa:3,linha:1},at:'alfaiataria',col:'#f08ab8',d:'Trançada com as flores da Festa das Flores.'},
+    camisa_arraial:{n:'Camisa do arraial',slot:'roupa',b:{warm:1,speed:.08,luck:1},cost:{fita_arraial:3,tecido:2},at:'alfaiataria',col:'#e8603a',d:'Remendos e fitas coloridas do Arraial de Verão.'},
+    chapeu_colheita:{n:'Chapéu da colheita',slot:'chapeu',b:{harvest:1,sight:1,warm:1},cost:{palha_colheita:3,tecido:1},at:'alfaiataria',col:'#e8c870',d:'A palha da última colheita, trançada no dia da festa.'},
+    manto_lanternas:{n:'Manto das lanternas',slot:'roupa',b:{warm:2,light:1},cost:{cera_lanterna:3,tecido:2},at:'alfaiataria',col:'#3a3a6a',d:'Pingos de cera das lanternas brilham no tecido escuro.'}});
+}catch(e){ try{ console.warn('Parte 859',e); }catch(_){} } })();
+// pura: quanto material a festa dá
+function amt859(grand){ return grand?2:1; }
+(function(){ try{
+  const fr0=festResolve; festResolve=function(){ const k=S&&S.fest&&S.fest.k; const r=fr0.apply(this,arguments); try{ const m=K859.mat[k], p=me(); if(m&&p&&S.fest){ const n=amt859(!!S.fest.grand); p.bag[m]=(p.bag[m]|0)+n; toast(`Lembrança da festa: +${n} ${LABEL[m].toLowerCase()}. Na alfaiataria vira roupa de festa.`); try{ colMark('res',m); }catch(e){} } }catch(e){ console.warn('Parte 859',e); } return r; };
+  window.__vila.u859={K859,amt859};
+}catch(e){ try{ console.warn('Parte 859',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
