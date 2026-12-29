@@ -33986,6 +33986,29 @@ var K855={ids:['anel_geodo','amuleto_fossil','espada_estelar','picareta_estelar'
   try{ U4&&U4.tag464&&U4.tag464(); window.__vila.u458.tag458(); }catch(e){}
   window.__vila.u855={K855};
 }catch(e){ try{ console.warn('Parte 855',e); }catch(_){} } })();
+// ===== Parte 856: pedra-trovão — no dia seguinte a uma tempestade, os raios deixam até 3 rochas das serras viradas em cristal-trovão (e o raio que cai numa rocha da serra durante a tempestade também); quem minera esses cristais tira pedra-trovão, que vira o Martelo do trovão e o Amuleto do trovão =====
+var K856={max:3,p:.6,ids:['martelo_trovao','amuleto_trovao']};
+(function(){ try{
+  Object.assign(IP346,{trovao856:'.....b..,....bab.,...bab..,..baaab.,...bab..,..bab...,.bab....,..b.....'});
+  mat346('pedra_trovao','Pedra-trovão','trovao856','#f0e060','#4a4a8a',30,.8);
+  Object.assign(ITEMS,{
+    martelo_trovao:{n:'Martelo do trovão',slot:'arma',b:{dmg:6,stone:1},cost:{pedra_trovao:4,aco:2,tabuas:1},at:'ferraria',lvl:3,col:'#f0e060'},
+    amuleto_trovao:{n:'Amuleto do trovão',slot:'amuleto',b:{speed:.08,luck:1,res_lento:1},cost:{pedra_trovao:2,barra_cobre:1},at:'ferraria',lvl:2,col:'#f0e060',d:'Ainda formiga na mão: quem usa não fica parado.'}});
+  const U4=window.__vila.u464; if(U4) Object.assign(U4.FX464,{martelo_trovao:{fx:'tremor',d:'Trovão: no golpe final (e às vezes antes) o chão treme e acerta quem está em volta'}});
+  try{ U4&&U4.tag464&&U4.tag464(); window.__vila.u458.tag458(); }catch(e){}
+  if(!META.includes('trov856')) META.push('trov856');
+}catch(e){ try{ console.warn('Parte 856',e); }catch(_){} } })();
+// pura: a casa é de serra (montanha ou neve)?
+function serra856(i){ return S.ground[i]===G.MOUNT||S.ground[i]===G.SNOW; }
+function mark856(i){ S.trov856=Array.isArray(S.trov856)?S.trov856:[]; if(!S.trov856.includes(i)) S.trov856.push(i); if(S.trov856.length>40) S.trov856.splice(0,S.trov856.length-40); }
+// põe até n cristais-trovão em rochas da serra; devolve quantos
+function place856(n){ const L=[]; for(let i=0;i<N;i++) if(S.obj[i]===O.ROCK&&serra856(i)) L.push(i); let k=0; while(k<n&&L.length){ const j=(Math.random()*L.length)|0, i=L.splice(j,1)[0]; S.obj[i]=O.CRYSTAL; S.amt[i]=NODE_AMT[O.CRYSTAL]; mark856(i); try{ redrawArea(i%W,(i/W)|0,i%W,(i/W)|0); }catch(e){} k++; } return k; }
+(function(){ try{
+  const nd0=newDay; newDay=function(){ const storm=S&&S.weather==='tempestade'; const r=nd0.apply(this,arguments); try{ if(storm&&role!=='guest'){ const n=place856(1+((Math.random()*K856.max)|0)); if(n) addLog(`Depois da tempestade, os raios deixaram ${n>1?n+' cristais-trovão':'um cristal-trovão'} nas serras. Minerando sai pedra-trovão.`); } }catch(e){ console.warn('Parte 856',e); } return r; };
+  const st0=strike; strike=function(){ const r=st0.apply(this,arguments); try{ const b=S.bolt; if(b&&role!=='guest'){ const i=idx(b[0],b[1]); if(S.obj[i]===O.CRYSTAL&&serra856(i)) mark856(i); } }catch(e){} return r; };
+  const h0=harvest; harvest=function(x,y){ const i=idx(x,y), on=Array.isArray(S.trov856)&&S.trov856.includes(i)&&S.obj[i]===O.CRYSTAL; const r=h0.apply(this,arguments); try{ if(on&&r&&Math.random()<K856.p){ r.extra=r.extra||{}; r.extra.pedra_trovao=(r.extra.pedra_trovao|0)+1; } if(on&&S.obj[i]!==O.CRYSTAL) S.trov856=S.trov856.filter(j=>j!==i); }catch(e){ console.warn('Parte 856',e); } return r; };
+  window.__vila.u856={K856,serra856,mark856,place856};
+}catch(e){ try{ console.warn('Parte 856',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
