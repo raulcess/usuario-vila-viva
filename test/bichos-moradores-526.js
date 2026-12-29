@@ -5,7 +5,7 @@ const draws=[], req=[], snd=[]; let ints=0, rnd=0;
 const C=load(['526'],{ T:16, CS:1, PROF:{lenhador:{},guarda:{},crianca:{child:true}}, BICHO:{cao:{n:'Cachorro',names:['Totó','Bidu']},gato:{n:'Gato',names:['Mingau','Nina']}},
   pick:a=>a[0], pop:()=>12, remoteCtrl:new Map(), hostile245:a=>a.kind==='slime', bfs:()=>({path:[[1,1]]}), nbGoal:f=>f, release(){}, setPath:(e,r,j)=>{ e.job=j; e.state='go'; }, goHome:e=>{ e.went=1; },
   floatText:(t,x,y)=>draws.push('txt:'+t), SND:{ctx:null}, sndVol:()=>1, tone(){}, night51:()=>true, hid51:e=>e.state==='sleep', drawBicho:(c,k)=>draws.push('bicho:'+k), esc:x=>String(x),
-  newDay(){}, drawGraves(){}, arrive:e=>{ e.state='base'; }, bldPanel:()=>'<p>base</p>', bldAction:()=>'base', reqApply:()=>'base', entOf:id=>C.S.ents.find(e=>e.id===id), opRate89:()=>true,
+  newDay(){}, see805:()=>true, drawGraves(){}, arrive:e=>{ e.state='base'; }, bldPanel:()=>'<p>base</p>', bldAction:()=>'base', reqApply:()=>'base', entOf:id=>C.S.ents.find(e=>e.id===id), opRate89:()=>true,
   reqQ:req, META:[], snapshot:()=>({}), loadFrom:()=>true, checkSave:raw=>JSON.parse(raw), setInterval:()=>ints++, VER214:'525' },process.argv[2]);
 C.S.blds=BL; C.S.day=4; C.S.animals=[];
 C.S.ents=[{id:1,name:'Raul',prof:'lenhador',homeId:1,x:9,y:9},{id:5,name:'Ana',prof:'lenhador',homeId:1,x:11,y:12,state:'idle'},{id:6,name:'Beto',prof:'lenhador',homeId:2,x:21,y:12,state:'idle'},{id:7,name:'Lia',prof:'crianca',homeId:2,x:22,y:12,state:'idle'},{id:8,name:'Guarda',prof:'guarda',x:24,y:14,state:'idle'}];

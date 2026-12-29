@@ -4,7 +4,7 @@ const W=40,H=40, idx=(x,y)=>y*W+x, inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H, G={DEEP:0,WA
 const ground=new Array(W*H).fill(3); for(let y=12;y<H;y++) for(let x=0;x<W;x++) ground[idx(x,y)]=1; // mar ao sul
 const cais={id:3,type:'cais',done:true,x:10,y:9,w:2,h:2}; let h=7, ints=0; const draws=[];
 const C=load(['531'],{ W,H,idx,inb,G,T:16, isWater:(x,y)=>inb(x,y)&&C.S.ground[idx(x,y)]<=1, blds:()=>[cais], hour:()=>h, remoteCtrl:new Map(), lvlOf:(e)=>e.lv||1, LABEL:{peixe:'Peixe',peixe_grande:'Peixe grande',peixe_dourado:'Peixe dourado'},
-  PROF:{pescador:{shirt:'#38a'}}, drawGraves(){}, boat132Draw:()=>draws.push('boat'), META:[], snapshot:()=>({}), loadFrom:()=>true, checkSave:raw=>JSON.parse(raw), setInterval:()=>ints++, lobby:false, VER214:'530' },process.argv[2]);
+  PROF:{pescador:{shirt:'#38a'}}, see805:()=>true, drawGraves(){}, boat132Draw:()=>draws.push('boat'), META:[], snapshot:()=>({}), loadFrom:()=>true, checkSave:raw=>JSON.parse(raw), setInterval:()=>ints++, lobby:false, VER214:'530' },process.argv[2]);
 C.S.ground=ground; C.S.blds={3:cais}; C.S.day=3; C.S.stock={peixe:0}; C.S.ents=[{id:1,name:'Raul',prof:'pescador',lv:30},{id:5,name:'Júlia',prof:'pescador',lv:12},{id:6,name:'Rui',prof:'lenhador'}]; C.S.ctrl=1;
 const U=C.window.__vila.u531;
 ok('acha a água do lado do cais',JSON.stringify(U.dockWater531(cais))==='{"x":9,"y":12}'||U.dockWater531(cais).y===12);

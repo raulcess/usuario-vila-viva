@@ -8,7 +8,7 @@ let mercado=1; const draws=[], says=[];
 const C=load(['529'],{ T:16, LABEL:{pao:'Pão',tabuas:'Tábuas',peixe:'Peixe',ferramentas:'Ferramentas',trigo:'Trigo'}, ITEMS:{espada:{}}, VALUE:{pao:2,tabuas:1.2,peixe:1,ferramentas:4,trigo:.5}, price126:()=>0, scar126:k=>k==='pao'?'sobra':'', mul385:()=>1, pr385:()=>0, keep282:()=>0,
   RECIPES:[{sk:'padeiro',out:{pao:1}},{sk:'carpinteiro',out:{tabuas:2}}], PROF:{padeiro:{shirt:'#eee'},carpinteiro:{shirt:'#a70'},pescador:{shirt:'#38a'},ferreiro:{},lenhador:{},crianca:{child:true}},
   profLabel:e=>({padeiro:'Padeira',carpinteiro:'Carpinteiro',pescador:'Pescador',ferreiro:'Ferreiro'})[e.prof]||e.prof, pop:()=>12, countType:t=>t==='mercado'?mercado:0, remoteCtrl:new Map(), walk:()=>true, bldAt:()=>null, blds:()=>[],
-  newDay(){}, drawGraves(){}, chooseJob:e=>{ e.base=1; }, hour:()=>10, bfs:()=>({path:[[1,1]]}), release(){}, setPath:(e,r,j)=>{ e.job=j; }, npcSay:(e,t)=>says.push(t), pick:a=>a[0],
+  newDay(){}, see805:()=>true, drawGraves(){}, chooseJob:e=>{ e.base=1; }, hour:()=>10, bfs:()=>({path:[[1,1]]}), release(){}, setPath:(e,r,j)=>{ e.job=j; }, npcSay:(e,t)=>says.push(t), pick:a=>a[0],
   META:[], snapshot:()=>({}), loadFrom:()=>true, checkSave:raw=>JSON.parse(raw), reqQ:[], CAD_KEY:'t', localStorage:{getItem:()=>null,setItem(){}}, setInterval(){}, VER214:'528' },process.argv[2]);
 vm.runInContext(SNIP330,C);
 C.S.center={x:20,y:20}; C.S.day=4; C.S.ctrl=1; C.S.stock={pao:30,tabuas:25,peixe:20,ferramentas:1,trigo:40};

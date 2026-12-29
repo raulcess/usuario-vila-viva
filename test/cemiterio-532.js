@@ -3,7 +3,7 @@ const {load,ok,report}=require('./_prog');
 const W=60,H=60, idx=(x,y)=>y*W+x, inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H, G={DEEP:0,WATER:1,SAND:2,GRASS:3,PATH:4}, O={NONE:0,FLOWER:7,STUMP:8};
 const B=[{id:1,type:'capela',done:true,x:20,y:10,w:2,h:2}], SPOT443=[], req=[]; let ints=0;
 const C=load(['532'],{ W,H,idx,inb,G,O,T:16, blds:()=>B, bldAt:()=>null, pick:a=>a[0], PROF:{lenhador:{},crianca:{child:true}}, remoteCtrl:new Map(), redrawArea(){}, graveAt:(x,y)=>(C.S.graves||[]).find(g=>g.x===x&&g.y===y),
-  graveSpot:()=>({x:1,y:1}), drawGraves(){}, SPOT443, arrive:e=>{ e.state='base'; }, adjacent:(e,x,y)=>Math.abs(e.x-x)+Math.abs(e.y-y)===1, faceTo(){}, npcSay(){}, bfs:()=>({path:[[1,1]]}), nbGoal:f=>f, release(){}, setPath:(e,r,j)=>{ e.job=j; }, night51:()=>false, lobby:false,
+  graveSpot:()=>({x:1,y:1}), see805:()=>true, drawGraves(){}, SPOT443, arrive:e=>{ e.state='base'; }, adjacent:(e,x,y)=>Math.abs(e.x-x)+Math.abs(e.y-y)===1, faceTo(){}, npcSay(){}, bfs:()=>({path:[[1,1]]}), nbGoal:f=>f, release(){}, setPath:(e,r,j)=>{ e.job=j; }, night51:()=>false, lobby:false,
   graveStory74(){}, reqApply:()=>'base', entOf:id=>C.S.ents.find(e=>e.id===id), opRate89:()=>true, reqQ:req, newDay(){}, META:[], snapshot:()=>({}), loadFrom:()=>true, checkSave:raw=>JSON.parse(raw), setInterval:()=>ints++, VER214:'531' },process.argv[2]);
 C.S.ground=new Array(W*H).fill(3); C.S.obj=new Array(W*H).fill(0); C.S.center={x:30,y:30}; C.S.day=9; C.S.graves=[]; C.S.ents=[{id:1,name:'Raul',prof:'lenhador'},{id:5,name:'Ana',prof:'lenhador',par:[50,51],state:'idle',x:30,y:30},{id:6,name:'Rui',prof:'lenhador',state:'idle'}]; C.S.ctrl=1;
 const U=C.window.__vila.u532;
