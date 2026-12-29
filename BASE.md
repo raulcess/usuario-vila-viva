@@ -185,3 +185,9 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Sem PvP, sem saque, sem perda permanente e sem punir quem está fora.
 - Tudo o que muda o mundo passa pelo anfitrião, e o convidado precisa ver igual.
 - Save antigo tem de abrir.
+
+## Tempo, força dos jogadores e fim de jogo (Partes 795, 802 e 804)
+- **Tempo (795)**: `stepFrame` só anda 50 ms por chamada; com menos de 20 quadros por segundo a Parte 795 faz passos extras antes de desenhar, até 1/4 do quadro. Em aparelho muito fraco ainda sobra atraso: não prometa que resolve.
+- **Força dos jogadores (802)**: `S.mt802`. Mede a experiência de ofício ganha por personagem com jogador (`plays794`). Ativos de ontem aceleram obras e juntam dias em `f`, que levam a espera da era até um terço. Os mutirões (`MT802`) só andam com trabalho de jogador.
+- **Cidade das luzes e séculos (804)**: era 9 (`LZ804`, uma obra por vez). Na última era correm os séculos (`S.sc804`, `GL804`): sorteio sempre com três metas possíveis sem jogador, sem prazo, dificuldade até o triplo; passados 20 dias bastam duas. Era nova depois desta: `LAST804` já segue o fim de `ERAS`.
+- Prédio novo em `BD` entra também na cidade modelo (`Q729`, some 1 em `K729.ver`).
