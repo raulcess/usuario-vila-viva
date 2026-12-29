@@ -33833,6 +33833,28 @@ function big843(){ try{ return !!S&&((S.ents||[]).length>=K843.pop||Object.keys(
 }catch(e){ try{ console.warn('Parte 843',e); }catch(_){} } })();
 // ===== Parte 844: pequenos acertos — imposto da feira também para quem vende de 1 em 1 (a fração fica guardada no dia), famílias não trocam mais de casa em ciclo todo dia, gênero certo em prédios (estação, fábrica, catedral, cisterna, ferramentaria, enfermaria), em "Esta é", "ferida pela" e no pomar, nome digitado continua ao trocar Feminino/Masculino, e Mochila, Caderno e Guia no menu ☰ do celular =====
 window.__vila.u844={por844,famIn844};
+// ===== Parte 845: peças com os materiais dos chefes do folclore, das cavernas e do mar — os doze materiais que esses chefes deixam (pelo de Mapinguari, escama da Iara, erva da Cuca, osso seco, escama da Boiúna, dente de verme de rocha, chapéu de fungo-rainha, pó de catacumba, cristal de basilisco, dente do Devorador, pinça do Caranguejo-rei e tinta de Kraken) e que antes só serviam para vender agora fazem uma peça cada na ferraria ou na alfaiataria =====
+// Nenhuma arma passa de 6 de dano; o ganho é a utilidade do material de cada chefe (veneno, lentidão, pesca, carga, luz).
+var K845={ids:['botas_mapinguari','vara_iara','capuz_cuca','escudo_corposeco','luvas_boiuna','picareta_verme','bolsa_fungo','lanterna_catacumba','amuleto_basilisco','adaga_devorador','martelo_pinca','capa_kraken_tinta']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    botas_mapinguari:{n:'Botas de pelo de Mapinguari',slot:'botas',b:{def:1,speed:.12,warm:2},cost:{pelo_mapinguari:3,couro_curtido:2},at:'alfaiataria',lvl:2,col:'#8e5430',d:'Pelo grosso da fera de um olho só: quente e firme no chão.'},
+    vara_iara:{n:'Vara de escama da Iara',slot:'vara',tier:4,b:{fish:4,luck:1},cost:{escama_iara:3,tabuas:2,linha:3},at:'ferraria',lvl:2,col:'#4ab0a8',d:'A escama da Iara chama os peixes para perto.'},
+    capuz_cuca:{n:'Capuz de erva da Cuca',slot:'chapeu',b:{res_veneno:1,luck:1,sight:1},cost:{erva_cuca:3,tecido:2},at:'alfaiataria',lvl:2,col:'#5a8a3a',d:'Cheira forte a erva amarga: o veneno pega menos.'},
+    escudo_corposeco:{n:'Escudo de osso seco',slot:'escudo',b:{def:2,blk462:.8,sight:1},cost:{osso_seco:4,tabuas:2,couro_curtido:1},at:'ferraria',lvl:2,col:'#c8bca0',d:'Osso que nem a terra quis: leve e duro.'},
+    luvas_boiuna:{n:'Luvas de escama da Boiúna',slot:'maos',b:{aspd:.1,def:1,res_veneno:1},cost:{escama_boiuna:3,couro_curtido:1},at:'alfaiataria',lvl:2,col:'#3a5a3a',d:'Escamas da cobra grande: mãos rápidas e protegidas.'},
+    picareta_verme:{n:'Picareta de dente de verme',slot:'picareta',tier:6,b:{stone:5,light:1},cost:{dente_verme:3,aco:2,cabo:2},at:'ferraria',lvl:3,col:'#f4ecd8',d:'O dente que cava a rocha por dentro.'},
+    bolsa_fungo:{n:'Bolsa de fungo-rainha',slot:'bolsa',b:{carry:24},cost:{chapeu_fungo:3,couro_curtido:2,linha:2},at:'alfaiataria',lvl:2,col:'#c8302a',d:'O chapéu do fungo seca duro como couro e leve como papel.'},
+    lanterna_catacumba:{n:'Lanterna da catacumba',slot:'luz',b:{light:3,sight:2},cost:{po_catacumba:3,vidro:1,barras:1},at:'ferraria',lvl:2,col:'#9a8ab8',d:'O pó das catacumbas brilha frio dentro do vidro.'},
+    amuleto_basilisco:{n:'Amuleto do basilisco',slot:'amuleto',b:{def:2,res_lento:1,sight:1},cost:{cristal_basilisco:3,barra_ouro:1},at:'ferraria',lvl:3,col:'#8ad0a8',d:'Quem carrega o olhar do basilisco não fica preso no lugar.'},
+    adaga_devorador:{n:'Adaga do Devorador',slot:'arma',b:{dmg:5,hunt:1},cost:{dente_devorador:3,aco:2,couro_curtido:1},at:'ferraria',lvl:3,col:'#e8e0d0'},
+    martelo_pinca:{n:'Martelo de pinça de coral',slot:'arma',b:{dmg:6,def:1,fish:1},cost:{pinca_rei:2,aco:2,tabuas:2},at:'ferraria',lvl:3,col:'#e86a4a'},
+    capa_kraken_tinta:{n:'Capa de tinta de Kraken',slot:'roupa',b:{def:2,speed:.1,luck:1,fish:1},cost:{tinta_kraken:3,tecido:3,seda:1},at:'alfaiataria',lvl:3,col:'#2a1a3a',d:'Some no escuro como o Kraken some na tinta.'}});
+  const U4=window.__vila.u464; if(U4) Object.assign(U4.FX464,{adaga_devorador:{fx:'sangra',dps:.7,s:3,d:'Dente do Devorador: o crítico faz sangrar (0,7 por segundo por 3 s)'}});
+  try{ MAT111.unshift([/mapinguari/,'#8e5430'],[/iara/,'#4ab0a8'],[/cuca/,'#5a8a3a'],[/kraken_tinta/,'#2a1a3a']); }catch(e){}
+  try{ U4&&U4.tag464&&U4.tag464(); window.__vila.u468.tag468(); window.__vila.u458.tag458(); }catch(e){}
+  window.__vila.u845={K845};
+}catch(e){ try{ console.warn('Parte 845',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
