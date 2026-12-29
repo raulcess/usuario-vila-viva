@@ -33973,6 +33973,18 @@ var K854={ids:['avental_criador','luvas_enceradas','chapeu_la_fina','amuleto_ovo
     amuleto_ovo_dourado:{n:'Amuleto do ovo dourado',slot:'amuleto',b:{luck:3,harvest:1},cost:{ovo_dourado:1,barra_ouro:1},at:'ferraria',lvl:2,col:'#f0c040',d:'A casca do ovo dourado, guardada num aro de ouro.'}});
   window.__vila.u854={K854};
 }catch(e){ try{ console.warn('Parte 854',e); }catch(_){} } })();
+// ===== Parte 855: joias e peças de achados — o geodo e o fóssil que saem da mina e das escavações viram Anel de geodo e Amuleto de fóssil, e o aço estelar (do meteorito) passa a fazer também a Espada estelar e a Picareta estelar =====
+var K855={ids:['anel_geodo','amuleto_fossil','espada_estelar','picareta_estelar']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    anel_geodo:{n:'Anel de geodo',slot:'amuleto',b:{luck:2,sight:1,stone:1},cost:{geodo:2,barra_cobre:1},at:'ferraria',col:'#9a7ac8',d:'Um pedaço de geodo com os cristais para fora.'},
+    amuleto_fossil:{n:'Amuleto de fóssil',slot:'amuleto',b:{def:2,luck:1},cost:{fossil:2,barra_ouro:1},at:'ferraria',lvl:2,col:'#c8b090',d:'Um bicho de antes da ilha, virado pedra.'},
+    espada_estelar:{n:'Espada estelar',slot:'arma',b:{dmg:6,luck:1,speed:.05},cost:{aco_estelar:2,couro_curtido:1},at:'ferraria',lvl:3,col:'#c8d8f0'},
+    picareta_estelar:{n:'Picareta estelar',slot:'picareta',tier:7,b:{stone:6,luck:1},cost:{aco_estelar:2,cabo:2},at:'ferraria',lvl:3,col:'#c8d8f0',d:'Aço que caiu do céu: corta rocha como manteiga.'}});
+  const U4=window.__vila.u464; if(U4) Object.assign(U4.FX464,{espada_estelar:{fx:'eco',d:'Eco: 15% de chance de o golpe sair duas vezes'}});
+  try{ U4&&U4.tag464&&U4.tag464(); window.__vila.u458.tag458(); }catch(e){}
+  window.__vila.u855={K855};
+}catch(e){ try{ console.warn('Parte 855',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
