@@ -33912,6 +33912,16 @@ function wake849(p,k){ if(!p||!ids849().includes(k)||!(p.items||[]).includes(k))
   const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S) S.ents.forEach(e=>{ if(e.dsp849&&typeof e.dsp849!=='object') delete e.dsp849; }); }catch(e){} return ok; };
   window.__vila.u849={K849,ids849,up849,txt849,wake849,html849};
 }catch(e){ try{ console.warn('Parte 849',e); }catch(_){} } })();
+// ===== Parte 850: quatro arcos novos — Arco de pena de grifo (rápido e longo), Arco de quitina (Mundo de Baixo, protege um pouco), Arco de osso de guarda e Arco de aço de brasa (Abismo, os mais fortes); antes só existiam o curto, o longo e o élfico =====
+var K850={ids:['arco_grifo','arco_quitina','arco_osso_guarda','arco_brasa']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    arco_grifo:{n:'Arco de pena de grifo',slot:'arco',tier:4,b:{bow:4,range:3,speed:.05},cost:{pena_grifo:3,tabuas:3,linha:2},at:'ferraria',lvl:2,col:'#d8a858',d:'Penas de grifo na ponta: a flecha voa longe.'},
+    arco_quitina:{n:'Arco de quitina',slot:'arco',tier:5,b:{bow:5,range:2,def:1},cost:{quitina:4,fibra_cogu:2,linha:2},at:'ferraria',lvl:3,col:'#2a2a3a',d:'Casca negra do Mundo de Baixo: dura e flexível.'},
+    arco_osso_guarda:{n:'Arco de osso de guarda',slot:'arco',tier:6,b:{bow:6,range:3},cost:{osso_guarda:6,seda_funda:2,aco:1},at:'ferraria',lvl:3,col:'#e8dcc0',d:'Osso dos guardas do Bosque: não verga, não quebra.'},
+    arco_brasa:{n:'Arco de aço de brasa',slot:'arco',tier:6,b:{bow:6,range:3,warm:1},cost:{aco_brasa:2,madeira_negra:3,linha:2},at:'ferraria',lvl:3,col:'#d86a3a',d:'Aço temperado com cinza do Coração: quente na mão.'}});
+  window.__vila.u850={K850};
+}catch(e){ try{ console.warn('Parte 850',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
