@@ -33438,6 +33438,49 @@ function mid810(M,u){ const a=M.C[0], b=M.C[2]; return [Math.round(a.x+(b.x-a.x)
   const dk=dgKill; dgKill=function(m,p){ const was=m&&m.kind==='senhor_cinza'&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(was&&p&&p===me()){ titleAdd81(p,'hb810',p.fem?'A que trouxe a luz de volta':'O que trouxe a luz de volta',1); addLog(`${p.name} venceu o Senhor da Cinza no hardcore do Abismo.`); } }catch(e){ console.warn('Parte 810',e); } return r; };
   window.__vila.u810={K810,DW810,mid810,braz,nearLit,light};
 }catch(e){ try{ console.warn('Parte 810',e); }catch(_){} } })();
+// ===== Parte 811: a Mãe-Brasa — no hardcore do Abismo, no Coração da Ilha (longe do Titã), a mãe das Brasas-vivas guarda o ninho: brava e protetora, ela bota ovos de brasa que chocam em Brasas-vivas se ninguém quebrar a tempo, solta anéis de lava que se abrem a partir dela e, com meia vida, puxa as crias vivas para o colo e se cura com elas; cada ovo quebrado deixa a mãe furiosa e descuidada (leva mais dano por uns segundos) =====
+// Uma vez por dia, só no hardcore. Os ovos não deixam nada.
+var K811={hp:160,dmg:3,hatch:6,egg:6,mad:5000,madMul:1.3,heal:.06};
+const DW811={
+  mae_brasa(c,a,X,Y,m,f){ const t=performance.now()/1000;
+    if(a.eg811){ const k=Math.min(1,(a.ht811||0)/K811.hatch), p=.5+Math.sin(t*(4+k*10))*.3; DR746(c,X,Y,f,(F,g)=>{ oval730(g,8,13,6,2,'rgba(0,0,0,.4)'); oval730(g,8,8,6,7,'#2a0a06'); oval730(g,8,8,5,6,'#8a2a14'); oval730(g,7,6,3,3,`rgba(255,150,60,${p.toFixed(2)})`); if(k>.4){ F(6,4,1,4,'#ffe0a0'); F(7,7,2,1,'#ffe0a0'); } if(k>.75){ F(10,5,1,5,'#ffe0a0'); F(4,9,3,1,'#ffe0a0'); } }); return; }
+    const zz=a.zz807, br=zz?0:Math.round(Math.sin(t*2.2)*1.5), mad=a.md811>performance.now(), fl=Math.sin(t*9); DR746(c,X,Y,f,(F,g)=>{ oval730(g,8,14,14,3,'rgba(0,0,0,.5)');
+    oval730(g,8,4+br,15,11,'#1a0604'); oval730(g,8,4+br,14,10,'#8a2a14'); oval730(g,6,1+br,10,6,'#c83a1a'); oval730(g,5,-1+br,6,3,'#ff7a2a'); for(const [x,y] of [[-3,6],[3,9],[12,8],[18,4]]) F(x,y+br,2,2,'#ffb050');
+    oval730(g,8,-12+br,7,6,'#1a0604'); oval730(g,8,-12+br,6,5,'#b0401a'); const ey=zz?'#5a1a0a':mad?'#ffffff':'#ffe060'; F(5,-13+br,2,2,ey); F(10,-13+br,2,2,ey); F(6,-9+br,5,1,'#3a0a04');
+    for(let k=0;k<5;k++){ const x=1+k*3, h=4+((k*3)%4)+Math.round(fl*(k%2?1:-1)); F(x,-18+br-h,2,h,k%2?'#ff7a2a':'#ffb040'); } F(7,-25+br,2,3,'#ffe0a0');
+    if(mad){ for(let k=0;k<3;k++) F(-4+k*10,-20+br-((t*12+k*4)|0)%6,2,2,'#ffe0a0'); }
+    if(zz){ const ph=(t*.6)%1; c.globalAlpha=1-ph; F(16,-24-ph*10,3,1,'#ffb050'); F(18,-23-ph*10,1,1,'#ffb050'); F(16,-22-ph*10,3,1,'#ffb050'); c.globalAlpha=1; } }); }};
+(function(){ try{
+  const U=window.__vila.u807, U80=window.__vila.u480; if(!U) throw new Error('precisa da Parte 807');
+  const CR=Object.assign, now=()=>performance.now();
+  CR(ITEMS,{colar_brasa:{n:'Colar da Mãe-Brasa',slot:'amuleto',b:{warm:3,def:1,luck:2},boss:true,col:'#ff7a2a'}});
+  new346('mae_brasa',{m:{n:'Mãe-Brasa',g:'a',hp:Math.round(K811.hp/3),dmg:K811.dmg,aggro:7,spd:.8,run:.56,bite:1.6,xp:300,loot:{cinza_coracao:3},sc:1.35,max:0},onde:'Abismo (hardcore): Coração da Ilha',rar:4,dif:5,boss:{n:'Mãe-Brasa',a:'a',hp:K811.hp,dmg:K811.dmg,loot:{cinza_coracao:6,brasa_eterna:2,gema:3,moedas:120},item:'colar_brasa',chance:.3},draw:DW811.mae_brasa});
+  PAT152.mae_brasa='area';
+  const CH={t:'A que guarda o ninho',w:'Coração da Ilha, no hardcore do Abismo',i:'Psiu! Não acorde os meus pequenos.',f:'Ninguém toca nas minhas crias!',o:'Cuidem... do fogo... por mim...',l:'Toda Brasa-viva do Abismo saiu de um ovo dela. É brava como toda mãe que mora perto de um Titã, e nunca dorme de verdade: só cochila com um olho aberto.'};
+  try{ U80.CH480.mae_brasa=CH; ['os ovos chocam em poucos segundos: quebre antes','cada ovo quebrado deixa a mãe furiosa e descuidada: bata logo depois','os anéis de lava se abrem a partir dela: espere passar e entre','com meia vida ela se cura com as crias vivas: derrube as Brasas-vivas'].forEach(x=>U80.addTip480('mae_brasa',x)); const T=window.__vila.u454&&window.__vila.u454.TT454; if(T) T.mae_brasa=CH.t; const C=cat136(); C.trofeu_mae_brasa||(C.trofeu_mae_brasa={k:'trofeu_mae_brasa',g:'trofeus',n:'Troféu: Mãe-Brasa',c:{}}); }catch(e){}
+  try{ window.__vila.u491.ECO491.colar_brasa=['guard',0,'Colar da Mãe-Brasa']; }catch(e){}
+  const eggs=m=>DG?DG.mon.filter(o=>o.eg811&&o.own807===m.id):[];
+  const kids=m=>DG?DG.mon.filter(o=>o.kind==='brasa_viva'&&o.own807===m.id):[];
+  function lay(m,n){ const D=DG; let c=0; for(const [a,b] of [[2,1],[-2,1],[1,-2],[-1,2],[3,0],[-3,0],[0,3]]){ if(c>=n) break; const x=m.x+a, y=m.y+b; if(!dgWalk(x,y)||dgMonAt(x,y)||(x===D.px&&y===D.py)) continue; D.mon.push({id:41000+Math.floor(Math.random()*9e4),kind:'mae_brasa',eg811:1,own807:m.id,x,y,fx:x,fy:y,moveP:1,speed:9,face:1,hp:K811.egg,max:K811.egg,dmg:0,cd:1e9,bite:1e9,angry:0,ht811:0}); c++; try{ burst63(x,y,['#ff7a2a','#ffe0a0'],8,2,{up:1}); }catch(e){} } return c; }
+  function hatch(o){ const D=DG, M=MON.brasa_viva; if(!D||!M) return; const i=D.mon.indexOf(o); if(i<0) return; const hp=Math.round(M.hp*1.8*(U.hc807()?1.5:1)); D.mon[i]={id:o.id,kind:'brasa_viva',own807:o.own807,sum152:1,x:o.x,y:o.y,fx:o.x,fy:o.y,moveP:1,speed:M.run*1.15,face:1,hp,max:hp,dmg:M.dmg*1.25*(U.hc807()?1.5:1),cd:0,bite:1,angry:8}; try{ burst63(o.x,o.y,['#ff7a2a','#ffe0a0','#c83a1a'],12,3,{up:1.2}); floatText('chocou!',o.x,o.y-.8,{col:'255,170,90'}); }catch(e){} }
+  U.REG807.mae_brasa={ph:[.5],every:[6,4.4],
+    sig:m=>(m.ph807|0)>=1?['ovos','anel','colo','anel']:['ovos','anel','anel'],
+    go(m,k){ const D=DG;
+      if(k==='ovos'){ if(eggs(m).length>=4) return false; const n=lay(m,(m.ph807|0)>=1?3:2); if(!n) return false; try{ floatText('“Fiquem quietinhos aí.”',m.x,m.y-2.4,{col:'255,190,140'}); }catch(e){} U.say807(m,'ovos811','A Mãe-Brasa botou ovos: quebre antes de chocarem!'); return true; }
+      if(k==='anel'){ const L=[]; [[1,2.4,.9],[2.6,4.4,1.6]].forEach(([a,b,t])=>U.disc807(m.x,m.y,a,b).forEach(([x,y])=>{ if(dgWalk(x,y)) L.push({x,y,t,t0:t,dmg:m.dmg*1.2,k:'casa',cx:m.x,cy:m.y}); })); if(!L.length) return false; D.tel152=(D.tel152||[]).concat(L); m.s807={k,t:1.7}; U.say807(m,'anel811','Anéis de lava saem da Mãe-Brasa: espere o primeiro passar e entre!'); return true; }
+      if(k==='colo'){ const L=kids(m); if(!L.length) return false; let n=0; L.forEach(o=>{ const i=D.mon.indexOf(o); if(i<0) return; D.mon.splice(i,1); n++; try{ burst63(o.x,o.y,['#ff7a2a','#ffe0a0'],8,2); }catch(e){} }); m.hp=Math.min(m.max,m.hp+Math.round(m.max*K811.heal*n)); try{ floatText(`“Venham para a mamãe.” +vida`,m.x,m.y-2.4,{col:'255,200,150',big:1}); }catch(e){} U.say807(m,'colo811','A Mãe-Brasa se curou com as crias: derrube as Brasas-vivas antes!'); return true; }
+      return false; },
+    run(m,dt){ m.s807.t-=dt; if(m.s807.t<=0) m.s807=null; },
+    tick(m,dt){ for(const o of eggs(m)){ o.ht811=(o.ht811||0)+dt; if(o.ht811>=K811.hatch) hatch(o); } },
+    mul(c){ const a=c.a; if(a.eg811) return 1; return a.md811>now()?K811.madMul:1; },
+    phase(m,n){ try{ floatText('“Vocês machucaram a mamãe!”',m.x,m.y-2.4,{col:'255,170,120',big:1}); }catch(e){} lay(m,2); }};
+  // ovo quebrado: não deixa nada e a mãe fica furiosa e descuidada
+  const dk0=dgKill; dgKill=function(m,p){ const D=DG; if(D&&m&&m.eg811){ const i=D.mon.indexOf(m); if(i>=0) D.mon.splice(i,1); try{ burst63(m.x,m.y,['#ffe0a0','#8a2a14'],10,2.6); floatText('ovo quebrado',m.x,m.y-.8,{col:'255,220,160'}); }catch(e){} const mo=D.mon.find(q=>q.id===m.own807); if(mo){ mo.md811=now()+K811.mad; try{ floatText('“NÃO!”',mo.x,mo.y-2.2,{col:'255,140,110',big:1}); }catch(e){} } return; } return dk0.apply(this,arguments); };
+  // aparece no hardcore, no Coração da Ilha, longe do Titã
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F&&F.ab761&&F.hc807&&!U.done807('mae_brasa')&&!F.mon.some(m=>m.kind==='mae_brasa'&&!m.eg811)){ const co=F.ab761.C[3], ti=F.mon.find(m=>m.boss&&m.kind==='tita_coracao'), away=[[F.sx,F.sy,9]]; if(ti) away.push([ti.x,ti.y,7]); const s=U.spot807(F,co.x,co.y,6,11,away); if(s){ const m=U.mk807('mae_brasa',s[0],s[1]); if(m){ F.mon=F.mon.filter(o=>o.boss||Math.hypot(o.x-s[0],o.y-s[1])>3); F.mon.push(m); } } } }catch(e){ console.warn('Parte 811',e); } return F; };
+  const dk=dgKill; dgKill=function(m,p){ const was=m&&m.kind==='mae_brasa'&&!m.eg811&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(was){ if(DG) DG.mon=DG.mon.filter(o=>!(o.eg811&&o.own807===m.id)); if(p&&p===me()){ titleAdd81(p,'hb811',p.fem?'A que apagou o ninho':'O que apagou o ninho',1); addLog(`${p.name} venceu a Mãe-Brasa no hardcore do Abismo.`); } } }catch(e){ console.warn('Parte 811',e); } return r; };
+  window.__vila.u811={K811,DW811,eggs,kids,lay,hatch};
+}catch(e){ try{ console.warn('Parte 811',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
