@@ -34017,6 +34017,32 @@ var K857={ids:['lanterna_luzita','coroa_selos']};
     coroa_selos:{n:'Coroa dos Quatro Selos',slot:'chapeu',b:{def:2,luck:2,light:1,sight:1},cost:{selo_mata:1,selo_rio:1,selo_cristal:1,selo_ruina:1,barra_luzita:2},at:'ferraria',lvl:3,col:'#c0a8e8',d:'Os quatro selos do Mundo de Baixo num aro só. Os Luminos se curvam.'}});
   window.__vila.u857={K857};
 }catch(e){ try{ console.warn('Parte 857',e); }catch(_){} } })();
+// ===== Parte 858: lasca rubra — as criaturas da Lua de Sangue às vezes deixam uma lasca rubra (os chefes das ondas deixam 3); na forja, as seis peças da Lua (Lâmina Rubra, Martelo do Vigia, Lança do Eclipse, Cota da Aurora, Manto Lunar e Olho da Lua) podem ser temperadas até 3 vezes, e cada vez o bônus de fora da Lua sobe 1 =====
+var K858={p:.35,boss:3,max:3,cost:lv=>({lasca_rubra:4+lv*2,moedas:20*(lv+1)})};
+(function(){ try{
+  Object.assign(IP346,{lasca858:'........,......b.,.....bab,....baab,...baab.,..baab..,.bbbb...,........'});
+  mat346('lasca_rubra','Lasca rubra','lasca858','#e04040','#5a0a14',20,.2);
+  try{ MAT111.unshift([/lasca_rubra/,'#e04040']); }catch(e){}
+}catch(e){ try{ console.warn('Parte 858',e); }catch(_){} } })();
+// pura: as peças da Lua e o bônus que sobe em cada uma
+function ids858(){ return Object.keys(ITEMS).filter(k=>ITEMS[k]&&ITEMS[k].ls188); }
+function stat858(it){ const b=(it&&it.b)||{}; return b.dmg!=null?'dmg':b.def!=null?'def':'luck'; }
+function lv858(p,k){ return Math.max(0,Math.min(K858.max,((p&&p.lun858&&p.lun858[k])|0))); }
+function amt858(a,r){ if(!a||!MON[a.kind]||!MON[a.kind].ls) return 0; if(isBoss188(a)) return K858.boss; return r<K858.p?1:0; }
+function temper858(p,k){ if(!p||!ids858().includes(k)||!(p.items||[]).includes(k)) return false; const lv=lv858(p,k); if(lv>=K858.max) return false; const c=K858.cost(lv); if(!has(p.bag,c)){ toast('Faltam lascas rubras ou moedas.'); return false; }
+  pay(p.bag,c); p.lun858=Object.assign({},p.lun858||{}); p.lun858[k]=lv+1; try{ gainXP(p,'ferreiro',8+lv*4); sfx('craft'); }catch(e){} toast(`${ITEMS[k].n} temperada (${lv+1}/3).`); return true; }
+(function(){ try{
+  const md0=monDie; monDie=function(a,killer){ let n=0; try{ n=amt858(a,Math.random()); }catch(e){} const r=md0.apply(this,arguments); try{ if(n>0&&killer&&killer.id===S.ctrl&&killer.bag){ killer.bag.lasca_rubra=(killer.bag.lasca_rubra|0)+n; floatText(`+${n} lasca rubra`,a.x,a.y-.7,{col:'230,70,70',sm:1}); try{ colMark('res','lasca_rubra'); }catch(e){} } }catch(e){ console.warn('Parte 858',e); } return r; };
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(e&&e.lun858&&e.equip){ for(const sl in e.equip){ const id=e.equip[sl]; if(id&&e.lun858[id]&&ITEMS[id]&&ITEMS[id].ls188&&stat858(ITEMS[id])===k) v+=lv858(e,id); } } }catch(x){} return v; };
+  const N858={dmg:'dano',def:'defesa',luck:'sorte'};
+  function html858(p){ const L=ids858().filter(k=>(p.items||[]).includes(k)); if(!L.length) return ''; let h='<div class="sec">Temperar peça da Lua</div><p class="hint">Lascas rubras das criaturas da Lua de Sangue deixam a peça mais forte também fora da Lua.</p>';
+    L.forEach(k=>{ const lv=lv858(p,k), c=K858.cost(lv); h+=`<div class="row"><div class="grow"><b>${esc(ITEMS[k].n)} · ${lv}/3</b><small>+${lv} de ${N858[stat858(ITEMS[k])]} fora da Lua${lv<3?` · próxima: ${c.lasca_rubra} lascas e ${c.moedas} moedas`:''}</small></div>${lv<3?`<button class="small-btn" data-tmp858="${k}" ${has(p.bag,c)?'':'disabled'}>Temperar</button>`:''}</div>`; });
+    return h+`<p class="hint">Você tem ${p.bag.lasca_rubra|0} lascas rubras.</p>`; }
+  const eh0=enchHTML; enchHTML=function(p){ let h=eh0.apply(this,arguments)||''; try{ h+=html858(p); }catch(e){} return h; };
+  try{ $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-tmp858]'); if(!t) return; ev.stopPropagation(); const p=me(); if(p&&temper858(p,t.dataset.tmp858)){ try{ updateHUD(); renderSheet(); }catch(e){} } }); }catch(e){}
+  try{ if(!PFIELDS.includes('lun858')) PFIELDS.push('lun858'); if(!OWN.includes('lun858')) OWN.push('lun858'); if(typeof SV372!=='undefined'&&!SV372.includes('lun858')) SV372.push('lun858'); }catch(e){}
+  window.__vila.u858={K858,ids858,stat858,lv858,amt858,temper858,html858};
+}catch(e){ try{ console.warn('Parte 858',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
