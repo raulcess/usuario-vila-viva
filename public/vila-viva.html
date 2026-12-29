@@ -34078,6 +34078,27 @@ function slow860(e,k){ if(!e||!e.equip||((e.bag&&e.bag.carvao)|0)>0) return 0; l
   const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ const p=me(); if(p&&p.equip&&p.equip.botas==='botas_mola'&&(p.bag.carvao|0)>0){ p.bag.carvao--; } }catch(x){} return r; };
   window.__vila.u860={K860,slow860};
 }catch(e){ try{ console.warn('Parte 860',e); }catch(_){} } })();
+// ===== Parte 861: peça rara da semana — na aba Raridades do mercado, toda semana do jogo (7 dias) um mercador de longe traz uma peça rara de vestir por um preço alto, para quem já juntou muitas moedas: às vezes uma das quatro peças novas do mercador (Capa do mercador de longe, Chapéu de mercador, Luneta de ouro e Mochila de mercador), às vezes uma relíquia rara que você ainda não tem =====
+var K861={days:7,price:1600,ids:['capa_mercador','chapeu_mercador','luneta_ouro','mochila_mercador']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    capa_mercador:{n:'Capa do mercador de longe',slot:'roupa',b:{warm:1,speed:.12,luck:2},rare:true,col:'#6a3a8a'},
+    chapeu_mercador:{n:'Chapéu de mercador',slot:'chapeu',b:{luck:2,sight:2},rare:true,col:'#8a2a3a'},
+    luneta_ouro:{n:'Luneta de ouro',slot:'amuleto',b:{sight:5,luck:1},rare:true,col:'#f0c040'},
+    mochila_mercador:{n:'Mochila de mercador',slot:'bolsa',b:{carry:34},rare:true,col:'#8a5a32'}});
+}catch(e){ try{ console.warn('Parte 861',e); }catch(_){} } })();
+// pura: a peça da semana (a mesma para todos na vila)
+function week861(){ return Math.floor((S.day|0)/K861.days); }
+function pool861(){ return [...K861.ids,...Object.keys(ITEMS).filter(k=>ITEMS[k].rare&&!ITEMS[k].ls188&&!K861.ids.includes(k)&&ITEMS[k].slot&&ITEMS[k].b)]; }
+function pick861(w){ const L=pool861(); if(!L.length) return null; let h=Math.imul(((S.seed|0)||1)^Math.imul((w|0)+861,2654435761),1274126177)>>>0; if(w%2===0) return K861.ids[h%K861.ids.length]; return L[h%L.length]; }
+function price861(){ return mprice(K861.price); }
+function buy861(p){ const k=pick861(week861()); if(!p||!k) return false; if(p.items.includes(k)){ toast('Você já tem essa peça.'); return false; } const pr=price861(); if((p.bag.moedas|0)<pr){ toast('Moedas insuficientes.'); return false; } p.bag.moedas-=pr; giveItem(p,k); try{ colMark('itens',k); sfx('chest'); }catch(e){} toast(`Você comprou: ${ITEMS[k].n}!`); return true; }
+(function(){ try{
+  const r0=rar138HTML; rar138HTML=function(p){ let h=r0.apply(this,arguments); try{ const k=pick861(week861()); if(k){ const it=ITEMS[k], pr=price861(), own=p.items.includes(k), left=K861.days-((S.day|0)%K861.days);
+    h=`<div class="sec">Peça rara da semana</div><div class="row"><div class="grow"><b>${esc(it.n)}</b><small>${esc(bonusText(it.b))}${own?' · você já tem':''} · fica mais ${left} ${left>1?'dias':'dia'}</small><span class="res${(p.bag.moedas|0)<pr?' miss':''}"><img src="${ICONS.moedas}" alt="">${pr}</span></div><button class="small-btn" data-b="rs861" ${!own&&(p.bag.moedas|0)>=pr?'':'disabled'}>Comprar</button></div>`+h; } }catch(e){ console.warn('Parte 861',e); } return h; };
+  const ba0=bldAction; bldAction=function(a,p){ if(String(a).split(':')[0]==='rs861'){ buy861(p); try{ updateHUD(); }catch(e){} return; } return ba0.apply(this,arguments); };
+  window.__vila.u861={K861,week861,pool861,pick861,price861,buy861};
+}catch(e){ try{ console.warn('Parte 861',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
