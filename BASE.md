@@ -191,3 +191,11 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - **Força dos jogadores (802)**: `S.mt802`. Mede a experiência de ofício ganha por personagem com jogador (`plays794`). Ativos de ontem aceleram obras e juntam dias em `f`, que levam a espera da era até um terço. Os mutirões (`MT802`) só andam com trabalho de jogador.
 - **Cidade das luzes e séculos (804)**: era 9 (`LZ804`, uma obra por vez). Na última era correm os séculos (`S.sc804`, `GL804`): sorteio sempre com três metas possíveis sem jogador, sem prazo, dificuldade até o triplo; passados 20 dias bastam duas. Era nova depois desta: `LAST804` já segue o fim de `ERAS`.
 - Prédio novo em `BD` entra também na cidade modelo (`Q729`, some 1 em `K729.ver`).
+
+## Desempenho, cópias e fim de jogo saudável (Partes 805 a 833)
+- **Desenho (805)**: nada fora da tela é desenhado. Camada nova que desenha no mundo deve usar `see805(c,x,y,w,h)` (em casas). Árvores saem de folhas (`TS47` guarda `{c,x,y}`), não de um canvas cada.
+- **Cópias (806, servidor)**: ver RESTAURAR.md.
+- **Grupos pequenos (830)**: `pace802` e `push802` crescem rápido nos primeiros jogadores.
+- **Mata e lenha (831)**: a ilha grande quase não tem grama livre no fim. `day831` replanta e, sem espaço, os lenhadores trazem toras. `heat831` usa carvão e cofre antes de a vila passar frio. `pairs831` junta casais; `grow831` alonga a infância.
+- **Entrada (832)**: botão da vila modelo e volta. **Passagem (833)**: `shut833`, `way833`, `open833`.
+- **Testes**: `_ia586` e `_gn` sorteiam com semente fixa por arquivo. Outra semente: `SEMENTE=7 node test/x.js`.

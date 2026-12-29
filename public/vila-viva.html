@@ -2179,7 +2179,7 @@ function newDay(){ try{ fl160Day(); }catch(e){} try{ gdDay170(); }catch(e){} try
   if(S.hunger>=3&&n>2&&!cu71){ const e=pick(S.ents.filter(e=>e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!rest711(e))); if(e){ removeVillager(e); addLog(`${e.name} partiu em busca de terras com mais comida.`); S.hunger=1; } }
   // lenha no inverno
   S.cold=false;
-  if(S.season===3){ const homes=lenhaNeed53(); if(st.madeira>=homes) st.madeira-=homes; else { st.madeira=0; S.cold=true; est53().cold++; addLog('Faltou lenha. A vila passou frio esta noite.'); } }
+  if(S.season===3){ const homes=lenhaNeed53(); if(st.madeira>=homes) st.madeira-=homes; else if(heat831(homes-st.madeira)<=0) st.madeira=0; else { st.madeira=0; S.cold=true; est53().cold++; addLog('Faltou lenha. A vila passou frio esta noite.'); } }
   // ferramentas gastam
   if(st.ferramentas>0) st.ferramentas=Math.max(0,st.ferramentas-Math.ceil(n/6));
   // natureza
@@ -2201,7 +2201,7 @@ function newDay(){ try{ fl160Day(); }catch(e){} try{ gdDay170(); }catch(e){} try
   if(S.joy<30&&n>6&&Math.random()<.35){ const opts=S.ents.filter(e=>!PROF[e.prof].child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&e.id!==S.mayor&&!rest711(e)); if(opts.length){ const e=pick(opts), pt=S.ents.find(o=>o.id===e.partner&&relFree(o)&&o.id!==S.mayor&&!rest711(o)); removeVillager(e); if(pt){ removeVillager(pt); addLog(`${e.name} e ${pt.name} foram embora juntos: disseram que a vila anda triste demais.`); } else addLog(`${e.name} foi embora: disse que a vila anda triste demais.`); } }
   // idade, morte, crescimento
   S.ents.slice().forEach(e=>{ if(S.praca) return;
-    if(PROF[e.prof].child){ e.age+=(hasDone('escola')?2:1)+(staff52('professor','escola')?1:0); if(e.age>=14){ const mk=mtProf99(e); e.prof=mk||pickProf(); addLog(`${e.name} cresceu e agora trabalha como ${profLabel(e).toLowerCase()}${mk?', o ofício que aprendeu com '+mtName99(e):''}.`); } }
+    if(PROF[e.prof].child){ e.age+=grow831((hasDone('escola')?2:1)+(staff52('professor','escola')?1:0),S.day|0,e.id|0); if(e.age>=14){ const mk=mtProf99(e); e.prof=mk||pickProf(); addLog(`${e.name} cresceu e agora trabalha como ${profLabel(e).toLowerCase()}${mk?', o ofício que aprendeu com '+mtName99(e):''}.`); } }
     else if(bday721(e)&&!rest711(e)){ e.age++; if(!cu71&&dies721(e)){ const wasMe=e.id===S.ctrl, mo=mourners(e), hr=wasMe?heirOf75(e):null; addGrave(e,'de velhice'); removeVillager(e); addLog(`${e.name} faleceu em paz aos ${e.age} anos. A vila acendeu velas na fogueira.`); grieve(e,mo); if(wasMe) afterMyDeath75(e,hr,S.graves[S.graves.length-1]); } }
   });
   // amizades, namoros e casamentos
@@ -2209,8 +2209,8 @@ function newDay(){ try{ fl160Day(); }catch(e){} try{ gdDay170(); }catch(e){} try
   // nascimentos e chegadas
   const couples=S.ents.filter(e=>e.partner&&e.age<=48&&S.ents.some(o=>o.id===e.partner)&&e.id<e.partner);
   const cw=couples.filter(e=>e.wed);
-  if(!S.praca&&pop()<cap()&&S.fed&&S.joy>=45&&couples.length&&Math.random()<(cw.length?.5:.2)){ const a=cw.length&&Math.random()<.85?pick(cw):pick(couples), b=S.ents.find(o=>o.id===a.partner); const c=spawnVillager('crianca',S.center.x,S.center.y+1,0); c.hair=Math.random()<.5?a.hair:b.hair; c.skin=Math.random()<.5?a.skin:b.skin; c.par=[a.id,b.id]; c.parN=`${a.name} e ${b.name}`; c.sn=((a.fem?b:a).sn)||a.sn||b.sn||c.sn; relAdd(c,a,60); relAdd(c,b,60); const px=inherit129(c,a,b); addLog(`Nasceu ${c.name}, ${c.fem?'filha':'filho'} de ${a.name} e ${b.name}.${px}`); toast(`Nasceu ${c.name}!`); }
-  else if(pop()<cap()&&S.fed&&S.joy>=50&&Math.random()<.8){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2,Math.random()<.2?45+Math.floor(Math.random()*13):undefined); addLog(`${e.name} chegou à vila e vai trabalhar como ${profLabel(e).toLowerCase()}.`); toast(`${e.name} chegou à vila!`); }
+  if(!S.praca&&pop()<cap()&&S.fed&&S.joy>=45&&couples.length&&Math.random()<birth831(cw.length)){ const a=cw.length&&Math.random()<.85?pick(cw):pick(couples), b=S.ents.find(o=>o.id===a.partner); const c=spawnVillager('crianca',S.center.x,S.center.y+1,0); c.hair=Math.random()<.5?a.hair:b.hair; c.skin=Math.random()<.5?a.skin:b.skin; c.par=[a.id,b.id]; c.parN=`${a.name} e ${b.name}`; c.sn=((a.fem?b:a).sn)||a.sn||b.sn||c.sn; relAdd(c,a,60); relAdd(c,b,60); const px=inherit129(c,a,b); addLog(`Nasceu ${c.name}, ${c.fem?'filha':'filho'} de ${a.name} e ${b.name}.${px}`); toast(`Nasceu ${c.name}!`); }
+  else if(pop()<cap()&&S.fed&&S.joy>=50&&Math.random()<come831()){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2,Math.random()<.2?45+Math.floor(Math.random()*13):undefined); addLog(`${e.name} chegou à vila e vai trabalhar como ${profLabel(e).toLowerCase()}.`); toast(`${e.name} chegou à vila!`); }
   // festivais, visitantes e crises
   if(feira127()) addLog('Hoje é dia de feira na praça: o mercado paga 25% a mais por colheita e produtos.'); else if(S.day>=6&&(S.day+1)%7===0) addLog('Amanhã é dia de feira: guarde colheita e produtos para vender melhor.');
   if(role!=='guest') try{ go131Day(); }catch(e){}
@@ -30022,7 +30022,7 @@ function deaths721(){ if(!S||role==='guest'||S.praca||cu71||pop()<K721.min||(S.d
 const lim721=()=>Math.max(2,Math.ceil(pop()*.08));
 function spared721(t){ if(!S||role==='guest') return false; const R=S.rd721||(S.rd721={d:S.day|0,n:0}); if((S.day|0)-R.d>=2||R.d>(S.day|0)){ R.d=S.day|0; R.n=0; } if(R.n<lim721()){ R.n++; return false; } t.falls=[]; t.hp=2; t.hurt=S.t+1; addLog(`${t.name} caiu feio na luta, mas foi levad${t.fem?'a':'o'} para casa com vida.`); return true; }
 // camas de sobra e vila feliz atraem mais gente no mesmo dia
-function arrive721(){ if(!S||S.praca||!S.fed||S.joy<60||pop()<8) return 0; const v=cap()-pop(); if(v<3||Math.random()>(pop()>=30?.25:v>=8?.55:.3)) return 0; const n=pop()<20&&v>=8&&Math.random()<.4?2:1, W=[]; for(let i=0;i<n;i++){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2,Math.random()<.35?46+Math.floor(Math.random()*17):undefined); if(e) W.push(e); } if(W.length>1){ try{ relAdd(W[0],W[1],60); }catch(x){} } if(W.length) addLog(`${andList(W.map(e=>e.name))} ${W.length>1?'ouviram falar das casas vagas e vieram':'ouviu falar das casas vagas e veio'} morar na vila.`); return W.length; }
+function arrive721(){ if(!S||S.praca||!S.fed||S.joy<60||pop()<8||pop()>=K733.pop-K831.vaga) return 0; const v=cap()-pop(); if(v<3||Math.random()>(pop()>=30?.25:v>=8?.55:.3)) return 0; const n=pop()<20&&v>=8&&Math.random()<.4?2:1, W=[]; for(let i=0;i<n;i++){ const e=spawnVillager(pickProf(),S.center.x,S.center.y+2,Math.random()<.35?46+Math.floor(Math.random()*17):undefined); if(e) W.push(e); } if(W.length>1){ try{ relAdd(W[0],W[1],60); }catch(x){} } if(W.length) addLog(`${andList(W.map(e=>e.name))} ${W.length>1?'ouviram falar das casas vagas e vieram':'ouviu falar das casas vagas e veio'} morar na vila.`); return W.length; }
 // vila grande tem mais casais: além do nascimento de sempre, pode nascer outra criança no mesmo dia
 function births721(){ if(!S||S.praca||pop()<24||pop()>=cap()||!S.fed||S.joy<45||Math.random()>Math.min(.5,pop()/90)) return null; const L=S.ents.filter(e=>e.wed&&e.partner&&e.id<e.partner&&e.age>=18&&e.age<=48&&!rest711(e)&&S.ents.some(o=>o.id===e.partner&&!rest711(o))&&S.ents.filter(k=>k.par&&k.par.includes(e.id)&&PROF[k.prof].child).length<3); if(!L.length) return null; const a=pick(L), b=S.ents.find(o=>o.id===a.partner), c=spawnVillager('crianca',S.center.x,S.center.y+1,0); c.hair=Math.random()<.5?a.hair:b.hair; c.skin=Math.random()<.5?a.skin:b.skin; c.par=[a.id,b.id]; c.parN=`${a.name} e ${b.name}`; c.sn=((a.fem?b:a).sn)||a.sn||b.sn||c.sn; relAdd(c,a,60); relAdd(c,b,60); let px=''; try{ px=inherit129(c,a,b)||''; }catch(e){} addLog(`Nasceu ${c.name}, ${c.fem?'filha':'filho'} de ${a.name} e ${b.name}.${px}`); return c; }
 // coleta: quando falta, cada golpe rende mais
@@ -33045,7 +33045,7 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
 
 // ===== Parte 802: a força dos jogadores — quem joga pesa mais na vila: cada jogador que trabalhou no dia acelera as obras e adianta a próxima era (até um terço do dia pedido, antes era só até a metade), e o trabalho de quem joga, em qualquer ofício, ergue os mutirões: seis obras que morador nenhum faz sozinho, cada uma com um ganho para sempre e até cinco níveis =====
 // Mede pela experiência de ofício ganha no dia, então vale lenhador, cozinheira ou guerreiro, no aparelho de quem hospeda ou de quem visita. Sem ninguém jogando nada anda e nada se perde.
-var K802={min:6,cap:240,work:.05,workMax:.75,base:300,grow:1.3,lv:5,every:.02};
+var K802={min:6,cap:240,work:.1,workMax:.75,base:300,grow:1.3,lv:5,every:.02};
 const MT802={
   estrada:{n:'Caminho de carroças',ic:'🛤️',d:l=>`obras da vila ${8*l}% mais rápidas`},
   deposito:{n:'Depósito do mutirão',ic:'📦',d:l=>`todo dia ${6*l} do material que mais falta no armazém`},
@@ -33063,8 +33063,8 @@ const lv802=k=>S&&S.mt802&&S.mt802.L?S.mt802.L[k]|0:0;
 const tot802=()=>MK802.reduce((a,k)=>a+lv802(k),0);
 const need802=n=>Math.round(K802.base*Math.pow(K802.grow,Math.min(n,29))/10)*10;
 const left802=()=>MK802.filter(k=>lv802(k)<K802.lv);
-// pura: quantos dias de espera n jogadores ativos tiram num dia
-const pace802=n=>n>0?Math.round(.06*Math.pow(n,.9)*100)/100:0;
+// pura: quantos dias de espera n jogadores ativos tiram num dia (Parte 830: os primeiros pesam mais, para grupos de 2 a 6 sentirem)
+const pace802=n=>n>0?Math.round(.14*Math.pow(n,.65)*100)/100:0;
 // pura: dia que uma era pede, com a força dos jogadores por cima do esforço
 function era802(day,now,f){ return Math.max(Math.min(now,Math.ceil(day/3)),now-Math.floor(f||0)); }
 const xp802=e=>{ let t=0; const s=e&&e.sk; if(s) for(const k in s) if(Number.isFinite(+s[k])) t+=+s[k]; return t; };
@@ -33076,11 +33076,12 @@ function done802(){ const Q=Q802(), k=Q.k, l=lv802(k)+1, A=Object.entries(Q.by).
   addLog(`Mutirão pronto: ${MT802[k].n}${l>1?', nível '+l:''}! Agora são ${MT802[k].d(l)}. Quem fez: ${t}.`); try{ add765('marco',`Os jogadores terminaram o mutirão ${MT802[k].n}${l>1?' (nível '+l+')':''}: ${t}.`); }catch(e){} S.joyDay=S.day; try{ esfAdd374(6,'mutirão'); }catch(e){} }
 function day802(){ if(!S||role==='guest'||S.praca) return; tick802(); const Q=Q802(); Q.n=Object.keys(Q.g).filter(i=>Q.g[i]>=K802.min).length; Q.g={}; Q.f=Math.min(999,Math.round((Q.f+pace802(Q.n))*100)/100); for(const i in Q.b) if(!S.ents.some(e=>e.id===+i)) delete Q.b[i];
   let l=lv802('deposito'); if(l){ const M=MAT802.filter(k=>k in S.stock&&(S.stock[k]||0)<(stockCap62(k)||1e9)).sort((a,b)=>(S.stock[a]||0)*(VALUE[a]||1)-(S.stock[b]||0)*(VALUE[b]||1)); if(M.length) S.stock[M[0]]=(S.stock[M[0]]||0)+6*l; } l=lv802('despensa'); if(l) ['pao','frutas'].forEach(k=>{ if((S.stock[k]||0)<(stockCap62(k)||1e9)) S.stock[k]=(S.stock[k]||0)+4*l; }); l=lv802('caixa'); if(l) S.stock.moedas=(S.stock.moedas|0)+20*l; }
-const build802=()=>S&&S.mt802?(1+Math.min(K802.workMax,K802.work*(S.mt802.n|0)))*(1+.08*lv802('estrada')):1;
+const push802=n=>n>0?Math.min(K802.workMax,Math.round(K802.work*Math.pow(n,.7)*100)/100):0;
+const build802=()=>S&&S.mt802?(1+push802(S.mt802.n|0))*(1+.08*lv802('estrada')):1;
 function pick802(k){ if(!MT802[k]||lv802(k)>=K802.lv) return; Q802().k=k; addLog(`O próximo mutirão dos jogadores vai ser: ${MT802[k].n}.`); }
 // cada aparelho paga o próprio personagem, uma vez por mutirão
 function claim802(){ const p=me(), Q=S&&S.mt802; if(!p||!Q||lobby||!Q.H) return 0; const C=CAD.mt802||(CAD.mt802={}); let n=0; Q.H.forEach(h=>{ const id=((S.seed|0)||1)+':'+h.k+h.l+':'+p.id; if(C[id]||!h.ids.includes(p.id)) return; C[id]=1; cadDirty=true; const c=30+15*h.l; bagAdd(p,'moedas',c); p.fame=(p.fame||0)+2; n+=c; toast(`Mutirão pronto: ${MT802[h.k].n}. Você ajudou e ganhou ${c} moedas.`); }); const K=Object.keys(C); if(K.length>200) K.slice(0,K.length-200).forEach(k=>delete C[k]); if(n) try{ sfx('craft'); }catch(e){} return n; }
-function html802(p){ if(!S||S.praca) return ''; const Q=S.mt802||new802(), L=left802(), nd=need802(tot802()), E=ERAS[(S.era|0)+1]; let h=`<div class="sec" style="margin-top:0">Mutirão dos jogadores</div><p class="hint">Só quem joga faz esta parte: tudo o que você trabalha, em qualquer ofício, conta sozinho. ${Q.n?`Ontem ${Q.n===1?'1 jogador trabalhou':Q.n+' jogadores trabalharam'}: obras ${Math.round(Math.min(K802.workMax,K802.work*Q.n)*100)}% mais rápidas hoje.`:'Cada jogador que trabalha deixa as obras do dia seguinte 5% mais rápidas.'}${E&&E.day&&Q.f>=1?` A espera pela próxima era já caiu ${Math.floor(Q.f)} ${Q.f<2?'dia':'dias'}, no máximo até um terço do pedido.`:''}</p>`;
+function html802(p){ if(!S||S.praca) return ''; const Q=S.mt802||new802(), L=left802(), nd=need802(tot802()), E=ERAS[(S.era|0)+1]; let h=`<div class="sec" style="margin-top:0">Mutirão dos jogadores</div><p class="hint">Só quem joga faz esta parte: tudo o que você trabalha, em qualquer ofício, conta sozinho. ${Q.n?`Ontem ${Q.n===1?'1 jogador trabalhou':Q.n+' jogadores trabalharam'}: obras ${Math.round(push802(Q.n)*100)}% mais rápidas hoje.`:'Um jogador que trabalha já deixa as obras do dia seguinte 10% mais rápidas; com três são 22%, com cinco 31%.'}${E&&E.day&&Q.f>=1?` A espera pela próxima era já caiu ${Math.floor(Q.f)} ${Q.f<2?'dia':'dias'}, no máximo até um terço do pedido.`:''}</p>`;
   if(L.length){ const g=MT802[Q.k], l=lv802(Q.k)+1, by=Object.values(Q.by).sort((a,b)=>b.v-a.v); h+=`<div class="row"><div class="grow"><b>${g.ic} ${g.n}${l>1?' '+l:''}</b><small>Quando ficar pronto: ${g.d(l)}, para sempre.</small><div class="xpbar"><i style="width:${Math.min(100,Math.round(100*Q.p/nd))}%"></i></div><small>${Math.floor(Q.p)} de ${nd} de trabalho${by.length?` · ${by.slice(0,5).map(r=>`${esc(r.n)} (${Math.round(r.v)})`).join(', ')}`:''}</small></div></div>`; }
   const H=MK802.filter(lv802); if(H.length) h+=`<p class="hint">Já prontos: ${H.map(k=>`${MT802[k].n} ${lv802(k)} (${MT802[k].d(lv802(k))})`).join('; ')}.</p>`; if(L.length>1&&adm736(p)) h+=`<details><summary>Escolher o mutirão</summary>${L.map(k=>`<div class="row"><div class="grow"><b>${MT802[k].ic} ${MT802[k].n} ${lv802(k)+1}</b><small>${MT802[k].d(lv802(k)+1)}</small></div>${Q.k===k?'<span class="tag on">Agora</span>':`<button class="small-btn ghost" data-mt802="${k}">Escolher</button>`}</div>`).join('')}</details>`; return h; }
 (function(){ try{
@@ -33669,6 +33670,73 @@ function pick817(n,seed,day,L){ const P=(L||PO817).filter(k=>k!=='sem_nome'||n>=
   const d0=down780; down780=function(){ const r=d0.apply(this,arguments); try{ if(r&&U.hc807()){ const C=st(), n=C.w===wk770()?C.n|0:0; setTimeout(()=>{ try{ toast(`Profundezas no hardcore: um chefe a cada 5 andares. Chefes vencidos aqui nesta semana: ${n}.`); }catch(_){} },3400); } }catch(e){ console.warn('Parte 817',e); } return r; };
   window.__vila.u817={K817,PO817,pick817,st};
 }catch(e){ try{ console.warn('Parte 817',e); }catch(_){} } })();
+// ===== Parte 830: grupos pequenos pesam mais — os números da força dos jogadores (Parte 802) mudaram ali mesmo: os primeiros jogadores valem mais do que os últimos, então 2 a 6 pessoas já adiantam bem as obras e as eras; o teto (um terço da espera, obras até 75%) é o mesmo =====
+
+// ===== Parte 831: mata que volta, casa quente e mais famílias — a vila grande cortava mais árvore do que nascia (no dia 100 sobravam umas 30 no mapa), a madeira zerava, o inverno gelava as casas e a alegria caía; agora os lenhadores replantam ao amanhecer quando a mata está rala, o carvão também aquece as casas e o cofre compra a lenha que faltar. Vila grande também junta mais casais e a infância dura mais, então há mais crianças =====
+var K831={base:120,per:2.5,max:380,day:.12,dayMax:22,perL:2,coal:3,keepCoal:12,cofre:60,ag:1.25,kids:.2,toras:7,vaga:10}, R831={n:0};
+// perto do teto de moradores as vagas ficam para quem nasce na vila, não para quem chega de fora
+const full831=()=>pop()>=K733.pop-K831.vaga;
+const birth831=c=>full831()?(c?.85:.4):c?.5:.2;
+const come831=()=>full831()?.2:.8;
+const TREE831=o=>o===O.TREE||o===O.PINE||o===O.OAK;
+// pura: quantas árvores a mata precisa ter para p moradores
+const goal831=p=>Math.round(Math.min(K831.max,K831.base+K831.per*p));
+// pura: quantas mudas hoje (falta f árvores, l lenhadores)
+const plant831=(f,l)=>f<=0?0:Math.min(K831.dayMax,Math.ceil(f*K831.day),4+l*K831.perL);
+// perto: com a ilha tomada pela cidade, aceita árvore de rua a 2 casas dos prédios
+function okTree831(x,y,perto){ const R1=perto?1:3; if(!inb(x,y)) return false; const j=idx(x,y); if(S.ground[j]!==G.GRASS||S.obj[j]!==O.NONE||occupied(x,y)||(S.dec136&&S.dec136[j])||(S.decB&&S.decB[j])) return false; if(cDist(x,y)<(perto?6:9)) return false; let n=0;
+  for(let dy=-R1;dy<=R1;dy++) for(let dx=-R1;dx<=R1;dx++){ const xx=x+dx, yy=y+dy; if(!inb(xx,yy)) continue; const k=idx(xx,yy), o=S.obj[k]; if(o===O.BLD||o===O.FARM||o===O.FENCE||o===O.CHEST||o===O.CAVE||o===O.BOARD) return false; if(Math.abs(dx)<2&&Math.abs(dy)<2){ if(S.ground[k]===G.PATH) return false; if(TREE831(o)) n++; } } if(n>=(perto?2:4)) return false;
+  try{ if(typeof graveAt==='function'&&graveAt(x,y)) return false; const cm=typeof cleanCem532==='function'&&cleanCem532(S.cem532); if(cm&&inCem532(cm,x,y,1)) return false; }catch(e){} return true; }
+function forest831(){ let t=0; const at=[]; for(let i=0;i<N;i++) if(TREE831(S.obj[i])){ t++; at.push(i); } else if(S.obj[i]===O.STUMP) t+=.6; return {t,at}; }
+function day831(){ if(!S||role==='guest'||S.praca||pop()<12) return 0; const F=forest831(), L=S.ents.filter(e=>e.prof==='lenhador').length, n=S.season===3?0:plant831(goal831(pop())-F.t,L); let k=0; for(let q=0;q<n;q++) for(let a=0;a<90;a++){ let x,y; if(a<35&&F.at.length){ const s=pick(F.at), g=Math.random()*6.283, r=1.5+Math.random()*4; x=Math.round(s%W+Math.cos(g)*r); y=Math.round(((s/W)|0)+Math.sin(g)*r); } else { x=Math.floor(Math.random()*W); y=Math.floor(Math.random()*H); } if(!okTree831(x,y,a>=60)) continue; const j=idx(x,y), t=nearMountTile(x,y)&&Math.random()<.6?O.PINE:O.TREE; S.obj[j]=t; S.amt[j]=NODE_AMT[t]; F.at.push(j); redrawArea(x,y,x,y); k++; break; }
+  // pouca mata na ilha: quem é lenhador também traz toras da mata do outro lado da água
+  if(F.t<goal831(pop())*.5&&L&&(S.stock.madeira|0)<pop()*3){ const g=Math.round(L*K831.toras*(1-F.t/goal831(pop()))); S.stock.madeira=(S.stock.madeira||0)+g; R831.g=g; if((S.day|0)-(S.tr831|0)>=8){ S.tr831=S.day|0; addLog(`A mata da ilha está rala: os lenhadores foram buscar toras do outro lado da água e trouxeram ${g} de madeira.`); } }
+  R831.n=k; if(k>=4&&(S.day|0)-(S.mt831|0)>=6){ S.mt831=S.day|0; addLog(`Os lenhadores plantaram mudas onde a mata estava rala: ${k} árvores novas.`); } return k; }
+// lenha que falta na noite de inverno: primeiro carvão, depois o cofre compra; devolve quanto ainda ficou faltando
+function heat831(miss){ if(miss<=0) return 0; const st=S.stock, c=Math.min(Math.ceil(miss/K831.coal),Math.max(0,(st.carvao|0)-K831.keepCoal)); let m=miss-c*K831.coal, txt=[]; if(c>0){ st.carvao-=c; txt.push(`${c} de carvão`); }
+  if(m>0){ const pr=(VALUE.madeira||1)*K831.ag, n=Math.min(m,Math.floor(Math.max(0,(st.moedas|0)-K831.cofre)/pr)); if(n>0){ const g=Math.ceil(n*pr); st.moedas-=g; m-=n; txt.push(`${g} moedas em lenha`); } } if(m<=0&&txt.length) addLog(`A lenha do armazém não bastou: a vila se aqueceu com ${txt.join(' e ')}.`); return Math.max(0,m); }
+// vila grande junta mais de um casal por dia; quem se gosta há tempo casa mais cedo
+function pairs831(){ if(!S||role==='guest'||S.praca||pop()<20) return 0; const E=S.ents, L=E.filter(e=>!isKid(e)&&!e.partner&&e.age>=18&&e.age<=50&&relFree(e)&&!player721(e)); let k=0; const max=Math.min(3,Math.floor(L.length/12)), used=new Set(); const P=[]; L.forEach(a=>{ if(a.rel) for(const q in a.rel){ const b=L.find(o=>o.id===+q); if(!b||b.id<=a.id||!canDate(a,b)) continue; const v=Math.min(a.rel[q],relOf(b,a)); if(v>=18) P.push([v,a,b]); } }); P.sort((a,b)=>b[0]-a[0]); for(const [v,a,b] of P){ if(k>=max) break; if(used.has(a.id)||used.has(b.id)||Math.random()<.4) continue; used.add(a.id); used.add(b.id); startDating(a,b); relAdd(a,b,12); relAdd(b,a,12); k++; } 
+  if(!S.wedding){ const c=E.find(a=>a.partner&&!a.wed&&a.id<a.partner&&S.day-(a.dateDay||0)>=5&&relFree(a)&&!player721(a)), b=c&&entOf(c.partner); if(b&&relFree(b)&&!player721(b)&&Math.min(relOf(c,b),relOf(b,c))>=40) marry(c,b); } return k; }
+// pura: a criança cresce hoje quanto? (g = o que crescia antes)
+const grow831=(g,day,id)=>{ const v=1+(Math.max(1,g)-1)*K831.kids+((day*7+id)%10)/10; return Math.max(0,Math.floor(v)); };
+(function(){ try{
+  const rd=relDaily; relDaily=function(){ const r=rd.apply(this,arguments); try{ pairs831(); }catch(e){ console.warn('Parte 831',e); } return r; };
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ day831(); }catch(e){ console.warn('Parte 831',e); } return r; };
+  window.__vila.u831={K831,goal831,plant831,okTree831,day831,heat831,pairs831,grow831,forest831};
+}catch(e){ try{ console.warn('Parte 831',e); }catch(_){} } })();
+
+// ===== Parte 832: "Conhecer a vila modelo" na tela de entrada — quem chega pode visitar a cidade pronta antes de escolher como entrar, e lá a tela de entrada tem o caminho de volta para a vila de onde veio =====
+(function(){ try{
+  const K='vila-volta832', get=()=>{ try{ return sessionStorage.getItem(K)||''; }catch(e){ return ''; } };
+  // pura: endereço da sala, guardando o modo visitante
+  function url832(sala,busca){ const v=/[?&]visitante=1(&|$)/.test(busca||''); return '?sala='+encodeURIComponent(sala)+(v?'&visitante=1':''); }
+  function html832(){ if(!ownSrv64()||!S) return ''; if(S.praca||mySala101()==='praca'){ const v=get(); return v?`<button class="small-btn ghost" data-v832="volta">Voltar para a minha vila</button>`:''; } return mySala101()?`<button class="small-btn ghost" data-v832="praca" title="Uma cidade pronta, com tudo no nível máximo, para passear">Conhecer a vila modelo</button>`:''; }
+  const r0=renderEntry; renderEntry=function(){ const r=r0.apply(this,arguments); try{ if(step326()!=='como') return r; const h=html832(), c=$('ecard'); if(!h||!c||c.querySelector('[data-v832]')) return r; const q=c.querySelector('[data-quick223]'); if(q) q.insertAdjacentHTML('afterend',h); else c.insertAdjacentHTML('beforeend',h); }catch(e){} return r; };
+  $('ecard').addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-v832]'); if(!b) return; ev.stopPropagation(); const volta=b.dataset.v832==='volta', to=volta?get():'praca'; if(!to) return; try{ if(!volta) sessionStorage.setItem(K,mySala101()); else sessionStorage.removeItem(K); }catch(e){} location.href=location.pathname+url832(to,location.search); },true);
+  // no celular, os botões de conversa e menu do jogo cobriam "Trocar de vila" na tela de entrada
+  { const st=document.createElement('style'); st.id='css832'; st.textContent='#app.inlobby #chatBtn,#app.inlobby #menuBtn144{visibility:hidden}'; document.head.appendChild(st); }
+  window.__vila.u832={url832,html832};
+}catch(e){ try{ console.warn('Parte 832',e); }catch(_){} } })();
+
+// ===== Parte 833: enfeite de bairro não fecha porta — às vezes as peças que um bairro novo recebe (Parte 735) tapavam a única passagem até uma casa ou cais; agora a vila confere o caminho depois de enfeitar e tira a peça que atrapalha; e, ao amanhecer, abre uma passagem no mato até prédio que ficou cercado por árvores, pedras ou outras construções =====
+// prédios prontos perto de (x,y) sem caminho a pé desde o centro
+function shut833(x,y,r){ FL282.t=-9; FL282.m=null; const m=flood282(); return blds().filter(b=>b.done&&Math.hypot(b.x-x,b.y-y)<=r&&!touch282(m,b.x,b.y,b.w,b.h)); }
+const HARD833=new Set([O.BLD,O.CAVE,O.CHEST,O.BOARD,O.FARM,O.FENCE,O.HIVE]);
+// caminho com menos mato para derrubar, do que já é alcançável até a beira do prédio; devolve as casas a abrir ou null
+function way833(b,m){ const D=new Int16Array(N).fill(-1), P=new Int32Array(N).fill(-1), Q0=[], Q1=[]; for(let i=0;i<N;i++) if(m[i]){ D[i]=0; Q0.push(i); }
+  const pass=i=>{ const g=S.ground[i], x=i%W, y=(i/W)|0; if(walk(x,y)) return 0; if(g<G.SAND||g>G.PATH||bldAt(x,y)||HARD833.has(S.obj[i])||(S.decB&&S.decB[i])||(S.dec136&&S.dec136[i])) return -1; return 1; };
+  const goal=i=>{ const x=i%W, y=(i/W)|0; return (x>=b.x&&x<b.x+b.w&&(y===b.y-1||y===b.y+b.h))||(y>=b.y&&y<b.y+b.h&&(x===b.x-1||x===b.x+b.w)); };
+  let cur=Q0, next=Q1, d=0; while(cur.length&&d<=8){ for(let h=0;h<cur.length;h++){ const i=cur[h]; if(D[i]!==d) continue; if(goal(i)){ const out=[]; let k=i; while(k>=0){ if(!walk(k%W,(k/W)|0)) out.push(k); k=P[k]; } return out; } const x=i%W, y=(i/W)|0; for(const [dx,dy] of DIRS){ const nx=x+dx, ny=y+dy; if(!inb(nx,ny)) continue; const n=idx(nx,ny), c=pass(n); if(c<0) continue; if(D[n]<0||D[n]>d+c){ D[n]=d+c; P[n]=i; (c?next:cur).push(n); } } } cur=next; next=[]; d++; } return null; }
+function open833(max){ if(!S||role==='guest'||S.praca) return 0; const c=S.center; let k=0; for(const b of shut833(c.x,c.y,99)){ if(k>=max) break; const w=way833(b,flood282()); if(!w||!w.length||w.length>8) continue; for(const i of w){ const o=S.obj[i]; if(o===O.TREE||o===O.PINE||o===O.OAK) S.stock.madeira=(S.stock.madeira||0)+2; else if(o===O.ROCK) S.stock.pedra=(S.stock.pedra||0)+2; S.obj[i]=O.NONE; S.amt[i]=0; redrawArea(i%W,(i/W)|0,i%W,(i/W)|0); } k++; addLog(`${BD[b.type].n} estava cercado pelo mato: a vila abriu uma passagem.`.replace(/^(Casa|Escola|Enfermaria|Fazenda|Torre|Padaria|Serraria|Olaria|Capela|Taverna|Estalagem|Ferraria|Pedreira|Cozinha|Cabana|Horta)( .*)? estava cercado/,'$1$2 estava cercada')); FL282.t=-9; FL282.m=null; } return k; }
+(function(){ try{
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ open833(3); }catch(e){ console.warn('Parte 833',e); } return r; };
+  const d0=deco735; deco735=function(b){ if(!b||b.dc||role==='guest'||!TM735[b.tm]) return d0.apply(this,arguments); const old=new Set(shut833(b.x,b.y,14).map(q=>q.id)), had={}; for(const i in S.dec136||{}) had[i]=(S.dec136[i].s||[]).length; let n=d0.apply(this,arguments); if(!n) return n;
+    for(let g=0;g<20;g++){ const bad=shut833(b.x,b.y,14).filter(q=>!old.has(q.id)); if(!bad.length) break; const L=Object.keys(S.dec136).filter(i=>S.dec136[i].s.length>(had[i]||0)).map(Number); if(!L.length) break; const q=bad[0]; L.sort((a,c)=>Math.hypot(a%W-q.x,((a/W)|0)-q.y)-Math.hypot(c%W-q.x,((c/W)|0)-q.y)); const i=L[0], x=i%W, y=(i/W)|0; S.dec136[i].s.pop(); if(!S.dec136[i].s.length&&!S.dec136[i].f) delete S.dec136[i]; n--; S.decV=(S.decV|0)+1; dec136Rebuild(); redrawArea(x-1,y-2,x+1,y+1); }
+    FL282.t=-9; FL282.m=null; return n; };
+  window.__vila.u833={shut833,way833,open833};
+}catch(e){ try{ console.warn('Parte 833',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
