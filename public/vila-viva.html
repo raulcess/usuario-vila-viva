@@ -33567,6 +33567,46 @@ function far813(F,minD){ const w=F.w; let best=null, bd=-1; for(let y=4;y<F.h-4;
   const dk=dgKill; dgKill=function(m,p){ const was=m&&m.kind==='verme_rei'&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(was&&p&&p===me()){ titleAdd81(p,'hb813',p.fem?'A que encheu a barriga do Verme-Rei':'O que encheu a barriga do Verme-Rei',1); addLog(`${p.name} venceu o Verme-Rei nas Profundezas, no hardcore.`); } }catch(e){ console.warn('Parte 813',e); } return r; };
   window.__vila.u813={K813,DW813,far813,arena813,DEEP807};
 }catch(e){ try{ console.warn('Parte 813',e); }catch(_){} } })();
+// ===== Parte 814: o Guardião do Sono — no hardcore do Abismo, perto do Altar do Coração, um velho guardião calmo, que fala baixinho, cuida do sono da ilha; ele canta e espalha no chão nuvens de sono (quem fica parado nelas cochila e fica lento, e ele bate mais em quem cochila), bate com o travesseiro de pedra em volta e, depois de cantar, boceja: é a hora de bater; ele muda conforme a escolha da vila no Altar do Coração (Parte 783): com o Coração dormindo é paciente, com o Coração acordado nunca mais dormiu, fica mais rápido, as nuvens queimam e o bocejo é curto =====
+// Uma vez por dia, só no hardcore. Se a vila ainda não escolheu, ele é o do Coração dormindo.
+var K814={hp:150,dmg:2.8,zone:6000,nap:1.2,slow:2,yawn:[2400,1300],ymul:1.7,napMul:1.5};
+const DW814={
+  guardiao_sono(c,a,X,Y,m,f){ const t=performance.now()/1000, zz=a.zz807, aw=a.aw814, y=a.yw814>performance.now(), b=Math.round(Math.sin(t*(aw?3:1.2))*1.5); DR746(c,X,Y,f,(F,g)=>{ oval730(g,8,14,12,3,'rgba(0,0,0,.45)');
+    F(-1,-6+b,18,20,'#140e1c'); F(0,-5+b,16,18,aw?'#4a2a3a':'#3a3460'); F(0,-5+b,16,2,aw?'#6a3a4a':'#5a54a0'); for(let k=0;k<3;k++) F(2+k*5,0+b+k,2,2,'#e8e0ff');
+    F(2,-18+b,12,13,'#140e1c'); F(3,-17+b,10,11,'#d8c8b8'); F(3,-17+b,10,2,'#efe4d8'); F(2,-8+b,12,7,'#e8e8f0'); F(4,-5+b,8,5,'#ffffff');
+    if(y){ F(6,-11+b,4,3,'#140e1c'); F(5,-14+b,2,1,'#140e1c'); F(9,-14+b,2,1,'#140e1c'); } else if(zz||!aw){ F(4,-13+b,3,1,'#140e1c'); F(9,-13+b,3,1,'#140e1c'); } else { F(4,-14+b,3,2,'#ffffff'); F(9,-14+b,3,2,'#ffffff'); F(5,-14+b,1,1,'#c83a3a'); F(10,-14+b,1,1,'#c83a3a'); F(4,-12+b,8,1,'#5a3a4a'); }
+    F(1,-24+b,14,7,'#140e1c'); F(2,-23+b,12,5,aw?'#6a3a4a':'#5a54a0'); F(12,-27+b,4,4,aw?'#c83a3a':'#e8e0ff');
+    F(-10,-4+b,9,7,'#140e1c'); F(-9,-3+b,7,5,'#a8a0b8'); F(-9,-3+b,7,1,'#d8d0e8');
+    if(zz||y){ const ph=(t*.6)%1; c.globalAlpha=1-ph; for(let k=0;k<2;k++){ F(14+k*3,-28-ph*10-k*4,3,1,'#e8e0ff'); F(16+k*3,-27-ph*10-k*4,1,1,'#e8e0ff'); F(14+k*3,-26-ph*10-k*4,3,1,'#e8e0ff'); } c.globalAlpha=1; } }); }};
+(function(){ try{
+  const U=window.__vila.u807, U80=window.__vila.u480; if(!U) throw new Error('precisa da Parte 807');
+  const CR=Object.assign, now=()=>performance.now();
+  CR(ITEMS,{gorro_sono:{n:'Gorro do Guardião do Sono',slot:'chapeu',b:{def:2,light:1,luck:2,warm:1},boss:true,col:'#5a54a0'}});
+  new346('guardiao_sono',{m:{n:'Guardião do Sono',g:'o',hp:Math.round(K814.hp/3),dmg:K814.dmg,aggro:7,spd:.85,run:.6,bite:1.6,xp:290,loot:{ervas:3},sc:1.3,max:0},onde:'Abismo (hardcore): perto do Altar do Coração',rar:4,dif:5,boss:{n:'Guardião do Sono',a:'o',hp:K814.hp,dmg:K814.dmg,loot:{cinza_coracao:4,ervas:6,remedio:3,gema:3,moedas:120},item:'gorro_sono',chance:.3},draw:DW814.guardiao_sono});
+  PAT152.guardiao_sono='area';
+  const CH={t:'O que vela o sono da ilha',w:'Perto do Altar do Coração, no hardcore do Abismo',i:'Fale baixo. A ilha está dormindo.',f:'Durma. Só um pouquinho. Eu cuido de você.',o:'Boa noite...',l:'Os Primeiros deixaram um velho guardião cantando para o Coração não acordar. Se a vila acordou o Coração, ele nunca mais dormiu, e isso deixou o velho muito irritado.'};
+  try{ U80.CH480.guardiao_sono=CH; ['quem fica parado na nuvem de sono cochila: ande para fora','depois de cantar ele boceja: é a hora de bater','ele bate mais em quem está cochilando','com o Coração acordado ele é mais rápido, as nuvens queimam e o bocejo é curto'].forEach(x=>U80.addTip480('guardiao_sono',x)); const T=window.__vila.u454&&window.__vila.u454.TT454; if(T) T.guardiao_sono=CH.t; const C=cat136(); C.trofeu_guardiao_sono||(C.trofeu_guardiao_sono={k:'trofeu_guardiao_sono',g:'trofeus',n:'Troféu: Guardião do Sono',c:{}}); }catch(e){}
+  try{ window.__vila.u491.ECO491.gorro_sono=['stun',.12,'Canção de ninar']; }catch(e){}
+  const awake=()=>{ try{ const A=window.__vila.u783; return !!(A&&A.cz783&&A.cz783()==='acordar'); }catch(e){ return false; } };
+  const onZone=D=>(D.hz485||[]).some(h=>h.z814&&h.e>now()&&h.x===D.px&&h.y===D.py);
+  U.REG807.guardiao_sono={ph:[.5],every:[5.8,4.4],
+    sig:m=>(m.ph807|0)>=1?['cancao','travesseiro','sonho','cancao']:['cancao','travesseiro'],
+    go(m,k){ const D=DG, aw=m.aw814;
+      if(k==='cancao'){ const n=(m.ph807|0)>=1?7:5, L=[]; for(let t=0;t<30&&L.length<n;t++){ const x=D.px+((Math.random()*7)|0)-3, y=D.py+((Math.random()*7)|0)-3; if(!dgWalk(x,y)||L.some(q=>Math.abs(q[0]-x)+Math.abs(q[1]-y)<2)) continue; L.push([x,y]); } if(!L.length) return false; const cells=[]; L.forEach(([x,y])=>U.disc807(x,y,0,1.1).forEach(q=>cells.push(q))); U.haz807(cells,aw?'brasa':'teia',K814.zone,aw?.3:0); const nowt=now(); (D.hz485||[]).forEach(h=>{ if(h.e>nowt+K814.zone-200&&cells.some(q=>q[0]===h.x&&q[1]===h.y)) h.z814=1; }); try{ floatText(aw?'“Por que ninguém dorme?!”':'♪ dorme, dorme... ♪',m.x,m.y-2.4,{col:'210,200,255'}); }catch(e){} m.s807={k,t:1.4}; U.say807(m,'can814',aw?'O Guardião, sem dormir, espalhou nuvens que queimam: não fique nelas!':'O Guardião canta: quem fica parado na nuvem de sono cochila. Depois ele boceja!'); return true; }
+      if(k==='travesseiro'){ const c=U.disc807(m.x,m.y,1,2.4); if(!U.tel807(m,c,aw?.75:1,1.4,'area')) return false; m.s807={k,t:aw?.75:1}; return true; }
+      if(k==='sonho'){ D.dim776=now()+6000; try{ floatText('“Feche os olhos...”',m.x,m.y-2.4,{col:'210,200,255',big:1}); }catch(e){} U.REG807.guardiao_sono.go(m,'cancao'); return true; }
+      return false; },
+    run(m,dt){ const s=m.s807; s.t-=dt; if(s.t>0) return; if(s.k==='cancao'){ m.yw814=now()+K814.yawn[m.aw814?1:0]; try{ floatText('*boceja*',m.x,m.y-2,{col:'255,240,180',big:1}); }catch(e){} U.say807(m,'yw814','Ele está bocejando: bata agora!'); } m.s807=null; },
+    tick(m,dt){ const D=DG; if(m.aw814==null){ m.aw814=awake(); if(m.aw814){ m.speed*=.8; } } if(m.yw814>now()){ m.st273=Math.max(m.st273||0,m.yw814); } if(onZone(D)&&!m.aw814){ D.np814=(D.np814||0)+dt; if(D.np814>=K814.nap){ D.np814=0; D.slow152=K814.slow; D.nap814=now()+K814.slow*1000; try{ floatText('Zzz...',D.px,D.py-1,{col:'210,200,255',big:1}); }catch(e){} } } else D.np814=0; },
+    mul(c){ return c.a.yw814>now()?K814.ymul:1; },
+    phase(m,n){ try{ floatText(m.aw814?'“Eu também quero dormir! EU TAMBÉM!”':'“Vocês não estão com sono? Que pena.”',m.x,m.y-2.4,{col:'210,200,255',big:1}); }catch(e){} }};
+  // ele bate mais em quem cochila
+  const b0=boss152; boss152=function(m,p,dt){ if(m&&m.kind==='guardiao_sono'){ const d0=m.dmg0812||(m.dmg0812=m.dmg); m.dmg=DG&&DG.nap814>now()?d0*K814.napMul:d0; } return b0.apply(this,arguments); };
+  // aparece no hardcore, perto do Altar do Coração (ou do outro lado do Coração)
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F&&F.ab761&&F.hc807&&!U.done807('guardiao_sono')&&!F.mon.some(m=>m.kind==='guardiao_sono')){ const co=F.ab761.C[3], away=[[F.sx,F.sy,9]]; F.mon.forEach(m=>{ if(m.boss||m.hc807b) away.push([m.x,m.y,6]); }); let s=null; F.obj.forEach((o,i)=>{ if(!s&&o.k==='alt783') s=U.spot807(F,i%F.w,(i/F.w)|0,2,5,away); }); if(!s) s=U.spot807(F,co.x,co.y,5,12,away); if(s){ const m=U.mk807('guardiao_sono',s[0],s[1]); if(m){ F.mon=F.mon.filter(o=>o.boss||o.hc807b||Math.hypot(o.x-s[0],o.y-s[1])>3); F.mon.push(m); } } } }catch(e){ console.warn('Parte 814',e); } return F; };
+  const dk=dgKill; dgKill=function(m,p){ const was=m&&m.kind==='guardiao_sono'&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(was){ if(DG){ DG.hz485=(DG.hz485||[]).filter(h=>!h.z814); DG.nap814=0; } if(p&&p===me()){ titleAdd81(p,'hb814',p.fem?'A que pôs o guardião para dormir':'O que pôs o guardião para dormir',1); addLog(`${p.name} venceu o Guardião do Sono no hardcore do Abismo.`); } } }catch(e){ console.warn('Parte 814',e); } return r; };
+  window.__vila.u814={K814,DW814,awake,onZone};
+}catch(e){ try{ console.warn('Parte 814',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
