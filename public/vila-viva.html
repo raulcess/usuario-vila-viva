@@ -722,7 +722,7 @@ const LABEL={madeira:'Madeira',pedra:'Pedra',minerio:'Minério de ferro',ouro:'M
   cobre:'Minério de cobre',estanho:'Minério de estanho',marmore:'Mármore',mithril:'Minério de mithril',ervas:'Ervas',mel:'Mel',la:'Lã',resina:'Resina',areia:'Areia',barra_cobre:'Barras de cobre',bronze:'Bronze',barra_mithril:'Barras de mithril',vidro:'Vidro',tecido:'Tecido',remedio:'Remédio',seda:'Seda de aranha',osso:'Ossos',gosma:'Gosma',pele_troll:'Pele de troll'};
 for(const k in PROD) LABEL[k]=PROD[k].n;
 CROP_NEW.forEach(k=>{ LABEL[k]=CROPS[k].n; LABEL['sem_'+k]='Semente de '+CROPS[k].n.toLowerCase(); }); LABEL.sem_trigo='Semente de trigo';
-const fixBag=b=>{ if(b) RES.forEach(k=>{ if(b[k]==null) b[k]=0; }); return b; };
+const fixBag=b=>{ if(b){ if(!Number.isFinite(b.moedas)) b.moedas=0; RES.forEach(k=>{ if(!Number.isFinite(b[k])) b[k]=0; }); } return b; };
 const emptyBag=()=>{ const b={moedas:0}; RES.forEach(k=>b[k]=0); return b; };
 // Habilidades: cada morador tem nível em todas as profissões; a sua profissão principal sobe mais rápido
 const SKILLS=['lenhador','pedreiro','mineiro','cacador','pescador','coletor','fazendeiro','construtor','explorador','ferreiro','carpinteiro','padeiro','oleiro','curtidor','chef'];
@@ -2270,7 +2270,7 @@ function genQuest(){
   addLog(`Novo pedido: ${S.quest.from} precisa de ${Object.entries(want).map(([k,n])=>`${n} ${LABEL[k].toLowerCase()}`).join(', ')}.`);
 }
 function pickProf(){
-  const counts={}; S.ents.forEach(e=>counts[e.prof]=(counts[e.prof]||0)+1);
+  const counts={}; S.ents.forEach(e=>{ if(!plays794(e)) counts[e.prof]=(counts[e.prof]||0)+1; });
   let best='lenhador',bv=1e9; for(const p in PROF_WEIGHT){ if(PROF_NEEDS[p]&&!hasDone(PROF_NEEDS[p])) continue; const v=(counts[p]||0)/PROF_WEIGHT[p]+Math.random()*.3; if(v<bv){bv=v;best=p;} }
   return best;
 }
@@ -3463,7 +3463,7 @@ async function loadWorldDb(){
   d.explored=expl||d.explored||b64(new Uint8Array(N));
   const ok=loadFrom(J(d)); if(!ok) return false;
   if(S.ents.some(e=>e.id===prevCtrl)) S.ctrl=prevCtrl; else if(keep){ S.ents.push(mkEntFromRec(keep)); S.ctrl=keep.id; }
-  if(keep){ const e=me(); OWN.forEach(k=>{ if(k in keep) e[k]=keep[k]; }); e.x=keep.x; e.y=keep.y; e.fx=e.x; e.fy=e.y; e.state='ctrl'; }
+  if(keep){ const e=me(); OWN.forEach(k=>{ if(k in keep) e[k]=keep[k]; }); fixBag(e.bag); e.x=keep.x; e.y=keep.y; e.fx=e.x; e.fy=e.y; e.state='ctrl'; }
   if(!S.ents.some(e=>e.id===S.ctrl)) S.ctrl=(S.ents.find(o=>!PROF[o.prof].child)||S.ents[0]).id;
   if(!expl){ drawFog(); const c=S.center; reveal(c.x,c.y,10); }
   resetShadow(); netStatus=''; hudCache='';
@@ -8033,7 +8033,7 @@ function helpBuild44(e){ if(S.ents.filter(o=>o.job&&o.job.kind==='build').length
 // profissões se ajustam aos prédios e às necessidades da vila
 function reassign44(){ if(role==='guest') return; const n=pop(); if(n<7) return;
   const adults=S.ents.filter(e=>!PROF[e.prof].child&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&!isHurt(e)&&!(e.chg44&&S.day-e.chg44<6)); if(!adults.length) return;
-  const avail=Object.keys(PROF_WEIGHT).filter(k=>!PROF_NEEDS[k]||hasDone(PROF_NEEDS[k])), tw=avail.reduce((a,k)=>a+PROF_WEIGHT[k],0), cnt={}; S.ents.forEach(e=>cnt[e.prof]=(cnt[e.prof]||0)+1);
+  const avail=Object.keys(PROF_WEIGHT).filter(k=>!PROF_NEEDS[k]||hasDone(PROF_NEEDS[k])), tw=avail.reduce((a,k)=>a+PROF_WEIGHT[k],0), cnt={}; S.ents.forEach(e=>{ if(!plays794(e)) cnt[e.prof]=(cnt[e.prof]||0)+1; });
   const ideal=k=>n*PROF_WEIGHT[k]/tw; let want=null, wd=.9, must=false;
   avail.forEach(k=>{ const m=!!PROF_NEEDS[k]&&!cnt[k], d=m?3:ideal(k)-(cnt[k]||0); if(d>wd){ wd=d; want=k; must=m; } }); if(!want) return;
   const KEEP={lenhador:1,pedreiro:1,mineiro:1,fazendeiro:1}; let from=null, fd=.6;
@@ -30711,7 +30711,7 @@ function day734(){ const v=V734(); if(v.st==='w'){ if(v.k==='predio'){ if(met734
 // casa só é reformada se houver gente para morar (ou se a próxima era pedir)
 const room734=()=>housing282().short>=-(6+Math.floor(pop()/8));
 // reforma que não é da próxima era só usa o que sobra depois de separar o material dela
-function spare734(b,cost){ const e=eraCost733(); if(!e||eraHouse733()===b) return true; if(b.type==='casa'&&eraNeed733()&&(b.lvl||1)<eraNeed733().l) return true; for(const k in cost) if((S.stock[k]||0)<cost[k]+(e[k]||0)) return false; return true; }
+function spare734(b,cost){ const e=eraCost733(); if(!e||eraHouse733()===b) return true; if(b.type==='casa'&&eraNeed733()&&(b.lvl||1)<eraNeed733().l&&!ready794(b)) return true; for(const k in cost) if((S.stock[k]||0)<cost[k]+(e[k]||0)) return false; return true; }
 function html734(p){ const v=V734(); if(!v.st) return ''; const c=cost734(v), T1=text734(v); let h='<div class="sec">Vontade da vila</div><div class="row"><div class="grow">'; if(v.st==='w') h+=`<b>Os moradores querem ${esc(T1)}</b><small>Atendida, a vila fica mais alegre por ${K734.dura} dias. ${v.k==='predio'?'A vila já pôs na lista de obras.':'O cofre e o armazém pagam:'}</small>${c?costHTML(c,S.stock):''}</div>${v.k!=='predio'&&adm734(p)?`<button class="small-btn" data-vt734="1"${met734(v)?'':' disabled'}>Atender</button>`:''}`; else h+=v.st==='ok'?`<b>Vontade atendida</b><small>A vila ganhou ${esc(T1)}.</small></div>`:`<b>Ficou para depois</b><small>A vila queria ${esc(T1)}. O desânimo passa em uns dias.</small></div>`; return h+'</div>'; }
 (function(){ try{
   if(!META.includes('vt734')) META.push('vt734');
@@ -32884,6 +32884,13 @@ function free791(){ const X=S&&ex781(); if(!X||role==='guest'||S.praca) return 0
   try{ VER214='793'; VERD214='29/12/2026'; }catch(e){}
   window.__vila.u793={K793,check793,key793,get last(){ return last793; }};
 }catch(e){ try{ console.warn('Parte 793',e); }catch(_){} } })();
+
+// ===== Parte 794: acertos da rodada com 16 e 20 jogadores — a mochila de quem recebe a vila inteira no meio do jogo (reconexão, troca de quem hospeda, entrada demorada) não volta mais incompleta, o que fazia perder tudo o que a pessoa colhia; a vila não conta mais o ofício de jogador como vaga preenchida (com um jogador ferreiro que não vai à forja, ninguém mais virava ferreiro e o aço acabava); e as reformas simples não gastam mais o material da reforma que falta para a próxima era =====
+// Quem está jogando agora escolhe o que faz: a vila só conta com os moradores.
+function plays794(e){ return !!e&&(remoteCtrl.has(e.id)||(e.id===S.ctrl&&!lobby&&!auto)); }
+// já há casas bastantes a um passo do nível que a próxima era pede? então a mais simples espera
+function ready794(b){ const q=eraNeed733(); if(!q||(b.lvl||1)>=q.l-1) return false; return blds().filter(h=>h.type==='casa'&&h.done&&h.owner!=='player'&&(h.lvl||1)>=q.l-1).length>=q.n; }
+window.__vila.u794={plays794,ready794};
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

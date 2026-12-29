@@ -172,6 +172,14 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - Para escolher moradores, exclua `player721(e)`: `remoteCtrl` só conhece quem está na sala agora.
 - Progresso não pode depender de um item que dá para doar: guarde o que foi feito, não o objeto.
 
+## Lições da rodada com 16 e 20 jogadores (Parte 794)
+
+- `entRec` tira da mochila tudo o que está zerado. Quem monta ou repõe um personagem a partir dele precisa chamar `fixBag`: sem isso, o primeiro item novo vira NaN e se perde.
+- Conta de ofício é só de morador: use `plays794(e)` para deixar de fora quem está jogando.
+- Obra simples não pode gastar o material que falta para a próxima era (`ready794`).
+- Para medir a vila com vários jogadores no relógio acelerado, compare com a mesma semente e sem correção. Tempo por era sem trava: dias 3, 6, 9, 14, 20, 27 e 34.
+- O teste com 16 abas usa quase toda a memória da máquina: só duas desenham.
+
 ## Regras das partes
 
 - Sem PvP, sem saque, sem perda permanente e sem punir quem está fora.
