@@ -33607,6 +33607,25 @@ const DW814={
   const dk=dgKill; dgKill=function(m,p){ const was=m&&m.kind==='guardiao_sono'&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(was){ if(DG){ DG.hz485=(DG.hz485||[]).filter(h=>!h.z814); DG.nap814=0; } if(p&&p===me()){ titleAdd81(p,'hb814',p.fem?'A que pôs o guardião para dormir':'O que pôs o guardião para dormir',1); addLog(`${p.name} venceu o Guardião do Sono no hardcore do Abismo.`); } } }catch(e){ console.warn('Parte 814',e); } return r; };
   window.__vila.u814={K814,DW814,awake,onZone};
 }catch(e){ try{ console.warn('Parte 814',e); }catch(_){} } })();
+// ===== Parte 815: o Titã do Coração com terceira fase no hardcore — no hardcore o Titã ganha ainda mais vida e, com um terço da vida, abre o peito e mostra o Coração: nessa fase ele leva mais dano, e a cada poucos segundos vem a Erupção, que cobre todo o chão em volta dele de lava, menos quatro casas seguras marcadas (corra para uma delas); o Pulso e os Rios de brasa continuam =====
+// Só no hardcore. Fora dele o Titã continua como antes.
+var K815={hp:1.3,third:1/3,every:7.5,warn:2.2,r:6.5,safe:4,mul:1.3};
+// pura: quatro casas seguras espalhadas perto de quem luta (longe umas das outras)
+function safe815(px,py,ok,rnd,n){ const L=[]; for(let t=0;t<80&&L.length<(n||K815.safe);t++){ const a=rnd()*6.283, r=1.5+rnd()*3.5, x=Math.round(px+Math.cos(a)*r), y=Math.round(py+Math.sin(a)*r); if(!ok(x,y)||L.some(([u,v])=>Math.abs(u-x)+Math.abs(v-y)<3)) continue; L.push([x,y]); } return L; }
+(function(){ try{
+  const U=window.__vila.u807, U77=window.__vila.u777; if(!U||!U77) throw new Error('precisa das Partes 777 e 807');
+  const now=()=>performance.now();
+  function erupt(m){ const D=DG; if(!D) return false; const S2=safe815(D.px,D.py,(x,y)=>dgWalk(x,y)&&!dgMonAt(x,y)&&Math.hypot(x-m.x,y-m.y)<=K815.r,Math.random); if(S2.length<2) return false; const c=U.disc807(m.x,m.y,0,K815.r).filter(([x,y])=>!S2.some(([u,v])=>u===x&&v===y)); if(!U.tel807(m,c,K815.warn,1.6,'casa')) return false; m.sf815=S2; m.se815=now()+K815.warn*1000; S2.forEach(([x,y])=>{ try{ floatText('aqui!',x,y-.3,{col:'160,255,220',big:1}); }catch(e){} }); try{ floatText('ERUPÇÃO!',m.x,m.y-2.4,{col:'255,190,120',big:1}); shake63(4,.5); }catch(e){} U.say807(m,'eru815','Erupção! Todo o chão vira lava, menos as quatro casas marcadas. Corra para uma delas!'); return true; }
+  // no hardcore o Titã é bem mais forte
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F&&F.hc807) F.mon.forEach(m=>{ if(m.boss&&m.kind==='tita_coracao'&&!m.hc815){ m.hc815=1; m.max=Math.round(m.max*K815.hp); m.hp=m.max; } }); }catch(e){ console.warn('Parte 815',e); } return F; };
+  // terceira fase: o peito abre e vem a Erupção
+  const k0=dg152Tick; dg152Tick=function(p,dt){ const r=k0.apply(this,arguments); try{ const D=DG; if(D&&in761()&&U.hc807()){ for(const m of D.mon){ if(m.kind!=='tita_coracao'||!m.boss||m.hp<=0) continue; if(!m.ex815&&m.hp<=m.max*K815.third){ m.ex815=1; m.er815=2.5; D.tel152=[]; m.st273=now()+1200; try{ floatText('O peito do Titã se abriu!',m.x,m.y-2.6,{col:'255,240,180',big:1}); burst63(m.x,m.y,['#fff0c0','#ff8a3a','#c83a1a'],30,5,{up:1.4}); shake63(7,.6); sfx('magic'); }catch(e){} toast('O Titã abriu o peito: o Coração aparece e ele leva mais dano. Cuidado com a Erupção!'); } if(!m.ex815) continue; if(m.st273&&now()<m.st273) continue; const d=Math.abs(m.x-D.px)+Math.abs(m.y-D.py); if(d>10) continue; m.er815=(m.er815==null?K815.every:m.er815)-dt; if(m.er815>0||(D.tel152&&D.tel152.length)) continue; m.er815=erupt(m)?K815.every:1; m.sp777=Math.max(m.sp777||0,3.5); } } }catch(e){ if(!K815.er){ K815.er=1; console.warn('Parte 815',e); } } return r; };
+  try{ window.__vila.u458.MUL458.unshift(c=>{ const a=c&&c.a; return a&&a.kind==='tita_coracao'&&a.ex815?K815.mul:1; }); }catch(e){}
+  // o Coração aparece no peito aberto
+  const dr=MONX.tita_coracao; if(dr) MONX.tita_coracao=function(c,a,X,Y,m,f){ const r=dr.apply(this,arguments); try{ if(a&&a.ex815){ const t=now()/1000, R=3+Math.round(Math.max(0,Math.sin(t*6))*2); DR746(c,X,Y,f,(F,g)=>{ oval730(g,8,-4,R+3,R+3,'#140806'); oval730(g,8,-4,R+2,R+2,'#ffffff'); oval730(g,8,-4,R,R,'#ff5a3a'); oval730(g,7,-5,Math.max(1,R-2),Math.max(1,R-2),'#ffe0a0'); F(-1,-12,3,14,'#fff0c0'); F(14,-12,3,14,'#fff0c0'); }); } }catch(e){} return r; };
+  try{ const U80=window.__vila.u480; ['no hardcore, com um terço da vida o peito abre: ele leva mais dano, mas vem a Erupção','na Erupção só quatro casas marcadas ficam seguras'].forEach(x=>U80.addTip480('tita_coracao',x)); }catch(e){}
+  window.__vila.u815={K815,safe815,erupt};
+}catch(e){ try{ console.warn('Parte 815',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
