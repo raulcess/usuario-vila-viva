@@ -174,13 +174,23 @@ const encReady=(async()=>{ await accReady; try{ const t=await kvGet('vila:enc');
 function saveEnc(){ if(encT) return; encT=setTimeout(()=>{ encT=null; kvSet('vila:enc',JSON.stringify(ENC)).catch(()=>{}); },1500); }
 function saveOc(){ if(ocT) return; ocT=setTimeout(()=>{ ocT=null; kvSet('vila:oc',JSON.stringify(OC)).catch(()=>{}); },1500); }
 const ITEM_RE=/^[a-z_]{2,24}$/, ENC_DAYS=3;
-async function mailTo(sala,item){ const tr=getRoom(sala); if(!tr) return; const L=await readDoc(tr,'mail/caravanas'), arr=Array.isArray(L)?L.slice(-29):[]; arr.push(Object.assign({at:Date.now()},item)); writeDoc(tr,'mail/caravanas',arr); lkBroadcast(sala,{k:'avisa'}); }
+async function mailTo(sala,item){ const tr=getRoom(sala); if(!tr) return; await readDoc(tr,'mail/caravanas'); const L=tr.docs.get('mail/caravanas'), arr=Array.isArray(L)?L.slice(-29):[]; arr.push(Object.assign({at:Date.now()},item)); writeDoc(tr,'mail/caravanas',arr); lkBroadcast(sala,{k:'avisa'}); }
 function encExpire(){ const now=Date.now(); let ch=false; ENC.list=ENC.list.filter(o=>{ if(now-o.at<ENC_DAYS*86400000) return true; if(o.de in META) mailTo(o.de,{de:o.de,vila:'Encomenda vencida',bens:{[o.offer.k]:o.offer.n},enc:1,msg:`Ninguém entregou a encomenda de ${o.want.n} ${o.want.k}. A oferta voltou para o armazém.`}).catch(()=>{}); ch=true; return false; }); if(ch) saveEnc(); }
 function encState(me){ encExpire(); return {k:'encs',lista:ENC.list.slice(-60).map(o=>({id:o.id,de:o.de,vila:vnOf(o.de),want:o.want,offer:o.offer,at:o.at,meu:o.de===me?1:0,amiga:linked(o.de,me)?1:0}))}; }
 function ocPair(a,b){ return OC.list.filter(o=>(o.a===a&&o.b===b)||(o.a===b&&o.b===a)); }
 function ocNeed(n){ const m=1+.5*n, base={madeira:240,pedra:240,tabuas:90,tijolo:70,barras:25}, q={}; for(const k in base) q[k]=Math.round(base[k]*m/5)*5; return q; }
 function ocState(me){ return {k:'ocs',sala:me,lista:OC.list.filter(o=>o.a===me||o.b===me).slice(-20).map(o=>({id:o.id,a:o.a,b:o.b,va:vnOf(o.a),vb:vnOf(o.b),n:o.n,need:o.need,got:o.got,done:o.done?1:0,ga:o.g&&o.g[o.a]||{},gb:o.g&&o.g[o.b]||{}}))}; }
 function ocBroadcast(o){ lkBroadcast(o.a,ocState(o.a)); lkBroadcast(o.b,ocState(o.b)); }
+// ---- Parte 834: o que sai do armazém só vale o que quem hospeda tirou de verdade; o que vem da mochila tem teto por conta e por dia ----
+// O servidor pede a quem hospeda para tirar do armazém (enctira com tk); quem hospeda responde quanto tirou (tirou) e só isso conta.
+const PEND834=new Map(); let tk834=0; const TIRA_MS834=+process.env.TIRA_MS||20000, BAG_DAY834=+process.env.BAG_DAY||600, BAG834=new Map();
+function tira834(r,item,n,txt,then){ const host=r.host&&r.peers.get(r.host); if(!host||!(n>0)) return false; const tk='t'+(++tk834)+'_'+Date.now().toString(36);
+  const to=setTimeout(()=>{ const P=PEND834.get(tk); if(P){ PEND834.delete(tk); Promise.resolve(P.then(0)).catch(e=>console.error('armazém',e.message)); } },TIRA_MS834);
+  PEND834.set(tk,{room:r.name,host:r.host,item,n,then,to}); lkSend(host.ws,{k:'enctira',item,n,txt,tk}); return true; }
+function tirou834(r,id,d){ const P=PEND834.get(String(d.tk||'')); if(!P||P.room!==r.name||P.host!==id) return; PEND834.delete(String(d.tk)); clearTimeout(P.to); const n=Math.max(0,Math.min(P.n,Math.floor(+d.n||0))); Promise.resolve(P.then(n)).catch(e=>console.error('armazém',e.message)); }
+const SEM_HOST834='Ninguém está hospedando a vila agora. Tente de novo em instantes.';
+// da mochila: até BAG_DAY834 por pessoa e por dia (Liga, pedidos e obras conjuntas juntos); conta pela conta, ou pelo endereço para quem entra sem conta
+function bag834(pe,asked){ const k=pe.nick?accId(pe.nick):'ip:'+(pe.ip||'?'), d=dayStamp(), b=BAG834.get(k); const used=b&&b.d===d?b.n:0, n=Math.max(0,Math.min(asked,BAG_DAY834-used)); if(BAG834.size>5000) BAG834.clear(); BAG834.set(k,{d,n:used+n}); return {n,t:n<asked?`Da mochila dá para mandar até ${BAG_DAY834} por dia.`:''}; }
 async function encCmd(r,id,pe,d){ await encReady; const me=r.name, now=Date.now(), pode=podeDecidir(me,pe), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32), num=(x,a,b)=>Math.max(a,Math.min(b,Math.floor(+x||0)));
   const err=t=>lkSend(pe.ws,{k:'erro',t});
   if(d.k==='encs'){ lkSend(pe.ws,encState(me)); return; }
@@ -188,29 +198,37 @@ async function encCmd(r,id,pe,d){ await encReady; const me=r.name, now=Date.now(
   if(d.k==='ocall'){ lkSend(pe.ws,{k:'ocall',lista:OC.list.filter(o=>!o.done).slice(-30).map(o=>({id:o.id,n:o.n,va:vnOf(o.a),vb:vnOf(o.b),need:o.need,got:o.got}))}); return; }
   if(d.k==='encnova'){ if(!pode) return err('Só o dono ou um ajudante publica encomendas.'); const w=d.want||{}, f=d.offer||{};
     if(!ITEM_RE.test(w.k||'')||!ITEM_RE.test(f.k||'')||w.k===f.k) return err('Escolha itens diferentes para pedir e oferecer.');
-    if(ENC.list.filter(o=>o.de===me).length>=3) return err('Cada vila pode ter até 3 encomendas abertas.');
-    const o={id:'e'+(ENC.seq++),de:me,want:{k:w.k,n:num(w.n,5,200)},offer:{k:f.k,n:num(f.n,1,200)},at:now}; ENC.list.push(o); while(ENC.list.length>300) ENC.list.shift(); saveEnc();
-    lkBroadcast(me,{k:'enctira',item:o.offer.k,n:o.offer.n,txt:`📦 A vila publicou uma encomenda: pede ${o.want.n} e oferece ${o.offer.n} do armazém.`}); lkBroadcast(me,encState(me)); return; }
+    if(ENC.list.filter(o=>o.de===me).length+(r.encP834|0)>=3) return err('Cada vila pode ter até 3 encomendas abertas.');
+    const o={id:'e'+(ENC.seq++),de:me,want:{k:w.k,n:num(w.n,5,200)},offer:{k:f.k,n:num(f.n,1,200)},at:now};
+    // Parte 834: a oferta só é publicada com o que saiu de verdade do armazém
+    const go=tira834(r,o.offer.k,o.offer.n,`📦 A vila publicou uma encomenda: pede ${o.want.n} e oferece ${o.offer.n} do armazém.`,async n=>{ r.encP834=Math.max(0,(r.encP834|0)-1); if(n<1){ err('O armazém não tem esse material para oferecer.'); return; } o.offer.n=n; o.at=Date.now(); ENC.list.push(o); while(ENC.list.length>300) ENC.list.shift(); saveEnc(); lkBroadcast(me,encState(me)); });
+    if(!go) return err(SEM_HOST834); r.encP834=(r.encP834|0)+1; return; }
   if(d.k==='encx'){ const i=ENC.list.findIndex(o=>o.id===d.id&&o.de===me); if(i<0) return; if(!pode) return err('Só o dono ou um ajudante cancela encomendas.'); const o=ENC.list.splice(i,1)[0]; saveEnc();
     await mailTo(me,{de:me,vila:'Encomenda cancelada',bens:{[o.offer.k]:o.offer.n},enc:1,msg:'A encomenda foi cancelada e a oferta voltou para o armazém.'}); lkBroadcast(me,encState(me)); return; }
-  if(d.k==='encdar'){ if(!pode) return err('Só o dono ou um ajudante entrega encomendas do armazém.'); const i=ENC.list.findIndex(o=>o.id===d.id); if(i<0) return err('Essa encomenda já foi entregue ou venceu.'); const o=ENC.list[i]; if(o.de===me) return;
-    ENC.list.splice(i,1); saveEnc(); lkBroadcast(me,{k:'enctira',item:o.want.k,n:o.want.n,txt:`📦 A vila entregou uma encomenda para ${vnOf(o.de)}.`});
-    await mailTo(o.de,{de:me,vila:vnOf(me),bens:{[o.want.k]:o.want.n},enc:1,msg:`📦 ${vnOf(me)} entregou a encomenda: chegaram ${o.want.n} ${o.want.k}.`});
-    await mailTo(me,{de:o.de,vila:vnOf(o.de),bens:{[o.offer.k]:o.offer.n},enc:1,msg:`📦 ${vnOf(o.de)} pagou a encomenda com ${o.offer.n} ${o.offer.k}.`});
-    lkBroadcast(o.de,encState(o.de)); lkBroadcast(me,encState(me)); return; }
+  if(d.k==='encdar'){ if(!pode) return err('Só o dono ou um ajudante entrega encomendas do armazém.'); const i=ENC.list.findIndex(o=>o.id===d.id); if(i<0) return err('Essa encomenda já foi entregue ou venceu.'); const o=ENC.list[i]; if(o.de===me) return; if(o.busy834) return err('Essa encomenda já está sendo entregue.');
+    // Parte 834: só entrega se o armazém tiver tudo; o que saiu e não bastou volta pelo correio
+    o.busy834=1; const go=tira834(r,o.want.k,o.want.n,`📦 A vila entregou uma encomenda para ${vnOf(o.de)}.`,async n=>{ o.busy834=0; const j=ENC.list.indexOf(o);
+      if(n<o.want.n||j<0){ if(n>0) await mailTo(me,{de:me,vila:'Encomenda',bens:{[o.want.k]:n},enc:1,msg:j<0?'A encomenda já tinha sido entregue; o material voltou para o armazém.':`Faltou ${o.want.k} no armazém para entregar a encomenda; o que saiu voltou.`}); if(j>=0) err('O armazém não tem o bastante para essa encomenda.'); return; }
+      ENC.list.splice(j,1); saveEnc();
+      await mailTo(o.de,{de:me,vila:vnOf(me),bens:{[o.want.k]:o.want.n},enc:1,msg:`📦 ${vnOf(me)} entregou a encomenda: chegaram ${o.want.n} ${o.want.k}.`});
+      await mailTo(me,{de:o.de,vila:vnOf(o.de),bens:{[o.offer.k]:o.offer.n},enc:1,msg:`📦 ${vnOf(o.de)} pagou a encomenda com ${o.offer.n} ${o.offer.k}.`});
+      lkBroadcast(o.de,encState(o.de)); lkBroadcast(me,encState(me)); });
+    if(!go){ o.busy834=0; return err(SEM_HOST834); } return; }
   if(d.k==='ocnova'){ if(!pode) return err('Só o dono ou um ajudante começa uma obra conjunta.'); const com=sl(d.com); await linksReady; if(!linked(me,com)) return err('A obra conjunta só pode ser feita com uma vila amiga.');
     const P=ocPair(me,com); if(P.some(o=>!o.done)) return err('Já existe uma obra conjunta com essa vila.'); const n=P.length+1;
     const o={id:'o'+(OC.seq++),a:me,b:com,n,need:ocNeed(n-1),got:{},g:{},at:now,done:0}; OC.list.push(o); while(OC.list.length>400) OC.list.shift(); saveOc();
     lkBroadcast(me,{k:'ocmsg',t:`🌉 ${vnOf(me)} e ${vnOf(com)} começaram juntas o Marco da Amizade ${n}.`}); lkBroadcast(com,{k:'ocmsg',t:`🌉 ${vnOf(me)} e ${vnOf(com)} começaram juntas o Marco da Amizade ${n}.`}); ocBroadcast(o); return; }
-  if(d.k==='ocdoa'){ const o=OC.list.find(x=>x.id===d.id); const item=String(d.item||''); const asked=num(d.n,0,500), arm=d.de==='arm';
+  if(d.k==='ocdoa'){ const o=OC.list.find(x=>x.id===d.id); const item=String(d.item||''); let asked=num(d.n,0,500); const arm=d.de==='arm';
     if(!o||o.done||(o.a!==me&&o.b!==me)||!(item in o.need)){ if(!arm&&asked) lkSend(pe.ws,{k:'ocvolta',item,n:asked}); return; }
     if(arm&&!pode) return err('Só o dono ou um ajudante doa do armazém.');
-    const rest=Math.max(0,o.need[item]-(o.got[item]||0)), n=Math.min(rest,asked); if(!arm&&asked>n) lkSend(pe.ws,{k:'ocvolta',item,n:asked-n}); if(!n) return;
-    if(arm) lkBroadcast(me,{k:'enctira',item,n,txt:`🌉 A vila doou ${n} do armazém para o Marco da Amizade.`});
+    const rest=Math.max(0,o.need[item]-(o.got[item]||0)); let n=Math.min(rest,asked);
+    if(!arm){ const b=bag834(pe,n); if(asked>b.n) lkSend(pe.ws,{k:'ocvolta',item,n:asked-b.n}); if(b.t) err(b.t); n=b.n; if(!n) return; return ocCredit834(o,me,item,n); }
+    if(!n) return; if(!tira834(r,item,n,`🌉 A vila doou ${n} do armazém para o Marco da Amizade.`,nn=>{ const left=Math.max(0,o.need[item]-(o.got[item]||0)), k=Math.min(nn,left); if(nn>k) mailTo(me,{de:me,vila:'Marco da Amizade',bens:{[item]:nn-k},enc:1,msg:'O Marco já tinha esse material; o que sobrou voltou para o armazém.'}).catch(()=>{}); if(k>0&&!o.done) return ocCredit834(o,me,item,k); })) return err(SEM_HOST834); return; } }
+async function ocCredit834(o,me,item,n){ const now=Date.now();
     o.got[item]=(o.got[item]||0)+n; (o.g[me]||(o.g[me]={}))[item]=((o.g[me]||{})[item]||0)+n;
     if(Object.keys(o.need).every(k=>(o.got[k]||0)>=o.need[k])){ o.done=1; o.fim=now; const t=`🌉 O Marco da Amizade ${o.n} de ${vnOf(o.a)} e ${vnOf(o.b)} ficou pronto!`;
       await mailTo(o.a,{de:o.b,vila:vnOf(o.b),bens:{},oc:{n:o.n,com:vnOf(o.b)},msg:t}); await mailTo(o.b,{de:o.a,vila:vnOf(o.a),bens:{},oc:{n:o.n,com:vnOf(o.a)},msg:t}); lkBroadcast(o.a,{k:'ocmsg',t}); lkBroadcast(o.b,{k:'ocmsg',t}); }
-    saveOc(); ocBroadcast(o); return; } }
+    saveOc(); ocBroadcast(o); }
 // ---- Parte 741: Liga das Vilas — um projeto por semana para todas as vilas; quem ajuda recebe os presentes de cada etapa ----
 const LG={p:null,h:[],bn:null}; let lgT=null; const LG_STEP=[25,50,75,100], LG_DAY=600, LG_MIN=30;
 const LG_PROJ=[['ponte',{madeira:900,pedra:900,tabuas:300}],['biblioteca',{tabuas:400,ervas:200,tecido:60}],['farol',{pedra:900,vidro:120,barras:150}],['celeiro',{trigo:600,peixe:400,frutas:600}],['relogio',{tijolo:500,barras:200,aco:60}]];
@@ -227,8 +245,14 @@ const LG_GIFT=[{moedas:60},{barras:10,tabuas:20},{vidro:6,tecido:6},{moedas:180,
 async function lgCmd(r,id,pe,d){ await lgReady; const me=r.name; if(me===PRACA&&d.k!=='lgs') return; if(d.k==='lgs'){ lkSend(pe.ws,lgState(me)); return; } if(d.k==='lgped') return lpCmd(r,pe,d); if(d.k!=='lgdoa') return; lgRoll();
   const item=String(d.item||''), arm=d.de==='arm', asked=Math.max(0,Math.min(200,Math.floor(+d.n||0))), back=n=>{ if(!arm&&n>0) lkSend(pe.ws,{k:'lgvolta',item,n}); }; if(!asked) return;
   if(LG.p.done||!(item in LG.p.need)){ back(asked); lkSend(pe.ws,lgState(me)); return; } if(arm&&!podeDecidir(me,pe)){ lkSend(pe.ws,{k:'erro',t:'Só o dono ou um ajudante doa do armazém.'}); return; }
-  const g=LG.p.g[me]||(LG.p.g[me]={t:0,hj:0,dia:''}); if(g.dia!==dayStamp()){ g.dia=dayStamp(); g.hj=0; } const n=Math.min(asked,Math.max(0,LG.p.need[item]-(LG.p.got[item]||0)),Math.max(0,LG_DAY-g.hj)); back(asked-n); if(!n){ if(!g.t) delete LG.p.g[me]; lkSend(pe.ws,{k:'lgmsg',t:g.hj>=LG_DAY?'A vila já mandou o máximo de hoje para a Liga. Amanhã tem mais.':'Desse material o projeto já tem o bastante.'}); return; }
-  LG.p.got[item]=(LG.p.got[item]||0)+n; g.t+=n; g.hj+=n; if(arm) lkBroadcast(me,{k:'enctira',item,n,txt:`A vila mandou ${n} do armazém para a Liga das Vilas.`});
+  const cap=()=>{ const g=LG.p.g[me]||{hj:0,dia:''}; const hj=g.dia===dayStamp()?g.hj|0:0; return Math.max(0,Math.min(LG.p.done?0:Math.max(0,LG.p.need[item]-(LG.p.got[item]||0)),LG_DAY-hj)); };
+  let n=Math.min(asked,cap()); back(asked-n); const hj0=()=>{ const g=LG.p.g[me]; return g&&g.dia===dayStamp()?g.hj|0:0; };
+  if(!n){ lkSend(pe.ws,{k:'lgmsg',t:hj0()>=LG_DAY?'A vila já mandou o máximo de hoje para a Liga. Amanhã tem mais.':'Desse material o projeto já tem o bastante.'}); return; }
+  // Parte 834: da mochila só com conta e com teto por dia; do armazém só o que quem hospeda tirou de verdade
+  if(!arm){ const b=bag834(pe,n); back(n-b.n); if(b.t) lkSend(pe.ws,{k:'lgmsg',t:b.t}); if(!b.n) return; return lgCredit834(me,item,b.n); }
+  if(!tira834(r,item,n,`A vila mandou ${n} do armazém para a Liga das Vilas.`,nn=>{ const k=Math.min(nn,cap()); if(nn>k) mailTo(me,{de:'liga',vila:'Liga das Vilas',bens:{[item]:nn-k},enc:1,msg:'A Liga já tinha esse material; o que sobrou voltou para o armazém.'}).catch(()=>{}); if(k>0) lgCredit834(me,item,k); })) lkSend(pe.ws,{k:'erro',t:SEM_HOST834}); }
+function lgCredit834(me,item,n){ lgRoll(); if(LG.p.done||!(item in LG.p.need)) return; const g=LG.p.g[me]||(LG.p.g[me]={t:0,hj:0,dia:''}); if(g.dia!==dayStamp()){ g.dia=dayStamp(); g.hj=0; }
+  LG.p.got[item]=(LG.p.got[item]||0)+n; g.t+=n; g.hj+=n;
   const pc=lgPct(); while(LG.p.st<4&&pc>=LG_STEP[LG.p.st]){ const s=LG.p.st++, fim=s===3; if(fim){ LG.p.done=Date.now(); LG.bn={k:LG.p.k,ate:Date.now()+7*86400000,v:Object.keys(LG.p.g).filter(q=>LG.p.g[q].t>=LG_MIN)}; } for(const q in LG.p.g) if(LG.p.g[q].t>=LG_MIN) mailTo(q,{de:'liga',vila:'Liga das Vilas',bens:LG_GIFT[s],enc:1,msg:fim?'A Liga das Vilas terminou o projeto da semana! Chegou o presente final, e a bênção vale por sete dias.':`O projeto da Liga das Vilas chegou a ${LG_STEP[s]}%. Chegou um presente para quem ajudou.`}).catch(()=>{}); }
   lgSave(); rooms.forEach((q,n2)=>{ if(q.peers.size&&(LG.p.g[n2]||n2===me)) lkBroadcast(n2,lgState(n2)); }); }
 // ---- Parte 757: pedidos das vilas — todo dia a Liga mostra até três pedidos de vilas que jogaram na semana; quem manda recebe moedas pelo correio, e a vila que pediu recebe o material quando o pedido fecha ----
@@ -238,7 +262,11 @@ function lpState(me){ lpRoll(); return LG.pd.L.map(p=>({id:p.id,vila:vnOf(p.de),
 async function lpCmd(r,pe,d){ const me=r.name; if(me===PRACA) return; lpRoll(); const p=LG.pd.L.find(x=>x.id===(d.id|0)), arm=d.de==='arm', asked=Math.max(0,Math.min(200,Math.floor(+d.n||0))), item=String(d.item||''); const back=n=>{ if(!arm&&n>0&&/^[a-z_]{2,24}$/.test(item)) lkSend(pe.ws,{k:'lgvolta',item,n}); };
   if(!p||p.done||p.de===me||item!==p.item){ back(asked); lkSend(pe.ws,{k:'lgmsg',t:p&&p.de===me?'A sua vila não pode atender o próprio pedido.':'Esse pedido já foi atendido.'}); lkSend(pe.ws,lgState(me)); return; }
   if(arm&&!podeDecidir(me,pe)){ lkSend(pe.ws,{k:'erro',t:'Só o dono ou um ajudante manda do armazém.'}); return; }
-  const n=Math.min(asked,p.n-p.got); back(asked-n); if(n<=0) return; p.got+=n; p.by[me]=(p.by[me]|0)+n; if(arm) lkBroadcast(me,{k:'enctira',item,n,txt:`A vila mandou ${n} do armazém para o pedido de ${vnOf(p.de)}.`});
+  let n=Math.min(asked,p.n-p.got); back(asked-n); if(n<=0) return;
+  // Parte 834: da mochila só com conta e com teto por dia; do armazém só o que quem hospeda tirou de verdade
+  if(!arm){ const b=bag834(pe,n); back(n-b.n); if(b.t) lkSend(pe.ws,{k:'lgmsg',t:b.t}); if(!b.n) return; return lpCredit834(me,p,item,b.n); }
+  if(!tira834(r,item,n,`A vila mandou ${n} do armazém para o pedido de ${vnOf(p.de)}.`,nn=>{ const k=p.done?0:Math.min(nn,p.n-p.got); if(nn>k) mailTo(me,{de:'liga',vila:'Liga das Vilas',bens:{[item]:nn-k},enc:1,msg:'O pedido já estava completo; o que sobrou voltou para o armazém.'}).catch(()=>{}); if(k>0) lpCredit834(me,p,item,k); })) lkSend(pe.ws,{k:'erro',t:SEM_HOST834}); }
+function lpCredit834(me,p,item,n){ p.got+=n; p.by[me]=(p.by[me]|0)+n;
   const m=Math.max(1,Math.round(n*(LP_ITEMS[item]||1)*1.5)); mailTo(me,{de:'liga',vila:'Liga das Vilas',bens:{moedas:m},enc:1,msg:`${vnOf(p.de)} agradece: ${n} de ${item} pelo pedido da Liga renderam ${m} moedas.`}).catch(()=>{});
   if(p.got>=p.n){ p.done=1; const quem=Object.keys(p.by).map(vnOf); mailTo(p.de,{de:'liga',vila:'Liga das Vilas',bens:{[item]:p.n},enc:1,msg:`O seu pedido na Liga foi atendido por ${quem.slice(0,4).join(', ')}: chegaram ${p.n} de ${item}.`}).catch(()=>{}); }
   lgSave(); rooms.forEach((q,n2)=>{ if(q.peers.size) lkBroadcast(n2,lgState(n2)); }); }
@@ -247,7 +275,7 @@ const LM_GIFT=[{moedas:150,barras:3},{moedas:100,barras:2},{moedas:60,barras:1}]
 function lmRoll(p){ if(!p||!p.g) return; if(LG.md&&LG.md.w===p.w&&LG.md.k===p.k) return; const L=Object.entries(p.g).filter(x=>x[0]!==PRACA&&x[1]&&x[1].t>=LG_MIN).sort((a,b)=>b[1].t-a[1].t).slice(0,3); LG.mt=LG.mt||{}; LG.md={w:p.w,k:p.k,L:L.map((x,i)=>({de:x[0],i,t:x[1].t|0}))};
   L.forEach((x,i)=>{ const m=LG.mt[x[0]]||(LG.mt[x[0]]=[0,0,0]); m[i]=(m[i]|0)+1; mailTo(x[0],{de:'liga',vila:'Liga das Vilas',bens:LM_GIFT[i],enc:1,msg:`Medalha de ${LM_N[i]} da Liga das Vilas! A sua vila foi a ${i+1}ª que mais ajudou o projeto da semana, com ${x[1].t|0} entregues.`}).catch(()=>{}); }); }
 function lmState(me){ const md=LG.md, m=(LG.mt&&LG.mt[me])||[0,0,0]; return {w:md?md.w:0,L:md?md.L.map(x=>({vila:vnOf(x.de),i:x.i,t:x.t,meu:x.de===me?1:0})):[],eu:[m[0]|0,m[1]|0,m[2]|0]}; }
-async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(typeof d.k==='string'&&/^lg/.test(d.k)) return lgCmd(r,id,pe,d); if(typeof d.k==='string'&&/^(enc|oc)/.test(d.k)) return encCmd(r,id,pe,d); await linksReady; const me=r.name, now=Date.now(), okUser=podeDecidir(me,pe), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32);
+async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(d.k==='tirou') return tirou834(r,id,d); if(typeof d.k==='string'&&/^lg/.test(d.k)) return lgCmd(r,id,pe,d); if(typeof d.k==='string'&&/^(enc|oc)/.test(d.k)) return encCmd(r,id,pe,d); await linksReady; const me=r.name, now=Date.now(), okUser=podeDecidir(me,pe), sl=x=>String(x||'').toLowerCase().replace(/[^\w-]/g,'').slice(0,32);
   if(d.k==='list'){ lkSend(pe.ws,lkState(me)); return; }
   if(d.k==='inv'){ const to=sl(d.to); if(!okUser){ lkSend(pe.ws,{k:'erro',t:'Só o dono ou um ajudante da vila pode convidar outra vila.'}); return; }
     if(!to||to===me||!(to in META)||linked(me,to)){ lkSend(pe.ws,{k:'erro',t:'Não dá para convidar essa vila.'}); return; }
@@ -262,10 +290,10 @@ async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(typeof
   if(d.k==='car'){ const to=sl(d.to); if(!linked(me,to)) return; const key=me+'>'+to; if(now-(CAR_LAST.get(key)||0)<CAR_MIN_MS) return;
     const bens={}; let tot=0; if(d.bens&&typeof d.bens==='object') for(const k of Object.keys(d.bens).slice(0,12)){ if(!/^\w{1,20}$/.test(k)) continue; const n=Math.max(0,Math.min(30-tot,d.bens[k]|0)); if(n>0){ bens[k]=n; tot+=n; } }
     if(!tot) return; const tr=getRoom(to); if(!tr) return; CAR_LAST.set(key,now);
-    const L=await readDoc(tr,'mail/caravanas'), arr=Array.isArray(L)?L.slice(-19):[]; arr.push({de:me,vila:vnOf(me),bens,at:now}); writeDoc(tr,'mail/caravanas',arr);
+    await readDoc(tr,'mail/caravanas'); const L=tr.docs.get('mail/caravanas'), arr=Array.isArray(L)?L.slice(-19):[]; arr.push({de:me,vila:vnOf(me),bens,at:now}); writeDoc(tr,'mail/caravanas',arr);
     lkSend(pe.ws,{k:'carok',to,vila:vnOf(to),bens}); lkBroadcast(to,{k:'avisa'}); return; }
   if(d.k==='pega'){ if(r.host!==id) return; // Parte 819: só quem hospeda tira o correio (é quem guarda no armazém)
-    const L=await readDoc(r,'mail/caravanas'); if(Array.isArray(L)&&L.length){ writeDoc(r,'mail/caravanas',[]); lkSend(pe.ws,{k:'chegou',lista:L}); } return; }
+    await readDoc(r,'mail/caravanas'); const L=r.docs.get('mail/caravanas'); if(Array.isArray(L)&&L.length){ writeDoc(r,'mail/caravanas',[]); lkSend(pe.ws,{k:'chegou',lista:L}); } return; } // Parte 834: lê e esvazia no mesmo instante (dois pedidos juntos não entregam a mesma carta duas vezes)
 }
 async function deleteRoom(n){ const r=rooms.get(n); try{ await encReady; const e0=ENC.list.length, o0=OC.list.length; ENC.list=ENC.list.filter(o=>o.de!==n); if(LG.mt&&LG.mt[n]) delete LG.mt[n]; if(LG.p&&LG.p.g[n]){ delete LG.p.g[n]; lgSave(); } OC.list=OC.list.filter(o=>o.a!==n&&o.b!==n); if(ENC.list.length!==e0) saveEnc(); if(OC.list.length!==o0) saveOc(); }catch(e){}
   if(r){ if(r.timer){ clearTimeout(r.timer); r.timer=null; } if(r.rtimer){ clearTimeout(r.rtimer); r.rtimer=null; } r.dirty.clear(); r.rdirty.clear(); r.deleted=true; for(const [,pe] of r.peers){ try{ pe.ws.close(4040,'vila excluida'); }catch(e){} } rooms.delete(n); }
@@ -472,7 +500,7 @@ async function onConn(ws,req,early,col){
   if(r.peers.size>=MAX_PEERS&&!r.peers.has(id)){ HEALTH.full++; ws.close(1013,'sala cheia'); return; }
   const old=r.peers.get(id); const hostAt818=old&&r.host===id?old.hostAt:0; if(old){ try{ old.ws.close(nick?4001:1000,'outra sessao'); setTimeout(()=>{ try{ old.ws.terminate(); }catch(e){} },300); }catch(e){} r.peers.delete(id); bcast(r,{t:'leave',peer:id}); }
   { const bn=r.bans&&r.bans.get(id); if(bn&&bn>Date.now()){ ws.close(4012,'removido'); return; } }
-  const admin=!!ADMIN_KEY&&(q.get('admin')===ADMIN_KEY||protoKey(req)===ADMIN_KEY); const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true,gk,joinAt:Date.now(),hostAt:hostAt818||0};
+  const admin=!!ADMIN_KEY&&(q.get('admin')===ADMIN_KEY||protoKey(req)===ADMIN_KEY); const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true,gk,joinAt:Date.now(),hostAt:hostAt818||0,ip:clientIp(req)};
   { const kh0=khOf(q.get('own')); pe.dono=isOwner(name,nick?accId(nick):null,kh0); const o=ownObj(name); if(pe.dono&&o&&nick&&(!o.acc||!o.nick)){ o.acc=o.acc||accId(nick); if(o.acc===accId(nick)) o.nick=nick; metaDirty=true; saveMeta().catch(()=>{}); } } r.peers.set(id,pe); HEALTH.conn++; slogAdd(r,{k:'j',by:id,byNick:nick||id.slice(0,6),adm:admin?1:0});
   ownPrune(r); if(r.own&&name!==PRACA&&nick&&link){ if(ownOther(r,pe,link)||(r.own.nl&&!r.own.e[link])) pe.link=link=0; else ownClaim(r,pe,link); }
   sendTo(ws,{t:'welcome',own:ownMsg(r,pe),self:id,gk,since:pe.joinAt,host:r.host||null,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});

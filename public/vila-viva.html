@@ -9944,7 +9944,7 @@ var ENC148=null, OC148=null, ENCT148=0, OCT148=0;
 const lbl148=k=>(LABEL[k]||k).toLowerCase();
 function onLk148(d){ if(onLk149(d)) return true; if(d.k==='encs'){ ENC148=(d.lista||[]).slice(0,60); if(sheetOpen==='vila'&&tab==='comercio') renderSheet(); return true; }
   if(d.k==='ocs'){ OC148=(d.lista||[]).slice(0,20); if(sheetOpen==='vila'&&tab==='comercio') renderSheet(); return true; }
-  if(d.k==='enctira'){ if(role==='guest') return true; const k=String(d.item||''), n=Math.min(S.stock[k]||0,Math.max(0,d.n|0)); if(n){ S.stock[k]-=n; } if(d.txt) addLog(String(d.txt).slice(0,160)+(n<(d.n|0)?` (faltou ${(d.n|0)-n} no armazém)`:'')); updateHUD(); return true; }
+  if(d.k==='enctira'){ if(role==='guest') return true; const k=String(d.item||''), n=Math.min(S.stock[k]||0,Math.max(0,d.n|0)); if(n){ S.stock[k]-=n; } if(d.tk) netEmit('lk',{k:'tirou',tk:String(d.tk).slice(0,40),n}); /* Parte 834: conta ao servidor quanto saiu de verdade */ if(d.txt) addLog(String(d.txt).slice(0,160)+(n<(d.n|0)?` (faltou ${(d.n|0)-n} no armazém)`:'')); updateHUD(); return true; }
   if(d.k==='ocvolta'){ const p=me(); const k=String(d.item||''), n=Math.max(0,Math.min(500,d.n|0)); if(p&&n&&RES.includes(k)){ p.bag[k]=(p.bag[k]||0)+n; toast(`Voltaram ${n} de ${lbl148(k)} para a mochila: a obra já tinha o bastante.`); } return true; }
   if(d.k==='ocmsg'){ toast(String(d.t||'').slice(0,160)); return true; }
   return false; }
