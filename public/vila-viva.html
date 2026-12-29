@@ -34113,6 +34113,20 @@ var K862={mat:{pesca:'rede_aldeia',mina:'ferro_serra',roca:'sisal'},ids:['chapeu
     bolsa_sisal:{n:'Bolsa de sisal',slot:'bolsa',b:{carry:18},cost:{sisal:4,linha:1},at:'alfaiataria',col:'#d8c890',d:'Trançada com a fibra dos lavradores: leve e aguenta peso.'}});
   window.__vila.u862={K862};
 }catch(e){ try{ console.warn('Parte 862',e); }catch(_){} } })();
+// ===== Parte 863: peças de corsário — mergulhar num naufrágio com o navio também traz madeira de naufrágio; com ela (e a corrente do fundo) se fazem o Chapéu de capitão, o Sabre de corsário e a Luneta de bronze =====
+var K863={p:.7,ids:['chapeu_capitao','sabre_corsario','luneta_bronze']};
+(function(){ try{
+  mat346('madeira_naufragio','Madeira de naufrágio','tronco','#6a5a4a','#2a2018',10,1.6);
+  Object.assign(ITEMS,{
+    chapeu_capitao:{n:'Chapéu de capitão',slot:'chapeu',b:{luck:2,sight:1,fish:1},cost:{tecido:3,madeira_naufragio:1,pena:2},at:'alfaiataria',lvl:2,col:'#2a2a3a',d:'Tricórnio com o broche de madeira de um navio que afundou.'},
+    sabre_corsario:{n:'Sabre de corsário',slot:'arma',b:{dmg:5,luck:1,speed:.05},cost:{madeira_naufragio:2,aco:2,corrente_naufragio:1},at:'ferraria',lvl:2,col:'#c8ccd4'},
+    luneta_bronze:{n:'Luneta de bronze',slot:'amuleto',b:{sight:3,fish:1},cost:{madeira_naufragio:2,bronze:2,vidro:1},at:'ferraria',col:'#b07a3a',d:'Tubo de madeira salgada e anéis de bronze.'}});
+  try{ window.__vila.u458.tag458(); }catch(e){}
+}catch(e){ try{ console.warn('Parte 863',e); }catch(_){} } })();
+(function(){ try{
+  const g0=gift742; gift742=function(kind){ const r=g0.apply(this,arguments); try{ const p=me(); if(kind==='wreck'&&DG&&DG.nv&&p&&!bagFull(p)&&Math.random()<K863.p){ const n=2+(Math.random()<.4?1:0); dgGive(p,{madeira_naufragio:n}); floatText(`+${n} madeira de naufrágio`,DG.px,DG.py-1.5,{col:'200,170,130'}); } }catch(e){ console.warn('Parte 863',e); } return r; };
+  window.__vila.u863={K863};
+}catch(e){ try{ console.warn('Parte 863',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
