@@ -3924,7 +3924,9 @@ function reqFindTick(p){ (S.reqs||[]).forEach(r=>{ if(r.k!=='achar'||r.got||Math
 
 // Caderno pessoal: segue você em qualquer personagem (fica neste aparelho)
 const CAD_KEY='vila-viva-caderno';
-let CAD=(()=>{ try{ const d=JSON.parse(localStorage.getItem(CAD_KEY)||'{}'); return {c:d.c||{},a:d.a||{},col:d.col||{},title:d.title||'',pin:d.pin||null,hide:!!d.hide,lastDay:d.lastDay||0,cav:d.cav||{}}; }catch(e){ return {c:{},a:{},col:{},title:'',pin:null,hide:false,lastDay:0,cav:{}}; } })();
+// Parte 836: o Caderno guardado no aparelho volta inteiro ao abrir — antes só voltavam 8 chaves e o resto (pedras lidas, braseiros, recorde das Profundezas, chefe da semana, pedidos dos Luminos…) sumia no primeiro save
+function cadRead836(raw){ try{ const d=JSON.parse(raw||'{}'); const o=(d&&typeof d==='object'&&!Array.isArray(d))?d:{}; return Object.assign({},o,{c:o.c&&typeof o.c==='object'?o.c:{},a:o.a&&typeof o.a==='object'?o.a:{},col:o.col&&typeof o.col==='object'?o.col:{},title:typeof o.title==='string'?o.title:'',pin:o.pin||null,hide:!!o.hide,lastDay:+o.lastDay||0,cav:o.cav&&typeof o.cav==='object'?o.cav:{}}); }catch(e){ return {c:{},a:{},col:{},title:'',pin:null,hide:false,lastDay:0,cav:{}}; } }
+let CAD=(()=>{ let raw=null; try{ raw=localStorage.getItem(CAD_KEY); }catch(e){} return cadRead836(raw); })();
 let cadDirty=false, goalT=0, goalCur=null;
 function cadSave(){ cadDirty=false; try{ localStorage.setItem(CAD_KEY,JSON.stringify(CAD)); }catch(e){} }
 const ACH=[
