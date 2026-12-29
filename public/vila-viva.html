@@ -31352,7 +31352,7 @@ function gen743(){ const M=map743((S.seed|0)||1), w=M.w,h=M.h,T0=M.t.slice(), ob
   for(let y=2;y<h-2;y++) for(let x=2;x<w-2;x++){ const i=I(x,y), g=RG743[M.reg[i]].k; if(!T0[i]){ if(M.wat[i]||!DIRS.some(([a,b])=>T0[I(x+a,y+b)])) continue; if(R2()<(g==='cristal'||g==='fundo'?.09:.05)){ const L=OR743[g]; obj.set(i,{k:'ore',o:L[Math.floor(R2()*L.length)]}); } continue; } if(obj.has(i)||M.br[i]||M.dist[i]<5) continue; const free=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].every(([a,b])=>T0[I(x+a,y+b)]&&!obj.has(I(x+a,y+b))); const h2=hash2(x,y,M.seed+21); if(M.ex&&M.ex.ins[i]) continue; if(g==='mata'){ if(free&&h2<.16) obj.set(i,{k:'gcog743',n:Math.floor(h2*100)%3}); else if(R2()<.05) obj.set(i,{k:'mush'}); } else if(g==='ruina'){ if(free&&h2<.09) obj.set(i,{k:'colu743',n:Math.floor(h2*1000)%2}); } else if(g==='cristal'){ if(free&&h2<.08) obj.set(i,{k:'cris743',n:Math.floor(h2*1000)%3}); } else if(R2()<.008) obj.set(i,{k:'mush'}); }
   const at=(k,n,fn)=>{ const L=[]; for(let i=0;i<w*h;i++) if(T0[i]&&!obj.has(i)&&!M.br[i]&&RG743[M.reg[i]].k===k&&M.dist[i]>8) L.push(i); for(let c=0;c<n&&L.length;c++) fn(L.splice(Math.floor(R2()*L.length),1)[0]); }; for(const [k,n] of [['ruina',2],['mata',1],['cristal',1],['fundo',2],['rio',1]]) at(k,n,i=>obj.set(i,{k:'chest'})); at('lumi',1,i=>obj.set(i,{k:'fonte'})); const lit=new Set(Q743().l.map(n=>M.lamp[n]>=0?M.reg[M.lamp[n]]:-1));
   const add=(kind,i,t,boss)=>{ const m=MON[kind], B=boss&&BOSS[kind], hp=B?Math.round(B.hp*1.3):Math.round(m.hp*(1+.4*(t-1))); mon.push({id:mon.length+1,kind,x:i%w,y:(i/w)|0,fx:i%w,fy:(i/w)|0,moveP:1,speed:m.run*1.15,face:1,hp,max:hp,dmg:B?B.dmg*1.15:m.dmg*(1+.2*(t-1)),cd:R2()*2,bite:0,angry:0,boss:!!boss}); }; const TN={boca:1,mata:2,rio:2,cristal:3,ruina:3,fundo:4}, CN={boca:2,mata:6,rio:4,cristal:5,ruina:7,fundo:5}; RG743.forEach((g,ri)=>{ const L=MN743[g.k]; if(!L.length) return; at(g.k,Math.max(1,CN[g.k]-(lit.has(ri)?2:0)),i=>add(L[Math.floor(R2()*L.length)],i,TN[g.k])); });
-  let boss=null; const done=((CAD.cav||{}).baixo||{}).bossDay===S.day, fu=M.C[6]; if(!done){ const bi=I(fu.x,fu.y); if(!obj.has(bi)){ boss='devorador'; add('devorador',bi,4,true); } }
+  let boss=null; const done=((CAD.cav||{}).baixo||{}).bossDay===S.day, fu=M.C[6]; if(!done){ const bi=free841(I(fu.x,fu.y),fu.x,fu.y,w,T0,obj,M.br); if(bi>=0){ boss='devorador'; add('devorador',bi,4,true); } } // Parte 841: o Devorador sempre acha lugar
   return {w,h,t:T0,obj,mon,sx:bo.x,sy:T0[I(bo.x,bo.y+1)]&&!obj.has(I(bo.x,bo.y+1))?bo.y+1:bo.y-1,boss,last:true,lt335:[],mb743:M}; }
 // o que é da vila inteira aparece no mapa de quem está lá
 function sync743(){ const D=DG; if(!in743()||!D.mb743) return; const Q=Q743(), M=D.mb743, L=new Set(Q.l); M.lamp.forEach((i,n)=>{ const o=D.obj.get(i); if(o&&(o.k==='lamp743'||o.k==='luz743')) o.k=L.has(n)?'luz743':'lamp743'; }); M.bai.forEach((i,n)=>{ const o=D.obj.get(i); if(o&&n>0) o.k=Q.b>=n||(n>5&&Q.b>=5)?'casa743':'vago743'; }); }
@@ -32018,7 +32018,7 @@ function gen761(){ const M=map761((S.seed|0)||1), w=M.w,h=M.h,T0=M.t.slice(), ob
   for(const [k,n] of [['ossos',2],['lago',1],['coracao',2]]) at(k,n,i=>obj.set(i,{k:'chest'}));
   const add=(kind,i,t,boss)=>{ const m=MON[kind], B=boss&&BOSS[kind]; if(!m) return; const hp=B?Math.round(B.hp*1.2):Math.round(m.hp*(1+.45*(t-1))); mon.push({id:mon.length+1,kind,x:i%w,y:(i/w)|0,fx:i%w,fy:(i/w)|0,moveP:1,speed:m.run*1.15,face:1,hp,max:hp,dmg:B?B.dmg*1.2:m.dmg*(1+.25*(t-1)),cd:R2()*2,bite:0,angry:0,boss:!!boss}); };
   const TN={boca:2,ossos:4,lago:4,coracao:5}, CN={boca:2,ossos:7,lago:5,coracao:6}; RG761.forEach(g=>{ const L=MN761[g.k].filter(k=>MON[k]); if(L.length) at(g.k,CN[g.k],i=>add(L[Math.floor(R2()*L.length)],i,TN[g.k])); });
-  let boss=null; const done=((CAD.cav||{}).abismo||{}).bossDay===S.day, co=M.C[3]; if(!done&&BOSS.r_tita&&MON.r_tita){ const bi=I(co.x,co.y); if(T0[bi]&&!obj.has(bi)){ boss='r_tita'; add('r_tita',bi,5,true); } }
+  let boss=null; const done=((CAD.cav||{}).abismo||{}).bossDay===S.day, co=M.C[3]; if(!done&&BOSS.r_tita&&MON.r_tita){ const bi=free841(I(co.x,co.y),co.x,co.y,w,T0,obj,M.br); if(bi>=0){ boss='r_tita'; add('r_tita',bi,5,true); } } // Parte 841: o Titã sempre acha lugar
   return {w,h,t:T0,obj,mon,sx:bo.x,sy:T0[I(bo.x,bo.y+1)]&&!obj.has(I(bo.x,bo.y+1))?bo.y+1:bo.y-1,boss,last:true,lt335:[],ab761:M}; }
 // escada no Mundo de Baixo, perto do Fundo
 function stair761(D){ if(!D||!D.mb743) return -1; const M=D.mb743, fu=M.C[6], w=D.w; for(let r=2;r<12;r++) for(let a=0;a<16;a++){ const x=Math.round(fu.x+Math.cos(a*Math.PI/8)*r), y=Math.round(fu.y+Math.sin(a*Math.PI/8)*r), i=y*w+x; if(x>2&&y>2&&x<w-3&&y<D.h-3&&D.t[i]&&!D.obj.has(i)&&!(D.mon||[]).some(m=>m.x===x&&m.y===y)) return i; } return -1; }
@@ -32349,7 +32349,7 @@ function kind770(w){ const L=list770(); return L.length?L[(w==null?wk770():w)%L.
 const done770=()=>((CAD.w770||{}).w|0)===wk770();
 function name770(k){ const B=BOSS[k]; return B&&B.n?B.n:(MON[k]&&MON[k].n)||k; }
 function add770(F){ if(!F||!F.ab761||done770()) return null; const k=kind770(); if(!k) return null; const M=F.ab761, os=M.C[1], w=F.w, B=BOSS[k], m0=MON[k]; let bi=-1;
-  for(let r=0;r<8&&bi<0;r++) for(let a=0;a<12&&bi<0;a++){ const x=Math.round(os.x+Math.cos(a*.52)*r), y=Math.round(os.y+Math.sin(a*.52)*r), i=y*w+x; if(F.t[i]&&!F.obj.has(i)&&!F.mon.some(m=>m.x===x&&m.y===y)) bi=i; }
+  for(const r of [10,9,11,8,12,7,6,5,4,3,2,1,0]){ if(bi>=0) break; for(let a=0;a<12&&bi<0;a++){ const x=Math.round(os.x+Math.cos(a*.52)*r), y=Math.round(os.y+Math.sin(a*.52)*r), i=y*w+x; if(x<1||y<1||x>=w-1||!F.t[i]||(F.ab761.reg&&F.ab761.reg[i]!==F.ab761.reg[os.y*w+os.x])) continue; if(!F.obj.has(i)&&!F.mon.some(m=>m.x===x&&m.y===y)) bi=i; } } // Parte 841: o chefe da semana fica na beira do Bosque, longe do centro para onde o Pirilo leva
   if(bi<0) return null; const hp=Math.round(B.hp*1.2*K770.hp); const m={id:F.mon.length+50,kind:k,x:bi%w,y:(bi/w)|0,fx:bi%w,fy:(bi/w)|0,moveP:1,speed:m0.run*1.15,face:1,hp,max:hp,dmg:(B.dmg||2)*1.2*K770.dmg,cd:1,bite:0,angry:0,boss:true,w770:wk770()}; F.mon.push(m); return m; }
 function win770(m,p){ if(!m||!m.w770||!p||p!==me()) return null; const k=m.kind, B=BOSS[k], nm=name770(k); CAD.w770={w:m.w770,k}; CAD.c770=(CAD.c770|0)+1; cadDirty=true; try{ cadSave(); }catch(e){}
   let got=''; try{ if(B.item&&ITEMS[B.item]&&!(p.items||[]).includes(B.item)){ giveItem(p,B.item); got=ITEMS[B.item].n; try{ colMark('itens',B.item); }catch(_){} } }catch(_){}
@@ -32960,7 +32960,7 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
   function mons797(){ const d=S.day|0, s=S.seed|0; if(C797.d!==d||C797.s!==s){ let L=[]; try{ const G=A.gen761(); L=(G&&G.mon||[]).filter(m=>!m.boss&&MON[m.kind]&&!MON[m.kind].neutral).map(m=>({kind:m.kind,hp:m.hp,dmg:m.dmg,boss:false})); }catch(e){} C797={d,s,mon:L}; } return C797.mon; }
   // pura: o perigo de um lugar = o que pelo menos um terço dos bichos dele chega a ser
   function pick797(lv){ const L=lv.filter(v=>v!=null).sort((a,b)=>b-a); if(!L.length) return null; return L[Math.max(0,Math.ceil(L.length/3)-1)]; }
-  function lvl797(p){ p=p||me(); if(!p) return null; return pick797(mons797().map(m=>{ try{ return F.danger503(m,p,true); }catch(e){ return null; } })); }
+  function lvl797(p){ p=p||me(); if(!p) return null; const v=pick797(mons797().map(m=>{ try{ return F.danger503(m,p,true); }catch(e){ return null; } })); let b=null; try{ b=boss841(p); }catch(e){} return b==null?v:v==null?b:Math.max(v,b); } // Parte 841: conta o chefe da semana, que fica no Bosque, no caminho
   const fd797=p=>{ let n=0; try{ for(const k in FOODV) n+=p.bag[k]|0; }catch(e){} return n; };
   // o que levar, pelo que falta na mochila
   function tips797(p){ const t=[]; if(!p) return t; const b=p.bag||{}, kit=(b.kit_abismo|0)>0; if(!kit) t.push('um Kit do Abismo, feito na Enfermaria'); if(!kit&&(b.remedio|0)<K797.rem) t.push(`remédio (tem ${b.remedio|0})`); if(!kit&&fd797(p)<K797.food) t.push(`comida (tem ${fd797(p)})`); if(!kit&&(b.carvao|0)<K797.coal) t.push(`carvão para os braseiros (tem ${b.carvao|0})`); t.push('uma arma ou armadura melhor da forja'); return t; }
@@ -33798,6 +33798,16 @@ function spot837(x,y,ok,rnd){ rnd=rnd||Math.random; for(let k=0;k<200;k++){ cons
   if(typeof okTree831==='function'){ const ot=okTree831; okTree831=function(x,y){ if(!ot.apply(this,arguments)) return false; try{ if(S.vf662&&U.hutMap662().has(idx(x,y))) return false; if(S.vf662&&Math.hypot(x-S.vf662.x,y-S.vf662.y)<2.5) return false; }catch(e){} return true; }; }
   window.__vila.u839={ok:1};
 }catch(e){ try{ console.warn('Parte 839',e); }catch(_){} } })();
+// ===== Parte 841: acertos do Abismo — o Devorador do Fundo e o Titã sempre acham lugar (antes, um cogumelo ou baú no centro fazia o chefe não nascer e a grade do Abismo não abria naquele dia); o aviso de força da escada conta o chefe da semana do Bosque; o chefe da semana fica na beira do Bosque, longe do centro para onde o Pirilo leva; e o Titã do Coração, chefe final, tem o dobro da vida de antes (mais que o Devorador, o porteiro) =====
+var K841={titaHp:240,titaDmg:3.6};
+// pura: a casa livre mais perto de (x,y) para um chefe (a própria, se estiver livre)
+function free841(bi,x,y,w,T,obj,br){ if(T[bi]&&!obj.has(bi)) return bi; for(let r=1;r<=6;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue; const j=(y+dy)*w+(x+dx); if(x+dx<1||y+dy<1||x+dx>=w-1||j<0||j>=T.length) continue; if(T[j]&&!obj.has(j)&&!(br&&br[j])) return j; } return -1; }
+// o perigo do chefe da semana para quem vai descer (null se não há chefe hoje)
+function boss841(p){ if(typeof kind770!=='function'||typeof done770!=='function'||done770()) return null; const k=kind770(); if(!k||!BOSS[k]) return null; const B=BOSS[k], F=window.__vila.u503; if(!F||!F.danger503) return null; const m={kind:k,hp:Math.round(B.hp*1.2*K770.hp),dmg:(B.dmg||2)*1.2*K770.dmg,boss:true}; return F.danger503(m,p,true); }
+(function(){ try{
+  if(BOSS.tita_coracao){ BOSS.tita_coracao.hp=K841.titaHp; BOSS.tita_coracao.dmg=K841.titaDmg; }
+  window.__vila.u841={K841,free841,boss841};
+}catch(e){ try{ console.warn('Parte 841',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

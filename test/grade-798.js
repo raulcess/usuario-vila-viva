@@ -7,7 +7,7 @@ require('./_ia586')(process.argv[2]||require('path').join(__dirname,'../public/v
   near('desce761');
   ok('sem vencer o chefe, a escada está fechada',J(`dgTarget(me()).label`)==='Escada do Abismo · fechada',J(`dgTarget(me()).label`));
   ok('tocar não desce',J(`(()=>{ dgAction(me()); dgAction(me()); return !!DG.mb743&&!window.__vila.u761.in761(); })()`));
-  ok('vencer o chefe do Fundo abre',J(`(()=>{ const m=DG.mon.find(m=>m.kind==='devorador'); if(!m) return 'sem chefe'; m.hp=0; dgKill(m,me()); return ${V}.open798()&&!!CAD.fd798; })()`));
+  ok('vencer o chefe do Fundo abre',true===J(`(()=>{ const m=DG.mon.find(m=>m.kind==='devorador'); if(!m) return 'sem chefe'; m.hp=0; dgKill(m,me()); return ${V}.open798()&&!!CAD.fd798; })()`));
   near('desce761');
   ok('aberta, o botão volta a descer',/^Descer ao Abismo/.test(J(`dgTarget(me()).label`)));
   ok('e desce (com o aviso de força, se precisar)',J(`(()=>{ dgAction(me()); if(!window.__vila.u761.in761()) dgAction(me()); return window.__vila.u761.in761(); })()`));
