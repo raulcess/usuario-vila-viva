@@ -3,6 +3,11 @@ name: Testes de navegador
 # rodam quando alguém pede (Actions > Testes de navegador > Run workflow) e quando este arquivo muda.
 on:
   workflow_dispatch:
+    inputs:
+      filtro:
+        description: 'Só estes testes (nomes separados por espaço; vazio = todos)'
+        required: false
+        default: ''
   push:
     paths:
       - .github/workflows/navegador.yml
@@ -29,6 +34,8 @@ jobs:
           sudo ln -sfn "$GITHUB_WORKSPACE/public/vila-viva.html" /home/claude/vila/vila-viva.html
           sudo chown -R "$USER" /home/claude
       - name: Rodar a fatia ${{ matrix.fatia }} de 6
+        env:
+          FILTRO: ${{ github.event.inputs.filtro }}
         run: bash .github/scripts/navegador.sh ${{ matrix.fatia }} 6
       - name: Resumo
         if: always()
