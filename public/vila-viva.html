@@ -34099,6 +34099,20 @@ function buy861(p){ const k=pick861(week861()); if(!p||!k) return false; if(p.it
   const ba0=bldAction; bldAction=function(a,p){ if(String(a).split(':')[0]==='rs861'){ buy861(p); try{ updateHUD(); }catch(e){} return; } return ba0.apply(this,arguments); };
   window.__vila.u861={K861,week861,pool861,pick861,price861,buy861};
 }catch(e){ try{ console.warn('Parte 861',e); }catch(_){} } })();
+// ===== Parte 862: o que só a aldeia vizinha tem — cada povo vizinho passa a vender um material próprio: os pescadores, rede trançada; os mineiros, ferro da serra; os lavradores, fibra de sisal; cada um vira uma peça: Chapéu de pescador da enseada, Braçadeiras de ferro da serra e Bolsa de sisal =====
+var K862={mat:{pesca:'rede_aldeia',mina:'ferro_serra',roca:'sisal'},ids:['chapeu_enseada','bracadeiras_serra','bolsa_sisal']};
+(function(){ try{
+  Object.assign(IP346,{rede862:'b.b.b.b.,.b.b.b.b,b.b.b.b.,.b.b.b.b,b.b.b.b.,.b.b.b.b,b.b.b.b.,........'});
+  mat346('rede_aldeia','Rede trançada','rede862','#c8b890','#6a5a3a',9,.4);
+  mat346('ferro_serra','Ferro da serra','barra745','#7a8a9a','#3a444e',14,1.5);
+  mat346('sisal','Fibra de sisal','folhas','#d8c890','#7a6a3a',4,.2);
+  for(const k in K862.mat){ const D=NB557[k]; if(D&&!D.spec.includes(K862.mat[k])) D.spec.push(K862.mat[k]); }
+  Object.assign(ITEMS,{
+    chapeu_enseada:{n:'Chapéu de pescador da enseada',slot:'chapeu',b:{fish:2,warm:1},cost:{rede_aldeia:3,tecido:1},at:'alfaiataria',col:'#c8b890',d:'Do jeito que os pescadores vizinhos fazem: aba larga e rede por cima.'},
+    bracadeiras_serra:{n:'Braçadeiras de ferro da serra',slot:'maos',b:{def:2,stone:1},cost:{ferro_serra:3,couro_curtido:1},at:'ferraria',lvl:2,col:'#7a8a9a',d:'O ferro escuro que os mineiros vizinhos tiram da serra.'},
+    bolsa_sisal:{n:'Bolsa de sisal',slot:'bolsa',b:{carry:18},cost:{sisal:4,linha:1},at:'alfaiataria',col:'#d8c890',d:'Trançada com a fibra dos lavradores: leve e aguenta peso.'}});
+  window.__vila.u862={K862};
+}catch(e){ try{ console.warn('Parte 862',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
