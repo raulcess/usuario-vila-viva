@@ -33759,6 +33759,25 @@ function ctrlOf835(peer,eid){ try{ const ps=NET&&NET.room?NET.room.peers():[]; c
   const oc0=onChatMsg; onChatMsg=function(m){ try{ const d=m&&m.data; if(m&&!m.sameTab&&d&&typeof d==='object'){ if(d.n){ if(!(role==='guest'&&m.peer===NET.hostPeer)) return; } else if(d.e!=null&&!ctrlOf835(m.peer,d.e|0)) return; } }catch(e){} return oc0.apply(this,arguments); };
   window.__vila.u835={K835,G835,clampStock835,nearTile835,ctrlOf835};
 }catch(e){ try{ console.warn('Parte 835',e); }catch(_){} } })();
+// ===== Parte 837: a trilha do novato não trava mais — uma fala nova do Guardião espera a fala de entrega da missão terminar (antes, apertar Espaço ou o botão grande perto dele trocava a fala na hora e o começo da missão seguinte nunca rodava, e na missão 4 o companheiro nunca era apresentado); e na missão 3, quando não há bicho bravo por perto (no dia 1 ainda não há nenhum), aparecem até dois slimes fracos perto de você =====
+var K837={raio:20,max:2,tot:4,cada:4,min:6,maxD:11};
+// pura: lugar para um slime de treino, entre min e maxD casas de (x,y)
+function spot837(x,y,ok,rnd){ rnd=rnd||Math.random; for(let k=0;k<200;k++){ const a=rnd()*Math.PI*2, d=K837.min+rnd()*(K837.maxD-K837.min), tx=Math.round(x+Math.cos(a)*d), ty=Math.round(y+Math.sin(a)*d); if(tx<1||ty<1||tx>=W-1||ty>=H-1) continue; if(ok(tx,ty)) return {x:tx,y:ty}; } return null; }
+(function(){ try{
+  const U=window.__vila.u566; if(!U) throw new Error('precisa da Parte 566');
+  const Q837=[]; const t0=talk566; const t1=function(k,lines,cb){ try{ if(DLG404&&String(DLG404.id).startsWith('g566_')&&G566.dlg&&G566.dlg.cb&&G566.dlg.id!=='g566_'+k){ const i=Q837.findIndex(q=>q[0]===k); if(i>=0) Q837.splice(i,1); Q837.push([k,lines,cb]); if(Q837.length>4) Q837.shift(); return true; } }catch(e){} return t0.apply(this,arguments); };
+  talk566=t1; U.talk566=t1;
+  // perto do Guardião, Espaço com uma fala aberta não abre outra por cima
+  const k0=talk620; talk620=function(p){ try{ if(DLG404) return true; }catch(e){} return k0.apply(this,arguments); };
+  // missão 3 sem bicho por perto: slimes de treino
+  let acc=0; const tt0=tutTick; tutTick=function(dt){ tt0.apply(this,arguments); try{ if(Q837.length&&!DLG404&&!G566.dlg){ const q=Q837.shift(); t1(q[0],q[1],q[2]); } }catch(e){} try{ acc+=dt||0; if(acc<K837.cada) return; acc=0; tick837(); }catch(e){ if(!tick837.w){ tick837.w=1; console.warn('Parte 837',e); } } };
+  function hostile837(a){ const H=window.__vila.u458&&window.__vila.u458.hostile458; return a&&a.hp>0&&a.kind!=='boneco477'&&(H?H(a):!!MON[a.kind]&&!MON[a.kind].neutral); }
+  function tick837(){ if(role==='guest'||lobby||auto||!S||S.inside||DG) return; const p=me(); if(!p||!U.trOn566(p)) return; const T=p.tr566; if(!T||T.s!==3||!T.ch||((T.c&&T.c.abate)|0)>=1) return; T.sp837=T.sp837|0; if(T.sp837>=K837.tot) return;
+    if((S.animals||[]).some(a=>hostile837(a)&&Math.hypot(a.x-p.x,a.y-p.y)<K837.raio)) return;
+    const n=Math.min(K837.max,K837.tot-T.sp837); for(let i=0;i<n;i++){ const sp=spot837(p.x,p.y,(x,y)=>walk(x,y)&&!bldAt(x,y)&&S.obj[idx(x,y)]===O.NONE&&!animalGrid.get(idx(x,y))); if(!sp) break; const a=mkAnimal('slime',sp.x,sp.y); a.hx=sp.x; a.hy=sp.y; a.mode='wild'; a.tr837=1; S.animals.push(a); T.sp837++; }
+    if(T.sp837) try{ G566.say='Uns slimes vieram do brejo. Bom para treinar!'; G566.sayT=4; }catch(e){} }
+  window.__vila.u837={K837,spot837,tick837,Q837};
+}catch(e){ try{ console.warn('Parte 837',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
