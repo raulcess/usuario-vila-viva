@@ -21,6 +21,13 @@ jobs:
         with: { node-version: 20, cache: npm }
       - run: npm ci || npm install
       - run: npx playwright install --with-deps chromium
+      - name: Caminhos que os testes antigos esperam
+        # muitos testes foram escritos com caminhos fixos do computador onde nasceram (/home/claude/...)
+        run: |
+          sudo mkdir -p /home/claude/vila /home/claude/work/big
+          sudo ln -sfn "$GITHUB_WORKSPACE" /home/claude/usuario-vila-viva
+          sudo ln -sfn "$GITHUB_WORKSPACE/public/vila-viva.html" /home/claude/vila/vila-viva.html
+          sudo chown -R "$USER" /home/claude
       - name: Rodar a fatia ${{ matrix.fatia }} de 6
         run: bash .github/scripts/navegador.sh ${{ matrix.fatia }} 6
       - name: Resumo
