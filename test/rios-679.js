@@ -3,7 +3,7 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   const U='window.__vila.u679';
   ok('parte carregada', E(`!!${U}`));
   // ilhas sorteadas: o rio nasce, desce e chega na água
-  E(`window.__res=[]; for(const sd of [222,3333,44444,555555,77,8888]){ newWorld(sd); S.ctrl=S.ents[0].id; delete S.rv679; const bef=(bfs(S.center.x,S.center.y+2,()=>null,N),lastBfsCount); const R=${U}.make679()||[]; const aft=(bfs(S.center.x,S.center.y+2,()=>null,N),lastBfsCount);
+  E(`window.__res=[]; for(const sd of [222,3333,44444,555555,77,8888]){ newWorld(sd); S.ctrl=S.ents[0].id; delete S.rv679; const bef=(bfs(S.center.x,S.center.y+2,()=>null,N),lastBfsCount); const R=${U}.make679()||[]; /* a Parte 687 confere a margem (tira argila que fecha passagem) logo depois; no jogo isso roda a cada 3 s */ try{ window.__vila.u687&&window.__vila.u687.fix687(); }catch(e){} const aft=(bfs(S.center.x,S.center.y+2,()=>null,N),lastBfsCount);
        __res.push({sd,n:R.length,len:R.map(r=>r.t.length),end:R.map(r=>r.e),f:R.map(r=>r.f.length),bef,aft,
          water:R.every(r=>r.t.every(i=>S.ground[i]===G.WATER)),
          noBld:R.every(r=>r.t.every(i=>{ const x=i%W,y=(i/W)|0; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) if(inb(x+dx,y+dy)&&S.obj[idx(x+dx,y+dy)]===O.BLD) return false; return true; })),

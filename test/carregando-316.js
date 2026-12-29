@@ -1,6 +1,6 @@
 // Parte 316: tela de carregando. Uso: node test/carregando-316.js [caminho/shim.js]
 const fs=require('fs'), path=require('path'), vm=require('vm');
-const shim=fs.readFileSync(process.argv[2]||path.join(__dirname,'..','shim.js'),'utf8');
+const shim=fs.readFileSync(process.argv[2]&&!/\.html$/.test(process.argv[2])?process.argv[2]:path.join(__dirname,'..','shim.js'),'utf8'); // se vier o jogo (.html), usa o shim.js
 let n=0,t=0; const ok=(m,v,x)=>{ t++; if(v) n++; console.log((v?'OK ':'FALHOU ')+m+(v?'':' '+JSON.stringify(x))); };
 const fnS=name=>{ const i=shim.indexOf('function '+name+'('); let j=shim.indexOf('{',i), d=0, k=j; for(;k<shim.length;k++){ const c=shim[k]; if(c==='{') d++; else if(c==='}'){ d--; if(!d) break; } } return shim.slice(i,k+1); };
 const pal=shim.slice(shim.indexOf('var PAL307'),shim.indexOf('var ICS307')), wk=shim.slice(shim.indexOf('var WK316'),shim.indexOf('  // pura: os dois quadros'));

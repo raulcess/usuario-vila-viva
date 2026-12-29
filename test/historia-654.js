@@ -12,8 +12,10 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   ok('Tainá começa deitada na areia e o caixote boia', E(`__t.po160==='deitar'&&S.rt654.props.some(p=>p.k==='caixote')`), E(`[__t.po160,S.rt654.props]`));
   ok('enquanto boia, a câmera segue para quem está perto', E(`(()=>{ __p.x=__t.x+2; __p.y=__t.y; ${U}.cam654(); return !!camOv404(); })()`));
   ok('Tainá fica parada enquanto o roteiro a usa', E(`${U}.busy654(__t)`));
-  for(let k=0;k<12;k++) E(`${U}.tick654(.5)`);
-  ok('ela se ajoelha (senta) para tocar o chão', E(`S.rt654.i>=9||__t.po160==='sentar'`), E(`[S.rt654.i,__t.po160]`));
+  // o jogo também avança a cena sozinho (setInterval), então guardamos o que se viu a cada passo em vez de olhar só o fim
+  E(`window.__v654={i:0,sentou:false,fim:false}`);
+  for(let k=0;k<12;k++) E(`${U}.tick654(.5); const R=S.rt654||{}; __v654.i=Math.max(__v654.i,R.i|0); __v654.sentou=__v654.sentou||__t.po160==='sentar'; __v654.fim=__v654.fim||!!R.done; 0`);
+  ok('ela se ajoelha (senta) para tocar o chão', E(`__v654.sentou||__v654.i>=9||__v654.fim`), E(`[__v654,(S.rt654||{}).i,__t.po160]`));
   for(let k=0;k<30;k++) E(`${U}.tick654(.5)`);
   ok('depois ela anda para a fogueira', E(`S.rt654.done||(__t.state==='go'&&__t.job&&__t.job.rt654)`), E(`[S.rt654.i,__t.state,__t.job]`));
   step(15);

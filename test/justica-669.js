@@ -6,7 +6,7 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   ok('prefeito perdoa briga e multa furto', E(`${U}.auto669('briga')==='perdao'&&${U}.auto669('furto')==='multa'`));
   ok('espera 3 dias', E(`!${U}.late669(5,7)&&${U}.late669(5,8)`));
   ok('vila planeja a cadeia', E(`VILA_PLAN.some(x=>x[0]==='cadeia')`));
-  E(`S.stock.tabuas=60; S.ents.forEach(e=>{ e.bag.moedas=20; }); window.__c=${J}.cand668()[0]; window.__r=${J}.steal668(__c); ${J}.found668(__r);`);
+  E(`S.stock.tabuas=60; S.stock.minerio=60; /* tábua vale pouco (VALUE 1.2), e o furto do armazém só leva coisas de valor 2 ou mais */ S.ents.forEach(e=>{ e.bag.moedas=20; }); window.__c=${J}.cand668()[0]; window.__r=${J}.steal668(__c); ${J}.found668(__r);`);
   ok('caso achado espera julgamento', E(`__r.st==='achado'&&/Esperando julgamento/.test(governoHTML(me(),true))`));
   E(`window.__m0=__c.bag.moedas; window.__k0=S.stock.moedas|0;`);
   ok('multa tira do culpado', E(`${U}.judge669(__r.id,'multa',me())===null&&__r.st==='julgado'&&__c.bag.moedas===Math.max(0,__m0-15)`), E(`[__c.bag.moedas,__m0,__r]`));

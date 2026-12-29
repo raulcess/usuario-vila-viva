@@ -10,7 +10,7 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   ok('estica o cabo até perto da vila', E(`__w===null&&S.tz692.length===1&&walk(S.tz692[0].b[0],S.tz692[0].b[1])&&Math.hypot(S.tz692[0].b[0]-S.center.x,S.tz692[0].b[1]-S.center.y)<Math.hypot(__mx-S.center.x,__my-S.center.y)`), E(`[__w,S.tz692]`));
   ok('gastou 6 cordas e 2 barras', E(`me().bag.corda===6&&me().bag.barras===2`));
   ok('não estica dois cabos no mesmo lugar', E(`/Já tem uma tirolesa/.test(${U}.can692(me(),'vila'))`));
-  E(`const p=me(); p.x=__mx-5; p.y=__my;`);
+  E(`const p=me(); let best=null,bd=1e9; for(let y=__my-25;y<=__my+25;y++) for(let x=__mx-25;x<=__mx+25;x++){ if(!inb(x,y)) continue; const g=S.ground[idx(x,y)]; if((g===G.GRASS||g===G.SAND||g===G.PATH)&&walk(x,y)){ const d=Math.hypot(x-__mx,y-__my); if(d>=3&&d<bd){ bd=d; best={x,y}; } } } p.x=best?best.x:__mx-5; p.y=best?best.y:__my;`); // chão comum perto da serra (5 casas ao lado às vezes ainda era serra)
   ok('fora da serra não estica', E(`/Suba na serra/.test(${U}.can692(me(),'vila'))`));
   E(`const p=me(); p.x=__mx; p.y=__my;`);
   ok('em pé no começo, a ação é descer', E(`(playerTarget(me())||{}).kind==='zip692'`), E(`playerTarget(me())`));

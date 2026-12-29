@@ -1,6 +1,6 @@
 // Parte 542: ajustes que seguem a conta. Roda sem navegador e sem servidor. Uso: node test/ajustes-conta-542.js [caminho/vila-viva.html]
 const fs=require('fs'), path=require('path'); const {load,ok,report}=require('./_prog');
-const FILE=process.argv[2]||path.join(__dirname,'..','public','vila-viva.html');
+const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','public','vila-viva.html')); // caminho absoluto: com caminho relativo o require do accounts.js falhava
 const ROOT=path.join(path.dirname(FILE),'..');
 const store={}; const LSt={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{ store[k]=String(v); }};
 const reqs=[]; let srvAj=null; let saved=0;

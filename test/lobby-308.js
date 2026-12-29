@@ -1,6 +1,6 @@
 // Parte 308: escolha de vila em placas. Uso: node test/lobby-308.js [caminho/shim.js]
 const fs=require('fs'), path=require('path'), vm=require('vm');
-const shim=fs.readFileSync(process.argv[2]||path.join(__dirname,'..','shim.js'),'utf8');
+const shim=fs.readFileSync(process.argv[2]&&!/\.html$/.test(process.argv[2])?process.argv[2]:path.join(__dirname,'..','shim.js'),'utf8'); // se vier o jogo (.html), usa o shim.js
 let n=0,t=0; const ok=(m,v,x)=>{ t++; if(v) n++; console.log((v?'OK ':'FALHOU ')+m+(v?'':' '+JSON.stringify(x))); };
 const a=shim.slice(shim.indexOf('var PAL307'),shim.indexOf('function rnd307')), b=shim.slice(shim.indexOf('  ICS307.casa='),shim.indexOf('  function vic308'));
 const ctx={}; vm.createContext(ctx); vm.runInContext(a+b+'\nthis.F={ICS307,PAL307,EM308,roomIc308};',ctx); const F=ctx.F;

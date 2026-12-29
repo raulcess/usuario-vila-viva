@@ -1,6 +1,6 @@
 // Parte 307: tela de login com cena e logotipo. Uso: node test/login-307.js [caminho/shim.js]
 const fs=require('fs'), path=require('path'), vm=require('vm');
-const shim=fs.readFileSync(process.argv[2]||path.join(__dirname,'..','shim.js'),'utf8');
+const shim=fs.readFileSync(process.argv[2]&&!/\.html$/.test(process.argv[2])?process.argv[2]:path.join(__dirname,'..','shim.js'),'utf8'); // se vier o jogo (.html), usa o shim.js
 let n=0,t=0; const ok=(m,v,x)=>{ t++; if(v) n++; console.log((v?'OK ':'FALHOU ')+m+(v?'':' '+JSON.stringify(x))); };
 const src=shim.slice(shim.indexOf('var SW307'),shim.indexOf('var IU307'));
 const ctx={Math,Uint8ClampedArray,parseInt}; vm.createContext(ctx); vm.runInContext(src+'\nthis.F={scenePx307,icPx307,ICS307,PAL307,SW307,SH307};',ctx); const F=ctx.F;
