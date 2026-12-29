@@ -33879,6 +33879,20 @@ function amt847(kind,isBoss,hc,r){ if(!hc) return 0; const U=window.__vila.u807,
   const k0=dgKill; dgKill=function(m,p){ let n=0; try{ n=amt847(m&&m.kind,!!(m&&m.boss),!!(DG&&DG.hc807),Math.random()); }catch(e){} const r=k0.apply(this,arguments); try{ if(n>0&&p&&DG){ const got=dgGive(p,{[K847.k]:n}); try{ floatText(got.join(' '),m.x,m.y-.6); }catch(e){} } }catch(e){ console.warn('Parte 847',e); } return r; };
   window.__vila.u847={K847,amt847};
 }catch(e){ try{ console.warn('Parte 847',e); }catch(_){} } })();
+// ===== Parte 848: o conjunto do hardcore — com o Estilhaço do Abismo a ferraria faz o Elmo, a Couraça e as Botas do Abismo (as três vestidas dão +2 de defesa, +1 de dano e +1 de sorte) e a Lâmina do Abismo, que fura a casca dura e bate 25% mais em chefes =====
+var K848={ids:['elmo_abismo','couraca_abismo','botas_abismo','lamina_abismo']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    elmo_abismo:{n:'Elmo do Abismo',slot:'chapeu',b:{def:3,sight:1,light:1},cost:{estilhaco_abismo:4,aco_brasa:1,osso_guarda:2},at:'ferraria',lvl:3,col:'#7a4ab8',d:'Feito do que só o hardcore deixa.'},
+    couraca_abismo:{n:'Couraça do Abismo',slot:'roupa',b:{def:6,res_fogo:1},cost:{estilhaco_abismo:6,aco_brasa:3,couro_curtido:2},at:'ferraria',lvl:3,col:'#5a2a8a',d:'Feita do que só o hardcore deixa.'},
+    botas_abismo:{n:'Botas do Abismo',slot:'botas',b:{def:1,speed:.15,warm:1},cost:{estilhaco_abismo:3,couro_curtido:2,cinza_coracao:2},at:'ferraria',lvl:3,col:'#7a4ab8',d:'Feitas do que só o hardcore deixa.'},
+    lamina_abismo:{n:'Lâmina do Abismo',slot:'arma',b:{dmg:7,hunt:1},cost:{estilhaco_abismo:5,aco_brasa:2,osso_guarda:2},at:'ferraria',lvl:3,col:'#b07ae8'}});
+  const U4=window.__vila.u464, U8=window.__vila.u468;
+  if(U4) Object.assign(U4.FX464,{lamina_abismo:{fx:'fura',d:'Fura-casca: ignora a casca dura e bate 25% mais em chefes'}});
+  if(U8) Object.assign(U8.SET468,{abismo848:{n:'Conjunto do Abismo',p:['elmo_abismo','couraca_abismo','botas_abismo'],b:{def:2,dmg:1,luck:1},d:'+2 defesa, +1 dano e +1 sorte'}});
+  try{ U4&&U4.tag464&&U4.tag464(); U8&&U8.tag468&&U8.tag468(); window.__vila.u458.tag458(); }catch(e){}
+  window.__vila.u848={K848};
+}catch(e){ try{ console.warn('Parte 848',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
