@@ -33922,6 +33922,15 @@ var K850={ids:['arco_grifo','arco_quitina','arco_osso_guarda','arco_brasa']};
     arco_brasa:{n:'Arco de aço de brasa',slot:'arco',tier:6,b:{bow:6,range:3,warm:1},cost:{aco_brasa:2,madeira_negra:3,linha:2},at:'ferraria',lvl:3,col:'#d86a3a',d:'Aço temperado com cinza do Coração: quente na mão.'}});
   window.__vila.u850={K850};
 }catch(e){ try{ console.warn('Parte 850',e); }catch(_){} } })();
+// ===== Parte 851: peças de peixe e marisco — o coral, a ostra e a enguia que vêm da pesca e da praia viram a Vara de coral, o Amuleto de ostra e as Botas de pele de enguia (que não deixam o choque e a água rasa te prender) =====
+var K851={ids:['vara_coral','amuleto_ostra','botas_enguia']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    vara_coral:{n:'Vara de coral',slot:'vara',tier:3,b:{fish:3,sight:1},cost:{coral:4,tabuas:2,linha:2},at:'ferraria',lvl:2,col:'#f07a6a',d:'Coral leve e firme: dá para ver a boia de longe.'},
+    amuleto_ostra:{n:'Amuleto de ostra',slot:'amuleto',b:{fish:1,luck:2,def:1},cost:{ostra:4,concha:2,linha:1},at:'ferraria',col:'#e8e0d0',d:'Casca de ostra polida, com um furinho para o cordão.'},
+    botas_enguia:{n:'Botas de pele de enguia',slot:'botas',b:{speed:.15,fish:1,res_lento:1},cost:{enguia:3,couro_curtido:1},at:'alfaiataria',col:'#4a5a2a',d:'Pele lisa de enguia: escorrega de tudo o que prende.'}});
+  window.__vila.u851={K851};
+}catch(e){ try{ console.warn('Parte 851',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
