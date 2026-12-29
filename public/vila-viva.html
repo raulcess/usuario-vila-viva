@@ -117,6 +117,10 @@ canvas#world{position:absolute;inset:0;width:100%;height:100%;display:block;touc
 .tag{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--moss);border:1px solid var(--line);border-radius:999px;padding:2px 7px;white-space:nowrap}
 .mapwrap{position:absolute;inset:0;background:rgba(6,10,8,.82);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
 .mapbox{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+/* Parte 840: em tela baixa (celular deitado, notebook pequeno) o mapa rola até a legenda, o Andar até e os filtros */
+.mapwrap{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex}
+.mapwrap>.mapbox{margin:auto}
+@media (max-height:700px){.mapbox canvas{width:min(88vw,56vh,520px)}}
 .mapbox canvas{width:min(88vw,62vh,520px);aspect-ratio:1;image-rendering:pixelated;border:2px solid var(--line);border-radius:10px;max-width:100%}
 .mapbox p{margin:0;font-size:12px;color:var(--muted)}
 .inlobby .controls,.inlobby #meChip{visibility:hidden}
@@ -25450,7 +25454,10 @@ function goal588(a,t){ return (x,y)=>{ if(Math.abs(x-t.x)+Math.abs(y-t.y)!==1) r
   function vis613(el){ try{ if(!el||!el.isConnected||el.hidden) return false; const cs=getComputedStyle(el); return cs.display!=='none'&&cs.visibility!=='hidden'; }catch(e){ return !!el; } }
   function open613(){ try{ if(sheetOpen||chatOpen||placing||MG) return true; }catch(e){} try{ if(!$('mapwrap').hidden) return true; }catch(e){} try{ if(typeof cmOn66!=='undefined'&&cmOn66) return true; }catch(e){} try{ if(typeof DM136!=='undefined'&&DM136) return true; }catch(e){}
     try{ for(const el of document.querySelectorAll(OV613)) if(vis613(el)) return true; }catch(e){} return false; }
-  function close613(){ try{ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true})); }catch(e){}
+  function close613(){ // Parte 840: fala aberta (Guardião, história) fecha com Voltar; escolha com botões espera a resposta; nenhuma das duas manda o Esc que abriria as Configurações
+    try{ const ch=document.getElementById('ch566'); if(ch&&!ch.hidden) return; }catch(e){}
+    try{ if(typeof DLG404!=='undefined'&&DLG404&&!sheetOpen&&!chatOpen){ dlgClose404(); return; } }catch(e){}
+    try{ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true})); }catch(e){}
     // o que o Esc não fechar, fecha aqui (como o botão B do controle na Parte 159)
     try{ if(sheetOpen) closeSheet(); }catch(e){} try{ const m=document.getElementById('menu144'); if(m) m.remove(); }catch(e){} try{ if(!$('mapwrap').hidden) $('mapwrap').hidden=true; }catch(e){} try{ if(chatOpen) closeChat(); }catch(e){} try{ if(placing) endPlacing(); }catch(e){}
     try{ for(const el of document.querySelectorAll('.ov160,#dz611,#th160,#cal159')) el.remove(); }catch(e){} }
