@@ -32957,6 +32957,22 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
   window.__vila.u797={K797,pick797,lvl797,tips797,mons797};
 }catch(e){ try{ console.warn('Parte 797',e); }catch(_){} } })();
 
+// ===== Parte 798: o Abismo abre depois do chefe do Fundo — a escada do Mundo de Baixo que desce ao Abismo fica fechada por uma grade de pedra até você vencer (ou estar junto quando vencem) o Devorador, o chefe do Fundo; o botão mostra "fechada" e diz o que falta; quem já tinha descido ao Abismo, vencido o Titã ou o chefe do Fundo antes desta parte continua entrando =====
+// Fica no aparelho de cada um, como as pedras lidas. Nada é desenhado no mapa da vila.
+(function(){ try{
+  const A=window.__vila.u761; if(!A) throw new Error('precisa da Parte 761');
+  var K798={boss:'devorador'};
+  const nm798=()=>{ try{ return (BOSS[K798.boss]&&BOSS[K798.boss].n)||(MON[K798.boss]&&MON[K798.boss].n)||'chefe do Fundo'; }catch(e){ return 'chefe do Fundo'; } };
+  // pura: já pode descer? (venceu o chefe do Fundo, ou já esteve no Abismo antes)
+  function ok798(c){ c=c||{}; const cav=c.cav||{}; if(c.fd798&&c.fd798.w) return true; if(cav.baixo&&cav.baixo.bossDay!=null) return true; if(cav.abismo) return true; if(c.ab774&&c.ab774.w) return true; const v=c.ab761; if(v&&((v.v&&v.v.length)||(v.p&&v.p.length))) return true; return false; }
+  const open798=()=>ok798(typeof CAD!=='undefined'?CAD:{});
+  function mark798(){ try{ if(!CAD.fd798||!CAD.fd798.w){ CAD.fd798={w:1,d:S.day|0}; cadDirty=true; try{ cadSave(); }catch(e){} setTimeout(()=>{ try{ toast('Com o chefe do Fundo vencido, a grade da escada do Abismo se abriu.'); }catch(e){} },1800); } }catch(e){} }
+  const k0=dgKill; dgKill=function(m,p){ const was=m&&m.kind===K798.boss&&DG&&DG.mb743; const r=k0.apply(this,arguments); try{ if(was) mark798(); }catch(e){ console.warn('Parte 798',e); } return r; };
+  const t0=dgTarget; dgTarget=function(p){ const t=t0.apply(this,arguments); try{ if(t&&t.k==='ab761'&&t.o&&t.o.k==='desce761'&&!open798()) return {k:'ab761',o:t.o,x:t.x,y:t.y,label:'Escada do Abismo · fechada',lock798:1}; }catch(e){} return t; };
+  const a0=dgAction; dgAction=function(p){ try{ if(DG&&DG.mb743){ const t=dgTarget(p); if(t&&t.lock798){ p.swing=.25; try{ sfx('pop'); }catch(e){} toast(`Uma grade de pedra fecha a escada do Abismo. Vença o ${nm798()} para ela abrir.`); return; } } }catch(e){ console.warn('Parte 798',e); } return a0.apply(this,arguments); };
+  window.__vila.u798={K798,ok798,open798,mark798};
+}catch(e){ try{ console.warn('Parte 798',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
