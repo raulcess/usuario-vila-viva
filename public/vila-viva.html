@@ -4193,6 +4193,8 @@ const BOSS={
 };
 function monName(a){ if(a.mboss&&HUMT62[a.kind]) return HUMT62[a.kind]; const nm=a.boss?BOSS[a.kind].n:a.mini?'Slime pequeno':a.v?varName(a):MON[a.kind].n; return a.mboss?nm+' ancestral':a.elite?nm+' elite':nm; }
 function bossArt(k){ return BOSS[k].a+' '+BOSS[k].n; }
+// Parte 844: pura: "por o X" vira "pelo X", "por a X" vira "pela X"
+function por844(art){ const t=String(art||''); if(/^o /.test(t)) return 'pelo '+t.slice(2); if(/^a /.test(t)) return 'pela '+t.slice(2); if(/^os /.test(t)) return 'pelos '+t.slice(3); if(/^as /.test(t)) return 'pelas '+t.slice(3); return 'por '+t; }
 function monArt(a){ return (a.boss?BOSS[a.kind].a+' ':MON[a.kind].g==='a'?'uma ':'um ')+(a.boss?BOSS[a.kind].n:monName(a).toLowerCase()); }
 (function(){ for(const k in MON) MON[k].hp=Math.round(MON[k].hp*MON_HPX); for(const k in BOSS) BOSS[k].hp=Math.round(BOSS[k].hp*1.35); })();
 function monMax(a){ return a.boss?BOSS[a.kind].hp:a.mini?1:Math.round(MON[a.kind].hp*(a.vh||1)); }
@@ -19509,6 +19511,8 @@ function occ444(skip){ const occ={}; S.ents.forEach(o=>{ if(o!==skip&&o.homeId!=
 function famHome444(e){ if(!e||playerE444(e)) return null; const F=famIds444(e,S.ents); if(!F.size) return null; const occ=occ444(e), cnt={};
   S.ents.forEach(o=>{ if(F.has(o.id)&&o.homeId!=null){ const b=S.blds[o.homeId]; if(b&&b.type==='casa'&&bedOk51(b,e)) cnt[b.id]=(cnt[b.id]||0)+1; } });
   const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]); for(const id of ids){ const b=S.blds[id]; if(e.homeId==b.id) return b; if(bedCap51(b)-(occ[b.id]||0)>0) return b; } return null; }
+// Parte 844: quantos da família de x (com x) moram na casa b
+function famIn844(x,b){ try{ const F=famIds444(x,S.ents); let n=x.homeId==b.id?1:0; S.ents.forEach(o=>{ if(F.has(o.id)&&o.homeId==b.id) n++; }); return n; }catch(e){ return 0; } }
 // uma vez por dia: quem da família está em outra casa troca de cama com alguém de fora da família
 function regroup444(){ if(role==='guest') return 0; let n=0; const done=new Set(), mv=new Set();
   for(const e of S.ents){ if(n>=FAM444.swaps) break; if(done.has(e.id)||playerE444(e)) continue; const F=famIds444(e,S.ents); if(!F.size) continue;
@@ -19516,7 +19520,7 @@ function regroup444(){ if(role==='guest') return 0; let n=0; const done=new Set(
     const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; if(!main) continue; const hb=S.blds[main];
     for(const o of [e,...S.ents.filter(x=>F.has(x.id))]){ done.add(o.id); if(playerE444(o)||o.homeId==hb.id||!bedOk51(hb,o)) continue; const occ=occ444(o);
       if(bedCap51(hb)-(occ[hb.id]||0)>0){ o.homeId=hb.id; mv.add(o.id); n++; continue; }
-      const out=S.ents.find(x=>x.homeId==hb.id&&!playerE444(x)&&!F.has(x.id)&&x!==e&&!famIds444(o,S.ents).has(x.id)&&famIn844(x,hb)<(cnt[hb.id]||0)); if(!out) continue; // Parte 844: não tira de casa quem tem tanta família ali quanto
+      const out=S.ents.find(x=>x.homeId==hb.id&&!playerE444(x)&&!F.has(x.id)&&x!==e&&!famIds444(o,S.ents).has(x.id)&&(!famIds444(x,S.ents).size||famIn844(x,hb)<(cnt[hb.id]||0))); if(!out) continue; // Parte 844: quem mora sozinho pode trocar; quem tem tanta família ali quanto não é tirado
       const old=o.homeId!=null?S.blds[o.homeId]:null; out.homeId=old&&bedOk51(old,out)?old.id:null; o.homeId=hb.id; mv.add(o.id); n++; }
     const pt=e.partner&&S.ents.find(o=>o.id===e.partner); if(pt&&pt.homeId===e.homeId&&e.homeId!=null&&(mv.has(e.id)||mv.has(pt.id))){ addLog(`${e.name} e ${pt.name} agora moram na mesma casa${e.sn?`: a casa dos ${e.sn}`:''}.`); } }
   FAM444.fc.t=-1e9; return n; }
@@ -33828,10 +33832,6 @@ function big843(){ try{ return !!S&&((S.ents||[]).length>=K843.pop||Object.keys(
   window.__vila.u843={K843,holeSpr843,blocks843,big843};
 }catch(e){ try{ console.warn('Parte 843',e); }catch(_){} } })();
 // ===== Parte 844: pequenos acertos — imposto da feira também para quem vende de 1 em 1 (a fração fica guardada no dia), famílias não trocam mais de casa em ciclo todo dia, gênero certo em prédios (estação, fábrica, catedral, cisterna, ferramentaria, enfermaria), em "Esta é", "ferida pela" e no pomar, nome digitado continua ao trocar Feminino/Masculino, e Mochila, Caderno e Guia no menu ☰ do celular =====
-// pura: "por o X" vira "pelo X", "por a X" vira "pela X"
-function por844(art){ const t=String(art||''); if(/^o /.test(t)) return 'pelo '+t.slice(2); if(/^a /.test(t)) return 'pela '+t.slice(2); if(/^os /.test(t)) return 'pelos '+t.slice(3); if(/^as /.test(t)) return 'pelas '+t.slice(3); return 'por '+t; }
-// quantos da família de x (com x) moram na casa b
-function famIn844(x,b){ try{ const F=famIds444(x,S.ents); let n=x.homeId==b.id?1:0; S.ents.forEach(o=>{ if(F.has(o.id)&&o.homeId==b.id) n++; }); return n; }catch(e){ return 0; } }
 window.__vila.u844={por844,famIn844};
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
