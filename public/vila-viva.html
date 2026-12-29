@@ -33651,6 +33651,24 @@ const done816=()=>((CAD.w816||{}).w|0)===wk770();
   try{ const L=window.__vila.u779; if(L&&L.mirror779){ const m0=mirror779; mirror779=function(){ const h=m0.apply(this,arguments); try{ if(typeof h==='string'){ const w=wk770(), k=kind816(w), R=rules(w); const h2=h.replace('<p class="hint">A água',`<p class="hint">No hardcore: ${BOSS[k].n}, com as regras ${R[0].n} e ${R[1].n}${done816()?' (você já venceu esta semana)':''}.</p><p class="hint">A água`); if(h2!==h){ dlg743(h2,'Espelho do lago'); return h2; } } }catch(e){} return h; }; } }catch(e){}
   window.__vila.u816={K816,PO816,kind816,rules816,done816,win816,okAll};
 }catch(e){ try{ console.warn('Parte 816',e); }catch(_){} } })();
+// ===== Parte 817: chefes nas Profundezas — no hardcore, todo andar de chefe das Profundezas (5, 10, 15…) tem um chefe sorteado entre os chefes novos do Abismo, numa arena longe da escada: o andar 5 é sempre do Verme-Rei, os outros mudam com o dia e com o andar, e quanto mais fundo, mais forte; vencer um chefe aqui não gasta a vez dele no Abismo, e cada andar de chefe vale uma vez por dia; o recorde de chefes vencidos nas Profundezas da semana aparece ao descer, e cada um dá 1 gema e cinza do Coração a mais =====
+// O Sem-Nome só aparece do andar 15 em diante. Fica no aparelho de cada um, como o recorde das Profundezas.
+var K817={gem:1,cinza:2,deepNome:15};
+const PO817=['verme_rei','sentinela_primeira','dama_espelho','senhor_cinza','mae_brasa','guardiao_sono','sem_nome'];
+// pura: quem guarda o andar n (o 5 é sempre do Verme-Rei)
+function pick817(n,seed,day,L){ const P=(L||PO817).filter(k=>k!=='sem_nome'||n>=K817.deepNome); if(!P.length) return null; if(n===5&&P.includes('verme_rei')) return 'verme_rei'; const h=Math.abs(((seed|0)*31+(day|0)*17+(n|0)*131+817)|0); return P[h%P.length]; }
+(function(){ try{
+  const U=window.__vila.u807, U11=window.__vila.u813; if(!U||!U11||!U.DEEP807) throw new Error('precisa das Partes 807 e 813');
+  const st=()=>{ const d=S.day|0, C=CAD.pf817; return C&&C.d===d?C:(CAD.pf817={d,f:[],w:(C&&C.w)||0,n:(C&&C.w===wk770()?C.n:0)|0}); };
+  const L=()=>PO817.filter(k=>MON[k]&&BOSS[k]);
+  U.DEEP807.pick=(n)=>pick817(n,S.seed,S.day,L());
+  U.DEEP807.ok=(k,n)=>!st().f.includes(n|0);
+  // vencer aqui não gasta a vez do chefe no Abismo
+  const dk=dgKill; dgKill=function(m,p){ const pf=m&&m.pf813&&m.boss&&m.hp<=0&&in780(), k=m&&m.kind, prev=(CAD.hb807||{})[k]; const r=dk.apply(this,arguments); try{ if(pf&&!(DG&&DG.mon.includes(m))){ const H=CAD.hb807||(CAD.hb807={}); if(prev===undefined) delete H[k]; else H[k]=prev; const C=st(); if(!C.f.includes(m.pf813)) C.f.push(m.pf813); const w=wk770(); if(C.w!==w){ C.w=w; C.n=0; } C.n=(C.n|0)+1; cadDirty=true; try{ cadSave(); }catch(_){} if(p&&p===me()){ const got=dgGive(p,{gema:K817.gem,cinza_coracao:K817.cinza}); setTimeout(()=>{ try{ toast(`Chefe das Profundezas vencido no andar ${m.pf813}! ${got.join(' ')}. Chefes vencidos aqui nesta semana: ${C.n}.`); }catch(_){} },2000); try{ addLog(`${p.name} venceu ${BOSS[k].n} no andar ${m.pf813} das Profundezas.`); }catch(_){} } } }catch(e){ console.warn('Parte 817',e); } return r; };
+  // ao descer às Profundezas no hardcore, o recorde de chefes da semana
+  const d0=down780; down780=function(){ const r=d0.apply(this,arguments); try{ if(r&&U.hc807()){ const C=st(), n=C.w===wk770()?C.n|0:0; setTimeout(()=>{ try{ toast(`Profundezas no hardcore: um chefe a cada 5 andares. Chefes vencidos aqui nesta semana: ${n}.`); }catch(_){} },3400); } }catch(e){ console.warn('Parte 817',e); } return r; };
+  window.__vila.u817={K817,PO817,pick817,st};
+}catch(e){ try{ console.warn('Parte 817',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
