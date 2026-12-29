@@ -33003,6 +33003,24 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
   window.__vila.u799={K799,st799,old799,goal799,tick799};
 }catch(e){ try{ console.warn('Parte 799',e); }catch(_){} } })();
 
+// ===== Parte 800: fogueira no Lago Espelho — no dia em que os seis braseiros do Abismo estão acesos, uma segunda fogueira se acende na beira do Lago Espelho, no meio do caminho até o Coração: ela cura toda a vida como a do acampamento (e divide a mesma espera de 2 minutos); quando o dia vira e os braseiros apagam, ela some até acenderem os seis de novo =====
+// Fica no aparelho de cada um, como os braseiros. Só aparece dentro do Abismo, nada no mapa da vila.
+(function(){ try{
+  const A=window.__vila.u761; if(!A||typeof st778!=='function'||!window.__vila.u774) throw new Error('precisa das Partes 761, 774 e 778');
+  var K800={n:6,r:8};
+  const LG800=()=>RG761.findIndex(r=>r.k==='lago');
+  const all800=()=>{ try{ return st778().l.length>=K800.n; }catch(e){ return false; } };
+  // pura: um lugar seco e aberto na beira do lago, o mais perto do meio dele
+  function spot800(F){ const M=F&&F.ab761; if(!M) return -1; const c=M.C[LG800()], w=F.w; if(!c) return -1; for(let r=1;r<=K800.r;r++) for(let a=0;a<24;a++){ const x=Math.round(c.x+Math.cos(a*Math.PI/12)*r), y=Math.round(c.y+Math.sin(a*Math.PI/12)*r), i=y*w+x; if(x<3||y<3||x>w-4||y>F.h-4||!F.t[i]||F.obj.has(i)||(M.wat&&M.wat[i])||M.reg[i]!==LG800()||M.dist[i]<0) continue; if((F.mon||[]).some(m=>m.x===x&&m.y===y)) continue; let open=0; for(const [p,q] of DIRS){ const j=(y+q)*w+x+p; if(F.t[j]&&!F.obj.has(j)) open++; } if(open<2) continue; return i; } return -1; }
+  const has800=F=>{ let f=false; F.obj.forEach(o=>{ if(o.lago800) f=true; }); return f; };
+  function place800(F,say){ if(!F||!F.ab761||!all800()||has800(F)) return false; const i=spot800(F); if(i<0) return false; F.obj.set(i,{k:'fogo774',lago800:1}); const w=F.w; F.mon=(F.mon||[]).filter(m=>m.boss||Math.abs(i%w-m.x)+Math.abs(((i/w)|0)-m.y)>3); try{ F.v778=(F.v778|0)+1; }catch(e){} if(say){ try{ sfx('magic'); }catch(e){} toast('Com os seis braseiros acesos, uma fogueira se acendeu na beira do Lago Espelho.'); } return true; }
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F) place800(F,false); }catch(e){ console.warn('Parte 800',e); } return F; };
+  const l0=light778; light778=function(p,t){ const r=l0.apply(this,arguments); try{ if(r!==false&&DG&&in761()&&DG.ab761) place800(DG,true); }catch(e){ console.warn('Parte 800',e); } return r; };
+  try{ window.__vila.u778.light778=light778; }catch(e){}
+  const a0=dgAction; dgAction=function(p){ try{ return a0.apply(this,arguments); } finally { try{ if(DG&&in761()&&DG.ab761) place800(DG,true); }catch(e){ console.warn('Parte 800',e); } } };
+  window.__vila.u800={K800,spot800,place800,all800};
+}catch(e){ try{ console.warn('Parte 800',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
