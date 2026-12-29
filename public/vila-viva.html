@@ -3485,7 +3485,7 @@ async function netInit(){
   room.on('st',onSt); room.on('dt',onDt); room.on('bd',onBd); room.on('en',onEn); room.on('gd',m=>{ if(role==='host'&&!m.sameTab) onGuestDiff(m); });
   room.on('lg',m=>{ if(role==='guest'&&m.peer===NET.hostPeer&&m.data&&typeof m.data.t==='string') logLocal(String(m.data.t).slice(0,240),typeof m.data.m==='string'?m.data.m.slice(0,240):null); });
   room.on('lr',m=>{ if(role==='host'&&!m.sameTab&&m.data&&typeof m.data.t==='string') addLog(String(m.data.t).slice(0,240)); });
-  room.on('ch',onChatMsg); room.on('pm',m=>{ try{ onPm145(m); }catch(e){} }); room.on('sv',()=>{ SAVED145=Date.now(); }); room.on('mod',onMod85); room.on('lk',onLk102); room.on('cg',m=>{ try{ onCg146(m); }catch(e){} }); setTimeout(()=>{ try{ if(ownSrv64()) netEmit('cg',{k:'list'}); }catch(e){} },1200); room.on('need',onNeed); room.on('snap',onSnap); room.on('ls',m=>{ try{ onLs186(m); }catch(e){} }); room.on('fv',m=>{ try{ onFv184(m); }catch(e){} }); room.on('lv',m=>{ try{ onLv178(m); }catch(e){} }); room.on('dgp',m=>{ try{ if(!m.sameTab) onDgp177(m); }catch(e){} });
+  room.on('ch',m=>onChatMsg(m)); room.on('pm',m=>{ try{ onPm145(m); }catch(e){} }); room.on('sv',()=>{ SAVED145=Date.now(); }); room.on('mod',onMod85); room.on('lk',onLk102); room.on('cg',m=>{ try{ onCg146(m); }catch(e){} }); setTimeout(()=>{ try{ if(ownSrv64()) netEmit('cg',{k:'list'}); }catch(e){} },1200); room.on('need',onNeed); room.on('snap',onSnap); room.on('ls',m=>{ try{ onLs186(m); }catch(e){} }); room.on('fv',m=>{ try{ onFv184(m); }catch(e){} }); room.on('lv',m=>{ try{ onLv178(m); }catch(e){} }); room.on('dgp',m=>{ try{ if(!m.sameTab) onDgp177(m); }catch(e){} });
   room.onPeers(onPeers);
   const mine=()=>{ const pe=room.peers().find(p=>p.sameTab); if(pe) NET.me=pe.peer; };
   presTick(); setTimeout(()=>{ mine(); NET.ready=true; elect(); if(role==='host') cuStart71(); try{ lkStart102(); }catch(e){} if(role==='host'&&!had) saveWorldDb(true); hudCache=''; },2600);
@@ -33737,6 +33737,26 @@ function open833(max){ if(!S||role==='guest'||S.praca) return 0; const c=S.cente
   window.__vila.u833={shut833,way833,open833};
 }catch(e){ try{ console.warn('Parte 833',e); }catch(_){} } })();
 
+// ===== Parte 835: quem hospeda confere o que o convidado manda — o armazém só muda até 300 de cada material por minuto para cada convidado, o terreno só muda perto do personagem dele, prédios têm limite por minuto, e balão de fala ou emote só aparece em cima do personagem de quem mandou =====
+var K835={stock:300,win:60000,ti:24,tiMin:240,bMin:40};
+const G835=new Map();
+// pura: corta a mudança do armazém pelo que o convidado já mexeu neste minuto
+function clampStock835(s,used,lim){ const out={}; for(const k in s){ const v=+s[k]||0; if(!v) continue; const u=used[k]||(used[k]={p:0,n:0}); if(v>0){ const a=Math.max(0,Math.min(v,lim-u.p)); if(a){ out[k]=a; u.p+=a; } } else { const a=Math.max(0,Math.min(-v,lim-u.n)); if(a){ out[k]=-a; u.n+=a; } } } return out; }
+// pura: o tile i está a até r casas de (x,y)?
+function nearTile835(i,x,y,r){ const tx=i%W, ty=(i/W)|0; return Math.abs(tx-Math.round(x))<=r&&Math.abs(ty-Math.round(y))<=r; }
+// pura: o peer controla esse personagem? (pela presença)
+function ctrlOf835(peer,eid){ try{ const ps=NET&&NET.room?NET.room.peers():[]; const p=ps.find(q=>q.peer===peer); return !!(p&&p.presence&&((p.presence.c|0)===eid||(p.presence.ci|0)===eid)); }catch(e){ return false; } }
+(function(){ try{
+  const og0=onGuestDiff; onGuestDiff=function(m){ try{ const d=m&&m.data; if(role==='host'&&d&&typeof d==='object'){ const now=Date.now(); let G=G835.get(m.peer); if(!G||now-G.t>K835.win){ G={t:now,s:{},ti:0,b:0}; G835.set(m.peer,G); if(G835.size>80) G835.clear(); }
+      let gid=null; remoteCtrl.forEach((pe,eid)=>{ if(pe===m.peer) gid=eid; }); const g=gid!=null?S.ents.find(e=>e.id===gid):null;
+      if(d.s&&typeof d.s==='object') d.s=clampStock835(d.s,G.s,K835.stock);
+      if(Array.isArray(d.ti)){ d.ti=!g?[]:d.ti.filter(t=>Array.isArray(t)&&nearTile835(t[0]|0,g.x,g.y,K835.ti)).slice(0,Math.max(0,K835.tiMin-G.ti)); G.ti+=d.ti.length; }
+      if(Array.isArray(d.b)){ d.b=!g?[]:d.b.slice(0,Math.max(0,K835.bMin-G.b)); G.b+=d.b.length; } } }catch(e){ console.warn('Parte 835',e); } return og0.apply(this,arguments); };
+  try{ if(og0.w334) onGuestDiff.w334=1; }catch(e){}
+  // fala e emote: só em cima do personagem de quem mandou; narrador (n) só de quem hospeda
+  const oc0=onChatMsg; onChatMsg=function(m){ try{ const d=m&&m.data; if(m&&!m.sameTab&&d&&typeof d==='object'){ if(d.n){ if(!(role==='guest'&&m.peer===NET.hostPeer)) return; } else if(d.e!=null&&!ctrlOf835(m.peer,d.e|0)) return; } }catch(e){} return oc0.apply(this,arguments); };
+  window.__vila.u835={K835,G835,clampStock835,nearTile835,ctrlOf835};
+}catch(e){ try{ console.warn('Parte 835',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
