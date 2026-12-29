@@ -33893,6 +33893,25 @@ var K848={ids:['elmo_abismo','couraca_abismo','botas_abismo','lamina_abismo']};
   try{ U4&&U4.tag464&&U4.tag464(); U8&&U8.tag468&&U8.tag468(); window.__vila.u458.tag458(); }catch(e){}
   window.__vila.u848={K848};
 }catch(e){ try{ console.warn('Parte 848',e); }catch(_){} } })();
+// ===== Parte 849: peças despertas — na forja (junto do Aprimorar), cada uma das sete peças dos chefes novos do Abismo (Lança da Primeira Guarda, Espelho da Dama, Manto de asas de cinza, Colar da Mãe-Brasa, Capuz do Nome Perdido, Manoplas do Verme-Rei e Gorro do Guardião do Sono) pode ser despertada uma vez com 6 Estilhaços do Abismo, 2 brasas eternas e 30 moedas: os dois bônus principais da peça sobem 1 (velocidade e golpe rápido sobem 3%) =====
+var K849={cost:{estilhaco_abismo:6,brasa_eterna:2,moedas:30},stats:['dmg','def','luck','sight','light','warm','stone','wood','fish','hunt','harvest'],fast:['speed','aspd'],max:2};
+// pura: as peças que podem despertar (as dos chefes novos do hardcore)
+function ids849(){ const R=(window.__vila.u807||{}).REG807||{}; return [...new Set(Object.keys(R).map(k=>BOSS[k]&&BOSS[k].item).filter(k=>k&&ITEMS[k]))]; }
+// pura: quanto uma peça desperta ganha a mais
+function up849(it){ const o={}; if(!it||!it.b) return o; let n=0; for(const s of K849.stats){ if(n>=K849.max) break; if((+it.b[s]||0)>=1){ o[s]=1; n++; } } for(const s of K849.fast){ if(n>=K849.max) break; if((+it.b[s]||0)>0){ o[s]=.03; n++; } } return o; }
+function txt849(o){ const N={dmg:'dano',def:'defesa',luck:'sorte',sight:'visão',light:'luz',warm:'calor',stone:'pedra',wood:'madeira',fish:'pesca',hunt:'caça',harvest:'colheita',speed:'velocidade',aspd:'golpe rápido'}; return Object.keys(o).map(k=>o[k]<1?`+${Math.round(o[k]*100)}% ${N[k]}`:`+${o[k]} ${N[k]}`).join(', '); }
+function wake849(p,k){ if(!p||!ids849().includes(k)||!(p.items||[]).includes(k)) return false; if(p.dsp849&&p.dsp849[k]) return false; if(!has(p.bag,K849.cost)){ toast('Faltam estilhaços, brasas eternas ou moedas para despertar a peça.'); return false; }
+  pay(p.bag,K849.cost); p.dsp849=Object.assign({},p.dsp849||{}); p.dsp849[k]=1; try{ gainXP(p,'ferreiro',20); sfx('level'); }catch(e){} toast(`${ITEMS[k].n} despertou: ${txt849(up849(ITEMS[k]))}.`); return true; }
+(function(){ try{
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(e&&e.dsp849&&e.equip){ for(const sl in e.equip){ const id=e.equip[sl]; if(id&&e.dsp849[id]){ const u=up849(ITEMS[id]); if(u[k]) v+=u[k]; } } } }catch(x){} return v; };
+  function html849(p){ const L=ids849().filter(k=>(p.items||[]).includes(k)); if(!L.length) return ''; let h='<div class="sec">Despertar peça do Abismo</div><p class="hint">Cada peça de chefe novo do Abismo desperta uma vez: 6 estilhaços do Abismo, 2 brasas eternas e 30 moedas.</p>';
+    L.forEach(k=>{ const on=p.dsp849&&p.dsp849[k]; h+=`<div class="row"><div class="grow"><b>${esc(ITEMS[k].n)}${on?' · desperta':''}</b><small>${on?'Já despertou: ':'Ao despertar: '}${txt849(up849(ITEMS[k]))}</small></div>${on?'':`<button class="small-btn" data-wake849="${k}" ${has(p.bag,K849.cost)?'':'disabled'}>Despertar</button>`}</div>`; });
+    return h+`<p class="hint">Você tem ${p.bag.estilhaco_abismo|0} estilhaços e ${p.bag.brasa_eterna|0} brasas eternas.</p>`; }
+  const eh0=enchHTML; enchHTML=function(p){ let h=eh0.apply(this,arguments)||''; try{ h+=html849(p); }catch(e){} return h; };
+  try{ $('sheetBody').addEventListener('click',ev=>{ const t=ev.target.closest('[data-wake849]'); if(!t) return; ev.stopPropagation(); const p=me(); if(p&&wake849(p,t.dataset.wake849)){ try{ updateHUD(); renderSheet(); }catch(e){} } }); }catch(e){}
+  const l0=loadFrom; loadFrom=function(raw){ const ok=l0.apply(this,arguments); try{ if(ok&&S) S.ents.forEach(e=>{ if(e.dsp849&&typeof e.dsp849!=='object') delete e.dsp849; }); }catch(e){} return ok; };
+  window.__vila.u849={K849,ids849,up849,txt849,wake849,html849};
+}catch(e){ try{ console.warn('Parte 849',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
