@@ -34062,6 +34062,22 @@ function amt859(grand){ return grand?2:1; }
   const fr0=festResolve; festResolve=function(){ const k=S&&S.fest&&S.fest.k; const r=fr0.apply(this,arguments); try{ const m=K859.mat[k], p=me(); if(m&&p&&S.fest){ const n=amt859(!!S.fest.grand); p.bag[m]=(p.bag[m]|0)+n; toast(`Lembrança da festa: +${n} ${LABEL[m].toLowerCase()}. Na alfaiataria vira roupa de festa.`); try{ colMark('res',m); }catch(e){} } }catch(e){ console.warn('Parte 859',e); } return r; };
   window.__vila.u859={K859,amt859};
 }catch(e){ try{ console.warn('Parte 859',e); }catch(_){} } })();
+// ===== Parte 860: peças a vapor — com engrenagem dos Primeiros, aço e carvão a ferraria faz a Broca a vapor (picareta), a Serra a vapor (machado) e as Botas de mola; elas queimam carvão da mochila (a broca e a serra às vezes, a cada golpe; as botas 1 por dia) e, sem carvão, rendem bem menos =====
+var K860={ids:['broca_vapor','serra_vapor','botas_mola'],slow:{broca_vapor:{stone:-5},serra_vapor:{wood:-5},botas_mola:{speed:-.2}},burn:.15};
+(function(){ try{
+  Object.assign(ITEMS,{
+    broca_vapor:{n:'Broca a vapor',slot:'picareta',tier:7,b:{stone:7},cost:{engrenagem:2,aco:3,carvao:6},at:'ferraria',lvl:3,col:'#c89a4a',d:'Queima carvão e fura a rocha. Sem carvão na mochila, é só uma picareta pesada.'},
+    serra_vapor:{n:'Serra a vapor',slot:'machado',tier:7,b:{wood:7},cost:{engrenagem:2,aco:3,carvao:6},at:'ferraria',lvl:3,col:'#c89a4a',d:'Queima carvão e corta o tronco de uma vez. Sem carvão na mochila, é só um machado pesado.'},
+    botas_mola:{n:'Botas de mola',slot:'botas',b:{speed:.3,def:1},cost:{engrenagem:1,aco:1,couro_curtido:2},at:'ferraria',lvl:3,col:'#c89a4a',d:'Molas com uma caldeirinha no salto: gastam 1 carvão por dia. Sem carvão, só pulam um pouco.'}});
+}catch(e){ try{ console.warn('Parte 860',e); }catch(_){} } })();
+// pura: quanto a peça a vapor perde sem carvão
+function slow860(e,k){ if(!e||!e.equip||((e.bag&&e.bag.carvao)|0)>0) return 0; let v=0; for(const sl in e.equip){ const s=K860.slow[e.equip[sl]]; if(s&&s[k]) v+=s[k]; } return v; }
+(function(){ try{
+  const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ v+=slow860(e,k); }catch(x){} return v; };
+  const w0=wear; wear=function(e,slot){ try{ const id=e&&e.equip&&e.equip[slot]; if(id&&(id==='broca_vapor'||id==='serra_vapor')&&e.id===S.ctrl&&(e.bag.carvao|0)>0&&Math.random()<K860.burn){ e.bag.carvao--; if(!e.bag.carvao) toast(`${ITEMS[id].n}: o carvão acabou. Sem carvão ela rende bem menos.`); } }catch(x){} return w0.apply(this,arguments); };
+  const nd0=newDay; newDay=function(){ const r=nd0.apply(this,arguments); try{ const p=me(); if(p&&p.equip&&p.equip.botas==='botas_mola'&&(p.bag.carvao|0)>0){ p.bag.carvao--; } }catch(x){} return r; };
+  window.__vila.u860={K860,slow860};
+}catch(e){ try{ console.warn('Parte 860',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
