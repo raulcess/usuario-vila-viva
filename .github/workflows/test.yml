@@ -5,7 +5,7 @@ on:
 jobs:
   testes:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +29,11 @@ jobs:
           node test/historia-657.js public/vila-viva.html
           node test/historia-658.js public/vila-viva.html
           node test/historia-659.js public/vila-viva.html
+      - name: Testes do Abismo e da chegada de Tainá (jsdom)
+        run: |
+          for t in acampamento-774 materiais-775 bichos-776 tita-777 braseiros-778 lago-779 profundezas-780 expedicao-781 guardioes-782 coracao-783 regra-784 luminos-785 taina-792; do
+            node test/$t.js public/vila-viva.html
+          done
       - name: Servidor de teste
         run: |
           PORT=3111 DATA_DIR=/tmp/vdata node server.js &

@@ -1,0 +1,36 @@
+name: Testes de navegador
+# Os testes que abrem o jogo no Chromium (Playwright). São muitos e demoram, então não rodam a cada parte:
+# rodam quando alguém pede (Actions > Testes de navegador > Run workflow) e quando este arquivo muda.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/navegador.yml
+      - .github/scripts/navegador.sh
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        fatia: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci || npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Rodar a fatia ${{ matrix.fatia }} de 6
+        run: bash .github/scripts/navegador.sh ${{ matrix.fatia }} 6
+      - name: Resumo
+        if: always()
+        run: |
+          echo "### Fatia ${{ matrix.fatia }}" >> $GITHUB_STEP_SUMMARY
+          awk '{ if($1==0) ok++; else { bad++; print "- falhou: " $3 " (código " $1 ", " $2 " s)" } } END { print "- passaram: " ok+0 ", falharam: " bad+0 }' resultados/fatia-${{ matrix.fatia }}.txt >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: navegador-fatia-${{ matrix.fatia }}
+          path: resultados/
+          retention-days: 14
