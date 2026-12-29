@@ -32973,6 +32973,36 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
   window.__vila.u798={K798,ok798,open798,mark798};
 }catch(e){ try{ console.warn('Parte 798',e); }catch(_){} } })();
 
+// ===== Parte 799: primeira descida guiada no Abismo — na primeira vez que você desce, Pirilo, dos Luminos, vai junto como uma luzinha ao seu lado, com uma setinha: primeiro leva até o Bosque de Ossos, depois mostra um braseiro (acende com 1 carvão) e por fim conta do acampamento que a Escada ganha quando o Titã cai; quem já tinha andado pelo Bosque de Ossos não recebe o guia =====
+// Fica no aparelho de cada um. Só desenha dentro do Abismo, nada no mapa da vila.
+(function(){ try{
+  const A=window.__vila.u761; if(!A) throw new Error('precisa da Parte 761');
+  var K799={near:1.6,every:300,nm:'Pirilo'};
+  const OS799=()=>RG761.findIndex(r=>r.k==='ossos');
+  const st799=()=>{ const s=(S.seed|0)||1, G=CAD.gd799; return G&&G.s===s?G:(CAD.gd799={s,st:0,done:0}); };
+  // já conhece o Abismo? então não precisa de guia
+  function old799(){ try{ const v=A.seen761(); if(v&&v.v&&v.v.includes(OS799())) return true; }catch(e){} try{ if(window.__vila.u774&&window.__vila.u774.won774()) return true; }catch(e){} return false; }
+  const say799=t=>{ try{ toast(`${K799.nm}: “${t}”`); }catch(e){} };
+  // para onde a luzinha aponta agora
+  function goal799(){ const D=DG, G=st799(); if(!D||!D.ab761) return null; const M=D.ab761, w=D.w;
+    if(G.st===0){ const c=M.C[OS799()]; return c?{x:c.x,y:c.y}:null; }
+    if(G.st===1){ let best=null,bd=1e9; D.obj.forEach((o,i)=>{ if(o.k==='brx778'||o.k==='bra778'){ const x=i%w, y=(i/w)|0; if(RG761[M.reg[i]].k!=='ossos') return; const d=Math.hypot(x-D.px,y-D.py); if(d<bd){ bd=d; best={x,y,i}; } } }); return best; }
+    return null; }
+  let T799=0;
+  function tick799(force){ const D=DG; if(!D||!in761()) return; const now=performance.now(); if(!force&&now-T799<K799.every) return; T799=now; const G=st799(); if(G.done) return;
+    if(G.st===0&&!G.hi){ if(old799()){ G.done=1; cadDirty=true; return; } G.hi=1; cadDirty=true; say799('Vou com você na primeira descida. Siga a minha luz até o Bosque de Ossos.'); return; }
+    if(G.st===0){ if(D.ab761.reg[D.py*D.w+D.px]===OS799()){ G.st=1; cadDirty=true; say799('Os braseiros dos Primeiros acendem com 1 carvão. Perto deles se enxerga mais, e os bichos apanham mais.'); } return; }
+    if(G.st===1){ const g=goal799(); const lit=g&&D.obj.get(g.i)&&D.obj.get(g.i).k==='bra778'; if(!g||lit||Math.hypot(g.x-D.px,g.y-D.py)<=K799.near){ G.st=2; G.done=1; cadDirty=true; try{ cadSave(); }catch(e){} say799('Vença o Titã, no Coração da Ilha, e a Escada ganha um acampamento com fogueira e baú. Daqui em diante é com você. Boa sorte!'); try{ const p=me(); if(p) gainXP(p,'explorador',15); }catch(e){} } } }
+  // a luzinha e a setinha, por cima do desenho do Abismo
+  const r0=dgRender; dgRender=function(time){ const r=r0.apply(this,arguments); try{ const D=DG, p=me(); if(D&&p&&in761()){ tick799(); const G=st799(); if(!G.done&&G.hi){ const g=goal799();
+      const tp=Math.round(tilePx()*1.1), s=tp/T, px=lerp(D.fx,D.px,D.moveP), py=lerp(D.fy,D.py,D.moveP), ox=Math.round(VW/2-(px+.5)*tp), oy=Math.round(VH/2-(py+.5)*tp);
+      const c=ctx; c.save(); c.setTransform(DPR*s,0,0,DPR*s,DPR*ox,DPR*oy); const t=(time||0), X=(px-.55)*T+8, Y=(py-.7)*T+6+Math.sin(t*3)*1.5;
+      c.globalAlpha=.35; c.fillStyle='#bff0a0'; c.fillRect(X-3,Y-3,6,6); c.globalAlpha=1; c.fillStyle='#e8ffd0'; c.fillRect(X-1,Y-1,3,3);
+      if(g){ const a=Math.atan2(g.y-py,g.x-px), ax=X+Math.cos(a)*7, ay=Y+Math.sin(a)*7; c.fillStyle='#e8ffd0'; c.fillRect(Math.round(ax)-1,Math.round(ay)-1,2,2); c.fillRect(Math.round(X+Math.cos(a)*5),Math.round(Y+Math.sin(a)*5),1,1); }
+      c.restore(); } } }catch(e){} return r; };
+  window.__vila.u799={K799,st799,old799,goal799,tick799};
+}catch(e){ try{ console.warn('Parte 799',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
