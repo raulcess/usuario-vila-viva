@@ -32934,6 +32934,29 @@ function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.m
   window.__vila.u796={K796,miss796,pct796,row796};
 }catch(e){ try{ console.warn('Parte 796',e); }catch(_){} } })();
 
+// ===== Parte 797: aviso de força na Escada do Abismo — no Mundo de Baixo, ao mirar a escada que desce ao Abismo, o botão diz se o Abismo está "fácil", "cuidado" ou "perigoso" para você agora (compara a sua arma, defesa e vida com os bichos de lá, como a Parte 503); se estiver perigoso, o primeiro toque só avisa e diz o que levar (remédio, comida, carvão para os braseiros, arma melhor) e o segundo toque desce =====
+// Fica no aparelho de cada um. Não muda nada no Abismo nem no mapa da vila; quem quiser descer mesmo assim desce.
+(function(){ try{
+  const F=window.__vila.u503, A=window.__vila.u761; if(!F||!A) throw new Error('precisa das Partes 503 e 761');
+  var K797={again:6000,rem:2,food:4,coal:3};
+  let C797={d:-1,s:0,mon:[]}, ASK797=0;
+  // os bichos do Abismo de hoje (sem o chefe), guardados por dia
+  function mons797(){ const d=S.day|0, s=S.seed|0; if(C797.d!==d||C797.s!==s){ let L=[]; try{ const G=A.gen761(); L=(G&&G.mon||[]).filter(m=>!m.boss&&MON[m.kind]&&!MON[m.kind].neutral).map(m=>({kind:m.kind,hp:m.hp,dmg:m.dmg,boss:false})); }catch(e){} C797={d,s,mon:L}; } return C797.mon; }
+  // pura: o perigo de um lugar = o que pelo menos um terço dos bichos dele chega a ser
+  function pick797(lv){ const L=lv.filter(v=>v!=null).sort((a,b)=>b-a); if(!L.length) return null; return L[Math.max(0,Math.ceil(L.length/3)-1)]; }
+  function lvl797(p){ p=p||me(); if(!p) return null; return pick797(mons797().map(m=>{ try{ return F.danger503(m,p,true); }catch(e){ return null; } })); }
+  const fd797=p=>{ let n=0; try{ for(const k in FOODV) n+=p.bag[k]|0; }catch(e){} return n; };
+  // o que levar, pelo que falta na mochila
+  function tips797(p){ const t=[]; if(!p) return t; const b=p.bag||{}, kit=(b.kit_abismo|0)>0; if(!kit) t.push('um Kit do Abismo, feito na Enfermaria'); if(!kit&&(b.remedio|0)<K797.rem) t.push(`remédio (tem ${b.remedio|0})`); if(!kit&&fd797(p)<K797.food) t.push(`comida (tem ${fd797(p)})`); if(!kit&&(b.carvao|0)<K797.coal) t.push(`carvão para os braseiros (tem ${b.carvao|0})`); t.push('uma arma ou armadura melhor da forja'); return t; }
+  const t0=dgTarget; dgTarget=function(p){ const t=t0.apply(this,arguments); try{ if(t&&t.k==='ab761'&&t.o&&t.o.k==='desce761'&&typeof t.label==='string'&&!t.f797){ const lv=lvl797(p); if(lv!=null){ t.label+=' · '+F.LV503[lv][0]; t.lv797=lv; t.f797=1; } } }catch(e){} return t; };
+  const a0=dgAction; dgAction=function(p){ try{ if(DG&&DG.mb743){ const t=dgTarget(p); if(t&&t.k==='ab761'&&t.o&&t.o.k==='desce761'){ const lv=t.lv797, now=performance.now();
+      if(lv===2&&now-ASK797>K797.again){ ASK797=now; p.swing=.25; try{ sfx('pop'); }catch(e){} toast(`O Abismo está perigoso para você agora. Leve ${andList797(tips797(p))}. Toque de novo para descer mesmo assim.`); return; }
+      if(lv===1) setTimeout(()=>{ try{ if(DG&&!DG.mb743) toast('Cuidado: os bichos daqui batem forte. Use remédio cedo.'); }catch(e){} },2400);
+      ASK797=0; } } }catch(e){ console.warn('Parte 797',e); } return a0.apply(this,arguments); };
+  function andList797(L){ if(L.length<2) return L.join(''); return L.slice(0,-1).join(', ')+' e '+L[L.length-1]; }
+  window.__vila.u797={K797,pick797,lvl797,tips797,mons797};
+}catch(e){ try{ console.warn('Parte 797',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
