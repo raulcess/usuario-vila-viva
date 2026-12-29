@@ -33865,6 +33865,20 @@ var K846={ids:['amuleto_ambar','coroa_lotus','escudo_obsidiana','manoplas_fogo']
     manoplas_fogo:{n:'Manoplas de coração de fogo',slot:'maos',b:{dmg:1,warm:2,aspd:.08,res_frio:1},cost:{coracao_fogo:1,aco:2,couro_curtido:1},at:'ferraria',lvl:3,col:'#d8401a',d:'O coração do dragão ainda bate quente dentro do aço.'}});
   window.__vila.u846={K846};
 }catch(e){ try{ console.warn('Parte 846',e); }catch(_){} } })();
+// ===== Parte 847: Estilhaço do Abismo — um material que só existe no hardcore: cada chefe novo do Abismo (Sentinela, Dama do Espelho, Senhor da Cinza, Mãe-Brasa, O Sem-Nome, Verme-Rei e Guardião do Sono, também como chefe da semana e nas Profundezas) deixa 2 ou 3, o Titã do Coração no hardcore deixa 3, e os bichos do hardcore às vezes deixam 1 =====
+// Vale como tudo o que se acha no hardcore: quem desmaia perde o que achou desde que desceu. Serve para o conjunto do hardcore e para despertar as peças dos chefes novos.
+var K847={k:'estilhaco_abismo',boss:[2,3],tita:3,mon:.07};
+(function(){ try{
+  Object.assign(IP346,{estilhaco847:'....b...,...bab..,..bacab.,.bacaab.,bacaaab.,.baaab..,..bbb...,........'});
+  mat346('estilhaco_abismo','Estilhaço do Abismo','estilhaco847','#b07ae8','#2a1440',80,.2);
+  try{ MAT111.unshift([/estilhaco/,'#b07ae8']); }catch(e){}
+}catch(e){ try{ console.warn('Parte 847',e); }catch(_){} } })();
+// pura: quantos estilhaços um bicho morto no hardcore deixa (r = sorteio de 0 a 1)
+function amt847(kind,isBoss,hc,r){ if(!hc) return 0; const U=window.__vila.u807, R=U&&U.REG807; if(R&&R[kind]) return K847.boss[0]+(r<.5?1:0); if(kind==='tita_coracao'||kind==='r_tita') return K847.tita; return r<K847.mon?1:0; }
+(function(){ try{
+  const k0=dgKill; dgKill=function(m,p){ let n=0; try{ n=amt847(m&&m.kind,!!(m&&m.boss),!!(DG&&DG.hc807),Math.random()); }catch(e){} const r=k0.apply(this,arguments); try{ if(n>0&&p&&DG){ const got=dgGive(p,{[K847.k]:n}); try{ floatText(got.join(' '),m.x,m.y-.6); }catch(e){} } }catch(e){ console.warn('Parte 847',e); } return r; };
+  window.__vila.u847={K847,amt847};
+}catch(e){ try{ console.warn('Parte 847',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
