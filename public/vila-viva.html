@@ -33949,6 +33949,20 @@ const CTX852={};
   const g0=gift742; gift742=function(kind){ const r=g0.apply(this,arguments); try{ const p=me(); if(kind==='wreck'&&DG&&DG.nv&&p&&!bagFull(p)&&Math.random()<K852.wreckP){ const n=1+(Math.random()<.3?1:0); dgGive(p,{corrente_naufragio:n}); floatText(`+${n} corrente de naufrágio`,DG.px,DG.py-1.1,{col:'200,200,180'}); } }catch(e){ console.warn('Parte 852',e); } return r; };
   window.__vila.u852={K852,CTX852};
 }catch(e){ try{ console.warn('Parte 852',e); }catch(_){} } })();
+// ===== Parte 853: ferramentas de fazenda além do ouro — enxada, regador, foice e pá de mithril (mais colheita e sorte) e de luzita (mais colheita e uma luz para trabalhar à noite); antes elas paravam no ouro =====
+var K853={ids:['enxada_mithril','enxada_luzita','regador_mithril','regador_luzita','foice_mithril','foice_luzita','pa_mithril','pa_luzita']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    enxada_mithril:{n:'Enxada de mithril',slot:'enxada',tier:7,b:{till:3,harvest:2},cost:{barra_mithril:2,tabuas:2},at:'ferraria',lvl:3,col:'#8ab0c8'},
+    enxada_luzita:{n:'Enxada de luzita',slot:'enxada',tier:6,b:{till:3,harvest:1,light:1},cost:{barra_luzita:2,cabo:1},at:'ferraria',lvl:3,col:'#7ae8d0'},
+    regador_mithril:{n:'Regador de mithril',slot:'regador',tier:7,b:{water:3,harvest:1,luck:1},cost:{barra_mithril:2,vidro:2},at:'ferraria',lvl:3,col:'#8ab0c8'},
+    regador_luzita:{n:'Regador de luzita',slot:'regador',tier:6,b:{water:3,harvest:1,light:1},cost:{barra_luzita:2,vidro:1},at:'ferraria',lvl:3,col:'#7ae8d0'},
+    foice_mithril:{n:'Foice de mithril',slot:'foice',tier:7,b:{harvest:4,luck:2},cost:{barra_mithril:2,aco:1},at:'ferraria',lvl:3,col:'#8ab0c8'},
+    foice_luzita:{n:'Foice de luzita',slot:'foice',tier:6,b:{harvest:4,light:1},cost:{barra_luzita:2,cabo:1},at:'ferraria',lvl:3,col:'#7ae8d0'},
+    pa_mithril:{n:'Pá de mithril',slot:'pa',tier:7,b:{dig:3,luck:1},cost:{barra_mithril:2,tabuas:2},at:'ferraria',lvl:3,col:'#8ab0c8'},
+    pa_luzita:{n:'Pá de luzita',slot:'pa',tier:6,b:{dig:3,light:1},cost:{barra_luzita:2,cabo:1},at:'ferraria',lvl:3,col:'#7ae8d0'}});
+  window.__vila.u853={K853};
+}catch(e){ try{ console.warn('Parte 853',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
