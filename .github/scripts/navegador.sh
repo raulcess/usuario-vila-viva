@@ -8,6 +8,7 @@ while read -r t; do
   timeout 420 node "$t" public/vila-viva.html > "resultados/$b.log" 2>&1; c=$?
   echo "$c $(( $(date +%s)-s )) $b" >> "resultados/fatia-$i.txt"
   echo "$b -> $c"
+  if [ "$c" != 0 ]; then grep -v "^ok \|^OK " "resultados/$b.log" | tail -6 | cut -c1-300 | sed "s/^/    | /"; fi
 done < resultados/lista-$i.txt
 mkdir -p resultados/prints; find /tmp -maxdepth 2 -name '*.png' -newer resultados/lista-$i.txt -exec cp {} resultados/prints/ \; 2>/dev/null
 exit 0
