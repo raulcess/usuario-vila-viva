@@ -32871,6 +32871,20 @@ function free791(){ const X=S&&ex781(); if(!X||role==='guest'||S.praca) return 0
   window.__vila.u792={K792,near792};
 }catch(e){ try{ console.warn('Parte 792',e); }catch(_){} } })();
 
+// ===== Parte 793: tela de entrada sempre da vila certa — ao escolher outra vila na lista (por exemplo a Praça do Mundo), o mapa do fundo já era o da vila nova, mas a tela de entrada continuava com o nome, o dia, os moradores e o "Continuar como" da vila anterior até recarregar a página (visto no jogo no ar em 29 dez); agora, com a tela de entrada aberta, quando a vila carregada muda, a tela é refeita na hora =====
+// Só refaz a tela de entrada quando a vila (semente ou nome) muda; o que a pessoa está escolhendo na tela fica igual. Nada novo vai para o save.
+(function(){ try{
+  if(typeof renderEntry!=='function') throw new Error('precisa da tela de entrada');
+  var K793={ms:1000}, last793=null;
+  function key793(){ return S?(S.seed+'|'+S.name):null; }
+  const r0=renderEntry; renderEntry=function(){ const r=r0.apply(this,arguments); try{ last793=key793(); }catch(e){} return r; };
+  // confere: tela aberta e a vila mudou desde a última vez que a tela foi feita? refaz
+  function check793(){ if(!S) return false; const el=$('entry'); if(!el||el.hidden) return false; const k=key793(); if(last793===null||k===last793) return false; renderEntry(); return true; }
+  setInterval(()=>{ try{ check793(); }catch(e){} },K793.ms);
+  try{ VER214='793'; VERD214='29/12/2026'; }catch(e){}
+  window.__vila.u793={K793,check793,key793,get last(){ return last793; }};
+}catch(e){ try{ console.warn('Parte 793',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
