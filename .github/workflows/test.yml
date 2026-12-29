@@ -47,3 +47,4 @@ jobs:
           node test/report-test.js
           node test/auth-test.js
           node test/login-test.js
+          node test/anfitriao-818.js

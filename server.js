@@ -52,7 +52,19 @@ async function readDoc(r,p){ if(r.docs.has(p)) return r.docs.get(p); let v=null;
   if(r.docs.has(p)) return r.docs.get(p); r.docs.set(p,v); return v; }
 // Parte 514: o mundo (world/*) só é gravado por quem hospeda a vila agora; se ninguém hospeda (vila solo, primeira vez), quem chega primeiro grava.
 // Dois anfitriões ao mesmo tempo: vale o que hospeda há mais tempo (menor 'ha').
-function canWrite514(r,id,pe,p){ if(!/^world\//.test(p)) return true; const me=pe&&pe.presence||{}; let best=null; for(const [pid,q] of r.peers){ const pr=q&&q.presence; if(pr&&pr.h===1&&(!best||((pr.ha||9e15)<(best.ha||9e15))||((pr.ha||9e15)===(best.ha||9e15)&&pid<best.id))) best={id:pid,ha:pr.ha}; } if(!best) return true; return best.id===id; }
+// Parte 818: o servidor guarda quem hospeda (r.host). Quem hospeda é o único que grava o mundo; sem ninguém hospedando, quem chega primeiro grava.
+function canWrite514(r,id,pe,p){ if(!/^world\//.test(p)) return true; if(r.host&&r.peers.has(r.host)) return r.host===id; return true; }
+// Parte 818: a presença vem do cliente, mas a hora de entrada (s), o anfitrião (h) e desde quando ele hospeda (ha) quem decide é o servidor.
+// Só um hospeda por vez: quem pede enquanto outro hospeda recebe 'hs' com h:0 e segue o anfitrião. A troca por desempenho continua: o anfitrião larga (h:0) e o próximo pede.
+const PRES_MAX818=4096;
+function pres818(r,id,pe,p){ p=(p&&typeof p==='object'&&!Array.isArray(p))?Object.assign({},p):{}; try{ if(JSON.stringify(p).length>PRES_MAX818){ const q={}; ['r','hc','q','h','c','x','y','f','w','sp','z'].forEach(k=>{ if(k in p&&typeof p[k]!=='object') q[k]=p[k]; }); p=q; } }catch(e){ p={}; }
+  p.s=pe.joinAt; const want=+p.h===1, cur=r.host&&r.peers.get(r.host);
+  if(want&&(!cur||r.host===id)){ if(r.host!==id){ r.host=id; pe.hostAt=Date.now(); } p.h=1; p.ha=pe.hostAt; }
+  else { p.h=0; p.ha=0; if(r.host===id) r.host=null; }
+  if(want!==(p.h===1)||pe.hsSent!==p.h){ pe.hsSent=p.h; sendTo(pe.ws,{t:'hs',h:p.h,ha:p.ha|0,host:r.host||null}); }
+  return p; }
+// Parte 818: id de visitante nunca tem a forma de uma conta, e só quem tem a chave (gk) da sessão anterior pode voltar com o mesmo id
+const ACC_ID818=/^a[0-9a-f]{12}$/, newGid818=()=>'u'+crypto.randomBytes(7).toString('hex');
 function writeDoc(r,p,data){ if(r.deleted) return; if(p==='world/state'){ guardLoss(r,data); noteMeta(r,data); ownSeed(r,data); } else if(p==='world/tiles') r.tilesPrev=r.docs.get(p); r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
 function flush(r){ r.timer=null; for(const p of r.dirty){ const f=roomFile(r,p), tmp=f+'.tmp'; try{ fs.writeFileSync(tmp,JSON.stringify(r.docs.get(p))); fs.renameSync(tmp,f); r.lastLocal=Date.now(); }catch(e){ r.localFails=(r.localFails||0)+1; console.error('falha ao salvar',p,e.message); } } r.dirty.clear(); }
 async function flushRemote(r){ r.rtimer=null; if(!REMOTE) return; const ps=[...r.rdirty]; r.rdirty.clear();
@@ -447,16 +459,17 @@ async function onConn(ws,req,early,col){
   const tok=q.get('tok'); let nick=null, link=0;
   if(tok){ nick=await ACC.valid(tok); if(!nick){ ws.close(4002,'sessao invalida'); return; } id=accId(nick); link=await ACC.getLink(nick,name); }
   else if(!ALLOW_GUESTS){ ws.close(4003,'login necessario'); return; }
+  let gk=null; if(!nick){ const r0=rooms.get(name), g0=String(q.get('gk')||'').slice(0,40), old0=r0&&id&&r0.peers.get(id); if(!id||ACC_ID818.test(id)||(old0&&(old0.nick||!old0.gk||old0.gk!==g0))) id=newGid818(); gk=old0&&!old0.nick&&old0.gk===g0?g0:crypto.randomBytes(12).toString('hex'); }
   const r=getRoom(name); if(!r||!id){ ws.close(1008,'sala indisponivel'); return; } await ownLoad(r);
   if(name!==PRACA&&!r.owner&&!(META[name]&&META[name].own)){ const kh=khOf(q.get('own')); if(nick||kh){ r.owner={acc:nick?accId(nick):null,kh,nick:nick||null}; if(META[name]){ META[name].own=r.owner; metaDirty=true; saveMeta().catch(()=>{}); } } }
   if(ws.readyState!==1) return;
   if(r.peers.size>=MAX_PEERS&&!r.peers.has(id)){ HEALTH.full++; ws.close(1013,'sala cheia'); return; }
-  const old=r.peers.get(id); if(old){ try{ old.ws.close(nick?4001:1000,'outra sessao'); setTimeout(()=>{ try{ old.ws.terminate(); }catch(e){} },300); }catch(e){} r.peers.delete(id); bcast(r,{t:'leave',peer:id}); }
+  const old=r.peers.get(id); const hostAt818=old&&r.host===id?old.hostAt:0; if(old){ try{ old.ws.close(nick?4001:1000,'outra sessao'); setTimeout(()=>{ try{ old.ws.terminate(); }catch(e){} },300); }catch(e){} r.peers.delete(id); bcast(r,{t:'leave',peer:id}); }
   { const bn=r.bans&&r.bans.get(id); if(bn&&bn>Date.now()){ ws.close(4012,'removido'); return; } }
-  const admin=!!ADMIN_KEY&&(q.get('admin')===ADMIN_KEY||protoKey(req)===ADMIN_KEY); const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true};
+  const admin=!!ADMIN_KEY&&(q.get('admin')===ADMIN_KEY||protoKey(req)===ADMIN_KEY); const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true,gk,joinAt:Date.now(),hostAt:hostAt818||0};
   { const kh0=khOf(q.get('own')); pe.dono=isOwner(name,nick?accId(nick):null,kh0); const o=ownObj(name); if(pe.dono&&o&&nick&&(!o.acc||!o.nick)){ o.acc=o.acc||accId(nick); if(o.acc===accId(nick)) o.nick=nick; metaDirty=true; saveMeta().catch(()=>{}); } } r.peers.set(id,pe); HEALTH.conn++; slogAdd(r,{k:'j',by:id,byNick:nick||id.slice(0,6),adm:admin?1:0});
   ownPrune(r); if(r.own&&name!==PRACA&&nick&&link){ if(ownOther(r,pe,link)||(r.own.nl&&!r.own.e[link])) pe.link=link=0; else ownClaim(r,pe,link); }
-  sendTo(ws,{t:'welcome',own:ownMsg(r,pe),self:id,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});
+  sendTo(ws,{t:'welcome',own:ownMsg(r,pe),self:id,gk,since:pe.joinAt,host:r.host||null,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});
   bcast(r,{t:'join',peer:id,presence:{},nick},id);
   ws.on('pong',()=>{ pe.alive=true; });
   const handle=buf=>{ pe.alive=true; STAT.inn+=buf.length; STAT.msgs++; const now=Date.now(); pe.tok=Math.min(RATE*2,pe.tok+(now-pe.tt)/1000*RATE); pe.tt=now; if(pe.tok<1) return; pe.tok--;
@@ -471,12 +484,12 @@ async function onConn(ws,req,early,col){
     if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&!m.data.n&&typeof m.data.em!=='string'){ if(pe.muteUntil>now) return; if(now-(pe.lastCh||0)<CH_MIN_MS) return; pe.lastCh=now; if(typeof m.data.t==='string') m.data.t=cleanTxt(m.data.t,120); }
     if(m.t==='e'){ if(typeof m.topic!=='string') return; bcast(r,{t:'m',topic:m.topic.slice(0,16),peer:id,data:m.data},id); }
     else if(m.t==='pi'){ if(typeof m.k==='number') sendTo(ws,{t:'po',k:m.k}); }
-    else if(m.t==='pres'){ pe.presence=(m.p&&typeof m.p==='object')?m.p:{}; bcast(r,{t:'pres',peer:id,p:pe.presence},id); const c=pe.presence.c|0; if(pe.nick&&c>0&&c!==pe.link&&!pe.lt) pe.lt=setTimeout(()=>{ pe.lt=null; const k=pe.presence.c|0; if(!k||k===pe.link) return; // Parte 410: só liga o personagem à conta quando ninguém mais na sala está com ele
+    else if(m.t==='pres'){ pe.presence=pres818(r,id,pe,m.p); bcast(r,{t:'pres',peer:id,p:pe.presence},id); const c=pe.presence.c|0; if(pe.nick&&c>0&&c!==pe.link&&!pe.lt) pe.lt=setTimeout(()=>{ pe.lt=null; const k=pe.presence.c|0; if(!k||k===pe.link) return; // Parte 410: só liga o personagem à conta quando ninguém mais na sala está com ele
         for(const [i,o] of r.peers) if(i!==id&&o.presence&&((o.presence.c|0)===k||(o.presence.ci|0)===k)) return; if(name!==PRACA&&ownOther(r,pe,k)) return; pe.link=k; ACC.setLink(pe.nick,name,k).catch(()=>{}); ownClaim(r,pe,k); },1500); }
     else if(m.t==='ds'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; if(!canWrite514(r,id,pe,m.path)){ r.denied514=(r.denied514|0)+1; return; } writeDoc(r,m.path,m.data); }
     else if(m.t==='dg'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; readDoc(r,m.path).then(d=>sendTo(ws,{t:'dr',id:m.id,exists:d!=null,data:d})).catch(()=>sendTo(ws,{t:'dr',id:m.id,exists:false,data:null})); } };
   ws.removeListener('message',col); ws.on('message',handle); early.splice(0).forEach(handle);
-  ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); bcast(r,{t:'leave',peer:id}); } });
+  ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); if(r.host===id) r.host=null; bcast(r,{t:'leave',peer:id}); } });
 }
 setInterval(()=>{ wss.clients.forEach(ws=>{ if(ws.isAlive===false) return; }); rooms.forEach(r=>r.peers.forEach(pe=>{ if(!pe.alive){ try{ pe.ws.terminate(); }catch(e){} return; } pe.alive=false; try{ pe.ws.ping(); }catch(e){} })); },20000);
 for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>lrT?(clearTimeout(lrT),lrT=null,kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{})):null).then(()=>lgT?lgFlush():null).then(()=>Promise.all([...rooms.values()].filter(r=>r.ownT).map(ownFlush))).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });

@@ -13,21 +13,24 @@
   var peers=new Map(), handlers={}, peerFns=[], waits=new Map(), ready_cbs=[], notify=0;
   function send(o){ if(ws&&open){ try{ ws.send(JSON.stringify(o)); return true; }catch(e){} } return false; }
   function fire(ch){ peerFns.forEach(function(f){ try{ f(ch); }catch(e){} }); }
-  function selfRec(){ return {peer:SELF,kind:'viewer',sameTab:true,presence:myPres}; }
+  // Parte 818: a hora de entrada e o anfitrião vêm do servidor; a própria presença mostra o que o servidor aceitou
+  var GK818='', SINCE818=0, HS818=null, hsT818=0;
+  function selfRec(){ var p=myPres; if(SINCE818||HS818){ p=Object.assign({},myPres); if(SINCE818) p.s=SINCE818; if(HS818){ p.h=HS818.h; p.ha=HS818.ha; } } return {peer:SELF,kind:'viewer',sameTab:true,presence:p}; }
   function mk(r){ return {peer:r.peer,kind:'viewer',sameTab:false,presence:r.presence||{},nick:r.nick||null}; }
   function applyList(list){ var old=peers, nu=new Map(), joined=[], left=[];
     list.forEach(function(r){ if(r.peer===SELF) return; var rec=mk(r); nu.set(r.peer,rec); if(!old.has(r.peer)) joined.push(rec); });
     old.forEach(function(r,id){ if(!nu.has(id)) left.push(r); }); peers=nu; if(joined.length||left.length) fire({joined:joined,left:left,updated:[]}); }
   function connect(){
-    var url=WSURL+'?sala='+encodeURIComponent(SALA)+'&id='+SELF+(OWNK?'&own='+OWNK:'')+(TOK&&!guestMode?'&tok='+encodeURIComponent(TOK):''); var proto=ADMIN?['vv-adm-'+Array.prototype.map.call(new TextEncoder().encode(ADMIN),function(b){ return ('0'+b.toString(16)).slice(-2); }).join('')]:undefined;
+    var url=WSURL+'?sala='+encodeURIComponent(SALA)+'&id='+SELF+(GK818?'&gk='+GK818:'')+(OWNK?'&own='+OWNK:'')+(TOK&&!guestMode?'&tok='+encodeURIComponent(TOK):''); var proto=ADMIN?['vv-adm-'+Array.prototype.map.call(new TextEncoder().encode(ADMIN),function(b){ return ('0'+b.toString(16)).slice(-2); }).join('')]:undefined;
     try{ ws=(proto?new WebSocket(url,proto):new WebSocket(url)); }catch(e){ return retry(); }
     ws.onopen=function(){ open=true; tries=0; send({t:'pres',p:myPres}); };
     ws.onmessage=function(ev){ var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
-      if(m.t==='welcome'){ netBar(false); isAdmin=!!m.admin; if(m.self) SELF=m.self; if(m.nick) NICK=m.nick; LINK=m.link|0; if(m.own) OWN440=m.own; var lostMs=lostAt?Date.now()-lostAt:0, back=lostMs>10000; lostAt=0; if(lostMs&&welcomed&&typeof window.__vvResync==='function'){ applyList(m.peers||[]); try{ window.__vvResync(lostMs); }catch(e){ if(back){ location.reload(); return; } } return; } if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); ready_cbs.splice(0).forEach(function(f){ f(true); }); }
+      if(m.t==='welcome'){ netBar(false); isAdmin=!!m.admin; if(m.self) SELF=m.self; GK818=typeof m.gk==='string'?m.gk:''; SINCE818=+m.since||0; HS818=null; if(m.nick) NICK=m.nick; LINK=m.link|0; if(m.own) OWN440=m.own; var lostMs=lostAt?Date.now()-lostAt:0, back=lostMs>10000; lostAt=0; if(lostMs&&welcomed&&typeof window.__vvResync==='function'){ applyList(m.peers||[]); try{ window.__vvResync(lostMs); }catch(e){ if(back){ location.reload(); return; } } return; } if(back&&welcomed){ location.reload(); return; } welcomed=true; applyList(m.peers||[]); ready_cbs.splice(0).forEach(function(f){ f(true); }); }
       else if(m.t==='join'){ var rec=mk(m); peers.set(m.peer,rec); fire({joined:[rec],left:[],updated:[]}); }
       else if(m.t==='leave'){ var r=peers.get(m.peer); if(r){ peers.delete(m.peer); fire({joined:[],left:[r],updated:[]}); } }
       else if(m.t==='pres'){ var q=peers.get(m.peer); if(q){ q.presence=m.p||{}; if(!notify){ notify=setTimeout(function(){ notify=0; fire({joined:[],left:[],updated:[]}); },250); } } }
       else if(m.t==='m'){ var hs=handlers[m.topic]; if(hs) hs.forEach(function(f){ try{ f({topic:m.topic,peer:m.peer,data:m.data,sameTab:false}); }catch(e){} }); }
+      else if(m.t==='hs'){ HS818={h:m.h===1?1:0,ha:+m.ha||0}; fire({joined:[],left:[],updated:[]}); if(!HS818.h&&+myPres.h===1){ clearTimeout(hsT818); hsT818=setTimeout(function(){ if(+myPres.h===1&&HS818&&!HS818.h) send({t:'pres',p:myPres}); },2000); } }
       else if(m.t==='own'){ OWN440=m; OWNV440++; LINK=m.l|0; }
       else if(m.t==='po'){ if(typeof m.k==='number'){ NETQ.rtt=Math.max(0,Date.now()-m.k); NETQ.at=Date.now(); } }
       else if(m.t==='dr'){ var w=waits.get(m.id); if(w){ waits.delete(m.id); w(m); } } };
