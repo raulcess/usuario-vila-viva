@@ -2985,7 +2985,7 @@ addEventListener('keydown',ev=>{ markInput(); if(MG){ mgKey(ev,true); return; } 
   if(!$('mapwrap').hidden){ $('mapwrap').hidden=true; return; }
   const d=KEYS[ev.code]; if(d){ ev.preventDefault(); if(!held.includes(d)) held.push(d); setDir(held[held.length-1]); return; }
   if(ev.repeat) return;
-  if(ev.code==='Space'){ ev.preventDefault(); input.act=true; }
+  if(ev.code==='Space'){ ev.preventDefault(); input.act=true; input.actT=0; } // Parte 838: cada toque novo no Espaço age na hora, como o botão grande na tela (antes o tempo do golpe anterior engolia os toques)
   else if(ev.code==='Enter'){ ev.preventDefault(); openChat(true); }
   else if(ev.code==='KeyM') openMap();
   else if(ev.code==='KeyC') openSheet('caderno','pedidos');
