@@ -53,7 +53,7 @@ async function readDoc(r,p){ if(r.docs.has(p)) return r.docs.get(p); let v=null;
 // Parte 514: o mundo (world/*) só é gravado por quem hospeda a vila agora; se ninguém hospeda (vila solo, primeira vez), quem chega primeiro grava.
 // Dois anfitriões ao mesmo tempo: vale o que hospeda há mais tempo (menor 'ha').
 // Parte 818: o servidor guarda quem hospeda (r.host). Quem hospeda é o único que grava o mundo; sem ninguém hospedando, quem chega primeiro grava.
-function canWrite514(r,id,pe,p){ if(!/^world\//.test(p)) return true; if(r.host&&r.peers.has(r.host)) return r.host===id; return true; }
+function canWrite514(r,id,pe,p){ if(!/^(world|ckpt)\//.test(p)) return true; if(r.host&&r.peers.has(r.host)) return r.host===id; return true; }
 // Parte 818: a presença vem do cliente, mas a hora de entrada (s), o anfitrião (h) e desde quando ele hospeda (ha) quem decide é o servidor.
 // Só um hospeda por vez: quem pede enquanto outro hospeda recebe 'hs' com h:0 e segue o anfitrião. A troca por desempenho continua: o anfitrião larga (h:0) e o próximo pede.
 const PRES_MAX818=4096;
@@ -64,6 +64,11 @@ function pres818(r,id,pe,p){ p=(p&&typeof p==='object'&&!Array.isArray(p))?Objec
   if(want!==(p.h===1)||pe.hsSent!==p.h){ pe.hsSent=p.h; sendTo(pe.ws,{t:'hs',h:p.h,ha:p.ha|0,host:r.host||null}); }
   return p; }
 // Parte 818: id de visitante nunca tem a forma de uma conta, e só quem tem a chave (gk) da sessão anterior pode voltar com o mesmo id
+// Parte 819: lista fechada de documentos. Gravar: só o mundo (world/*, até 8 nomes) e o ponto de volta (ckpt/state, ckpt/tiles), e só quem hospeda.
+// Ler: o mundo e o ponto de volta; o correio (mail/caravanas) só quem hospeda. O registro de moderação e o resto ficam só no servidor.
+const DS_OK819=/^(world\/[\w-]{1,24}|ckpt\/(state|tiles))$/, DG_OK819=/^(world\/[\w-]{1,24}|ckpt\/(state|tiles)|mail\/caravanas)$/, E_MAX819=64*1024;
+function dsOk819(r,id,p){ if(!DS_OK819.test(p)) return false; if(/^world\//.test(p)&&!r.docs.has(p)&&[...r.docs.keys()].filter(k=>/^world\//.test(k)).length>=8) return false; return true; }
+function dgOk819(r,id,p){ if(!DG_OK819.test(p)) return false; if(p==='mail/caravanas') return !(r.host&&r.peers.has(r.host))||r.host===id; return true; }
 const ACC_ID818=/^a[0-9a-f]{12}$/, newGid818=()=>'u'+crypto.randomBytes(7).toString('hex');
 function writeDoc(r,p,data){ if(r.deleted) return; if(p==='world/state'){ guardLoss(r,data); noteMeta(r,data); ownSeed(r,data); } else if(p==='world/tiles') r.tilesPrev=r.docs.get(p); r.docs.set(p,data); r.dirty.add(p); r.rdirty.add(p); if(!r.timer) r.timer=setTimeout(()=>flush(r),1500); if(REMOTE&&!r.rtimer) r.rtimer=setTimeout(()=>flushRemote(r),REMOTE_MS); }
 function flush(r){ r.timer=null; for(const p of r.dirty){ const f=roomFile(r,p), tmp=f+'.tmp'; try{ fs.writeFileSync(tmp,JSON.stringify(r.docs.get(p))); fs.renameSync(tmp,f); r.lastLocal=Date.now(); }catch(e){ r.localFails=(r.localFails||0)+1; console.error('falha ao salvar',p,e.message); } } r.dirty.clear(); }
@@ -259,7 +264,8 @@ async function linkCmd(r,id,pe,d){ if(!d||typeof d!=='object') return; if(typeof
     if(!tot) return; const tr=getRoom(to); if(!tr) return; CAR_LAST.set(key,now);
     const L=await readDoc(tr,'mail/caravanas'), arr=Array.isArray(L)?L.slice(-19):[]; arr.push({de:me,vila:vnOf(me),bens,at:now}); writeDoc(tr,'mail/caravanas',arr);
     lkSend(pe.ws,{k:'carok',to,vila:vnOf(to),bens}); lkBroadcast(to,{k:'avisa'}); return; }
-  if(d.k==='pega'){ const L=await readDoc(r,'mail/caravanas'); if(Array.isArray(L)&&L.length){ writeDoc(r,'mail/caravanas',[]); lkSend(pe.ws,{k:'chegou',lista:L}); } return; }
+  if(d.k==='pega'){ if(r.host!==id) return; // Parte 819: só quem hospeda tira o correio (é quem guarda no armazém)
+    const L=await readDoc(r,'mail/caravanas'); if(Array.isArray(L)&&L.length){ writeDoc(r,'mail/caravanas',[]); lkSend(pe.ws,{k:'chegou',lista:L}); } return; }
 }
 async function deleteRoom(n){ const r=rooms.get(n); try{ await encReady; const e0=ENC.list.length, o0=OC.list.length; ENC.list=ENC.list.filter(o=>o.de!==n); if(LG.mt&&LG.mt[n]) delete LG.mt[n]; if(LG.p&&LG.p.g[n]){ delete LG.p.g[n]; lgSave(); } OC.list=OC.list.filter(o=>o.a!==n&&o.b!==n); if(ENC.list.length!==e0) saveEnc(); if(OC.list.length!==o0) saveOc(); }catch(e){}
   if(r){ if(r.timer){ clearTimeout(r.timer); r.timer=null; } if(r.rtimer){ clearTimeout(r.rtimer); r.rtimer=null; } r.dirty.clear(); r.rdirty.clear(); r.deleted=true; for(const [,pe] of r.peers){ try{ pe.ws.close(4040,'vila excluida'); }catch(e){} } rooms.delete(n); }
@@ -481,13 +487,16 @@ async function onConn(ws,req,early,col){
     if(m.t==='e'&&m.topic==='ls'){ lsCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='lsr'){ lrCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='lk'){ linkCmd(r,id,pe,m.data).catch(e=>console.error('vilas amigas',e.message)); return; }
+    if(m.t==='e'&&buf.length>E_MAX819&&r.host!==id) return; // Parte 819: recado grande só de quem hospeda
+    if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&m.data.n&&r.host!==id) return; // Parte 819: fala de narrador (n) só de quem hospeda
+    if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&!m.data.n&&typeof m.data.em==='string'){ if(pe.muteUntil>now) return; if(now-(pe.lastEm||0)<250) return; pe.lastEm=now; } // Parte 819: silenciado não manda emote, e emote tem intervalo
     if(m.t==='e'&&m.topic==='ch'&&m.data&&typeof m.data==='object'&&!m.data.n&&typeof m.data.em!=='string'){ if(pe.muteUntil>now) return; if(now-(pe.lastCh||0)<CH_MIN_MS) return; pe.lastCh=now; if(typeof m.data.t==='string') m.data.t=cleanTxt(m.data.t,120); }
     if(m.t==='e'){ if(typeof m.topic!=='string') return; bcast(r,{t:'m',topic:m.topic.slice(0,16),peer:id,data:m.data},id); }
     else if(m.t==='pi'){ if(typeof m.k==='number') sendTo(ws,{t:'po',k:m.k}); }
     else if(m.t==='pres'){ pe.presence=pres818(r,id,pe,m.p); bcast(r,{t:'pres',peer:id,p:pe.presence},id); const c=pe.presence.c|0; if(pe.nick&&c>0&&c!==pe.link&&!pe.lt) pe.lt=setTimeout(()=>{ pe.lt=null; const k=pe.presence.c|0; if(!k||k===pe.link) return; // Parte 410: só liga o personagem à conta quando ninguém mais na sala está com ele
         for(const [i,o] of r.peers) if(i!==id&&o.presence&&((o.presence.c|0)===k||(o.presence.ci|0)===k)) return; if(name!==PRACA&&ownOther(r,pe,k)) return; pe.link=k; ACC.setLink(pe.nick,name,k).catch(()=>{}); ownClaim(r,pe,k); },1500); }
-    else if(m.t==='ds'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; if(!canWrite514(r,id,pe,m.path)){ r.denied514=(r.denied514|0)+1; return; } writeDoc(r,m.path,m.data); }
-    else if(m.t==='dg'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; readDoc(r,m.path).then(d=>sendTo(ws,{t:'dr',id:m.id,exists:d!=null,data:d})).catch(()=>sendTo(ws,{t:'dr',id:m.id,exists:false,data:null})); } };
+    else if(m.t==='ds'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; if(!dsOk819(r,id,m.path)||!canWrite514(r,id,pe,m.path)){ r.denied514=(r.denied514|0)+1; return; } writeDoc(r,m.path,m.data); }
+    else if(m.t==='dg'){ if(typeof m.path!=='string'||!/^[\w/-]{1,40}$/.test(m.path)) return; if(!dgOk819(r,id,m.path)){ sendTo(ws,{t:'dr',id:m.id,exists:false,data:null}); return; } readDoc(r,m.path).then(d=>sendTo(ws,{t:'dr',id:m.id,exists:d!=null,data:d})).catch(()=>sendTo(ws,{t:'dr',id:m.id,exists:false,data:null})); } };
   ws.removeListener('message',col); ws.on('message',handle); early.splice(0).forEach(handle);
   ws.on('close',()=>{ if(r.peers.get(id)===pe){ slogAdd(r,{k:'l',by:id,byNick:nick||id.slice(0,6)}); HEALTH.desc++; r.peers.delete(id); if(r.host===id) r.host=null; bcast(r,{t:'leave',peer:id}); } });
 }

@@ -20,7 +20,7 @@ function read(P,pth){ const id=Math.floor(Math.random()*1e6); P.send({t:'dg',pat
   A.send({t:'pres',p:{h:1,ha:1000,r:1,hc:1}}); B.send({t:'pres',p:{h:0,r:1,hc:1}}); await sleep(250);
   B.send({t:'ds',path:'world/state',data:{v:4,seed:1,dono:'convidado'}}); await sleep(200); ok('convidado não grava o mundo',(await read(A,'world/state')||{}).dono==='sem anfitrião');
   A.send({t:'ds',path:'world/state',data:{v:4,seed:1,dono:'anfitrião'}}); await sleep(200); ok('anfitrião grava',(await read(B,'world/state')||{}).dono==='anfitrião');
-  B.send({t:'ds',path:'player/bbbb2222',data:{x:1}}); await sleep(200); ok('outras pastas continuam livres',(await read(A,'player/bbbb2222')||{}).x===1);
+  B.send({t:'ds',path:'player/bbbb2222',data:{x:1}}); await sleep(200); ok('outras pastas são recusadas (Parte 819)',(await read(A,'player/bbbb2222'))==null);
   B.send({t:'pres',p:{h:1,ha:5000,r:1,hc:1}}); await sleep(250); B.send({t:'ds',path:'world/state',data:{v:4,seed:1,dono:'segundo anfitrião'}}); await sleep(200); ok('dois anfitriões: vale o mais antigo',(await read(A,'world/state')||{}).dono==='anfitrião');
   A.ws.close(); await sleep(400); B.send({t:'ds',path:'world/state',data:{v:4,seed:1,dono:'novo anfitrião'}}); await sleep(200); ok('quem hospedava saiu: o novo grava',(await read(B,'world/state')||{}).dono==='novo anfitrião');
   B.ws.close();

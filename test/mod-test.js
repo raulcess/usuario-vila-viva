@@ -8,6 +8,7 @@ const chats=c=>c.got.filter(m=>m.t==='m'&&m.topic==='ch').map(m=>m.data);
 (async()=>{ await sleep(1500); const out={}, A=await conn('adm1',true), B=await conn('bbb1'), C=await conn('ccc1'), D=await conn('ddd1');
   send(B,'ch',{e:1,t:'veja http://golpe.com e www.x.com agora'}); send(B,'ch',{e:1,t:'segunda rapida'}); await sleep(400);
   out.link=chats(A).map(d=>d.t); 
+  // Parte 819: fala de narrador (n) só de quem hospeda; aqui ninguém hospeda, então não passa
   send(B,'ch',{e:1,n:1,t:'npc 1'}); send(B,'ch',{e:1,n:1,t:'npc 2'}); await sleep(300); out.npcs=chats(A).filter(d=>d.n).length;
   await sleep(800); send(C,'mod',{k:'rp',p:'bbb1',n:'Beto',t:'oi',w:'ofensa'}); await sleep(200); out.mutedAfter1=B.got.some(m=>m.topic==='mod');
   send(D,'mod',{k:'rp',p:'bbb1',n:'Beto',t:'oi',w:'spam'}); await sleep(300); out.mutedAfter2=B.got.some(m=>m.topic==='mod'&&m.data.k==='muted');
@@ -18,5 +19,5 @@ const chats=c=>c.got.filter(m=>m.t==='m'&&m.topic==='ch').map(m=>m.data);
   send(D,'mod',{k:'kick',p:'bbb1',min:30}); await sleep(300); out.nonAdminKick=B.closed;
   send(A,'mod',{k:'unban',p:'ccc1'}); await sleep(200); const C3=await conn('ccc1'); await sleep(300); out.afterUnban=C3.closed;
   send(C3,'mod',{k:'ens'}); send(A,'mod',{k:'ens'}); await sleep(300); out.ensNonAdmin=C3.got.some(m=>m.topic==='mod'&&m.data&&m.data.k==='ens'); const ea=A.got.filter(m=>m.topic==='mod'&&m.data&&m.data.k==='ens').pop(); out.ensAdminSalaComum=ea?ea.data.ok:'sem resposta';
-  console.log(JSON.stringify(out,null,1)); const ok=out.link[0]==='veja [link] e [link] agora'&&out.link.length===1&&out.npcs===2&&!out.mutedAfter1&&out.mutedAfter2&&out.blocked&&!out.listNonAdmin&&out.online>=4&&out.ensNonAdmin===false&&out.ensAdminSalaComum===false&&out.kicked===4011&&out.rejoin===4012&&out.nonAdminKick===null&&out.afterUnban===null;
+  console.log(JSON.stringify(out,null,1)); const ok=out.link[0]==='veja [link] e [link] agora'&&out.link.length===1&&out.npcs===0&&!out.mutedAfter1&&out.mutedAfter2&&out.blocked&&!out.listNonAdmin&&out.online>=4&&out.ensNonAdmin===false&&out.ensAdminSalaComum===false&&out.kicked===4011&&out.rejoin===4012&&out.nonAdminKick===null&&out.afterUnban===null;
   console.log(ok?'OK moderacao':'FALHOU moderacao'); srv.kill(); process.exit(0); })();
