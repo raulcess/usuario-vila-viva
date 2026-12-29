@@ -32892,6 +32892,16 @@ function plays794(e){ return !!e&&(remoteCtrl.has(e.id)||(e.id===S.ctrl&&!lobby&
 function ready794(b){ const q=eraNeed733(); if(!q||(b.lvl||1)>=q.l-1) return false; return blds().filter(h=>h.type==='casa'&&h.done&&h.owner!=='player'&&(h.lvl||1)>=q.l-1).length>=q.n; }
 window.__vila.u794={plays794,ready794};
 
+// ===== Parte 795: o tempo não atrasa mais em aparelho lento — com menos de 20 quadros por segundo o relógio da vila, o passo dos jogadores e a luta andavam em câmera lenta (e, se fosse quem hospeda, para todo mundo); agora o jogo faz os passos que faltaram antes de desenhar, sem gastar nisso mais de um quarto do quadro =====
+// Só com a tela aberta: em segundo plano continua como antes (bgTick). Em aparelho rápido nada muda. Nada vai para o save.
+var K795={on:true,step:50,max:5,lim:.8,part:.25}, R795={ms:2,extra:0};
+// pura: quantos passos a mais cabem num quadro que demorou raw segundos, se cada passo custa ms
+function extra795(raw,ms){ if(!(raw>.054)||raw>K795.lim) return 0; return Math.max(0,Math.min(K795.max,Math.ceil(raw*1000/K795.step-1e-6)-1,Math.floor(raw*1000*K795.part/Math.max(.2,ms)))); }
+(function(){ try{
+  const sf=stepFrame; stepFrame=function(now,vis){ if(vis&&K795.on&&S&&last>0){ const l0=last, n=extra795((now-l0)/1000,R795.ms); if(!n&&(now-l0)>54) R795.ms*=.97; if(n>0){ const t0=Date.now(), st=Math.min(K795.step,(now-l0-K795.step)/n); for(let i=1;i<=n;i++) sf.call(this,l0+st*i,false); R795.ms=R795.ms*.8+(Date.now()-t0)/n*.2; R795.extra+=n; last=l0; } } return sf.apply(this,arguments); };
+  window.__vila.u795={K795,R795,extra795};
+}catch(e){ try{ console.warn('Parte 795',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
