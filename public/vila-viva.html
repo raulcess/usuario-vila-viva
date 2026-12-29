@@ -33342,6 +33342,54 @@ function wall808(x,y,d,n,wide){ const c=[]; for(let i=1;i<=n;i++){ c.push([x+d[0
   const dk=dgKill; dgKill=function(m,p){ const was=m&&m.kind==='sentinela_primeira'&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(was&&p&&p===me()){ titleAdd81(p,'hb808',p.fem?'A que passou pela última guarda':'O que passou pela última guarda',1); addLog(`${p.name} venceu a Sentinela Primeira no hardcore do Abismo.`); } }catch(e){ console.warn('Parte 808',e); } return r; };
   window.__vila.u808={K808,DW808,wall808};
 }catch(e){ try{ console.warn('Parte 808',e); }catch(_){} } })();
+// ===== Parte 809: a Dama do Espelho — no hardcore do Abismo, na beira do Lago Espelho, mora uma dama de vidro muito vaidosa: ela copia a sua arma (golpes dessa mesma arma quase não entram nela até você trocar de arma, tecla Y), solta reflexos dela mesma e troca de lugar com eles (só a verdadeira tem sombra; bater num reflexo devolve parte do golpe, e martelo ou punhos quebram todos de uma vez) e lança raios de luz em X; com meia vida os reflexos são quatro; quando a água do lago está baixa ela não consegue fazer reflexos =====
+// Uma vez por dia, só no hardcore. Os reflexos não deixam nada ao quebrar.
+var K809={hp:135,dmg:2.8,copy:12000,cmul:.4,ref:.4,n:[3,4]};
+const DW809={
+  dama_espelho(c,a,X,Y,m,f){ const t=performance.now()/1000, dc=a.dc809, zz=a.zz807, b=Math.round(Math.sin(t*2+(a.id||0))*1.5), cp=a.cpT809>performance.now(); DR746(c,X,Y,f,(F,g)=>{ if(!dc) oval730(g,8,14,10,3,'rgba(0,0,0,.5)'); c.globalAlpha=dc?.62+Math.sin(t*9+(a.id||0))*.1:1;
+    F(0,-2+b,16,17,'#0e1824'); for(let j=0;j<16;j++){ const wd=Math.round(4+j*.45); F(8-wd,-1+j+b,wd*2,1,j%3?'#5a8ab8':'#78a8d0'); F(8-wd,-1+j+b,2,1,'#c8e4f8'); } F(2,13+b,12,2,'#a8d0f0');
+    F(3,-12+b,10,11,'#0e1824'); F(4,-11+b,8,9,'#e8f4ff'); F(4,-11+b,8,2,'#ffffff'); F(5,-7+b,2,1,zz?'#5a8ab8':'#0e3a6a'); F(9,-7+b,2,1,zz?'#5a8ab8':'#0e3a6a'); F(6,-4+b,4,1,'#c86a8a');
+    F(1,-17+b,14,6,'#0e1824'); F(2,-16+b,12,4,'#c8e4f8'); for(let k=0;k<5;k++) F(2+k*3,-20+b+(k%2),2,4,'#e8f4ff'); F(7,-22+b,2,3,'#ffffff');
+    F(-4,-6+b,5,2,'#a8d0f0'); F(15,-6+b,5,2,'#a8d0f0');
+    if(cp){ F(16,-12+b,2,14,'#e8f4ff'); F(15,-14+b,4,3,'#ffffff'); } else { F(-6,-12+b,7,10,'#0e1824'); F(-5,-11+b,5,8,'#d8f0ff'); F(-4,-10+b,1,6,'#ffffff'); }
+    if(dc){ F(1,0+b,1,12,'#ffffff'); F(14,0+b,1,12,'#ffffff'); } c.globalAlpha=1;
+    if(zz){ const ph=(t*.6)%1; c.globalAlpha=1-ph; F(12,-26-ph*10,3,1,'#e8f4ff'); F(14,-25-ph*10,1,1,'#e8f4ff'); F(12,-24-ph*10,3,1,'#e8f4ff'); c.globalAlpha=1; } }); }};
+// pura: os quatro raios em X
+function rays809(x,y,n,ok){ const c=[]; for(const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]]) for(let i=1;i<=n;i++){ const X=x+a*i, Y=y+b*i; if(!ok(X,Y)) break; c.push([X,Y]); } return c; }
+(function(){ try{
+  const U=window.__vila.u807, U80=window.__vila.u480, U58=window.__vila.u458; if(!U) throw new Error('precisa da Parte 807');
+  const CR=Object.assign, now=()=>performance.now();
+  CR(ITEMS,{espelho_dama:{n:'Espelho da Dama',slot:'amuleto',b:{def:2,luck:2,sight:2},boss:true,col:'#a8d0f0'}});
+  new346('dama_espelho',{m:{n:'Dama do Espelho',g:'a',hp:Math.round(K809.hp/3),dmg:K809.dmg,aggro:7,spd:.7,run:.48,bite:1.4,xp:290,loot:{vidro_lago:3},sc:1.25,max:0},onde:'Abismo (hardcore): Lago Espelho',rar:4,dif:5,boss:{n:'Dama do Espelho',a:'a',hp:K809.hp,dmg:K809.dmg,loot:{vidro_lago:6,gema:3,cristal:3,moedas:120},item:'espelho_dama',chance:.3},draw:DW809.dama_espelho});
+  PAT152.dama_espelho='chuva';
+  const CH={t:'A que não larga o espelho',w:'Lago Espelho, no hardcore do Abismo',i:'Que rosto bonito. Vou ficar com ele.',f:'Espelho, espelho... quem é a mais forte agora?',o:'Meu reflexo... trincou...',l:'Os Primeiros olhavam o lago para ver o futuro. Ela olhou tanto que virou o próprio reflexo, e agora só gosta de quem se parece com ela.'};
+  try{ U80.CH480.dama_espelho=CH; ['ela copia a sua arma: troque de arma (tecla Y) para o golpe entrar de novo','só a verdadeira tem sombra; bater num reflexo devolve parte do golpe','martelo ou punhos quebram todos os reflexos de uma vez','com a água do lago baixa ela não consegue fazer reflexos'].forEach(x=>U80.addTip480('dama_espelho',x)); const T=window.__vila.u454&&window.__vila.u454.TT454; if(T) T.dama_espelho=CH.t; const C=cat136(); C.trofeu_dama_espelho||(C.trofeu_dama_espelho={k:'trofeu_dama_espelho',g:'trofeus',n:'Troféu: Dama do Espelho',c:{}}); }catch(e){}
+  try{ window.__vila.u491.ECO491.espelho_dama=['guard',0,'Espelho da Dama']; }catch(e){}
+  const low=()=>{ try{ const L=window.__vila.u779; return !!(L&&L.low779&&L.low779(hour())); }catch(e){ return false; } };
+  const refs=m=>DG?DG.mon.filter(o=>o.dc809&&o.own807===m.id):[];
+  function decoy(m,x,y){ const D=DG; const o={id:40500+Math.floor(Math.random()*9e4),kind:'dama_espelho',dc809:1,own807:m.id,sum152:1,x,y,fx:x,fy:y,moveP:1,speed:m.speed*1.1,face:1,hp:1,max:1,dmg:m.dmg*.35,cd:0,bite:1,angry:8}; D.mon.push(o); try{ burst63(x,y,['#e8f4ff','#5a8ab8'],8,2.4,{up:1}); }catch(e){} return o; }
+  function swap(m){ const L=refs(m); if(!L.length) return false; const o=L[Math.floor(Math.random()*L.length)]; const ax=m.x, ay=m.y; m.fx=m.x=o.x; m.fy=m.y=o.y; o.fx=o.x=ax; o.fy=o.y=ay; m.moveP=o.moveP=1; try{ floatText('?',m.x,m.y-1.4,{col:'220,240,255'}); }catch(e){} return true; }
+  function shatter(m,all,p){ const D=DG; if(!D) return 0; const L=all?refs({id:m.own807}):[m]; L.forEach(o=>{ const i=D.mon.indexOf(o); if(i>=0) D.mon.splice(i,1); try{ burst63(o.x,o.y,['#ffffff','#a8d0f0','#5a8ab8'],10,3); }catch(e){} }); try{ sfx('pop'); }catch(e){} return L.length; }
+  U.REG807.dama_espelho={ph:[.5],every:[6.2,4.6],
+    sig:m=>(m.ph807|0)>=1?['reflexos','copia','raios','reflexos']:['copia','reflexos','raios'],
+    go(m,k){ const D=DG, p=me();
+      if(k==='copia'){ const cat=U58.wcat458(p); if(!cat) return false; m.cp809=cat; m.cpT809=now()+K809.copy; const C=U58.CAT458[cat]; try{ floatText(`“Que ${C?C.n.toLowerCase():'arma'} linda. Agora é minha.”`,m.x,m.y-2.2,{col:'220,240,255'}); }catch(e){} U.say807(m,'copia809',`A Dama copiou a sua arma (${C?C.n.toLowerCase():'arma'}): golpes com ela quase não entram. Troque de arma com Y!`); return true; }
+      if(k==='reflexos'){ if(low()){ try{ floatText('“A água... baixou...”',m.x,m.y-2,{col:'220,240,255'}); }catch(e){} U.say807(m,'low809','Com o lago baixo, a Dama não consegue fazer reflexos!'); return false; } if(refs(m).length) return swap(m); const n=K809.n[(m.ph807|0)>=1?1:0]; let c=0; for(const [a,b] of [[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2]]){ if(c>=n) break; const x=m.x+a, y=m.y+b; if(!dgWalk(x,y)||dgMonAt(x,y)||(x===D.px&&y===D.py)) continue; decoy(m,x,y); c++; } if(!c) return false; swap(m); U.say807(m,'ref809','A Dama se espalhou em reflexos: só a verdadeira tem sombra. Martelo ou punhos quebram todos!'); return true; }
+      if(k==='raios'){ const c=rays809(m.x,m.y,(m.ph807|0)>=1?8:6,(x,y)=>dgWalk(x,y)); refs(m).forEach(o=>rays809(o.x,o.y,4,(x,y)=>dgWalk(x,y)).forEach(q=>c.push(q))); if(!U.tel807(m,c,1.1,1.35,'casa')) return false; m.s807={k,t:1.1}; U.say807(m,'raio809','Raios de luz em X: fique nas casas retas!'); return true; }
+      return false; },
+    run(m,dt){ m.s807.t-=dt; if(m.s807.t<=0) m.s807=null; },
+    tick(m,dt){ if((m.ph807|0)>=1){ m.sw809=(m.sw809==null?5:m.sw809)-dt; if(m.sw809<=0){ m.sw809=5+Math.random()*2; swap(m); } } },
+    mul(c){ const a=c.a; if(a.cp809&&a.cpT809>now()&&c.cat===a.cp809){ try{ if(!(a.cm809>now()-800)){ a.cm809=now(); floatText('copiado!',a.x,a.y-1.2,{col:'200,230,255',sm:1}); } }catch(e){} return K809.cmul; } return 1; },
+    phase(m,n){ try{ floatText('“Mais espelhos! Mais de mim!”',m.x,m.y-2.4,{col:'220,240,255',big:1}); }catch(e){} U.REG807.dama_espelho.go(m,'reflexos'); }};
+  // golpe num reflexo: ele quebra, devolve parte do golpe; martelo e punhos quebram todos
+  U58.MUL458.unshift(c=>{ const a=c&&c.a; if(!a||!a.dc809) return 1; try{ const C=U58.CAT458[c.cat], p=me(); const imp=C&&C.tipo==='impacto'; setTimeout(()=>{ try{ if(!DG) return; const n=shatter(a,imp,p); if(imp&&n) floatText(`${n} reflexos quebrados!`,a.x,a.y-1,{col:'255,255,255',big:1}); else if(p&&!c.sec){ applyHit(def508(a.dmg,bonus(p,'def'))); floatText('o golpe voltou!',a.x,a.y-1,{col:'220,240,255'}); } }catch(e){} },0); }catch(e){} return .01; });
+  // os reflexos não deixam nada
+  const dk0=dgKill; dgKill=function(m,p){ const D=DG; if(D&&m&&m.dc809){ const i=D.mon.indexOf(m); if(i>=0) D.mon.splice(i,1); try{ burst63(m.x,m.y,['#ffffff','#a8d0f0'],8,2.4); }catch(e){} return; } return dk0.apply(this,arguments); };
+  // aparece no hardcore, na beira do Lago Espelho
+  const g0=dgGen; dgGen=function(ci,floor){ const F=g0.apply(this,arguments); try{ if(ci&&ci.ab761&&F&&F.ab761&&F.hc807&&!U.done807('dama_espelho')&&!F.mon.some(m=>m.kind==='dama_espelho')){ const la=F.ab761.C[2], s=U.spot807(F,la.x,la.y,Math.round(la.r*.55),la.r+4,[[F.sx,F.sy,8]]); if(s){ const m=U.mk807('dama_espelho',s[0],s[1]); if(m){ F.mon=F.mon.filter(o=>o.boss||Math.hypot(o.x-s[0],o.y-s[1])>3); F.mon.push(m); } } } }catch(e){ console.warn('Parte 809',e); } return F; };
+  const dk=dgKill; dgKill=function(m,p){ const was=m&&m.kind==='dama_espelho'&&!m.dc809&&m.boss&&m.hp<=0; const r=dk.apply(this,arguments); try{ if(was&&p&&p===me()){ titleAdd81(p,'hb809',p.fem?'A que trincou o espelho':'O que trincou o espelho',1); addLog(`${p.name} venceu a Dama do Espelho no hardcore do Abismo.`); } }catch(e){ console.warn('Parte 809',e); } return r; };
+  window.__vila.u809={K809,DW809,rays809,refs,swap,shatter};
+}catch(e){ try{ console.warn('Parte 809',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
