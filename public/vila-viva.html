@@ -34009,6 +34009,14 @@ function place856(n){ const L=[]; for(let i=0;i<N;i++) if(S.obj[i]===O.ROCK&&ser
   const h0=harvest; harvest=function(x,y){ const i=idx(x,y), on=Array.isArray(S.trov856)&&S.trov856.includes(i)&&S.obj[i]===O.CRYSTAL; const r=h0.apply(this,arguments); try{ if(on&&r&&Math.random()<K856.p){ r.extra=r.extra||{}; r.extra.pedra_trovao=(r.extra.pedra_trovao|0)+1; } if(on&&S.obj[i]!==O.CRYSTAL) S.trov856=S.trov856.filter(j=>j!==i); }catch(e){ console.warn('Parte 856',e); } return r; };
   window.__vila.u856={K856,serra856,mark856,place856};
 }catch(e){ try{ console.warn('Parte 856',e); }catch(_){} } })();
+// ===== Parte 857: luzita bruta e os quatro selos — a luzita que se cata no Mundo de Baixo vira, sem precisar fundir, a Lanterna de luzita bruta; e quem junta um selo de cada chefe do Mundo de Baixo (Mata, Rio, Cristais e Ruínas) pode forjar a Coroa dos Quatro Selos =====
+var K857={ids:['lanterna_luzita','coroa_selos']};
+(function(){ try{
+  Object.assign(ITEMS,{
+    lanterna_luzita:{n:'Lanterna de luzita bruta',slot:'luz',b:{light:2,sight:1},cost:{luzita:4,vidro:1},at:'ferraria',col:'#7ae8d0',d:'Pedras de luzita soltas num vidro: brilham sem fogo.'},
+    coroa_selos:{n:'Coroa dos Quatro Selos',slot:'chapeu',b:{def:2,luck:2,light:1,sight:1},cost:{selo_mata:1,selo_rio:1,selo_cristal:1,selo_ruina:1,barra_luzita:2},at:'ferraria',lvl:3,col:'#c0a8e8',d:'Os quatro selos do Mundo de Baixo num aro só. Os Luminos se curvam.'}});
+  window.__vila.u857={K857};
+}catch(e){ try{ console.warn('Parte 857',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
