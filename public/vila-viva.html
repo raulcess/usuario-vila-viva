@@ -33931,6 +33931,24 @@ var K851={ids:['vara_coral','amuleto_ostra','botas_enguia']};
     botas_enguia:{n:'Botas de pele de enguia',slot:'botas',b:{speed:.15,fish:1,res_lento:1},cost:{enguia:3,couro_curtido:1},at:'alfaiataria',col:'#4a5a2a',d:'Pele lisa de enguia: escorrega de tudo o que prende.'}});
   window.__vila.u851={K851};
 }catch(e){ try{ console.warn('Parte 851',e); }catch(_){} } })();
+// ===== Parte 852: escama prateada e corrente de naufrágio — quem pesca truta, salmão ou carpa num buraco no gelo às vezes tira uma escama prateada; quem mergulha num naufrágio com o navio às vezes traz uma corrente velha; a escama vira a Vara de inverno e a corrente vira a Cota de corrente =====
+var K852={ice:['truta','salmao','carpa'],iceP:.4,wreckP:.6,ids:['vara_inverno','cota_corrente']};
+const CTX852={};
+(function(){ try{
+  Object.assign(IP346,{corrente852:'........,.bb..bb.,b..bb..b,b..bb..b,.bb..bb.,........,........,........'});
+  mat346('escama_prateada','Escama prateada','escama','#dce8f0','#6a8aa0',14,.1);
+  mat346('corrente_naufragio','Corrente de naufrágio','corrente852','#8a8a7a','#3a3a30',12,1.2);
+  Object.assign(ITEMS,{
+    vara_inverno:{n:'Vara de inverno',slot:'vara',tier:4,b:{fish:4,warm:1},cost:{escama_prateada:4,tabuas:2,linha:3},at:'ferraria',lvl:2,col:'#dce8f0',d:'Escamas de peixe de água gelada na empunhadura: a mão não congela.'},
+    cota_corrente:{n:'Cota de corrente',slot:'roupa',b:{def:4,fish:1},cost:{corrente_naufragio:4,couro_curtido:2},at:'ferraria',lvl:2,col:'#8a8a7a',d:'Elos de corrente tirados do fundo do mar, limpos e trançados.'}});
+  try{ window.__vila.u468.tag468(); }catch(e){}
+}catch(e){ try{ console.warn('Parte 852',e); }catch(_){} } })();
+(function(){ try{
+  const fc0=fishCtx; fishCtx=function(p){ const c=fc0.apply(this,arguments); try{ if(p&&p.id!=null) CTX852[p.id]=!!(c&&c.gelo); }catch(e){} return c; };
+  const fl0=fishLand; fishLand=function(p,k,st,T){ const r=fl0.apply(this,arguments); try{ if(p&&CTX852[p.id]&&K852.ice.includes(k)&&Math.random()<K852.iceP+(st|0)*.05){ p.bag.escama_prateada=(p.bag.escama_prateada|0)+1; floatText('+1 escama prateada',p.x,p.y-.9,{col:'220,232,240',sm:1}); try{ colMark('res','escama_prateada'); }catch(e){} } }catch(e){ console.warn('Parte 852',e); } return r; };
+  const g0=gift742; gift742=function(kind){ const r=g0.apply(this,arguments); try{ const p=me(); if(kind==='wreck'&&DG&&DG.nv&&p&&!bagFull(p)&&Math.random()<K852.wreckP){ const n=1+(Math.random()<.3?1:0); dgGive(p,{corrente_naufragio:n}); floatText(`+${n} corrente de naufrágio`,DG.px,DG.py-1.1,{col:'200,200,180'}); } }catch(e){ console.warn('Parte 852',e); } return r; };
+  window.__vila.u852={K852,CTX852};
+}catch(e){ try{ console.warn('Parte 852',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
