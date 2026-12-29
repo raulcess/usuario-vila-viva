@@ -34127,6 +34127,11 @@ var K863={p:.7,ids:['chapeu_capitao','sabre_corsario','luneta_bronze']};
   const g0=gift742; gift742=function(kind){ const r=g0.apply(this,arguments); try{ const p=me(); if(kind==='wreck'&&DG&&DG.nv&&p&&!bagFull(p)&&Math.random()<K863.p){ const n=2+(Math.random()<.4?1:0); dgGive(p,{madeira_naufragio:n}); floatText(`+${n} madeira de naufrágio`,DG.px,DG.py-1.5,{col:'200,170,130'}); } }catch(e){ console.warn('Parte 863',e); } return r; };
   window.__vila.u863={K863};
 }catch(e){ try{ console.warn('Parte 863',e); }catch(_){} } })();
+// ===== Parte 864: dois acertos de nomes e listas — a peça do Colosso de Engrenagem passa a se chamar Punhos do Colosso de Engrenagem (antes tinha o mesmo nome da peça do Colosso de cristal) e a Escama do Boitatá entra na lista de recursos do jogo como os outros materiais (com peso, valor e ícone) =====
+(function(){ try{
+  if(ITEMS.punho_colosso_eng) ITEMS.punho_colosso_eng.n='Punhos do Colosso de Engrenagem';
+  mat346('escama_boitata','Escama do Boitatá','escama','#f07a20','#6a1a0a',60,.2);
+}catch(e){ try{ console.warn('Parte 864',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
