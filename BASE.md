@@ -215,3 +215,4 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - **Vila filha (876)**: `S.vf662.x876`; os moradores a mais são só um número. Prédios de lá não são `blds()`.
 - **Materiais (877)**: a tempestade dura um quarto de dia, então use `S.st877` (dia da última) e não `S.weather` na virada. A feira da vila filha vende o que só uma aldeia vizinha teria. `crisisTick` só roda em quem hospeda: prêmio de festa para convidado sai de `souv877`.
 - **Teste de sala**: robô que clica à toa pode voltar ao lobby; aí `NET` fica vazio e a vila dele parece diferente. Não é defeito de rede.
+- **Grupo na masmorra (878)**: chegada de cada andar é refúgio (`safe878`), escada pede segundo toque com gente embaixo, `gr878` oferece "Voltar ao grupo" e "Descer com". Navio, expedição, região, ilha e Abismo difícil ficam de fora (`okDg878`).

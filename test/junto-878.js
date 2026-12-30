@@ -1,0 +1,13 @@
+// Parte 878: o grupo não se perde. Uso: node test/junto-878.js public/vila-viva.html
+require('./_ia586')(process.argv[2],(E,ok,step)=>{
+  const J=c=>JSON.parse(E(`JSON.stringify(${c})`));
+  E(`lobby=false; auto=false; window.PE=[]; window.EMI=[]; NET={room:{peers:()=>PE}}; netEmit=(k,d)=>EMI.push([k,d]); const f=S.ents.find(e=>e.id!==S.ctrl); window.FR=f.id; window.peer=(k,fl,x,y)=>({peer:'z',kind:'viewer',presence:{c:FR,r:1,dg:[k,fl,x,y,8,0]}}); 0`);
+  ok('na chegada o bicho não fere; longe e lutando, fere',J(`(()=>{ const p=me(); delete p.hp; down743(p); const D=DG; const bite=()=>{ const h=hpOf(p); D.mon.length=0; D.mon.push({id:1,kind:'slime',x:D.px+1,y:D.py,fx:0,fy:0,moveP:1,hp:9,max:9,dmg:2,bite:0,cd:9,angry:0,speed:1}); D.moveP=1; dgMonsters(p,.1); return h-hpOf(p)>0; }; const a=bite(); D.at878=0; const b=bite(); R878.hit=Date.now(); const c=bite(); R878.hit=0; const x=D.px; D.sx=D.px-9; const d=bite(); D.sx=x; return [a,b,c,d]; })()`).join()==='false,false,true,true');
+  ok('escada pede segundo toque só com gente embaixo',J(`(()=>{ const D=DG, p=me(); D.mon.length=0; D.in866=0; D.obj.set(dgI(D.px+D.face[0],D.py+D.face[1]),{k:'up'}); PE=[peer(key878(D.ci),1,D.px,D.py)]; R878.up=0; dgAction(p); const a=!!DG; dgAction(p); const b=!!DG; return [a,b,!!R878.back]; })()`).join()==='true,false,true');
+  ok('botão leva de volta para perto do amigo',J(`(()=>{ R878.back.t=Date.now()-2000; const o=btn878(); const q={f:1,x:0,y:0}; const F=dgGen(ci743(),1); PE=[peer('baixo',1,F.sx,F.sy)]; const el=document.querySelector('#gr878 .go'); el.click(); return [o&&o.t,!!DG,Math.hypot(DG.px-F.sx,DG.py-F.sy)<=4,R878.back]; })()`).join()==='back,true,true,');
+  ok('quem cai espera antes de voltar',J(`(()=>{ dgFaint(me()); const o=offer878(Date.now()), z=offer878(Date.now()+21000); return [DG===null,o&&o.t,z&&z.t]; })()`).join()==='true,wait,back');
+  ok('sem ninguém lá embaixo não oferece',J(`(()=>{ PE=[]; return offer878(Date.now()+21000); })()`)===null);
+  ok('convite: só de quem está perto e é quem diz ser',J(`(()=>{ const e=entOf(FR), p=me(); PE=[peer('baixo',1,5,5)]; e.x=p.x+30; const m={peer:'z',data:{k:'cv878',ck:'baixo',c:FR}}; const a=invite878(m); e.x=p.x+2; e.y=p.y; const b=invite878({peer:'z',data:{k:'cv878',ck:'baixo',c:p.id}}); const c=invite878(m), o=offer878(Date.now()); return [a,b,c,o&&o.txt.startsWith('Descer com')]; })()`).join()==='false,false,true,true');
+  ok('caverna comum e andar certo',J(`(()=>{ R878.inv=null; let c=null; for(let y=4;y<H-4&&!c;y+=3) for(let x=4;x<W-4&&!c;x+=3){ const q=caveInfo(x,y); if(q.floors>=2) c=q; } const g=go878(c,{f:2,x:3,y:3}); const f=DG&&DG.floor; dgExit(''); return [g,f]; })()`).join()==='true,2');
+  E(`NET=null; DG=null; R878.back=null; R878.inv=null; btn878(); 0`); step(3);
+});
