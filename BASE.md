@@ -199,3 +199,8 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - **Mata e lenha (831)**: a ilha grande quase não tem grama livre no fim. `day831` replanta e, sem espaço, os lenhadores trazem toras. `heat831` usa carvão e cofre antes de a vila passar frio. `pairs831` junta casais; `grow831` alonga a infância.
 - **Entrada (832)**: botão da vila modelo e volta. **Passagem (833)**: `shut833`, `way833`, `open833`.
 - **Testes**: `_ia586` e `_gn` sorteiam com semente fixa por arquivo. Outra semente: `SEMENTE=7 node test/x.js`.
+
+## Chefes em grupo, painéis curtos e obras de luxo (Partes 866 a 868)
+- **Chefe em grupo (866)**: a vida máxima segue `party177(true)` em todas as telas (`b866` é a vida base, `scale866` guarda a fração). O golpe leva `mx` e quem recebe converte. Não mude `m.max` de chefe por fora.
+- **Painéis (867)**: `lists867` organiza oficinas e prefeitura depois de `renderSheet`, só escondendo elementos. Título novo na prefeitura: confira `subj867`, o que não conhece cai em "Cidade". Avisos grandes passam por `hold867`.
+- **Obras de luxo (868)**: `S.lx868`, da era 8 em diante, uma a cada 3 dias, só com sobra. Ameaça com mais de 4 jogadores: `max738`, `gap738`, `hit738`.

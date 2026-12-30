@@ -11950,7 +11950,7 @@ Object.assign(ITEMS,{
   coroa_brejo:{n:'Coroa do Sapo-rei',slot:'chapeu',b:{luck:1,fish:1,def:1},boss:true},
   coracao_bosque:{n:'Coração da Árvore Anciã',slot:'amuleto',b:{wood:2,luck:1,def:1},boss:true},
   manto_yeti:{n:'Manto do Yeti Ancião',slot:'roupa',b:{warm:2,def:1},boss:true},
-  garra_alfa:{n:'Garra do Lobisomem Alfa',slot:'amuleto',b:{dmg:2,speed:1},boss:true} });
+  garra_alfa:{n:'Garra do Lobisomem Alfa',slot:'amuleto',b:{dmg:2,speed:.25},boss:true} });
 Object.assign(SPR202.sapo,{boss:{B:'#2a6a5a',L:'#4aa08a',Y:'#f0c030'},crown:[9,6]});
 Object.assign(SPR202.arvore_viva,{boss:{G:'#7a5a2a',g:'#5a3a1a',H:'#c08a3a',B:'#3a2614'},crown:[5,0]});
 Object.assign(SPR202.yeti,{boss:{W:'#d8e4f0',S:'#a8bcd4',F:'#3a5a8a'},crown:[7,0]});
@@ -30314,7 +30314,7 @@ const vote727=p=>!!(S&&S.pj722&&S.pj722.o&&!S.praca&&p&&!(S.pj722.v||{})[p.id]);
 // ===== Parte 729: a Praça do Mundo vira a vila modelo — uma Metrópole pronta e enorme para conhecer: todos os prédios no nível máximo, os monumentos, avenidas, porto, fazendas, bairro de casas, jardim dos troféus e mostruário de decoração, com mais de 60 moradores; ninguém constrói nem estraga, sem monstros, e um passeio mostra cada lugar =====
 // A vila é montada uma vez, por quem hospeda, num mundo novo com a mesma semente; os personagens que já existiam na Praça continuam. S.praca=3 marca a vila modelo.
 // Nenhum jogador perde nada: o personagem, a mochila e as moedas de quem já estava na Praça continuam iguais.
-var K729={ver:8,res:90,kids:14,near:4,ok:false,build:false};
+var K729={ver:9,res:90,kids:14,near:4,ok:false,build:false};
 const P729=[
   ['centro','Praça central','A fogueira, o chafariz e os monumentos. Toda vila começa com seis pessoas em volta de uma fogueira.',0,2],
   ['civica','Rua do governo','Prefeitura, escola, capela, enfermaria e guarda. Abrem conforme a vila cresce.',0,-8],
@@ -30364,7 +30364,7 @@ function build729(){ const S0=S, C=cat136(); if(!S||role==='guest'||mySala101()!
     jard(-12,-6,'mon_estatua',0); jard(5,-6,'mon_relogio',2); jard(-12,6,'praca',4); jard(5,6,'mon_guardiao',6); mk('mon_totem',-3,-5,1); mk('mon_obelisco',3,-5,1);
     [[-6,0],[6,0],[-6,4],[6,4],[-3,9],[3,9],[-10,1],[10,1]].forEach(a=>put(a[0],a[1],'banco_praca')); [[-4,-2],[4,-2],[-4,7],[4,7],[-13,2],[13,2],[-3,11],[3,11],[-3,-7],[3,-7]].forEach(a=>put(a[0],a[1],'lampiao')); [[-12,0,2],[-9,3,5],[-12,4,8],[9,0,7],[10,3,0],[9,5,3]].forEach(a=>{ put(a[0],a[1],'mesa_praca'); put(a[0]+1,a[1],'guarda_sol',a[2]); }); [-11,-9,-7,-5,5,7,9,11].forEach((x,n)=>put(x,-7,'bandeirola',n)); [[-2,-1],[2,-1],[-3,3],[3,3]].forEach((a,i)=>put(a[0],a[1],'vaso_flor',i*2));
     // jardim dos troféus e mostruário, com piso claro e cerca viva em volta
-    const zone=(x0,x1,y0,y1,L)=>{ let n=0; for(let y=y0+1;y<=y1-1;y+=2) for(let x=x0+1;x<=x1-1&&n<L.length;x+=2) if(put(x,y,L[n][0],L[n][1])) n++; for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++){ if(S.ground[at0(x,y)]!==G.GRASS) continue; put(x,y,(x+y)%2?'piso_pedra':'cascalho'); if(y===y0||((x===x0||x===x1)&&y<y1-1)) put(x,y,'cerca_viva'); } return n; };
+    const zone=(x0,x1,y0,y1,L)=>{ let n=0; for(let y=y0+1;y<=y1-1;y+=2) for(let x=x0+1;x<=x1-1&&n<L.length;x+=2) if(put(x,y,L[n][0],L[n][1])) n++; for(let y=y0+2;y<=y1-2;y+=2) for(let x=x0+2;x<=x1-2&&n<L.length;x+=2) if(put(x,y,L[n][0],L[n][1])) n++; for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++){ if(S.ground[at0(x,y)]!==G.GRASS) continue; put(x,y,(x+y)%2?'piso_pedra':'cascalho'); if(y===y0||((x===x0||x===x1)&&y<y1-1)) put(x,y,'cerca_viva'); } return n; };
     const tro=Object.keys(C).filter(k=>C[k].g==='trofeus').map(k=>[k,0]), cat=Object.keys(C).filter(k=>C[k].g!=='trofeus'&&!C[k].fl).map((k,i)=>[k,i%10]); K729.t=[zone(3,25,-38,-30,tro),zone(-25,-3,-38,-30,cat)];
     // parque da cidade: lago com ponte, alameda, pomar e recantos
     { const z=ZON729[2], lx=16, ly=24; for(let y=z[3];y<=z[4];y++) for(let x=z[1];x<=z[2];x++){ const i=at0(x,y), l=Math.hypot((x-lx)/5.4,(y-ly)/3.2), an=Math.hypot((x-lx)/7.4,(y-ly)/4.9); if(l<1) S.ground[i]=y===ly?G.PATH:G.WATER; else if((an>=.86&&an<1.06)||x===6||(y===ly&&(x<lx-6||x>lx+6))) S.ground[i]=G.PATH; if(l<1&&y===ly) put(x,y,'deck'); }
@@ -30986,6 +30986,8 @@ function mark737(c,e,time){ const x=of737(e.id); if(!x||!ready737(x)||e.inHome) 
 // ===== Parte 738: a Grande Ameaça da estação — a cada duas estações uma ameaça grande é anunciada com três dias de antecedência (a Maré Negra, o Colosso da Serra, a Fúria da Mata ou o Inverno Brutal); a vila se prepara junta (barricadas, comida, remédio e armas) e, no fim da tarde do dia marcado, luta em três frentes ao mesmo tempo contra ondas e um chefe que muda de frente quando cai =====
 // Só acontece com alguém jogando. Ninguém morre nem perde item; se a vila perder, até três prédios precisam de conserto e a alegria cai por três dias.
 var K738={era:2,day:12,pop:12,warn:3,every:8,h:17,tent:3,front:100,wave:45,boss:90,ready:40,r:12,max:16,up:15};
+// Parte 868: grupo grande enfrenta mais bichos ao mesmo tempo, que chegam mais depressa e batem mais nas frentes (até 4 jogadores nada muda)
+const big738=()=>Math.max(0,Math.min(16,1+remoteCtrl.size-4)), max738=()=>Math.min(28,K738.max+big738()), gap738=()=>500/(1+.12*big738()), hit738=()=>1+.12*big738();
 const GA738=[
   {k:'mare',n:'A Maré Negra',boss:'caranguejo_rei',m:['caranguejo','sapo','p_sanguessuga'],av:'O mar escureceu e os peixes fugiram. Algo grande vem com a maré.',sky:'20,50,70',col:'#3a86ae'},
   {k:'serra',n:'O Colosso da Serra',boss:'colosso',m:['besouro','toupeira','besouro'],av:'A serra treme toda noite, um pouco mais perto. São passos.',sky:'120,70,20',col:'#a87a4a'},
@@ -31012,7 +31014,7 @@ function boss738(){ const Q=Q738(), g=th738(); Q.w=4; R738.q=[]; const L=Q.fr.ma
 function near738(a){ let b=null,bd=3.2; for(const e of S.ents){ if(e.state==='sleep'||isHurt(e)||e.inHome) continue; if(!(e.id===S.ctrl&&!lobby||remoteCtrl.has(e.id)||isGuard(e))) continue; if(e.id===S.ctrl&&(S.inside||DG)) continue; const d=Math.hypot(e.x-a.x,e.y-a.y); if(d<bd){ bd=d; b=e; } } return b; }
 function step738(a,dt){ const M=MON[a.kind], Q=S.ga738; a.repath=(a.repath||0)-dt; a.bite=(a.bite||0)-dt; if(a.angry>0) a.angry-=dt; if(!ON738()){ killAnimal(a); return; } let f=Q.fr[a.ga738-1]; if(!f||f.hp<=0){ const L=Q.fr.map((q,i)=>i).filter(i=>Q.fr[i].hp>0).sort((p,q)=>Math.hypot(Q.fr[p].x-a.x,Q.fr[p].y-a.y)-Math.hypot(Q.fr[q].x-a.x,Q.fr[q].y-a.y)); if(!L.length) return; a.ga738=L[0]+1; f=Q.fr[L[0]]; a.path=[]; }
   const t=near738(a); if(t){ const d=Math.abs(t.x-a.x)+Math.abs(t.y-a.y); if(d<=1){ faceTo2(a,t); if(a.bite<=0){ a.bite=M.bite; biteEnt(a,t); } a.path=[]; return; } if(a.tgt!==t.id||a.repath<=0||!a.path.length){ a.tgt=t.id; a.repath=.7; const r=bfs(a.x,a.y,nbGoal((x,y)=>x===t.x&&y===t.y),700); a.path=r?r.path:[]; } }
-  else { a.tgt=null; const d=Math.abs(f.x-a.x)+Math.abs(f.y-a.y); if(d<=1){ a.path=[]; if(f.x!==a.x) a.face=Math.sign(f.x-a.x); if(a.bite<=0){ a.bite=M.bite*1.4; const n=a.boss?5:Math.max(1,M.dmg*1.2); f.hp=Math.max(0,Math.round((f.hp-n)*10)/10); floatText(`-${Math.round(n)}`,f.x,f.y-.6,{col:'255,150,120'}); if(f.hp<=0) addLog(`A frente ${dirName(Math.cos(f.a),Math.sin(f.a))} caiu! Quem estava lá recuou para a próxima.`); } return; }
+  else { a.tgt=null; const d=Math.abs(f.x-a.x)+Math.abs(f.y-a.y); if(d<=1){ a.path=[]; if(f.x!==a.x) a.face=Math.sign(f.x-a.x); if(a.bite<=0){ a.bite=M.bite*1.4; const n=(a.boss?5:Math.max(1,M.dmg*1.2))*hit738(); f.hp=Math.max(0,Math.round((f.hp-n)*10)/10); floatText(`-${Math.round(n)}`,f.x,f.y-.6,{col:'255,150,120'}); if(f.hp<=0) addLog(`A frente ${dirName(Math.cos(f.a),Math.sin(f.a))} caiu! Quem estava lá recuou para a próxima.`); } return; }
     if(a.repath<=0||!a.path.length){ a.repath=1.5; const r=bfs(a.x,a.y,nbGoal((x,y)=>x===f.x&&y===f.y),20000); a.path=r?r.path:[]; if(!r){ a.nf=(a.nf|0)+1; if(a.nf>=3&&!a.boss){ killAnimal(a); return; } if(a.nf>=3){ a.x=f.x; a.y=f.y; const s=lsSpawnPt186(Math.hypot(f.x-S.center.x,f.y-S.center.y)+3,f.a); if(s){ a.x=s.x; a.y=s.y; } a.fx=a.x; a.fy=a.y; a.nf=0; } } } }
   if(a.path.length){ const [x,y]=a.path[0]; if(walk(x,y)&&!bldAt(x,y)&&!Q.fr.some(q=>q.hp>0&&q.x===x&&q.y===y)&&!S.animals.some(o=>o!==a&&o.x===x&&o.y===y)){ a.path.shift(); moveAnimal(a,x,y,M.run); } else { a.path=[]; a.repath=Math.min(a.repath,.3); } } }
 // quem guarda cada frente atira sozinho; comida deixa mais rápido, arma deixa mais forte
@@ -31025,7 +31027,7 @@ function day738(){ const Q=Q738(), d=S.day|0; if(Q.ph==='paz'||Q.ph==='fim'){ if
   if(Q.ph==='aviso'){ for(const k in PR738){ const c=PR738[k].c; let ok=Q.pr[k]<60; for(const r in c) if((S.stock[r]||0)<c[r]*3) ok=false; if(ok) give738(k,null,'s'); } if(d>Q.d){ Q.tr++; if(Q.tr>=K738.tent){ Q.ph='fim'; Q.res='passou'; Q.nx=d+K738.every-K738.warn; addLog(`${th738().n} rondou a ilha e passou ao largo. Não era o dia.`); } else Q.d=d; } } }
 function tick738(){ if(!S||lobby&&!remoteCtrl.size||role==='guest'||S.praca) return; const Q=S.ga738; if(!Q) return; if(Q.ph==='aviso'){ if((S.day|0)===Q.d&&hour()>=K738.h&&hour()<21&&human738()&&!lsOn186()&&!S.drag&&!partyOn()) start738(); return; } if(Q.ph!=='luta') return; const now=Date.now();
   if(human738()) R738.hu=now; else if(now-(R738.hu||(R738.hu=now))>120000){ Q.ph='aviso'; Q.d=(S.day|0)+1; Q.fr=[]; S.animals.filter(mine738).forEach(a=>killAnimal(a)); addLog(`${th738().n} recuou quando não havia ninguém para enfrentar. Volta amanhã.`); return; }
-  if(!R738.u){ R738.u=now+K738.ready*1000; Q.w=0; } Q.s=Math.max(0,Math.round((R738.u-now)/1000)); if(!Q.fr.some(f=>f.hp>0)){ end738('perdeu'); return; } const n=S.animals.filter(mine738).length; if(R738.q.length&&n<K738.max&&now-R738.sp>500){ R738.sp=now; const q=R738.q.shift(); put738(q[0],q[1]); } shoot738();
+  if(!R738.u){ R738.u=now+K738.ready*1000; Q.w=0; } Q.s=Math.max(0,Math.round((R738.u-now)/1000)); if(!Q.fr.some(f=>f.hp>0)){ end738('perdeu'); return; } const n=S.animals.filter(mine738).length; if(R738.q.length&&n<max738()&&now-R738.sp>gap738()){ R738.sp=now; const q=R738.q.shift(); put738(q[0],q[1]); } shoot738();
   if(Q.w===0){ if(now>=R738.u) wave738(1); } else if(Q.w<4){ if((!R738.q.length&&!n)||now>=R738.u){ if(Q.w<3) wave738(Q.w+1); else boss738(); } } else { if(now>=R738.u) end738(Q.fr.filter(f=>f.hp>0).length>=2?'venceu':'perdeu'); else if(!S.animals.some(a=>mine738(a)&&a.boss)) end738('venceu'); } }
 // em cada tela: remédio cura quem luta perto; o prêmio é pego uma vez por personagem
 function self738(){ const Q=S&&S.ga738, p=me(); if(!Q||!p||lobby||S.praca) return; const now=performance.now(); if(Q.ph==='luta'&&lv738('rem')>=.5&&isHurt(p)&&p.hurt-S.t>.03) p.hurt=S.t+.03; if(Q.ph==='luta'&&now-R738.heal>6000&&lv738('rem')>0&&!isHurt(p)&&Q.fr.some(f=>f.hp>0&&Math.hypot(f.x-p.x,f.y-p.y)<6)){ R738.heal=now; const m=hpMax(p); if(hpOf(p)<m){ p.hp=Math.min(m,hpOf(p)+.5+lv738('rem')); floatText('+vida',p.x,p.y-.5,{col:'140,230,140'}); } }
@@ -33883,18 +33885,18 @@ function amt847(kind,isBoss,hc,r){ if(!hc) return 0; const U=window.__vila.u807,
 var K848={ids:['elmo_abismo','couraca_abismo','botas_abismo','lamina_abismo']};
 (function(){ try{
   Object.assign(ITEMS,{
-    elmo_abismo:{n:'Elmo do Abismo',slot:'chapeu',b:{def:3,sight:1,light:1},cost:{estilhaco_abismo:4,aco_brasa:1,osso_guarda:2},at:'ferraria',lvl:3,col:'#7a4ab8',d:'Feito do que só o hardcore deixa.'},
-    couraca_abismo:{n:'Couraça do Abismo',slot:'roupa',b:{def:6,res_fogo:1},cost:{estilhaco_abismo:6,aco_brasa:3,couro_curtido:2},at:'ferraria',lvl:3,col:'#5a2a8a',d:'Feita do que só o hardcore deixa.'},
-    botas_abismo:{n:'Botas do Abismo',slot:'botas',b:{def:1,speed:.15,warm:1},cost:{estilhaco_abismo:3,couro_curtido:2,cinza_coracao:2},at:'ferraria',lvl:3,col:'#7a4ab8',d:'Feitas do que só o hardcore deixa.'},
-    lamina_abismo:{n:'Lâmina do Abismo',slot:'arma',b:{dmg:7,hunt:1},cost:{estilhaco_abismo:5,aco_brasa:2,osso_guarda:2},at:'ferraria',lvl:3,col:'#b07ae8'}});
+    elmo_abismo:{n:'Elmo do Abismo',slot:'chapeu',b:{def:3,sight:1,light:1},cost:{estilhaco_abismo:3,aco_brasa:1,osso_guarda:2},at:'ferraria',lvl:3,col:'#7a4ab8',d:'Feito do que só o hardcore deixa.'},
+    couraca_abismo:{n:'Couraça do Abismo',slot:'roupa',b:{def:7,res_fogo:1},cost:{estilhaco_abismo:4,aco_brasa:3,couro_curtido:2},at:'ferraria',lvl:3,col:'#5a2a8a',d:'Feita do que só o hardcore deixa.'},
+    botas_abismo:{n:'Botas do Abismo',slot:'botas',b:{def:1,speed:.15,warm:1},cost:{estilhaco_abismo:2,couro_curtido:2,cinza_coracao:2},at:'ferraria',lvl:3,col:'#7a4ab8',d:'Feitas do que só o hardcore deixa.'},
+    lamina_abismo:{n:'Lâmina do Abismo',slot:'arma',b:{dmg:7,hunt:1},cost:{estilhaco_abismo:4,aco_brasa:2,osso_guarda:2},at:'ferraria',lvl:3,col:'#b07ae8'}});
   const U4=window.__vila.u464, U8=window.__vila.u468;
   if(U4) Object.assign(U4.FX464,{lamina_abismo:{fx:'fura',d:'Fura-casca: ignora a casca dura e bate 25% mais em chefes'}});
-  if(U8) Object.assign(U8.SET468,{abismo848:{n:'Conjunto do Abismo',p:['elmo_abismo','couraca_abismo','botas_abismo'],b:{def:2,dmg:1,luck:1},d:'+2 defesa, +1 dano e +1 sorte'}});
+  if(U8) Object.assign(U8.SET468,{abismo848:{n:'Conjunto do Abismo',p:['elmo_abismo','couraca_abismo','botas_abismo'],b:{def:3,dmg:2,luck:1},d:'+3 defesa, +2 dano e +1 sorte'}});
   try{ U4&&U4.tag464&&U4.tag464(); U8&&U8.tag468&&U8.tag468(); window.__vila.u458.tag458(); }catch(e){}
   window.__vila.u848={K848};
 }catch(e){ try{ console.warn('Parte 848',e); }catch(_){} } })();
 // ===== Parte 849: peças despertas — na forja (junto do Aprimorar), cada uma das sete peças dos chefes novos do Abismo (Lança da Primeira Guarda, Espelho da Dama, Manto de asas de cinza, Colar da Mãe-Brasa, Capuz do Nome Perdido, Manoplas do Verme-Rei e Gorro do Guardião do Sono) pode ser despertada uma vez com 6 Estilhaços do Abismo, 2 brasas eternas e 30 moedas: os dois bônus principais da peça sobem 1 (velocidade e golpe rápido sobem 3%) =====
-var K849={cost:{estilhaco_abismo:6,brasa_eterna:2,moedas:30},stats:['dmg','def','luck','sight','light','warm','stone','wood','fish','hunt','harvest'],fast:['speed','aspd'],max:2};
+var K849={cost:{estilhaco_abismo:4,brasa_eterna:2,moedas:30},stats:['dmg','def','luck','sight','light','warm','stone','wood','fish','hunt','harvest'],fast:['speed','aspd'],max:2};
 // pura: as peças que podem despertar (as dos chefes novos do hardcore)
 function ids849(){ const R=(window.__vila.u807||{}).REG807||{}; return [...new Set(Object.keys(R).map(k=>BOSS[k]&&BOSS[k].item).filter(k=>k&&ITEMS[k]))]; }
 // pura: quanto uma peça desperta ganha a mais
@@ -33904,7 +33906,7 @@ function wake849(p,k){ if(!p||!ids849().includes(k)||!(p.items||[]).includes(k))
   pay(p.bag,K849.cost); p.dsp849=Object.assign({},p.dsp849||{}); p.dsp849[k]=1; try{ gainXP(p,'ferreiro',20); sfx('level'); }catch(e){} toast(`${ITEMS[k].n} despertou: ${txt849(up849(ITEMS[k]))}.`); return true; }
 (function(){ try{
   const bn0=bonus; bonus=function(e,k){ let v=bn0.apply(this,arguments); try{ if(e&&e.dsp849&&e.equip){ for(const sl in e.equip){ const id=e.equip[sl]; if(id&&e.dsp849[id]){ const u=up849(ITEMS[id]); if(u[k]) v+=u[k]; } } } }catch(x){} return v; };
-  function html849(p){ const L=ids849().filter(k=>(p.items||[]).includes(k)); if(!L.length) return ''; let h='<div class="sec">Despertar peça do Abismo</div><p class="hint">Cada peça de chefe novo do Abismo desperta uma vez: 6 estilhaços do Abismo, 2 brasas eternas e 30 moedas.</p>';
+  function html849(p){ const L=ids849().filter(k=>(p.items||[]).includes(k)); if(!L.length) return ''; let h='<div class="sec">Despertar peça do Abismo</div><p class="hint">Cada peça de chefe novo do Abismo desperta uma vez: 4 estilhaços do Abismo, 2 brasas eternas e 30 moedas.</p>';
     L.forEach(k=>{ const on=p.dsp849&&p.dsp849[k]; h+=`<div class="row"><div class="grow"><b>${esc(ITEMS[k].n)}${on?' · desperta':''}</b><small>${on?'Já despertou: ':'Ao despertar: '}${txt849(up849(ITEMS[k]))}</small></div>${on?'':`<button class="small-btn" data-wake849="${k}" ${has(p.bag,K849.cost)?'':'disabled'}>Despertar</button>`}</div>`; });
     return h+`<p class="hint">Você tem ${p.bag.estilhaco_abismo|0} estilhaços e ${p.bag.brasa_eterna|0} brasas eternas.</p>`; }
   const eh0=enchHTML; enchHTML=function(p){ let h=eh0.apply(this,arguments)||''; try{ h+=html849(p); }catch(e){} return h; };
@@ -34149,6 +34151,86 @@ function tick865(){ const f=S&&S.fest, p=me(); if(!f||f.st!=='on'||!p||!p.bag||l
   try{ if(!PFIELDS.includes('fz865')) PFIELDS.push('fz865'); if(!OWN.includes('fz865')) OWN.push('fz865'); if(typeof SV372!=='undefined'&&!SV372.includes('fz865')) SV372.push('fz865'); }catch(e){}
   window.__vila.u865={K865,key865,got865,mark865,tick865};
 }catch(e){ try{ console.warn('Parte 865',e); }catch(_){} } })();
+// ===== Parte 866: chefe de caverna igual para o grupo todo — a vida máxima do chefe era calculada uma vez, na entrada de cada um (quem entrava primeiro via um chefe fraco, e valia a vida menor); agora ela acompanha quantos estão na masmorra em todas as telas, e o golpe avisa a parte da vida que sobrou. Quem acabou de chegar tem dois segundos antes de a escada levar de volta. A Garra do Lobisomem Alfa dava o dobro da velocidade e agora dá 25% =====
+var K866={wait:2500,exit:2000}, R866={n:-1,at:0};
+// pura: quanto o chefe cresce com k companheiros
+const mul866=k=>1+.5*Math.max(0,Math.min(4,k|0));
+function mark866(k){ if(!DG||!DG.mon) return; const main=DG.mon.find(m=>m.boss), all=typeof in743==='function'&&in743(); DG.mon.forEach(m=>{ if(!m.boss||m.b866||(!all&&m!==main)) return; m.b866=m.max/mul866(k); }); DG.k866=k; }
+// ajusta a vida máxima guardando a parte que já foi tirada
+function scale866(k){ if(!DG||!DG.mon||DG.k866===k) return false; DG.k866=k; DG.mon.forEach(m=>{ if(!m.b866||!(m.max>0)) return; const f=m.hp/m.max; m.max=Math.round(m.b866*mul866(k)); m.hp=Math.max(m.hp>0?.1:0,Math.round(m.max*f*100)/100); }); return true; }
+function tick866(){ if(!DG||DG.k866==null){ R866.n=-1; return; } const k=party177(true).length, now=Date.now(); if(k===DG.k866){ R866.n=-1; return; } if(R866.n!==k){ R866.n=k; R866.at=now; return; } if(now-R866.at<K866.wait) return; const up=k>DG.k866, L=DG.mon.some(m=>m.b866); if(scale866(k)&&L&&up) toast('Mais gente no grupo: o chefe ficou mais forte.'); R866.n=-1; }
+(function(){ try{
+  const f0=dgFloor; dgFloor=function(){ let k=0; try{ k=party177(true).length; }catch(e){} const r=f0.apply(this,arguments); try{ if(DG){ DG.in866=Date.now(); mark866(k); } }catch(e){} return r; };
+  const em=dgEmit177; dgEmit177=function(d){ try{ if(d&&d.k==='h'&&DG&&d.hp>0){ const m=DG.mon.find(x=>!x.mini&&x.id===d.id); if(m&&m.b866) d=Object.assign({mx:m.max},d); } }catch(e){} return em.call(this,d); };
+  const on=onDgp177; onDgp177=function(m){ try{ const d=m&&m.data; if(d&&d.k==='h'&&+d.mx>0&&+d.hp>0&&DG&&DG.mon){ const q=DG.mon.find(x=>!x.mini&&x.id===(d.id|0)); if(q&&q.b866&&q.max!==+d.mx) m=Object.assign({},m,{data:Object.assign({},d,{hp:Math.round(+d.hp/+d.mx*q.max*100)/100})}); } }catch(e){} return on.call(this,m); };
+  const a0=dgAction; dgAction=function(p){ try{ if(DG&&DG.in866&&Date.now()-DG.in866<K866.exit){ const t=dgTarget(p); if(t&&t.k==='up'){ if(!DG.av866){ DG.av866=1; toast('Você acabou de chegar. Toque de novo para subir.'); } return; } } }catch(e){} return a0.apply(this,arguments); };
+  setInterval(()=>{ try{ tick866(); }catch(e){} },800);
+  window.__vila.u866={K866,mul866,mark866,scale866,tick866};
+}catch(e){ try{ console.warn('Parte 866',e); }catch(_){} } })();
+
+// ===== Parte 867: listas curtas e tela limpa no celular — nas oficinas as peças para criar ficam em grupos, começando por "Dá para fazer agora", com doze de cada vez; a prefeitura abre por assunto; o aviso da Crônica fica baixo e largo e espera o painel fechar; as etiquetas miúdas cresceram e a ficha do alto não entra mais debaixo do botão de conversa =====
+var K867={min:10,page:12}, V867={k:'',g:'',n:12}, W867=[]; var N867=null;
+const G867=[['agora','Dá para fazer agora'],['ferr','Ferramentas'],['arma','Armas'],['roupa','Roupas e armaduras'],['cab','Cabeça'],['pe','Pés e mãos'],['amu','Amuletos'],['out','Bolsas, luzes e outros']];
+const S867={machado:'ferr',picareta:'ferr',vara:'ferr',foice:'ferr',enxada:'ferr',regador:'ferr',pa:'ferr',arma:'arma',arco:'arma',escudo:'arma',roupa:'roupa',chapeu:'cab',botas:'pe',maos:'pe',amuleto:'amu'};
+const slot867=k=>S867[(ITEMS[k]||{}).slot]||'out';
+// assuntos da prefeitura, pelo título de cada parte
+const P867=[['hoje','Hoje'],['regras','Leis e governo'],['obras','Obras'],['cidade','Cidade'],['gente','Gente e dinheiro']];
+function subj867(t){ if(/^(vontade|humor|por que|doentes|visita|.*pedido|a caminho|mais famosos|entre|pedidos)|arraial|festival|festa|· dia/i.test(t)) return 'hoje'; if(/^(plano|leis|propor|mudar|o caminho|pesquisa|elei)/i.test(t)) return 'regras'; if(/constru|muralha|mina|estrada|túneis|trilhas|era do|vapor|irriga|cistern|bairro na água|vila filha|manufat|força d|carroças|expedi|luxo/i.test(t)) return 'obras'; if(/cofre|dinheiro|classes|guarda|sino/i.test(t)) return 'gente'; return 'cidade'; }
+const chips867=(L,on)=>`<div class="ch867" role="group">${L.map(([k,n,q])=>`<button class="small-btn ${k===on?'':'ghost'}" data-g867="${k}" aria-pressed="${k===on}">${n}${q!=null?` (${q})`:''}</button>`).join('')}</div>`;
+function shop867(B,type){ const by={}; Object.keys(ITEMS).forEach(k=>{ if(ITEMS[k].at===type) by[ITEMS[k].n]=k; }); const R=[]; for(const e of [...B.children]){ if(!e.classList.contains('row')||!e.querySelector('img.ic111')) continue; const b=e.querySelector('[data-b^="craft:"]'), t=e.querySelector('b'), k=b?b.dataset.b.slice(6):t&&by[t.textContent.trim()]; if(k&&ITEMS[k]) R.push({e,k,own:!b,ok:!!(b&&!b.disabled)}); }
+  if(R.length<K867.min) return false; const key='o:'+type; if(V867.k!==key){ V867.k=key; V867.g=''; V867.n=K867.page; } const inG=(r,g)=>g==='agora'?r.ok:slot867(r.k)===g, L=G867.map(([g,n])=>[g,n,R.filter(r=>inG(r,g)).length]).filter(x=>x[0]==='agora'||x[2]); if(!L.some(x=>x[0]===V867.g)) V867.g=L[0][2]?'agora':L[1][0];
+  const box=document.createElement('div'); box.className='bx867'; box.innerHTML=`<div class="sec">Criar peças</div>${chips867(L,V867.g)}`; const M=R.filter(r=>inG(r,V867.g)).sort((a,b)=>(b.ok-a.ok)||(a.own-b.own)||((ITEMS[a.k].lvl||1)-(ITEMS[b.k].lvl||1))); B.insertBefore(box,R[0].e); R.forEach(r=>{ r.e.hidden=true; }); M.forEach((r,i)=>{ r.e.hidden=i>=V867.n; B.insertBefore(r.e,null); });
+  let at=box; M.forEach(r=>{ at.after(r.e); at=r.e; }); const p=document.createElement('div'); p.innerHTML=!M.length?'<p class="hint">Nenhuma peça dá para fazer com o que está na sua mochila. Escolha um grupo para ver o que falta.</p>':M.length>V867.n?`<button class="small-btn ghost" data-m867="1">Mostrar mais (${M.length-V867.n})</button>`:''; if(p.firstChild) at.after(p.firstChild); return true; }
+function hall867(B){ const K=[...B.children], i0=K.findIndex(e=>e.classList.contains('sec')); if(i0<0||K.filter(e=>e.classList.contains('sec')).length<8) return false; if(V867.k!=='prefeitura'){ V867.k='prefeitura'; V867.g='hoje'; } let g='hoje'; const has=new Set(), of=new Map(); K.slice(i0).forEach(e=>{ if(e.classList.contains('sec')) g=subj867(e.textContent.trim()); of.set(e,g); has.add(g); }); if(!has.has(V867.g)) V867.g=[...has][0]; of.forEach((s,e)=>{ if(s!==V867.g) e.hidden=true; }); const d=document.createElement('div'); d.className='bx867'; d.innerHTML=chips867(P867.filter(x=>has.has(x[0])).map(x=>[x[0],x[1]]),V867.g); B.insertBefore(d,K[i0]); return true; }
+function lists867(){ const B=$('sheetBody'); if(!B||sheetOpen!=='bld'||!sheetBld||(tab&&String(tab).startsWith('st:'))||B.querySelector('.bx867')) return false; return sheetBld.type==='prefeitura'?hall867(B):shop867(B,sheetBld.type); }
+// avisos grandes esperam o painel fechar
+function hold867(fn){ if(!sheetOpen){ N867=fn; return fn(); } if(W867.length>=3) W867.shift(); W867.push([fn,Date.now()]); }
+// abriu um painel com o aviso na tela: o aviso sai e volta depois
+function back867(){ const L=['hs403b','cap390b'].map(i=>$(i)).filter(Boolean); if(!L.length) return; L.forEach(e=>e.remove()); if(N867){ W867.unshift([N867,Date.now()]); N867=null; } }
+(function(){ try{
+  const r0=renderSheet; renderSheet=function(){ const B0=$('sheetBody'), y=B0?B0.scrollTop:0, same=B0&&B0.dataset.k867===(sheetBld&&sheetBld.id)+'|'+V867.g; const r=r0.apply(this,arguments); try{ if(sheetOpen) back867(); if(lists867()){ const B=$('sheetBody'), k=(sheetBld&&sheetBld.id)+'|'+V867.g; if(same&&B.scrollTop!==y) B.scrollTop=y; B.dataset.k867=k; } }catch(e){ console.warn('Parte 867',e); } return r; };
+  $('sheetBody').addEventListener('click',ev=>{ const a=ev.target.closest&&ev.target.closest('[data-g867],[data-m867]'); if(!a) return; ev.stopPropagation(); const B=$('sheetBody'), y=B.scrollTop; if(a.dataset.m867) V867.n+=K867.page; else { V867.g=a.dataset.g867; V867.n=K867.page; } renderSheet(); B.scrollTop=y; });
+  const h0=hsBanner403; hsBanner403=function(){ const a=arguments; return hold867(()=>h0.apply(this,a)); }; const c0=capBanner390; capBanner390=function(){ const a=arguments; return hold867(()=>c0.apply(this,a)); };
+  setInterval(()=>{ try{ if(W867.length&&!sheetOpen&&!$('hs403b')&&!$('cap390b')){ const q=W867.shift(); if(Date.now()-q[1]<180000) q[0](); } }catch(e){} },700);
+  const st=document.createElement('style'); st.id='css867'; st.textContent='#sheetBody [hidden]{display:none!important}.ch867{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.ch867 button{min-height:38px}.sheet-body .tag,#sheetBody .tag{font-size:12px;letter-spacing:.01em}@media (max-width:760px){#hs403b{left:8px;right:8px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 300px);transform:none;max-width:none;max-height:30vh;overflow:hidden;padding:8px 12px}#hs403b b{font-size:20px;line-height:1.1}#hs403b i{font-size:13px;line-height:1.25}}@media (max-width:760px) and (max-height:480px){#hs403b{bottom:auto;top:76px;left:20%;right:20%}}body.h727cel #meChip{width:calc(100% - 122px)}body.h727cel #nm678{top:250px!important}body:has(#sheet:not([hidden])) #nm678{display:none!important}@media (max-width:760px){#sheetBody .tile111 small,#sheetBody .slot111 small{font-size:11.5px!important}#sheetBody svg text{font-size:11px}}'; document.head.appendChild(st);
+  window.__vila.u867={K867,V867,slot867,subj867,lists867,W867};
+}catch(e){ try{ console.warn('Parte 867',e); }catch(_){} } })();
+
+// ===== Parte 868: obras de luxo e desafio de grupo grande — da Cidade a vapor em diante a vila gasta o que sobra no cofre em quatro obras de luxo (avenida, banda, museu e jardins), de dez níveis cada, e depois em grandes bailes; a Grande Ameaça cresce de verdade com mais de quatro jogadores; o conjunto do Abismo ficou mais barato e mais forte; e todos os troféus cabem no jardim da vila modelo =====
+// Só gasta sobra: deixa sempre moedas e comida guardadas, e quem governa pode mandar guardar o dinheiro.
+var K868={era:8,every:3,lv:10,base:1500,grow:1.07,max:9000,keep:1200,food:150,own:-868,ball:4000};
+const LX868={avenida:{n:'Avenida de mármore',ic:'🏛️',d:l=>`+${l} de alegria`},banda:{n:'Banda da cidade',ic:'🎺',d:l=>`uma festa a cada ${13-l} dias`},museu:{n:'Museu da ilha',ic:'🖼️',d:l=>`${2*l}% mais experiência para todos`},jardim:{n:'Jardins da cidade',ic:'🌳',d:l=>`${2*l} peças de jardim nas ruas e obras ${l}% mais rápidas`}};
+const LK868=Object.keys(LX868), DP868=['fonte_peq','estatua_animal','vaso_flor','arvore_peq','estatua_pedra','canteiro'];
+const new868=()=>({L:{},d:0,k:'',off:0,b:0,f:0});
+function clean868(o){ const q=new868(); if(!o||typeof o!=='object') return q; const I=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0))); LK868.forEach(k=>{ const v=I(o.L&&o.L[k],K868.lv); if(v) q.L[k]=v; }); q.d=I(o.d,1e6); q.b=I(o.b,1e4); q.f=I(o.f,1e6); q.off=o.off?1:0; q.k=LX868[o.k]?o.k:''; return q; }
+const Q868=()=>S.lx868&&typeof S.lx868==='object'?S.lx868:(S.lx868=new868());
+const lv868=k=>S&&S.lx868&&S.lx868.L?S.lx868.L[k]|0:0, tot868=()=>LK868.reduce((a,k)=>a+lv868(k),0);
+// pura: preço da obra de luxo número n
+const cost868=n=>Math.min(K868.max,Math.round(K868.base*Math.pow(K868.grow,n)/100)*100);
+const foods868=()=>FOOD.filter(k=>(S.stock[k]||0)>0).sort((a,b)=>S.stock[b]-S.stock[a]);
+function eat868(n){ for(const k of foods868()){ if(n<=0) break; const t=Math.min(n,Math.floor((S.stock[k]||0)*.4)); S.stock[k]-=t; n-=t; } return n; }
+const next868=()=>{ const Q=Q868(), L=LK868.filter(k=>lv868(k)<K868.lv); return !L.length?'':L.includes(Q.k)?Q.k:L.sort((a,b)=>lv868(a)-lv868(b))[0]; };
+function garden868(){ let n=0; for(let j=0;j<2;j++){ const i=window.__vila.u766.spot766(); if(i<0) break; const D=S.dec136||(S.dec136={}), r=D[i]||(D[i]={f:null,s:[]}); if((r.s||[]).length) break; r.s=[[DP868[(tot868()+j)%DP868.length],(lv868('jardim')+j)%10,K868.own]]; if(S.obj[i]===O.FLOWER) S.obj[i]=O.NONE; n++; S.decV=(S.decV|0)+1; dec136Rebuild(); } return n; }
+function day868(){ if(!S||role==='guest'||S.praca||(S.era|0)<K868.era) return ''; const Q=Q868(), bl=lv868('banda'); if(bl&&(S.day|0)-Q.f>=13-bl&&!partyOn()){ Q.f=S.day|0; startParty('alegria'); addLog('A Banda da cidade tocou na praça e a vila festejou.'); }
+  if(Q.off||(S.day|0)-Q.d<K868.every) return ''; const k=next868(), c=k?cost868(tot868()):K868.ball, f=K868.food+10*tot868(); if((S.stock.moedas|0)<c+K868.keep||foodTotal()<pop()*5+f) return ''; S.stock.moedas-=c; eat868(f); Q.d=S.day|0;
+  if(!k){ Q.b++; if(!partyOn()) startParty('alegria'); S.joyDay=S.day; addLog(`Grande baile da cidade! O cofre pagou ${c} moedas e a festa correu a noite toda.`); return 'baile'; } const l=lv868(k)+1; Q.L[k]=l; if(l>=K868.lv) Q.k=''; if(k==='jardim') try{ garden868(); }catch(e){} addLog(`${LX868[k].n}${l>1?`, nível ${l}`:''}: a vila investiu ${c} moedas. Agora são ${LX868[k].d(l)}.`); try{ if(l===1||l===K868.lv) add765('marco',`${LX868[k].n} ${l===1?'começou a embelezar a cidade':'chegou ao auge'}.`); }catch(e){} return k; }
+function set868(k){ const Q=Q868(); if(k==='off') Q.off=Q.off?0:1; else if(LX868[k]&&lv868(k)<K868.lv) Q.k=k; }
+function html868(p){ if(!S||S.praca||(S.era|0)<K868.era) return ''; const Q=S.lx868||new868(), k=next868(), a=adm736(p); let h=`<div class="sec">Obras de luxo</div><p class="hint">Com o cofre folgado, a vila gasta a sobra para ficar mais bonita. ${Q.off?'Quem governa mandou guardar o dinheiro.':k?`Próxima: ${LX868[k].n}, por ${cost868(tot868())} moedas (sempre ficam ${K868.keep} guardadas).`:`Tudo no auge: agora a sobra paga grandes bailes de ${K868.ball} moedas.`}</p>`;
+  LK868.forEach(q=>{ const l=lv868(q); h+=`<div class="row"><div class="grow"><b>${LX868[q].ic} ${LX868[q].n} ${l}/${K868.lv}</b><small>${l?`Hoje: ${LX868[q].d(l)}. `:''}${l<K868.lv?`Próximo nível: ${LX868[q].d(l+1)}.`:'No auge.'}</small></div>${a&&l<K868.lv&&q!==k?`<button class="small-btn ghost" data-lx868="${q}">Fazer antes</button>`:''}</div>`; }); if(a) h+=`<button class="small-btn ghost" data-lx868="off">${Q.off?'Voltar a gastar a sobra':'Guardar o dinheiro'}</button>`; return h; }
+(function(){ try{
+  const dv0=dailyVillage; dailyVillage=function(){ const r=dv0.apply(this,arguments); try{ day868(); }catch(e){ console.warn('Parte 868',e); } return r; };
+  const cj=joy53; joy53=function(add){ const r=cj.apply(this,arguments); try{ const l=lv868('avenida'); if(l) add(l,'Avenida de mármore'); }catch(e){} return r; };
+  const wb=workBld; workBld=function(b,n){ const l=lv868('jardim'); return wb.call(this,b,l?n*(1+.01*l):n); };
+  const gx=gainXP; gainXP=function(e,s,n){ const l=lv868('museu'); return gx.call(this,e,s,l?n*(1+.02*l):n); };
+  const g0=governoHTML; governoHTML=function(p){ let h=g0.apply(this,arguments); try{ h+=html868(p||me()); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-lx868]'); if(!q) return; ev.stopPropagation(); const k=q.dataset.lx868, p=me(); if(!p||!adm736(p)) return; if(role==='guest'){ reqQ.push(['lx868',k]); toast('Pedido enviado.'); return; } set868(k); try{ renderSheet(); }catch(e){} },true);
+  const ra=reqApply; reqApply=function(r,gid){ try{ if(Array.isArray(r)&&r[0]==='lx868'){ const p=entOf(gid); if(p&&opRate89(gid)&&(permOf89(p.id)>=2||S.mayor===p.id)&&typeof r[1]==='string') set868(r[1]); return; } }catch(e){} return ra.apply(this,arguments); };
+  if(!META.includes('lx868')) META.push('lx868'); const sn0=snapshot; snapshot=function(){ const d=sn0.apply(this,arguments); try{ if(S.lx868) d.lx868=clean868(S.lx868); }catch(e){} return d; };
+  const l0=loadFrom; loadFrom=function(raw){ const top=!CS786; if(top) CS786={raw:null,d:null}; try{ const ok=l0.apply(this,arguments); try{ if(ok&&S){ const d=checkSave(raw); S.lx868=d&&d.lx868?clean868(d.lx868):null; } }catch(e){} return ok; } finally{ if(top) CS786=null; } };
+  const g7=help744; help744=function(){ let h=g7.apply(this,arguments); try{ h+=`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">Obras de luxo</summary><div class="hint" style="padding:0 0 10px">Da Cidade a vapor em diante a vila gasta a sobra do cofre em quatro obras de luxo, em Vila › Governo. Quem governa escolhe a próxima ou manda guardar o dinheiro. Com tudo pronto, a sobra paga grandes bailes.</div></details>`; }catch(e){} return h; };
+  window.__vila.u868={K868,LX868,clean868,cost868,day868,set868,html868,lv868,next868,max738,hit738};
+}catch(e){ try{ console.warn('Parte 868',e); }catch(_){} } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
