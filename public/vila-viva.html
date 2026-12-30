@@ -2829,10 +2829,10 @@ function bldPanel(b,p){
   else if(t==='poco') h+=prow('Beber água','Fica mais rápido por um bom tempo.',null,'drink','Beber',false,p)+prow('Encher balde','+3 de água na mochila (para pão e curtume).',null,'water','Encher',false,p);
   else if(t==='torre') h+=prow('Subir na torre','Revela tudo num raio grande.',null,'climb','Subir',false,p);
   else if(t==='taverna'){ h+=prow('Pagar uma rodada','A vila fica mais feliz hoje e alguém conta onde há um baú.',{moedas:5},'round','Pagar',false,p); h+=prow('Ouvir histórias','O que os moradores andam dizendo.',null,'story','Ouvir',false,p); }
-  else if(t==='ferraria'){ h+=prow('Fundir barra de ferro','',{minerio:2,madeira:1},'smelt','Fundir',false,p)+enchHTML(p)+repairHTML(p)+craftHTML('ferraria',p); }
+  else if(t==='ferraria'){ h+=prow('Fundir barra de ferro','',{minerio:2,madeira:1},'smelt','Fundir',false,p)+enchHTML(p)+repairHTML(p)+craftHTML('ferraria',p,b); }
   else if(t==='serraria'){ h+=prow('Serrar tábuas','2 madeira viram 1 tábua.',{madeira:2},'saw','Serrar',false,p)+prow('Serrar 5 vezes','',{madeira:10},'saw5','Serrar ×5',false,p); }
   else if(t==='padaria'){ h+=prow('Assar pão','Cada pão vale por 2 refeições no armazém.',{frutas:2},'bake','Assar',false,p)+prow('Assar 5 pães','',{frutas:10},'bake5','Assar ×5',false,p); }
-  else if(t==='alfaiataria') h+=craftHTML('alfaiataria',p);
+  else if(t==='alfaiataria') h+=craftHTML('alfaiataria',p,b);
   else if(t==='mercado'){ h+=(feira127()?'<div class="row" style="border-color:#f0c040"><div class="grow"><b>Hoje é dia de feira</b><small>O mercado paga 25% a mais por colheita e produtos. A próxima feira é daqui a 7 dias.</small></div></div>':'')+lojaHead(p,'mercado')+(lojaTabOf('mercado')==='raridades'?rar138HTML(p):merc124(p,lojaTabOf('mercado'))); }
   else if(t==='capela') h+=prow('Rezar','Uma vez por dia: sorte e coleta extra até o fim do dia.',null,'pray','Rezar',p.blessDay===S.day,p);
   else if(t==='escola') h+=prow('Assistir aula de geografia','Uma vez por dia: revela uma região do mapa.',null,'study','Assistir',p.studyDay===S.day,p)+prow('Aula particular',`Uma vez por dia: muita experiência na sua profissão. Fica mais cara conforme você sobe de nível.`,{moedas:tutorCost(p)},'tutor','Pagar',p.tutorDay===S.day,p);
@@ -34182,7 +34182,7 @@ function shop867(B,type){ const by={}; Object.keys(ITEMS).forEach(k=>{ if(ITEMS[
   const box=document.createElement('div'); box.className='bx867'; box.innerHTML=`<div class="sec">Criar peças</div>${chips867(L,V867.g)}`; const M=R.filter(r=>inG(r,V867.g)).sort((a,b)=>(b.ok-a.ok)||(a.own-b.own)||((ITEMS[a.k].lvl||1)-(ITEMS[b.k].lvl||1))); B.insertBefore(box,R[0].e); R.forEach(r=>{ r.e.hidden=true; }); M.forEach((r,i)=>{ r.e.hidden=i>=V867.n; B.insertBefore(r.e,null); });
   let at=box; M.forEach(r=>{ at.after(r.e); at=r.e; }); const p=document.createElement('div'); p.innerHTML=!M.length?'<p class="hint">Nenhuma peça dá para fazer com o que está na sua mochila. Escolha um grupo para ver o que falta.</p>':M.length>V867.n?`<button class="small-btn ghost" data-m867="1">Mostrar mais (${M.length-V867.n})</button>`:''; if(p.firstChild) at.after(p.firstChild); return true; }
 function hall867(B){ const K=[...B.children], i0=K.findIndex(e=>e.classList.contains('sec')); if(i0<0||K.filter(e=>e.classList.contains('sec')).length<8) return false; if(V867.k!=='prefeitura'){ V867.k='prefeitura'; V867.g='hoje'; } let g='hoje'; const has=new Set(), of=new Map(); K.slice(i0).forEach(e=>{ if(e.classList.contains('sec')) g=subj867(e.textContent.trim()); of.set(e,g); has.add(g); }); if(!has.has(V867.g)) V867.g=[...has][0]; of.forEach((s,e)=>{ if(s!==V867.g) e.hidden=true; }); const d=document.createElement('div'); d.className='bx867'; d.innerHTML=chips867(P867.filter(x=>has.has(x[0])).map(x=>[x[0],x[1]]),V867.g); B.insertBefore(d,K[i0]); return true; }
-function lists867(){ const B=$('sheetBody'); if(!B||sheetOpen!=='bld'||!sheetBld||(tab&&String(tab).startsWith('st:'))||B.querySelector('.bx867')) return false; return sheetBld.type==='prefeitura'?hall867(B):shop867(B,sheetBld.type); }
+function lists867(){ const B=$('sheetBody'); if(!B||sheetOpen!=='bld'||!sheetBld||B.querySelector('.bx867')) return false; if(tab&&String(tab).startsWith('st:')) return ['ferraria','alfaiataria'].includes(sheetBld.type)&&shop867(B,sheetBld.type); return sheetBld.type==='prefeitura'?hall867(B):shop867(B,sheetBld.type); }
 // avisos grandes esperam o painel fechar
 function hold867(fn){ if(!sheetOpen){ N867=fn; return fn(); } if(W867.length>=3) W867.shift(); W867.push([fn,Date.now()]); }
 // abriu um painel com o aviso na tela: o aviso sai e volta depois
@@ -34210,7 +34210,9 @@ const cost868=n=>Math.min(K868.max,Math.round(K868.base*Math.pow(K868.grow,n)/10
 const foods868=()=>FOOD.filter(k=>(S.stock[k]||0)>0).sort((a,b)=>S.stock[b]-S.stock[a]);
 function eat868(n){ for(const k of foods868()){ if(n<=0) break; const t=Math.min(n,Math.floor((S.stock[k]||0)*.4)); S.stock[k]-=t; n-=t; } return n; }
 const next868=()=>{ const Q=Q868(), L=LK868.filter(k=>lv868(k)<K868.lv); return !L.length?'':L.includes(Q.k)?Q.k:L.sort((a,b)=>lv868(a)-lv868(b))[0]; };
-function garden868(){ let n=0; for(let j=0;j<2;j++){ const i=window.__vila.u766.spot766(); if(i<0) break; const D=S.dec136||(S.dec136={}), r=D[i]||(D[i]={f:null,s:[]}); if((r.s||[]).length) break; r.s=[[DP868[(tot868()+j)%DP868.length],(lv868('jardim')+j)%10,K868.own]]; if(S.obj[i]===O.FLOWER) S.obj[i]=O.NONE; n++; S.decV=(S.decV|0)+1; dec136Rebuild(); } return n; }
+// lugar livre mais perto da fogueira; na vila cheia procura até as bordas (Parte 869)
+function spot868(){ const a=window.__vila.u766.spot766(); if(a>=0) return a; const c=S.center; for(let r=5;r<=30;r++) for(let k=0;k<8*r;k++){ const q=(k*5+tot868())%(8*r), s=(q/(2*r))|0, t=q%(2*r)-r, [x,y]=s===0?[c.x+t,c.y-r]:s===1?[c.x+r,c.y+t]:s===2?[c.x-t,c.y+r]:[c.x-r,c.y-t]; if(x<2||y<2||x>=W-2||y>=H-2||(x+y)%2||!free525(x,y)) continue; const i=idx(x,y); if(S.explored[i]&&!(S.dec136&&S.dec136[i])) return i; } return -1; }
+function garden868(){ let n=0; for(let j=0;j<2;j++){ const i=spot868(); if(i<0) break; const D=S.dec136||(S.dec136={}), r=D[i]||(D[i]={f:null,s:[]}); if((r.s||[]).length) break; r.s=[[DP868[(tot868()+j)%DP868.length],(lv868('jardim')+j)%10,K868.own]]; if(S.obj[i]===O.FLOWER) S.obj[i]=O.NONE; n++; S.decV=(S.decV|0)+1; dec136Rebuild(); } return n; }
 function day868(){ if(!S||role==='guest'||S.praca||(S.era|0)<K868.era) return ''; const Q=Q868(), bl=lv868('banda'); if(bl&&(S.day|0)-Q.f>=13-bl&&!partyOn()){ Q.f=S.day|0; startParty('alegria'); addLog('A Banda da cidade tocou na praça e a vila festejou.'); }
   if(Q.off||(S.day|0)-Q.d<K868.every) return ''; const k=next868(), c=k?cost868(tot868()):K868.ball, f=K868.food+10*tot868(); if((S.stock.moedas|0)<c+K868.keep||foodTotal()<pop()*5+f) return ''; S.stock.moedas-=c; eat868(f); Q.d=S.day|0;
   if(!k){ Q.b++; if(!partyOn()) startParty('alegria'); S.joyDay=S.day; addLog(`Grande baile da cidade! O cofre pagou ${c} moedas e a festa correu a noite toda.`); return 'baile'; } const l=lv868(k)+1; Q.L[k]=l; if(l>=K868.lv) Q.k=''; if(k==='jardim') try{ garden868(); }catch(e){} addLog(`${LX868[k].n}${l>1?`, nível ${l}`:''}: a vila investiu ${c} moedas. Agora são ${LX868[k].d(l)}.`); try{ if(l===1||l===K868.lv) add765('marco',`${LX868[k].n} ${l===1?'começou a embelezar a cidade':'chegou ao auge'}.`); }catch(e){} return k; }
@@ -34230,6 +34232,27 @@ function html868(p){ if(!S||S.praca||(S.era|0)<K868.era) return ''; const Q=S.lx
   const g7=help744; help744=function(){ let h=g7.apply(this,arguments); try{ h+=`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">Obras de luxo</summary><div class="hint" style="padding:0 0 10px">Da Cidade a vapor em diante a vila gasta a sobra do cofre em quatro obras de luxo, em Vila › Governo. Quem governa escolhe a próxima ou manda guardar o dinheiro. Com tudo pronto, a sobra paga grandes bailes.</div></details>`; }catch(e){} return h; };
   window.__vila.u868={K868,LX868,clean868,cost868,day868,set868,html868,lv868,next868,max738,hit738};
 }catch(e){ try{ console.warn('Parte 868',e); }catch(_){} } })();
+
+// ===== Parte 869: acertos achados jogando — o painel de fora da ferraria e da alfaiataria dizia que a construção era de nível 1 e não deixava fazer nenhuma peça de nível 2 ou mais (só a bigorna e a mesa de costura, lá dentro, deixavam); a lista curta vale também nessas duas; e quem chega ou volta a uma luta em grupo recebe a vida atual dos bichos, em vez de ver o chefe inteiro =====
+var K869={wait:1500,max:24}, R869={k:-1,D:null,at:0};
+// pura: o que contar a quem chegou (só bicho ferido e ainda vivo)
+const hurt869=L=>(L||[]).filter(m=>m&&!m.mini&&m.hp>0&&m.hp<m.max).sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)).slice(0,K869.max);
+function tick869(){ if(!DG||!DG.mon){ R869.k=-1; R869.D=null; return 0; } const k=party177().length, now=Date.now(); if(R869.D!==DG.mon){ R869.D=DG.mon; R869.k=k; R869.at=0; return 0; } if(k>R869.k) R869.at=now+K869.wait; R869.k=k; if(!R869.at||now<R869.at) return 0; R869.at=0; const L=hurt869(DG.mon); L.forEach(m=>dgEmit177({k:'h',id:m.id,hp:Math.round(m.hp*100)/100})); return L.length; }
+(function(){ try{ setInterval(()=>{ try{ tick869(); }catch(e){} },700); window.__vila.u869={K869,R869,hurt869,tick869}; }catch(e){ try{ console.warn('Parte 869',e); }catch(_){} } })();
+
+// ===== Parte 870: todo golpe do grupo conta — cada tela avisava só "a vida que sobrou", e quando duas pessoas batiam quase juntas um dos golpes sumia (cinco jogadores demoravam mais que um); agora o aviso leva também quanto foi tirado, em parte da vida, e cada tela soma os golpes de todos =====
+// f870 = parte da vida que já foi contada para o grupo (o que avisei e o que recebi)
+const fr870=m=>m.max>0?Math.max(0,m.hp/m.max):0;
+function keep870(){ if(!DG||!DG.mon) return; DG.mon.forEach(m=>{ if(m.mini) return; const f=fr870(m); if(m.f870==null||f>m.f870) m.f870=f; }); }
+// pura: a vida nova depois de um golpe de outra pessoa
+const take870=(hp,max,dl)=>{ const v=Math.round((hp-dl*max)*100)/100; return v<=.05?0:v; };
+(function(){ try{
+  const f0=dgFloor; dgFloor=function(){ const r=f0.apply(this,arguments); try{ keep870(); }catch(e){} return r; };
+  const em=dgEmit177; dgEmit177=function(d){ try{ if(d&&d.k==='h'&&d.hp>0&&d.dl==null&&DG){ const m=DG.mon.find(x=>!x.mini&&x.id===d.id); if(m){ const f=Math.max(0,d.hp/m.max); if(m.f870!=null&&m.f870-f>1e-6) d=Object.assign({dl:Math.round((m.f870-f)*1e6)/1e6},d); m.f870=f; } } }catch(e){} return em.call(this,d); };
+  const on=onDgp177; onDgp177=function(m){ let q=null; try{ const d=m&&m.data; if(d&&d.k==='h'&&DG&&DG.mon&&d.key===String(DG.ci&&DG.ci.key).slice(0,24)&&(d.f|0)===DG.floor){ q=DG.mon.find(x=>!x.mini&&x.id===(d.id|0))||null; const dl=+d.dl; if(q&&dl>0&&dl<=1&&+d.hp>0){ const own=q.f870!=null?q.f870-fr870(q):0, hp=take870(q.hp,q.max,dl); m=Object.assign({},m,{data:{k:'h',key:d.key,f:d.f,id:d.id,hp}}); const r=on.call(this,m); q.f870=Math.max(0,fr870(q)+Math.max(0,own)); if(hp<=0) em.call(null,{k:'h',id:d.id,hp:0}); return r; } } }catch(e){} const r=on.apply(this,[m]); try{ if(q) q.f870=fr870(q); }catch(e){} return r; };
+  setInterval(()=>{ try{ keep870(); }catch(e){} },500);
+  window.__vila.u870={fr870,take870,keep870};
+}catch(e){ try{ console.warn('Parte 870',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.

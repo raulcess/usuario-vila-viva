@@ -204,3 +204,4 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - **Chefe em grupo (866)**: a vida máxima segue `party177(true)` em todas as telas (`b866` é a vida base, `scale866` guarda a fração). O golpe leva `mx` e quem recebe converte. Não mude `m.max` de chefe por fora.
 - **Painéis (867)**: `lists867` organiza oficinas e prefeitura depois de `renderSheet`, só escondendo elementos. Título novo na prefeitura: confira `subj867`, o que não conhece cai em "Cidade". Avisos grandes passam por `hold867`.
 - **Obras de luxo (868)**: `S.lx868`, da era 8 em diante, uma a cada 3 dias, só com sobra. Ameaça com mais de 4 jogadores: `max738`, `gap738`, `hit738`.
+- **Golpes em grupo (870)**: o aviso `k:'h'` leva `dl` (parte da vida tirada) e cada tela soma; `hp` sozinho só vale como mínimo. Quem chega recebe os feridos (`tick869`). `craftHTML` sempre com o prédio (`b`), senão a oficina vira nível 1.
