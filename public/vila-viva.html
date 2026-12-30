@@ -1126,7 +1126,7 @@ const FARM_B={
   celeiro:{cap:4,feed:['ervas','trigo','alface','repolho','espinafre','milho']}
 };
 const FAN={
-  galinha:{n:'Galinha',g:'a',b:'galinheiro',price:30,lv:3,d:'Ovos todo dia, penas e, muito raro, ovo dourado.',prod:[['ovo',.8],['pena',.15],['ovo_dourado',.02]],meat:{carne_ave:2,pena:2},names:['Pintadinha','Caipira','Pipoca','Penélope','Cocoricó','Dona Clara','Chicória','Cacarejo']},
+  galinha:{n:'Galinha',g:'a',b:'galinheiro',price:30,lv:3,d:'Ovos todo dia, penas e, muito raro, ovo dourado.',prod:[['ovo',.8],['pena',.15],['ovo_dourado',.04]],meat:{carne_ave:2,pena:2},names:['Pintadinha','Caipira','Pipoca','Penélope','Cocoricó','Dona Clara','Chicória','Cacarejo']},
   pato:{n:'Pato',g:'o',b:'galinheiro',price:45,lv:5,d:'Ovos de pato e penas macias.',prod:[['ovo_pato',.7],['pena',.2]],meat:{carne_ave:2,pena:3},names:['Patolino','Donald','Marreco','Quá','Lagoinha','Bicudo']},
   colmeia:{n:'Colmeia',g:'a',b:'apiario',price:70,lv:5,bee:1,d:'Mel quase todo dia e cera. Dá bem mais com flores por perto.',prod:[['mel',.85],['cera',.35]]},
   porco:{n:'Porco',g:'o',b:'chiqueiro',price:90,lv:8,d:'Adubo todo dia e trufas raras. Carne no abate.',prod:[['adubo',.8],['trufa',.3]],meat:{carne:4,gordura:2},names:['Porquinho','Toicinho','Bacon','Lama','Peppa','Fuçador']},
@@ -33989,7 +33989,7 @@ var K855={ids:['anel_geodo','amuleto_fossil','espada_estelar','picareta_estelar'
   window.__vila.u855={K855};
 }catch(e){ try{ console.warn('Parte 855',e); }catch(_){} } })();
 // ===== Parte 856: pedra-trovão — no dia seguinte a uma tempestade, os raios deixam até 3 rochas das serras viradas em cristal-trovão (e o raio que cai numa rocha da serra durante a tempestade também); quem minera esses cristais tira pedra-trovão, que vira o Martelo do trovão e o Amuleto do trovão =====
-var K856={max:3,p:.6,ids:['martelo_trovao','amuleto_trovao']};
+var K856={max:3,p:.8,ids:['martelo_trovao','amuleto_trovao']};
 (function(){ try{
   Object.assign(IP346,{trovao856:'.....b..,....bab.,...bab..,..baaab.,...bab..,..bab...,.bab....,..b.....'});
   mat346('pedra_trovao','Pedra-trovão','trovao856','#f0e060','#4a4a8a',30,.8);
@@ -34006,7 +34006,7 @@ function mark856(i){ S.trov856=Array.isArray(S.trov856)?S.trov856:[]; if(!S.trov
 // põe até n cristais-trovão em rochas da serra; devolve quantos
 function place856(n){ const L=[]; for(let i=0;i<N;i++) if(S.obj[i]===O.ROCK&&serra856(i)) L.push(i); let k=0; while(k<n&&L.length){ const j=(Math.random()*L.length)|0, i=L.splice(j,1)[0]; S.obj[i]=O.CRYSTAL; S.amt[i]=NODE_AMT[O.CRYSTAL]; mark856(i); try{ redrawArea(i%W,(i/W)|0,i%W,(i/W)|0); }catch(e){} k++; } return k; }
 (function(){ try{
-  const nd0=newDay; newDay=function(){ const storm=S&&S.weather==='tempestade'; const r=nd0.apply(this,arguments); try{ if(storm&&role!=='guest'){ const n=place856(1+((Math.random()*K856.max)|0)); if(n) addLog(`Depois da tempestade, os raios deixaram ${n>1?n+' cristais-trovão':'um cristal-trovão'} nas serras. Minerando sai pedra-trovão.`); } }catch(e){ console.warn('Parte 856',e); } return r; };
+  const nd0=newDay; newDay=function(){ const storm=S&&(S.weather==='tempestade'||((S.st877|0)>0&&(S.day|0)-(S.st877|0)<1)); const r=nd0.apply(this,arguments); try{ if(storm&&role!=='guest'){ const n=place856(1+((Math.random()*K856.max)|0)); if(n) addLog(`Depois da tempestade, os raios deixaram ${n>1?n+' cristais-trovão':'um cristal-trovão'} nas serras. Minerando sai pedra-trovão.`); } }catch(e){ console.warn('Parte 856',e); } return r; };
   const st0=strike; strike=function(){ const r=st0.apply(this,arguments); try{ const b=S.bolt; if(b&&role!=='guest'){ const i=idx(b[0],b[1]); if(S.obj[i]===O.CRYSTAL&&serra856(i)) mark856(i); } }catch(e){} return r; };
   const h0=harvest; harvest=function(x,y){ const i=idx(x,y), on=Array.isArray(S.trov856)&&S.trov856.includes(i)&&S.obj[i]===O.CRYSTAL; const r=h0.apply(this,arguments); try{ if(on&&r&&Math.random()<K856.p){ r.extra=r.extra||{}; r.extra.pedra_trovao=(r.extra.pedra_trovao|0)+1; } if(on&&S.obj[i]!==O.CRYSTAL) S.trov856=S.trov856.filter(j=>j!==i); }catch(e){ console.warn('Parte 856',e); } return r; };
   window.__vila.u856={K856,serra856,mark856,place856};
@@ -34053,10 +34053,10 @@ var K859={mat:{flores:'flor_festa',arraial:'fita_arraial',colheita:'palha_colhei
   mat346('palha_colheita','Palha da colheita','folhas','#e8c870','#8a6a2a',6,.2);
   mat346('cera_lanterna','Cera de lanterna','joia','#f8e8a0','#a87a2a',8,.2);
   Object.assign(ITEMS,{
-    coroa_flores:{n:'Coroa de flores da festa',slot:'chapeu',b:{luck:2,sight:1},cost:{flor_festa:3,linha:1},at:'alfaiataria',col:'#f08ab8',d:'Trançada com as flores da Festa das Flores.'},
-    camisa_arraial:{n:'Camisa do arraial',slot:'roupa',b:{warm:1,speed:.08,luck:1},cost:{fita_arraial:3,tecido:2},at:'alfaiataria',col:'#e8603a',d:'Remendos e fitas coloridas do Arraial de Verão.'},
-    chapeu_colheita:{n:'Chapéu da colheita',slot:'chapeu',b:{harvest:1,sight:1,warm:1},cost:{palha_colheita:3,tecido:1},at:'alfaiataria',col:'#e8c870',d:'A palha da última colheita, trançada no dia da festa.'},
-    manto_lanternas:{n:'Manto das lanternas',slot:'roupa',b:{warm:2,light:1},cost:{cera_lanterna:3,tecido:2},at:'alfaiataria',col:'#3a3a6a',d:'Pingos de cera das lanternas brilham no tecido escuro.'}});
+    coroa_flores:{n:'Coroa de flores da festa',slot:'chapeu',b:{luck:2,sight:1},cost:{flor_festa:2,linha:1},at:'alfaiataria',col:'#f08ab8',d:'Trançada com as flores da Festa das Flores.'},
+    camisa_arraial:{n:'Camisa do arraial',slot:'roupa',b:{warm:1,speed:.08,luck:1},cost:{fita_arraial:2,tecido:2},at:'alfaiataria',col:'#e8603a',d:'Remendos e fitas coloridas do Arraial de Verão.'},
+    chapeu_colheita:{n:'Chapéu da colheita',slot:'chapeu',b:{harvest:1,sight:1,warm:1},cost:{palha_colheita:2,tecido:1},at:'alfaiataria',col:'#e8c870',d:'A palha da última colheita, trançada no dia da festa.'},
+    manto_lanternas:{n:'Manto das lanternas',slot:'roupa',b:{warm:2,light:1},cost:{cera_lanterna:2,tecido:2},at:'alfaiataria',col:'#3a3a6a',d:'Pingos de cera das lanternas brilham no tecido escuro.'}});
 }catch(e){ try{ console.warn('Parte 859',e); }catch(_){} } })();
 // pura: quanto material a festa dá
 function amt859(grand){ return grand?2:1; }
@@ -34491,6 +34491,22 @@ function html876(p,near){ const a=S&&S.vf662; if(!a) return ''; const q=x876(), 
   const g7=help744; help744=function(){ let h=g7.apply(this,arguments); try{ h+=`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">A vila filha vira cidade</summary><div class="hint" style="padding:0 0 10px">Quando a vila enche, uma família funda outro lugar na ilha e quem não cabe mais vai morar lá. Com ajuda ela passa de povoado a aldeia, vila e cidade pequena, com capela, feira, escola e torre do relógio, e manda produtos e moedas. Visite a fogueira de lá: todo dia tem um agrado para quem chega.</div></details>`; }catch(e){} return h; };
   window.__vila.u876={K876,LV876,x876,pop876,grow876,make876,up876,day876,found876,gift876,map876,html876,raise876,drawB876};
 }catch(e){ try{ console.warn('Parte 876',e); }catch(_){} } })();
+
+// ===== Parte 877: materiais que dava para esperar para sempre — medindo quanto custa cada peça jogando: a pedra-trovão quase nunca aparecia (o jogo procurava a tempestade na virada do dia, e ela dura só um quarto de dia); a lembrança de festa só chegava a quem hospeda; e cada vila só tem uma aldeia vizinha, então duas das três peças dela eram impossíveis: a feira da vila filha agora vende os três materiais; roupa de festa pede 2 lembranças em vez de 3 e o ovo dourado sai o dobro de vezes =====
+var K877={k:{rede_aldeia:22,ferro_serra:34,sisal:12},dia:6};
+const id877=()=>(S.seed||0)+':'+S.day;
+const left877=()=>{ const q=CAD.fr877; return q&&q.id===id877()?Math.max(0,K877.dia-(q.n|0)):K877.dia; };
+function buy877(p,k){ const c=K877.k[k]; if(!p||!c||!S.vf662||!x876()||x876().l<1) return 'A feira ainda não existe.'; if(left877()<=0) return 'A feira só vende seis por dia para cada pessoa.'; if((p.bag.moedas|0)<c) return 'Moedas não bastam.'; if(bagFull(p)) return 'Sua mochila está cheia.'; p.bag.moedas-=c; p.bag[k]=(p.bag[k]|0)+1; CAD.fr877={id:id877(),n:K877.dia-left877()+1}; cadDirty=true; try{ colMark('res',k); sfx('coin'); }catch(e){} return null; }
+function html877(p){ if(!S.vf662||!p||x876().l<1) return ''; return `<div class="sec">Feira de ${esc(S.vf662.n)}</div><p class="hint">Gente de longe vende aqui o que cada povo faz. Hoje você ainda pode comprar ${left877()}.</p>`+Object.keys(K877.k).map(k=>`<div class="row"><div class="grow"><b>${LABEL[k]}</b><small>Você tem ${p.bag[k]|0}.</small><div class="cost">${resHTML('moedas',K877.k[k],(p.bag.moedas|0)<K877.k[k]?'miss':'')}</div></div><button class="small-btn" data-fr877="${k}" ${(p.bag.moedas|0)>=K877.k[k]&&left877()>0?'':'disabled'}>Comprar</button></div>`).join(''); }
+// convidado: a festa começou, a lembrança é minha também (uma vez por festa)
+function souv877(){ const f=S&&S.fest, p=me(); if(role!=='guest'||!f||f.st!=='on'||!p||lobby) return false; const m=K859.mat[f.k], id=(S.seed||0)+':'+f.k+':'+f.day; if(!m||CAD.fs877===id) return false; CAD.fs877=id; cadDirty=true; const n=amt859(!!f.grand); p.bag[m]=(p.bag[m]|0)+n; toast(`Lembrança da festa: +${n} ${LABEL[m].toLowerCase()}. Na alfaiataria vira roupa de festa.`); try{ colMark('res',m); }catch(e){} return true; }
+(function(){ try{ keep871('st877',v=>Math.max(0,v|0));
+  const w0=wxSet; wxSet=function(k){ const r=w0.apply(this,arguments); try{ if(k==='tempestade'&&S&&role!=='guest') S.st877=S.day|0; }catch(e){} return r; };
+  setInterval(()=>{ try{ souv877(); }catch(e){} },2500);
+  const bp0=bldPanel; bldPanel=function(b,p){ let h=bp0.apply(this,arguments); try{ if(b&&b.type==='vf662') h+=html877(p); }catch(e){} return h; };
+  document.addEventListener('click',ev=>{ const q=ev.target.closest&&ev.target.closest('[data-fr877]'); if(!q) return; ev.stopPropagation(); const w=buy877(me(),q.dataset.fr877); if(w) toast(w); try{ updateHUD(); renderSheet(); }catch(e){} },true);
+  window.__vila.u877={K877,buy877,left877,html877,souv877};
+}catch(e){ try{ console.warn('Parte 877',e); }catch(_){} } })();
 
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
