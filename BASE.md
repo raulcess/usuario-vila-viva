@@ -205,3 +205,11 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - **Painéis (867)**: `lists867` organiza oficinas e prefeitura depois de `renderSheet`, só escondendo elementos. Título novo na prefeitura: confira `subj867`, o que não conhece cai em "Cidade". Avisos grandes passam por `hold867`.
 - **Obras de luxo (868)**: `S.lx868`, da era 8 em diante, uma a cada 3 dias, só com sobra. Ameaça com mais de 4 jogadores: `max738`, `gap738`, `hit738`.
 - **Golpes em grupo (870)**: o aviso `k:'h'` leva `dl` (parte da vida tirada) e cada tela soma; `hp` sozinho só vale como mínimo. Quem chega recebe os feridos (`tick869`). `craftHTML` sempre com o prédio (`b`), senão a oficina vira nível 1.
+
+## A vila não para (Partes 871 a 876)
+- **Casas (871)**: com sobra de material, uma casa por dia sobe de nível (`day871`), até Solar (5, era 8) e Palacete (6, era 9), sem camas a mais. `keep871(campo, limpa)` guarda um campo da vila no save.
+- **Ofícios por era (872)**: `W872`; os pesos de `PROF_WEIGHT` só mudam dentro de `with872`. Ofício novo é só de morador e não entra em `SKILLS`.
+- **Pedidos dos bairros (873)**: `S.bp873`, um por vez; melhorias em `PJ873`, pedidos sem fim em `PQ873`. O bonde é só desenho, pela hora da vila. Enfeite nunca fecha porta (`shut833`).
+- **Objetivo do dia (874)**: `CAD.ob874`, por aparelho. Guardião e missões aceitas vêm antes.
+- **Moradores (875)**: `S.mo875` guarda aposentados, ofício de família, disputa e bustos.
+- **Vila filha (876)**: `S.vf662.x876`; os moradores a mais são só um número. Prédios de lá não são `blds()`.
