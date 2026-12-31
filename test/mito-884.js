@@ -11,7 +11,7 @@ require('./_ia586')(process.argv[2]||require('path').join(__dirname,'../public/v
   ok('quem fala aparece como Nuno, o Pescador',J(`(()=>{ const s=SPK404.tai(); return s.e===__t&&s.title==='o Pescador'; })()`));
   ok('o registro conta a chegada de Nuno',J(`(S.log||[]).some(l=>/Ele se chama Nuno/.test(l.txt))`));
   // save antigo: a senhora vira Nuno e os textos gravados mudam
-  E(`__t.name='Tainá'; __t.fem=true; __t.tt=[{k:'tai405',t:'Cartógrafa da Ilha'}]; S.log.push({d:S.day,txt:'Uma senhora chegou à praia agarrada a um caixote. Ela se chama Tainá.'}); S.hs403.rw.push({k:'ti:gorro406:1',e:1,m:0,f:1,t:'Pega-Gorro'}); S.mt880=3; window.__vila.u880.migrate880(); window.__vila.u884.nuno884();`);
+  E(`__t.name='Tainá'; __t.fem=true; __t.tt=[{k:'tai405',t:'Cartógrafa da Ilha'}]; S.log.push({d:S.day,txt:'Uma senhora chegou à praia agarrada a um caixote. Ela se chama Tainá.'}); S.hs403.rw.push({k:'ti:gorro406:1',e:1,m:0,f:1,t:'Pega-Gorro'}); S.mt880=3; window.__vila.u880.migrate880(); window.__vila.u884.nuno884(); if(window.__vila.u886) window.__vila.u886.tit886();`);
   ok('save antigo: Nuno no lugar da senhora',J(`__t.name==='Nuno'&&!__t.fem&&__t.tt[0].t==='Pescador da Vila'`));
   ok('save antigo: registro e prêmios trocados',J(`S.log.some(l=>/Ele se chama Nuno/.test(l.txt))&&!S.log.some(l=>/Tainá/.test(l.txt))&&S.hs403.rw.some(r=>r.t==='Pega-Brasa')`));
   // botões do capítulo 4
