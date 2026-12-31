@@ -127,15 +127,20 @@ async function kvSet(k,v){ try{ fs.writeFileSync(kvFile(k),v); }catch(e){} if(RE
 async function kvGetAcc842(k){ if(REMOTE){ let bad=null; for(let i=0;i<2;i++){ try{ const v=await rcmd(['GET',k]); if(v!=null) return v; bad=null; break; }catch(e){ bad=e; } } if(bad){ try{ return fs.readFileSync(kvFile(k),'utf8'); }catch(e){} throw new Error('contas indisponíveis agora'); } } try{ return fs.readFileSync(kvFile(k),'utf8'); }catch(e){ return null; } }
 let ACC=null, SECRET=''; const ajRate542=new Map();
 const accReady=(async()=>{ SECRET=process.env.SESSION_SECRET||await kvGet('vila:secret'); if(!SECRET){ SECRET=crypto.randomBytes(32).toString('hex'); await kvSet('vila:secret',SECRET); }
-  ACC=createAccounts({kvGet:kvGetAcc842,kvSet,secret:SECRET}); try{ const t=await kvGet('vila:rooms'); if(t) Object.assign(META,JSON.parse(t)); }catch(e){} })();
+  ACC=createAccounts({kvGet:kvGetAcc842,kvSet,secret:SECRET}); try{ const t=await kvGet('vila:rooms'); if(t) Object.assign(META,JSON.parse(t)); }catch(e){}
+  // Parte 897: vila com mundo no disco que ficou fora do índice (queda antes de gravar o índice) volta para o lobby
+  try{ let add=0; for(const f of fs.readdirSync(DATA)){ const m=/^([\w-]{1,32})__world_state\.json$/.exec(f); if(!m||m[1] in META||m[1]===PRACA) continue; try{ const d=JSON.parse(fs.readFileSync(path.join(DATA,f),'utf8')); if(!d||typeof d!=='object') continue; META[m[1]]={own:null,vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),go:0,at:Date.now()}; add++; }catch(e){} } if(add){ metaDirty=true; saveMeta().catch(()=>{}); console.log('índice de salas: '+add+' vila(s) recuperada(s) do disco'); } }catch(e){} })();
 const META={}; let metaDirty=false, metaT=null;
 // notícias de outras vilas (Parte 101): os marcos mais recentes de cada sala, só texto limpo
 const cleanNews=t=>typeof t!=='string'||t==='true'?'':String(t==null?'':t).replace(/<[^>]*>/g,'').replace(/(https?:\/\/|www\.)\S+/gi,'[link]').replace(/\s+/g,' ').trim().slice(0,140);
 function newsOf(d){ const M=Array.isArray(d.marcos)?d.marcos:[]; return M.slice(-4).map(m=>({d:Math.max(0,(m&&m.d)|0),t:cleanNews(m&&m.txt)})).filter(x=>x.t); }
 function noticias(exceto){ return Object.entries(META).filter(([n,m])=>n!==exceto&&m&&Array.isArray(m.nw)&&m.nw.length).map(([n,m])=>({sala:n,vila:m.vn||n,dia:m.dia||0,era:m.era||0,pop:m.pop||0,itens:m.nw.slice(-4),em:m.at||0})).sort((a,b)=>b.em-a.em).slice(0,12); }
-function noteMeta(r,d){ if(!d||typeof d!=='object') return; const own=(META[r.name]&&META[r.name].own)||r.owner||null; META[r.name]={own,vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),go:Math.max(0,Math.min(999,d.goH131n|0)),at:Date.now()}; metaDirty=true; if(!metaT) metaT=setTimeout(saveMeta,45000); }
+function noteMeta(r,d){ if(!d||typeof d!=='object') return; const had897=!!META[r.name], own=(META[r.name]&&META[r.name].own)||r.owner||null, ownCh897=had897&&JSON.stringify(META[r.name].own||null)!==JSON.stringify(own); META[r.name]={own,vn:String(d.name||'').slice(0,40),dia:d.day|0,era:d.era|0,pop:Array.isArray(d.ents)?d.ents.length:0,joy:d.joy|0,nw:newsOf(d),go:Math.max(0,Math.min(999,d.goH131n|0)),at:Date.now()}; metaDirty=true;
+  if(!had897||ownCh897){ if(metaT){ clearTimeout(metaT); metaT=null; } saveMeta().catch(()=>{}); return; } // Parte 897: vila nova ou dono novo vai para o índice na hora (antes esperava 45 s e um kill -9 deixava a vila sem dono)
+  if(!metaT) metaT=setTimeout(saveMeta,45000); }
 async function saveMeta(){ metaT=null; if(!metaDirty) return; metaDirty=false; try{ await kvSet('vila:rooms',JSON.stringify(META)); }catch(e){ metaDirty=true; } }
-const roomCount=()=>new Set([...rooms.keys(),...Object.keys(META)]).size;
+// Parte 897: só contam as vilas que têm mundo gravado (índice) e as salas com alguém dentro agora; sala vazia sem mundo não ocupa vaga
+const roomCount=()=>{ const S=new Set(Object.keys(META)); for(const [n,r] of rooms) if(r.peers.size) S.add(n); return S.size; };
 const accId=nick=>'a'+crypto.createHash('sha1').update(nick.toLowerCase()).digest('hex').slice(0,12);
 function charOf(r,c){ const st=r.docs.get('world/state'); const e=st&&Array.isArray(st.ents)?st.ents.find(x=>x.id===c):null; return e?{nome:e.name,prof:e.prof}:null; }
 const PRACA='praca';
@@ -535,6 +540,10 @@ async function onConn(ws,req,early,col){
 setInterval(()=>{ wss.clients.forEach(ws=>{ if(ws.isAlive===false) return; }); rooms.forEach(r=>r.peers.forEach(pe=>{ if(!pe.alive){ try{ pe.ws.terminate(); }catch(e){} return; } pe.alive=false; try{ pe.ws.ping(); }catch(e){} })); },20000);
 for(const sig of ['SIGINT','SIGTERM']) process.on(sig,()=>{ const t=setTimeout(()=>process.exit(0),6000); (mkDirty?kvSet('vila:mercado',JSON.stringify(MK)).catch(()=>{}):Promise.resolve()).then(()=>lrT?(clearTimeout(lrT),lrT=null,kvSet('vila:lua',JSON.stringify(LR)).catch(()=>{})):null).then(()=>lgT?lgFlush():null).then(()=>Promise.all([...rooms.values()].filter(r=>r.ownT).map(ownFlush))).then(()=>flushAll()).finally(()=>{ clearTimeout(t); process.exit(0); }); });
 setInterval(()=>{ flushAll().catch(()=>{}); },60000);
+// Parte 897: sala vazia, já gravada, sai da memória depois de EMPTY_MS (volta do disco ou do remoto quando alguém entrar)
+const EMPTY_MS897=+process.env.EMPTY_MS||600000;
+setInterval(()=>{ const now=Date.now(); for(const [n,r] of rooms){ if(r.peers.size){ r.empty897=0; continue; } if(!r.empty897){ r.empty897=now; continue; }
+  if(now-r.empty897<EMPTY_MS897||r.dirty.size||(REMOTE&&r.rdirty.size)||r.timer||r.rtimer||r.ownT) continue; rooms.delete(n); } },Math.min(60000,Math.max(500,EMPTY_MS897/4))).unref();
 if(require.main===module) setTimeout(()=>{ try{ gameEnc('br'); gameEnc('gzip'); }catch(e){} },1500); // Parte 507: comprime antes do primeiro visitante
 if(require.main===module) srv.listen(PORT,()=>console.log('Vila Viva em http://localhost:'+PORT+' (dados em '+DATA+(REMOTE?', espelhado no armazenamento remoto':'')+')'));
 module.exports={srv,flushAll,rooms,bakKeep,looksLoss,bakPack,bakUnpack};
