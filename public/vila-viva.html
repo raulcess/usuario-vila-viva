@@ -4554,8 +4554,11 @@ function snapshot(){
 function save(){
   try{
     const txt=JSON.stringify(snapshot());
-    if(bakDay!==S.day){ const old=localStorage.getItem(KEY); if(old){ keepAnt287(old); localStorage.setItem(KEY+'-bak',old); } bakDay=S.day; }
-    localStorage.setItem(KEY,txt); return true;
+    // Parte 892: grava o save principal primeiro; as cópias do dia (-ant, -bak) vêm depois, cada uma no seu try, e não impedem o save se não couberem
+    const nd892=bakDay!==S.day, old=nd892?localStorage.getItem(KEY):null;
+    localStorage.setItem(KEY,txt);
+    if(nd892){ bakDay=S.day; if(old){ try{ keepAnt287(old); }catch(e){} try{ localStorage.setItem(KEY+'-bak',old); }catch(e){} } }
+    return true;
   }catch(err){ return false; }
 }
 function cleanBv244(B){ const o={}; if(!B||typeof B!=='object') return o; let n=0; for(const k in B){ if(n>=80) break; const v=B[k]; if(!Array.isArray(v)||typeof k!=='string'||k.length>24) continue; o[k]=[String(v[0]||'').slice(0,24),Math.max(0,v[1]|0)]; n++; } return o; }
@@ -22629,16 +22632,20 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
 // ===== Parte 514: vila mais protegida — o servidor só aceita gravar o mundo de quem hospeda a vila agora (antes qualquer jogador podia gravar por cima); erros das Partes chegam ao Sentry com o número da Parte e as linhas certas; e quando o salvamento no aparelho falha (memória cheia), o jogo libera espaço e avisa você =====
 (function(){ try{
   const SV514={fail:0,warned:-1e9,freed:0};
-  function size514(){ let n=0; try{ for(const k of [KEY,KEY+'-bak',KEY+'-ant']){ const v=localStorage.getItem(k); if(v) n+=v.length; } }catch(e){} return n; }
+  // Parte 892: conta todas as cópias (antes ficavam de fora -resgate e o ponto de volta)
+  const CP892=[['','save atual'],['-bak','reserva do dia'],['-resgate','save com defeito guardado'],['-ckpt','ponto de volta'],['-ckptm',''],['-ant','outra vila']];
+  function len892(k){ try{ const v=localStorage.getItem(KEY+k); return v?v.length:0; }catch(e){ return 0; } }
+  function size514(){ let n=0; for(const [k] of CP892) n+=len892(k); return n; }
   const s0=save; save=function(){ let ok=s0.apply(this,arguments); if(ok){ SV514.fail=0; return ok; }
-    // falhou: tira a cópia antiga (-ant) e a reserva do dia (-bak) e tenta de novo
-    try{ if(localStorage.getItem(KEY+'-ant')){ localStorage.removeItem(KEY+'-ant'); SV514.freed++; ok=s0.apply(this,arguments); } }catch(e){}
-    if(!ok) try{ if(localStorage.getItem(KEY+'-bak')){ localStorage.removeItem(KEY+'-bak'); SV514.freed++; ok=s0.apply(this,arguments); } }catch(e){}
-    if(ok){ SV514.fail=0; try{ toast('Liberei espaço no aparelho apagando cópias antigas, e o jogo salvou.'); }catch(e){} return ok; }
+    // Parte 892: falhou: apaga uma cópia por vez e tenta de novo, da menos para a mais valiosa: save com defeito, reserva do dia, ponto de volta e, por último, a cópia de outra vila
+    const gone892=[];
+    for(const [k,nm] of [['-resgate','o save com defeito guardado'],['-bak','a reserva do dia'],['-ckpt','o ponto de volta'],['-ant','a cópia da outra vila']]){ if(ok) break;
+      try{ if(localStorage.getItem(KEY+k)){ localStorage.removeItem(KEY+k); if(k==='-ckpt') localStorage.removeItem(KEY+'-ckptm'); SV514.freed++; gone892.push(nm); ok=s0.apply(this,arguments); } }catch(e){} }
+    if(ok){ SV514.fail=0; try{ toast('O aparelho estava sem espaço: apaguei '+gone892.join(', ')+', e a vila foi salva.'); }catch(e){} return ok; }
     SV514.fail++; const now=performance.now(); if(now-SV514.warned>600000){ SV514.warned=now; try{ toast('Não consegui salvar a vila neste aparelho: a memória do navegador está cheia. Exporte o save em Configurações para não perder nada.'); console.error('Vila Viva:',new Error('salvamento local falhou ('+Math.round(size514()/1024)+' KB)')); }catch(e){} }
     return ok; };
   // tamanho do save nas Configurações
-  try{ const c0=cfgHTML86; cfgHTML86=function(){ let h=c0.apply(this,arguments); try{ if(typeof h==='string'){ const kb=Math.round(size514()/1024); h+=`<div class="row"><div class="grow"><b>Espaço do save</b><small>${kb} KB guardados neste aparelho${SV514.fail?' · <b style="color:#ff8a70">o último salvamento falhou</b>':''}.</small></div></div>`; } }catch(e){} return h; }; }catch(e){}
+  try{ const c0=cfgHTML86; cfgHTML86=function(){ let h=c0.apply(this,arguments); try{ if(typeof h==='string'){ const kb=Math.round(size514()/1024), pt892=CP892.filter(([k,nm])=>nm&&len892(k)).map(([k,nm])=>nm+' '+Math.max(1,Math.round(len892(k)/1024))+' KB').join(', '); h+=`<div class="row"><div class="grow"><b>Espaço do save</b><small>${kb} KB guardados neste aparelho${pt892?' ('+pt892+')':''}${SV514.fail?' · <b style="color:#ff8a70">o último salvamento falhou</b>':''}.</small></div></div>`; } }catch(e){} return h; }; }catch(e){}
   try{ VER214='514'; }catch(e){}
   window.__vila.u514={SV514,size514};
 }catch(e){ try{ console.warn('Parte 514',e); }catch(_){} } })();
