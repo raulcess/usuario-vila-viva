@@ -10,10 +10,10 @@ const LG="S.log.slice(0,6).map(l=>l.txt||'')";
  console.log(JSON.stringify(r,null,0)); chk(r.chuva.novos>0&&r.nevasca.novos>0,'chuva traz sapos e nevasca traz lobos das neves',r);
  // ventania até aparecer o Saci
  let sid=null; for(let i=0;i<8&&!sid;i++){ sid=await h.evaluate(()=>{ const V=window.__vila,S=V.S; V.u209.WXB209.last=null; V.u209.wxBeasts209(); const a=S.animals.find(o=>o.kind==='saci'); return a?a.id:null; }); }
- chk(!!sid,'ventania pode trazer o Saci-redemoinho');
+ chk(!!sid,'ventania pode trazer o Furta-brasa');
  if(sid){ await sleep(2500); const gs=await g.evaluate(id=>{ const a=window.__vila.S.animals.find(o=>o.id===id); return a&&a.kind; },sid); chk(gs==='saci','convidado vê o Saci',gs);
   // derruba carga de morador
-  const dr=await h.evaluate(async id=>{ const V=window.__vila,S=V.S,a=S.animals.find(o=>o.id===id); const e=S.ents.find(o=>o.id!==S.ctrl&&!V.remote.includes(o.id)&&o.age>=16); V.u209.SACI.ch=-1; for(let i=0;i<30&&!(S.log[0]&&/Saci-redemoinho passou/.test(S.log[0].txt));i++){ e.carry={type:'madeira',n:3}; e.x=a.x+1; e.y=a.y; e.fx=e.x; e.fy=e.y; e.moveP=1; e.inHome=false; e.path=[]; e.job=null; await new Promise(r=>setTimeout(r,100)); } return {carry:e.carry,log:S.log.slice(0,3).map(l=>l.txt||'').filter(t=>/Saci/.test(t))}; },sid);
+  const dr=await h.evaluate(async id=>{ const V=window.__vila,S=V.S,a=S.animals.find(o=>o.id===id); const e=S.ents.find(o=>o.id!==S.ctrl&&!V.remote.includes(o.id)&&o.age>=16); V.u209.SACI.ch=-1; for(let i=0;i<30&&!(S.log[0]&&/Furta-brasa passou/.test(S.log[0].txt));i++){ e.carry={type:'madeira',n:3}; e.x=a.x+1; e.y=a.y; e.fx=e.x; e.fy=e.y; e.moveP=1; e.inHome=false; e.path=[]; e.job=null; await new Promise(r=>setTimeout(r,100)); } return {carry:e.carry,log:S.log.slice(0,3).map(l=>l.txt||'').filter(t=>/Saci/.test(t))}; },sid);
   chk(!dr.carry.type,'Saci derruba a carga do morador e vira conversa',dr);
   // pegar o Saci: semente rara, sem moedas
   const pk=await h.evaluate(id=>{ const V=window.__vila,S=V.S,p=S.ents.find(e=>e.id===S.ctrl),a=S.animals.find(o=>o.id===id); const s0=JSON.stringify(p.seeds||{}), m0=p.bag.moedas|0; a.hp=.1; V.u197.hit(a.id); return {gone:!S.animals.includes(a),seedsBefore:s0,seeds:JSON.stringify(p.seeds||{}),coins:(p.bag.moedas|0)-m0}; },sid);
