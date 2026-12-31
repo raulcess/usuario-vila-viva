@@ -9,7 +9,7 @@ require('./_ia586')(process.argv[2]||require('path').join(__dirname,'../public/v
   ok('adaga e martelo com a categoria certa',J(`ITEMS.adaga_devorador.b.cat458==='adaga'&&ITEMS.martelo_pinca.b.cat458==='martelo'`));
   ok('a adaga faz sangrar',J(`ITEMS.adaga_devorador.b.fx464==='adaga_devorador'`));
   ok('a capa ganha peso de armadura',J(`!!ITEMS.capa_kraken_tinta.b.peso468`));
-  ok('aparecem na forja e na alfaiataria',J(`(()=>{ const p=me(); const a=craftHTML('ferraria',p,{lvl:3}), b=craftHTML('alfaiataria',p,{lvl:3}); return a.includes('Adaga do Devorador')&&a.includes('Vara de escama da Iara')&&b.includes('Capa de tinta de Kraken')&&b.includes('Bolsa de fungo-rainha'); })()`));
+  ok('aparecem na forja e na alfaiataria',J(`(()=>{ const p=me(); const a=craftHTML('ferraria',p,{lvl:3}), b=craftHTML('alfaiataria',p,{lvl:3}); return a.includes('Adaga do Devorador')&&a.includes('Vara do coro')&&b.includes('Capa de tinta de Kraken')&&b.includes('Bolsa de fungo-rainha'); })()`));
   ok('equipar dá o bônus',J(`(()=>{ const p=me(); const b0=bonus(p,'carry'); giveItem(p,'bolsa_fungo'); p.equip.bolsa='bolsa_fungo'; return bonus(p,'carry')-b0>=10; })()`));
   let err=null; for(let i=0;i<20;i++){ try{ step(.25); }catch(e){ err=String(e); break; } } ok('o jogo anda sem erro',!err,err);
 });

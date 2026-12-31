@@ -13,13 +13,13 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   ok('com a mão estendida, Tibúrcio vai sozinho', E(`SC404.tbb.l.some(l=>/sozinho/.test(l[1]))&&SC404.tbb.l.some(l=>l[0]==='corina')`));
   E(`S.hs403.f.e2='dist'`); ok('com distância, Corina fica do lado dele', E(`SC404.tbb.l.some(l=>/fazer sozinho/.test(l[1]))`));
   E(`__go('c16'); S.hs403.f.e3=S.ents[0].id; __hr(10)`);
-  ok('de dia, Caetano ainda não aparece no ato IV', E(`!${U}.tick658().includes('cae16')`));
-  E(`__hr(21)`); ok('de noite, Caetano olha o céu com medo do dragão', E(`${U}.tick658().includes('cae16')`));
-  ok('Caetano fala com o rosto da hora certa', E(`(()=>{ const s=SPK404.cae658(); return !!(s&&(s.e||s.name)); })()`));
+  ok('de dia, Nuno ainda não aparece no ato IV', E(`!${U}.tick658().includes('cae16')`));
+  E(`__hr(21)`); ok('de noite, Nuno olha o céu com medo do dragão', E(`${U}.tick658().includes('cae16')`));
+  ok('Nuno fala com o próprio rosto', E(`(()=>{ const s=SPK404.cae658(); return !!(s&&(s.e||s.name)); })()`));
   E(`__go('c17')`); ok('no capítulo do Marechal, o herdeiro lê uma página da Tainá', E(`${U}.tick658().includes('tn17')`));
   E(`__go('c18'); S.hs403.f.e5='vender'; S.hs403.f.e2='mao'`);
   ok('no capítulo dos elos, o bilhete de Tibúrcio aparece com a página da Tainá', E(`(()=>{ const o=${U}.tick658(); return o.includes('tbc')&&o.includes('tn18'); })()`));
-  ok('o bilhete cita a venda das serras e o recado de Corina', E(`(()=>{ const L=SC404.tbc.l.map(x=>x[1]).join(' '); return /Norte/.test(L)&&/Os Filhos estão com vocês/.test(L); })()`));
+  ok('o bilhete cita a venda das serras e o recado de Corina (Costureiros)', E(`(()=>{ const L=SC404.tbc.l.map(x=>x[1]).join(' '); return /Norte/.test(L)&&/Nem todo Costureiro pensa igual/.test(L); })()`));
   E(`S.hs403.f.el4=1`); ok('o Guardião comenta o 4º elo', E(`${U}.tick658().includes('gel4')`));
   E(`S.hs403.f.el5=1`); ok('e o 5º', E(`${U}.tick658().includes('gel5')`));
   E(`__go('c19'); S.hs403.f.el4=S.hs403.f.el5=S.hs403.f.el6=1; __hr(10)`);
@@ -27,7 +27,7 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`S.hs403.f.boiLast='mata'; S.hs403.f.boiT=0; __hr(21)`);
   ok('na noite da conversa com o Boitatá, ele ainda não passa', E(`!${U}.tick658().includes('boi658')`));
   E(`S.day=(S.day|0)+1; S.t=S.day+((21-6)/24); S.rt654=null; window.__vila.u654.resetQ(); window.__vila.u654.queue654();`);
-  ok('na noite seguinte, o Boitatá passa sobre a mata', E(`${U}.tick658().includes('boi658')`));
+  ok('na noite seguinte, a Fornalha Viva passa sobre a mata', E(`${U}.tick658().includes('boi658')`));
   ok('e conta os tocos, porque a ilha estava agitada', E(`SC404.boi658.l.some(l=>l[0]==='boitata'&&/Contei \\d+/.test(l[1]))`));
   E(`window.__vila.u654.queue654()`);
   step(3);
