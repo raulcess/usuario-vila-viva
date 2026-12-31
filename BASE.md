@@ -216,3 +216,5 @@ Vila sozinha, uma rodada de cada, simulada em servidor local. Os números variam
 - **Materiais (877)**: a tempestade dura um quarto de dia, então use `S.st877` (dia da última) e não `S.weather` na virada. A feira da vila filha vende o que só uma aldeia vizinha teria. `crisisTick` só roda em quem hospeda: prêmio de festa para convidado sai de `souv877`.
 - **Teste de sala**: robô que clica à toa pode voltar ao lobby; aí `NET` fica vazio e a vila dele parece diferente. Não é defeito de rede.
 - **Grupo na masmorra (878)**: chegada de cada andar é refúgio (`safe878`), escada pede segundo toque com gente embaixo, `gr878` oferece "Voltar ao grupo" e "Descer com". Navio, expedição, região, ilha e Abismo difícil ficam de fora (`okDg878`).
+- **Grupo entre os andares do fundo (879)**: em `baixo`, `abismo` e `prof780`, `see879` lembra quem estava junto e `off879` oferece "Voltar ao grupo" dentro da masmorra; `hop879` leva `loot` e `safe774`. A escada desses andares tem outro nome no alvo (`up879`).
+- **Grande Ameaça (medida em 31/12)**: 80 batalhas simuladas de 1 a 14 jogadores; com preparo e ritmo normal, 48 de 48 vitórias. Não precisa de ajuste.

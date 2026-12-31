@@ -1,0 +1,11 @@
+// Parte 879: voltar ao grupo entre os andares do fundo. Uso: node test/andares-879.js public/vila-viva.html
+require('./_ia586')(process.argv[2],(E,ok,step)=>{
+  const J=c=>JSON.parse(E(`JSON.stringify(${c})`));
+  E(`lobby=false; auto=false; window.PE=[]; NET={room:{peers:()=>PE}}; netEmit=()=>{}; window.FR=S.ents.find(e=>e.id!==S.ctrl).id; window.peer=(k,fl,x,y)=>({peer:'z',kind:'viewer',presence:{c:FR,r:1,dg:[k,fl,x,y,8,0]}}); CAD.ab774=null; CAD.cav={}; down743(me()); DG.mb743=DG.mb743||1; enter879; 0`);
+  ok('sem o Titã vencido, quem já esteve lá volta',J(`(()=>{ DG=null; const w=won774(), r=go878(ci761(),{f:1,x:3,y:3}); return [w,r,DG&&key878(DG.ci)]; })()`).join()==='false,true,abismo');
+  ok('a escada do Abismo pede o segundo toque',J(`(()=>{ const D=DG, p=me(); D.mon.length=0; D.in866=0; let i=-1; D.obj.forEach((o,k)=>{ if(o.k==='up') i=k; }); if(i<0) return ['sem escada']; const s=DIRS.map(([a,b])=>[i%D.w+a,((i/D.w)|0)+b,-a,-b]).find(([x,y])=>dgWalk(x,y)); D.px=D.fx=s[0]; D.py=D.fy=s[1]; D.face=[s[2],s[3]]; D.moveP=1; PE=[peer('abismo',1,s[0],s[1])]; see879(Date.now()); R878.up=0; D.loot={pedra:3}; D.safe774={pedra:1}; const t=dgTarget(p); dgAction(p); const a=key878(DG.ci); dgAction(p); return [up879(t),a,key878(DG.ci),DG.loot.pedra]; })()`).join()==='true,abismo,baixo,3');
+  ok('quem subiu recebe o botão dentro da masmorra e volta com tudo',J(`(()=>{ see879(Date.now()); const o=btn878(); const sub=o&&o.sub; document.querySelector('#gr878 .go').click(); return [sub.includes('no Abismo'),key878(DG.ci),DG.loot.pedra,DG.safe774&&DG.safe774.pedra,btn878()]; })()`).join()==='true,abismo,3,1,');
+  ok('quem ficou recebe quando os outros descem',J(`(()=>{ see879(Date.now()); PE=[peer('prof780',1,5,5)]; const o=offer878(Date.now()); return [o&&o.sub.includes('nas Profundezas'),hop879(o.ci,o.q),key878(DG.ci)]; })()`).join()==='true,true,prof780');
+  ok('lutando não aparece; com alguém do grupo aqui também não; desconhecido não conta',J(`(()=>{ const n=Date.now(); PE=[peer('prof780',1,5,5)]; see879(n); PE=[peer('abismo',1,5,5)]; R878.hit=n; const a=offer878(n); R878.hit=0; const b=!!offer878(n); PE.push(Object.assign(peer('prof780',1,5,5),{peer:'y'})); const c=offer878(n); PE.pop(); R879.P.clear(); return [a,b,c,offer878(n)]; })()`).join()===',true,,');
+  E(`NET=null; DG=null; R878.back=null; btn878(); 0`); step(3);
+});
