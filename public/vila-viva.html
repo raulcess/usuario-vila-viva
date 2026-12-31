@@ -1026,7 +1026,7 @@ const WS=['serraria','ferraria','olaria','curtume','moinho','padaria','alfaiatar
 const NO_UPG=new Set(['fogueira','tenda','poco','praca','guilda','horta','cozinha']);
 function upgInfo(b){ const L=b.lvl||1; if(NO_UPG.has(b.type)) return null; if(b.type==='casa') return HOUSE_LV[L]||null; if(L>=3&&!WS.includes(b.type)) return null; return GEN_LV[L+1]||null; }
 const UPG_EFFECT={casa:'Mais moradores e um interior maior.',fazenda:'+2 de trigo por colheita.',mercado:'Mais uma banca de equipamentos.',torre:'Alcance maior contra lobos.',taverna:'+3 de felicidade.',capela:'+3 de felicidade.',escola:'+3 de felicidade.',ferraria:'Nível 2 libera aço e ouro; nível 3 libera equipamentos de elite.',serraria:'Produção mais rápida e chance de tábuas extras.',olaria:'Produção mais rápida e chance extra.',curtume:'Produção mais rápida e chance extra.',moinho:'Produção mais rápida e chance extra.',padaria:'Produção mais rápida e chance extra.',armazem:'Armazém maior por dentro.',prefeitura:'Prefeitura mais imponente.',alfaiataria:'Nível 2 libera roupas finas.'};
-const NAMES_F=['Ana','Beatriz','Clara','Júlia','Larissa','Marina','Lívia','Helena','Sofia','Isabela','Luana','Bianca','Yara','Cecília','Rita','Joana','Valentina','Iara','Lúcia','Maitê','Raquel','Lia','Nina','Aurora','Flora','Alice','Jade','Ester','Olívia'];
+const NAMES_F=['Ana','Beatriz','Clara','Júlia','Larissa','Marina','Lívia','Helena','Sofia','Isabela','Luana','Bianca','Teresa','Cecília','Rita','Joana','Valentina','Irene','Lúcia','Maitê','Raquel','Lia','Nina','Aurora','Flora','Alice','Jade','Ester','Olívia'];
 const NAMES_M=['Pedro','João','Lucas','Gabriel','Rafael','Thiago','Mateus','Caio','Davi','Bruno','Heitor','Iago','Otávio','Renato','Samuel','Vinícius','Arthur','Benedito','Raul','Ícaro','Jorge','Nuno','Théo','Gael','Bento','Ravi','Enzo','Miguel','Joaquim','Levi'];
 const TRAITS=[
   {n:'Trabalhador',d:'trabalha mais rápido',w:.75},
@@ -24209,7 +24209,7 @@ var K556={t1:60,t2:200};
 // Antes as outras cidades só existiam como caravana. Agora há vizinhos de verdade no mapa. Quem hospeda roda a aldeia; o convidado negocia na hora e quem hospeda acerta o estoque dela.
 const P557=1;
 var NB557={
-  pesca:{n:['Porto','Barra','Enseada','Caiçara'],b:['do Sal','Azul','das Redes','Velha'],chief:['Dona Iracema','Seu Bento','Mestre Jaci'],spec:['peixe','peixe_grande','areia','seda'],want:['madeira','tabuas','couro','pao'],d:'Pescadores que vivem do mar e precisam de madeira para os barcos.'},
+  pesca:{n:['Porto','Barra','Enseada','Caiçara'],b:['do Sal','Azul','das Redes','Velha'],chief:['Dona Iracema','Seu Bento','Mestre Joaquim'],spec:['peixe','peixe_grande','areia','seda'],want:['madeira','tabuas','couro','pao'],d:'Pescadores que vivem do mar e precisam de madeira para os barcos.'},
   mina:{n:['Toca','Furna','Grota','Lapa'],b:['de Ferro','Funda','do Cobre','Escura'],chief:['Velho Anselmo','Dona Rosa','Mestre Tibúrcio'],spec:['pedra','minerio','carvao','cobre','estanho'],want:['pao','frutas','carne','tecido'],d:'Mineiros que cavam a serra e comem o que vem de fora.'},
   roca:{n:['Sítio','Roça','Campina','Várzea'],b:['Grande','do Milho','das Flores','Alegre'],chief:['Dona Benta','Seu Juca','Mãe Cotinha'],spec:['trigo','frutas','la','mel','ervas'],want:['ferramentas','barras','tabuas','pedra'],d:'Lavradores de terra boa. Pagam bem por ferro e ferramentas.'}};
 var K557={day:3,dmin:24,dmax:42,huts:[[0,-3],[3,-1],[-3,0],[2,2],[-2,3],[0,4],[-4,-3],[4,-4],[5,2],[-5,2],[3,5],[-3,5]],lvN:['Aldeia','Povoado','Vila vizinha','Cidade vizinha'],buy:1.35,sell:1.25,cap:60,near:3,trade:40};
@@ -25168,7 +25168,7 @@ var JEITO585={brinc:['Ê-ê! Chegou gente nova!','Corre, que a vida é curta e a
 function clean585(o){ if(!o||typeof o!=='object') return null; const pick=(k,v)=>OPT585[k].some(x=>x[0]===v)?v:OPT585[k][0][0]; const n=String(o.n||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
   return {n,c:pick('c',o.c),o:pick('o',o.o),e:pick('e',o.e),r:pick('r',o.r),j:pick('j',o.j),set:o.set?1:0}; }
 // pura: sorteia (rnd entre 0 e 1)
-function rand585(rnd){ const R=rnd||Math.random, P=k=>OPT585[k][1+Math.floor(R()*(OPT585[k].length-1))]||OPT585[k][0]; const N=['Lumi','Brasa','Fagulha','Tico','Nina','Orvalho','Vagalume','Pipo','Aurora','Zéfiro','Iara','Cauã'];
+function rand585(rnd){ const R=rnd||Math.random, P=k=>OPT585[k][1+Math.floor(R()*(OPT585[k].length-1))]||OPT585[k][0]; const N=['Lumi','Brasa','Fagulha','Tico','Nina','Orvalho','Vagalume','Pipo','Aurora','Zéfiro','Centelha','Cauã'];
   return {n:N[Math.floor(R()*N.length)],c:P('c')[0],o:OPT585.o[Math.floor(R()*OPT585.o.length)][0],e:OPT585.e[Math.floor(R()*OPT585.e.length)][0],r:OPT585.r[Math.floor(R()*OPT585.r.length)][0],j:OPT585.j[Math.floor(R()*OPT585.j.length)][0],set:1}; }
 const sig585=g=>g?[g.c,g.o,g.e,g.r].join('.'):'';
 function gd585(){ return (typeof S!=='undefined'&&S&&S.gd585)||null; }
@@ -32713,7 +32713,7 @@ function html781(p){ const X=ex781(); if(X){ const L=X.ids.map(id=>entOf(id)).fi
 // ===== Parte 782: os nomes dos guardiões — no Bosque de Ossos do Abismo há dez plaquinhas de pedra, cada uma com o nome de um Primeiro que ficou de guarda; quem lê leva a plaquinha na mochila e pode entregá-la no Memorial da Vila, onde o nome fica gravado (e entra na Crônica da vila); com os dez nomes gravados vem a Bênção dos Guardiões: +1 de defesa sempre que estiver no Abismo ou nas Profundezas =====
 // As plaquinhas ficam sempre no mesmo lugar em cada ilha. O que cada um já leu e gravou fica no aparelho, então quem visita também ganha a bênção.
 var K782={n:10,def:1};
-const NM782=['Ubiratã','Jandira','Potira','Caiubi','Araci','Moema','Aimberê','Guaraci','Inaiê','Tainá-Ru'];
+const NM782=['Ezir','Tolvi','Rezol','Delir','Gozel','Virel','Otiz','Liroz','Zedil','Ivel'];
 const st782=()=>{ const s=(S.seed|0)||1, C=CAD.gn782; return C&&C.s===s?C:(CAD.gn782={s,r:[],g:[]}); };
 // pura: onde ficam as dez plaquinhas (sempre as mesmas para a ilha)
 function spots782(M,F){ if(!M) return []; const w=M.w, os=M.C[1], R2=rng32(((M.seed|0)*23+782)|0), out=[]; for(let t=0;t<2000&&out.length<K782.n;t++){ const a=R2()*6.283, r=1+R2()*(os.r+3), x=Math.round(os.x+Math.cos(a)*r*1.2), y=Math.round(os.y+Math.sin(a)*r), i=y*w+x; if(x<3||y<3||x>w-4||y>M.h-4||!M.t[i]||M.dist[i]<5||RG761[M.reg[i]].k!=='ossos') continue; if(F&&F.obj.has(i)) continue; if(out.some(j=>Math.abs(j%w-x)+Math.abs(((j/w)|0)-y)<3)) continue; let open=0; for(const [p,q] of DIRS) if(M.t[(y+q)*w+x+p]) open++; if(open<3) continue; out.push(i); } return out; }
@@ -34566,6 +34566,29 @@ function hop879(ci,q){ const p=me(), D=DG; if(!p||!D||!okDg878(D)||Date.now()-R8
   window.__vila.u879={K879,R879,up879,see879,off879,hop879,mates879};
 }catch(e){ try{ console.warn('Parte 879',e); }catch(_){} } })();
 
+// ===== Parte 880: mitologia própria, a base — a história da vila deixa o folclore e passa a ser "A Estrela de Baixo"; esta parte traz a tabela de nomes que as próximas partes vão enchendo, a troca dos textos já gravados no save (registro da vila, Crônica, lápides, prêmios da história) feita uma vez por mundo ao carregar, e nomes de gente novos (sem Iara, Yara e Jaci entre os moradores, e os dez Primeiros do Bosque de Ossos com nomes da fala deles) =====
+// Os nomes internos (ids de monstros, materiais, capítulos e marcas da história) não mudam: o save antigo abre igual.
+// MITO880.L: [nome antigo, nome novo] em ordem (os mais longos primeiro). Cada parte nova soma os seus e sobe MITO880.v.
+var MITO880={v:1,L:[]};
+// os dez guardiões do Bosque de Ossos (Parte 782): mesmo lugar na lista, nome novo
+(function(){ const A=['Ubiratã','Jandira','Potira','Caiubi','Araci','Moema','Aimberê','Guaraci','Inaiê','Tainá-Ru'], B=['Ezir','Tolvi','Rezol','Delir','Gozel','Virel','Otiz','Liroz','Zedil','Ivel'];
+  A.forEach((a,i)=>MITO880.L.push(['O nome de '+a+', guardião',`O nome de ${B[i]}, guardião`])); })();
+// pura: troca os nomes antigos de um texto
+function txt880(s){ if(typeof s!=='string'||!s) return s; let r=s; for(const [a,b] of MITO880.L){ if(r.indexOf(a)>=0) r=r.split(a).join(b); } return r; }
+// troca os textos gravados no mundo, uma vez por versão da tabela (só quem hospeda; o convidado recebe pronto)
+function migrate880(){ if(!S||role==='guest') return 0; if((S.mt880|0)>=MITO880.v) return 0; let n=0; const fix=(o,k)=>{ if(o&&typeof o[k]==='string'){ const t=txt880(o[k]); if(t!==o[k]){ o[k]=t; n++; } } };
+  try{ (S.log||[]).forEach(l=>fix(l,'txt')); }catch(e){}
+  try{ (S.graves||[]).forEach(g=>{ fix(g,'ph'); fix(g,'ti'); fix(g,'c'); }); }catch(e){}
+  try{ const H=S.hs403; if(H){ (H.rw||[]).forEach(r=>fix(r,'t')); if(H.f) for(const k in H.f) fix(H.f,k); } }catch(e){}
+  try{ if(Array.isArray(S.cr765)) S.cr765.forEach(x=>fix(x,'t')); }catch(e){}
+  try{ (S.ents||[]).forEach(e=>{ if(Array.isArray(e.tt)) e.tt.forEach(x=>fix(x,'t')); }); }catch(e){}
+  S.mt880=MITO880.v; return n; }
+(function(){ try{
+  const lf0=loadFrom; loadFrom=function(raw){ const ok=lf0.apply(this,arguments); try{ if(ok&&S) migrate880(); }catch(e){} return ok; };
+  try{ if(typeof META!=='undefined'&&Array.isArray(META)&&!META.includes('mt880')) META.push('mt880'); }catch(e){}
+  setInterval(()=>{ try{ if(S&&!lobby) migrate880(); }catch(e){} },5000);
+  window.__vila.u880={MITO880,txt880,migrate880};
+}catch(e){ try{ console.warn('Parte 880',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
