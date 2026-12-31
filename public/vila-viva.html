@@ -7286,7 +7286,7 @@ function bgTick(){ if(!document.hidden||!S||!online()) return; const n=performan
 // ================= Início =================
 makeIcons(); resize(); renderEmoBar();
 // Parte 394: a primeira leitura e a vila provisória não são desenhadas; só a vila que fica na tela é
-var nd394=true, nd394n; var boot284=null, bad893=0, soft899=0; { const r0=localStorage.getItem(KEY); if(r0&&checkSave(r0)&&!loadFrom(r0)){ boot284=r0; newWorld((Math.random()*1e9)>>>0); } else { /* Parte 893: save ilegível é guardado em -resgate antes de qualquer coisa gravar por cima, e a pessoa é avisada */ if(r0&&!checkSave(r0)){ try{ localStorage.setItem(KEY+'-resgate',r0); }catch(e){} bad893=1; } if(!S&&!load()){ newWorld((Math.random()*1e9)>>>0); save(); if(bad893) bad893=2; } } nd394=false; nd394n=0; if(!boot284){ soft899=1; /* Parte 899: o mapa inteiro é desenhado aos poucos lá no fim do arquivo (antes travava a abertura em ~0,25 s ou mais) */ drawFog(); } }
+var nd394=true, nd394n; var boot284=null, bad893=0; { const r0=localStorage.getItem(KEY); if(r0&&checkSave(r0)&&!loadFrom(r0)){ boot284=r0; newWorld((Math.random()*1e9)>>>0); } else { /* Parte 893: save ilegível é guardado em -resgate antes de qualquer coisa gravar por cima, e a pessoa é avisada */ if(r0&&!checkSave(r0)){ try{ localStorage.setItem(KEY+'-resgate',r0); }catch(e){} bad893=1; } if(!S&&!load()){ newWorld((Math.random()*1e9)>>>0); save(); if(bad893) bad893=2; } } nd394=false; nd394n=0; if(!boot284){ drawAll(); drawFog(); } }
 makeThumbs(); updateHUD(); openEntry(); netInit();
 // ===== PARTE 35: animais da fazenda =====
 const P35=1;
@@ -34866,18 +34866,6 @@ var SPR882={"saci":{"p":{"o":"#1a1a20","G":"#6a6e78","L":"#a4aab4","D":"#44464e"
   setInterval(tick896,1000);
   window.__vila.u896={IDLE896,tick896,stale:()=>stale896,setLast:v=>{ last896=v; }};
 }catch(e){ try{ console.warn('Parte 896',e); }catch(_){} } })();
-// ===== Parte 899: abrir a vila sem travar — na abertura, o mapa em volta da câmera é desenhado na hora e o resto aos poucos, de perto para longe (antes o mapa inteiro era desenhado de uma vez, antes das outras partes existirem, e a tela ficava parada) =====
-(function(){ try{
-  function soft899now(){ if(!S) return; if(window.__noSoft843||(typeof K729!=='undefined'&&K729.build)||typeof rdTile91!=='function'){ drawAll(); return; }
-    nd394n++; try{ rdQ91.length=0; rdSet91.clear(); }catch(e){} TS47.clear(); gctx.clearRect(0,0,W*T,H*T); octx.clearRect(0,0,W*T,H*T);
-    const p=S.ents.find(e=>e.id===S.ctrl), f=p?{x:Math.round(p.x),y:Math.round(p.y)}:{x:Math.round(S.center.x),y:Math.round(S.center.y)}, K=(typeof K843!=='undefined'?K843:{rx:22,ry:15});
-    const x0=Math.max(0,f.x-K.rx), y0=Math.max(0,f.y-K.ry), x1=Math.min(W-1,f.x+K.rx), y1=Math.min(H-1,f.y+K.ry);
-    redrawArea(x0,y0,x1,y1);
-    const B=typeof blocks843==='function'?blocks843(W,H,x0+1,y0+1,x1-1,y1-1):(()=>{ const L=[]; for(let by=0;by<H;by+=8) for(let bx=0;bx<W;bx+=8) L.push([bx,by]); return L; })();
-    B.forEach(([bx,by])=>rdTile91(bx,by)); }
-  if(soft899){ soft899=0; try{ soft899now(); }catch(e){ console.warn('Parte 899',e); try{ drawAll(); }catch(_){} } }
-  window.__vila.u899={soft899now};
-}catch(e){ try{ console.warn('Parte 899',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
