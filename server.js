@@ -333,7 +333,9 @@ function bcast(r,o,except){ const s=JSON.stringify(o); r.peers.forEach((pe,id)=>
 
 // ---- http ----
 const ALLOW_GUESTS=process.env.ALLOW_GUESTS!=='0';
-const clientIp=req=>String((req.headers['x-forwarded-for']||'').split(',')[0]||req.socket.remoteAddress||'?').trim();
+// Parte 898: o endereço de quem chama é o que o proxy do Render acrescentou (o último da lista); os primeiros da lista o próprio visitante pode inventar
+const PROXY_HOPS898=Math.max(0,+(process.env.PROXY_HOPS??1)|0);
+const clientIp=req=>{ const L=String(req.headers['x-forwarded-for']||'').split(',').map(x=>x.trim()).filter(Boolean); const v=PROXY_HOPS898&&L.length?L[Math.max(0,L.length-PROXY_HOPS898)]:''; return String(v||req.socket.remoteAddress||'?').trim(); };
 function jsonRes(res,code,o){ res.writeHead(code,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}); res.end(JSON.stringify(o)); }
 function readBody(req){ return new Promise((ok,no)=>{ let b=''; req.on('data',d=>{ b+=d; if(b.length>4096){ req.destroy(); no(new Error('grande')); } }); req.on('end',()=>{ try{ ok(JSON.parse(b||'{}')); }catch(e){ no(e); } }); req.on('error',no); }); }
 // ---- mercado entre vilas: oferta e procura de todas as vilas, esquecendo aos poucos (meia-vida de 6 h) ----
@@ -493,10 +495,11 @@ const srv=http.createServer((req,res)=>{ const u=req.url.split('?')[0];
   res.writeHead(404); res.end('nao encontrado'); });
 const wss=new WebSocketServer({server:srv,path:'/ws',maxPayload:MAX_DOC,perMessageDeflate:{threshold:512}});
 // Parte 103: a chave de moderador pode vir no cabeçalho de protocolo (fora do endereço e do histórico)
+function keyOk898(k){ k=String(k||''); if(!ADMIN_KEY||!k) return false; const a=crypto.createHash('sha256').update(k).digest(), b=crypto.createHash('sha256').update(ADMIN_KEY).digest(); return crypto.timingSafeEqual(a,b); }
 function protoKey(req){ try{ const h=String(req.headers['sec-websocket-protocol']||''); const t=h.split(',').map(x=>x.trim()).find(x=>x.startsWith('vv-adm-')); return t?Buffer.from(t.slice(7),'hex').toString('utf8'):''; }catch(e){ return ''; } }
 wss.on('connection',(ws,req)=>{
   ws.on('error',()=>{}); const early=[], col=b=>{ if(early.length<200) early.push(b); }; ws.on('message',col);
-  accReady.then(()=>onConn(ws,req,early,col)).catch(()=>{ try{ ws.close(1011,'erro'); }catch(e){} }); });
+  accReady.then(()=>onConn(ws,req,early,col)).catch(e=>{ console.error('conexao',e&&e.message); try{ ws.close(1011,'erro'); }catch(_){} }); });
 async function onConn(ws,req,early,col){
   const q=new URL(req.url,'http://x').searchParams, name=slug(q.get('sala')); let id=String(q.get('id')||'').replace(/[^\w]/g,'').slice(0,24);
   const tok=q.get('tok'); let nick=null, link=0;
@@ -509,13 +512,13 @@ async function onConn(ws,req,early,col){
   if(r.peers.size>=MAX_PEERS&&!r.peers.has(id)){ HEALTH.full++; ws.close(1013,'sala cheia'); return; }
   const old=r.peers.get(id); const hostAt818=old&&r.host===id?old.hostAt:0; if(old){ try{ old.ws.close(nick?4001:1000,'outra sessao'); setTimeout(()=>{ try{ old.ws.terminate(); }catch(e){} },300); }catch(e){} r.peers.delete(id); bcast(r,{t:'leave',peer:id}); }
   { const bn=r.bans&&r.bans.get(id); if(bn&&bn>Date.now()){ ws.close(4012,'removido'); return; } }
-  const admin=!!ADMIN_KEY&&(q.get('admin')===ADMIN_KEY||protoKey(req)===ADMIN_KEY); const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true,gk,joinAt:Date.now(),hostAt:hostAt818||0,ip:clientIp(req)};
+  const admin=keyOk898(protoKey(req)); /* Parte 898: a chave de administrador só vale pelo cabeçalho do protocolo (não pelo endereço, que fica em históricos e registros), comparada em tempo constante */ const pe={ws,presence:{},admin,nick,link,tok:RATE,tt:Date.now(),alive:true,gk,joinAt:Date.now(),hostAt:hostAt818||0,ip:clientIp(req)};
   { const kh0=khOf(q.get('own')); pe.dono=isOwner(name,nick?accId(nick):null,kh0); const o=ownObj(name); if(pe.dono&&o&&nick&&(!o.acc||!o.nick)){ o.acc=o.acc||accId(nick); if(o.acc===accId(nick)) o.nick=nick; metaDirty=true; saveMeta().catch(()=>{}); } } r.peers.set(id,pe); HEALTH.conn++; slogAdd(r,{k:'j',by:id,byNick:nick||id.slice(0,6),adm:admin?1:0});
   ownPrune(r); if(r.own&&name!==PRACA&&nick&&link){ if(ownOther(r,pe,link)||(r.own.nl&&!r.own.e[link])) pe.link=link=0; else ownClaim(r,pe,link); }
   sendTo(ws,{t:'welcome',own:ownMsg(r,pe),self:id,gk,since:pe.joinAt,host:r.host||null,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});
   bcast(r,{t:'join',peer:id,presence:{},nick},id);
   ws.on('pong',()=>{ pe.alive=true; });
-  const handle=buf=>{ pe.alive=true; STAT.inn+=buf.length; STAT.msgs++; const now=Date.now(); pe.lastAct896=now; // Parte 896: hora da última mensagem do jogo (um navegador congelado responde ao ping, mas não manda nada) pe.tok=Math.min(RATE*2,pe.tok+(now-pe.tt)/1000*RATE); pe.tt=now; if(pe.tok<1) return; pe.tok--;
+  const handle=buf=>{ pe.alive=true; STAT.inn+=buf.length; STAT.msgs++; const now=Date.now(); pe.lastAct896=now; /* Parte 896: hora da última mensagem do jogo (um navegador congelado responde ao ping, mas não manda nada) */ pe.tok=Math.min(RATE*2,pe.tok+(now-pe.tt)/1000*RATE); pe.tt=now; if(pe.tok<1) return; pe.tok--;
     let m; try{ m=JSON.parse(buf.toString()); }catch(e){ return; } if(!m||typeof m.t!=='string') return;
     if(m.t==='e'&&m.topic==='mod'){ modCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='cg'){ cgCmd(r,id,pe,m.data); return; }

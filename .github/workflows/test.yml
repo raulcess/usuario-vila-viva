@@ -53,5 +53,6 @@ jobs:
           node test/conexao-842.js
           node test/anfitriao-896.js
           node test/salas-897.js
+          node test/login-898.js
           node test/mundo-protegido-514.js
           node test/mod-test.js

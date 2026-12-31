@@ -2,7 +2,7 @@
 const {spawn}=require('child_process'), WebSocket=require('ws'), os=require('os'), path=require('path');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const PORT=3596, KEY='chavetest456';
 const srv=spawn('node',[path.join(__dirname,'..','server.js')],{env:Object.assign({},process.env,{PORT,ADMIN_KEY:KEY,DATA_DIR:path.join(os.tmpdir(),'ck'+Date.now())}),stdio:'ignore'});
-const conn=(id,adm)=>new Promise(res=>{ const ws=new WebSocket(`ws://localhost:${PORT}/ws?sala=ckt&id=${id}${adm?'&admin='+KEY:''}`); const c={ws,got:[],closed:null}; ws.on('message',b=>{ c.got.push(JSON.parse(b)); }); ws.on('close',code=>{ c.closed=code; }); ws.on('open',()=>setTimeout(()=>res(c),250)); });
+const conn=(id,adm)=>new Promise(res=>{ const ws=adm?new WebSocket(`ws://localhost:${PORT}/ws?sala=ckt&id=${id}`,['vv-adm-'+Buffer.from(KEY).toString('hex')]):new WebSocket(`ws://localhost:${PORT}/ws?sala=ckt&id=${id}`); /* Parte 898: chave só pelo cabeçalho */ const c={ws,got:[],closed:null}; ws.on('message',b=>{ c.got.push(JSON.parse(b)); }); ws.on('close',code=>{ c.closed=code; }); ws.on('open',()=>setTimeout(()=>res(c),250)); });
 const ds=(c,p,data)=>c.ws.send(JSON.stringify({t:'ds',path:p,data}));
 let seq=0; const dg=async(c,p)=>{ const id='q'+(++seq); c.ws.send(JSON.stringify({t:'dg',path:p,id})); await sleep(250); const m=c.got.find(x=>x.t==='dr'&&x.id===id); return m&&m.exists?m.data:null; };
 const send=(c,topic,data)=>c.ws.send(JSON.stringify({t:'e',topic,data}));

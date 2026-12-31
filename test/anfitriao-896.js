@@ -20,5 +20,7 @@ const lastHs=P=>{ const L=P.got.filter(m=>m.t==='hs'); return L.length?L[L.lengt
   ok('A fica sabendo que não hospeda mais',lastHs(A).h===0&&lastHs(A).host===ib,lastHs(A));
   const pa=lastPres(C,ia), pb=lastPres(C,ib); ok('os outros veem A sem hospedar e B hospedando',pa&&pa.h===0&&pb&&pb.h===1,{pa,pb});
   A.send({t:'pres',p:{h:1,r:1,hc:1}}); await sleep(900); ok('A volta do congelamento e não retoma a vez de B',lastHs(A).h===0&&lastHs(A).host===ib,lastHs(A));
+  const n0=C.got.filter(m=>m.t==='m'&&m.topic==='flood').length; for(let i=0;i<600;i++) A.send({t:'e',topic:'flood',data:{i}}); await sleep(800);
+  const nf=C.got.filter(m=>m.t==='m'&&m.topic==='flood').length-n0; ok('o limite de mensagens por jogador continua valendo',nf>0&&nf<400,nf);
 }catch(e){ ok('sem exceção',false,String(e&&e.stack||e)); }
   console.log(`resultado: ${n}/${t}`); try{ srv.kill(); }catch(e){} process.exit(n===t?0:1); })();

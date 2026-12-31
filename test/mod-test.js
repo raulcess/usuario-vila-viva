@@ -2,7 +2,7 @@
 const {spawn}=require('child_process'), WebSocket=require('ws'), os=require('os'), path=require('path');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const PORT=3592, KEY='chavetest123';
 const srv=spawn('node',[path.join(__dirname,'..','server.js')],{env:Object.assign({},process.env,{PORT,ADMIN_KEY:KEY,DATA_DIR:path.join(os.tmpdir(),'mod'+Date.now())}),stdio:'ignore'});
-const conn=(id,adm)=>new Promise(res=>{ const ws=new WebSocket(`ws://localhost:${PORT}/ws?sala=modt&id=${id}${adm?'&admin='+KEY:''}`); const c={ws,got:[],closed:null}; ws.on('message',b=>{ const m=JSON.parse(b); c.got.push(m); }); ws.on('close',code=>{ c.closed=code; }); ws.on('open',()=>setTimeout(()=>res(c),300)); ws.on('error',()=>res(c)); });
+const conn=(id,adm)=>new Promise(res=>{ const ws=adm?new WebSocket(`ws://localhost:${PORT}/ws?sala=modt&id=${id}`,['vv-adm-'+Buffer.from(KEY).toString('hex')]):new WebSocket(`ws://localhost:${PORT}/ws?sala=modt&id=${id}`); /* Parte 898: chave só pelo cabeçalho */ const c={ws,got:[],closed:null}; ws.on('message',b=>{ const m=JSON.parse(b); c.got.push(m); }); ws.on('close',code=>{ c.closed=code; }); ws.on('open',()=>setTimeout(()=>res(c),300)); ws.on('error',()=>res(c)); });
 const send=(c,topic,data)=>c.ws.send(JSON.stringify({t:'e',topic,data}));
 const chats=c=>c.got.filter(m=>m.t==='m'&&m.topic==='ch').map(m=>m.data);
 (async()=>{ await sleep(1500); const out={}, A=await conn('adm1',true), B=await conn('bbb1'), C=await conn('ccc1'), D=await conn('ddd1');
