@@ -7286,7 +7286,7 @@ function bgTick(){ if(!document.hidden||!S||!online()) return; const n=performan
 // ================= Início =================
 makeIcons(); resize(); renderEmoBar();
 // Parte 394: a primeira leitura e a vila provisória não são desenhadas; só a vila que fica na tela é
-var nd394=true, nd394n; var boot284=null; { const r0=localStorage.getItem(KEY); if(r0&&checkSave(r0)&&!loadFrom(r0)){ boot284=r0; newWorld((Math.random()*1e9)>>>0); } else if(!S&&!load()){ newWorld((Math.random()*1e9)>>>0); save(); } nd394=false; nd394n=0; if(!boot284){ drawAll(); drawFog(); } }
+var nd394=true, nd394n; var boot284=null, bad893=0; { const r0=localStorage.getItem(KEY); if(r0&&checkSave(r0)&&!loadFrom(r0)){ boot284=r0; newWorld((Math.random()*1e9)>>>0); } else { /* Parte 893: save ilegível é guardado em -resgate antes de qualquer coisa gravar por cima, e a pessoa é avisada */ if(r0&&!checkSave(r0)){ try{ localStorage.setItem(KEY+'-resgate',r0); }catch(e){} bad893=1; } if(!S&&!load()){ newWorld((Math.random()*1e9)>>>0); save(); if(bad893) bad893=2; } } nd394=false; nd394n=0; if(!boot284){ drawAll(); drawFog(); } }
 makeThumbs(); updateHUD(); openEntry(); netInit();
 // ===== PARTE 35: animais da fazenda =====
 const P35=1;
@@ -34832,9 +34832,13 @@ var SPR882={"saci":{"p":{"o":"#1a1a20","G":"#6a6e78","L":"#a4aab4","D":"#44464e"
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
-if(boot284){ let ok=false; try{ ok=loadFrom(boot284)||loadFrom(localStorage.getItem(KEY+'-bak')); }catch(e){}
-  if(!ok){ try{ localStorage.setItem(KEY+'-resgate',boot284); }catch(e){} newWorld((Math.random()*1e9)>>>0); }
+if(boot284){ let ok=false, mine893=false; try{ mine893=ok=loadFrom(boot284); if(!ok) ok=loadFrom(localStorage.getItem(KEY+'-bak')); }catch(e){}
+  // Parte 893: se o save não abriu nem aqui no fim, ele é guardado em -resgate também quando a reserva do dia abre, e a pessoa é avisada
+  if(!mine893){ try{ localStorage.setItem(KEY+'-resgate',boot284); }catch(e){} bad893=ok?1:2; }
+  if(!ok) newWorld((Math.random()*1e9)>>>0);
   boot284=null; save(); try{ updateHUD(); openEntry(); }catch(e){} }
+if(bad893){ const MSG893=bad893===1?'O save desta vila veio com defeito, então abri a reserva do dia anterior. O save com defeito ficou guardado neste aparelho.':'O save desta vila veio com defeito, e a reserva também. Comecei uma vila nova, e o save antigo ficou guardado neste aparelho.';
+  try{ console.warn('Vila Viva: '+MSG893); }catch(e){} setTimeout(()=>{ try{ toast(MSG893); }catch(e){} },1500); window.__vila.u893={bad:bad893,msg:MSG893}; }
 requestAnimationFrame(frame);
 })();
 </script>
