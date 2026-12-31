@@ -5,11 +5,11 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   const run=(id)=>{ for(let k=0;k<80&&!E(`!!(S.rt654&&S.rt654.done)`);k++) E(`${U}.tick654(.5)`); };
   const clean=()=>E(`S.rt654=null; S.hold655=null;`);
   const draws=()=>E(`(()=>{ const c=document.createElement('canvas').getContext('2d'); ${U}.draw654(c); return true; })()`);
-  // 1. curupira no galho, vindo da fila de cenas
+  // 1. geada na árvore da clareira, vindo da fila de cenas
   E(`S.hs403=null; S.hs404q=[]; hs403(); ${U}.resetQ(); ${U}.queue654(); const fr=fire405(); hsScene404('c2b',{x:fr.x+6,y:fr.y}); ${U}.queue654();`);
   ok('cena nova da fila começa o roteiro sozinha', E(`!!S.rt654&&S.rt654.id==='c2b'`));
-  E(`${U}.tick654(.5)`); ok('o curupira aparece numa árvore', E(`S.rt654.props.some(p=>p.k==='curupira')`)); ok('o texto do curupira sai no chão', E(`(S.rt654.fx||[]).some(f=>f.txt==='Fiiit!')`));
-  ok('desenho do curupira sem erro', draws()); run(); ok('roteiro do curupira termina', E(`!!S.rt654.done`)); clean();
+  E(`${U}.tick654(.5)`); ok('a geada aparece numa árvore', E(`S.rt654.props.some(p=>p.k==='curupira')`)); ok('o estalo da geada sai no chão', E(`(S.rt654.fx||[]).some(f=>f.txt==='Crec... crec...')`));
+  ok('desenho da geada sem erro', draws()); run(); ok('roteiro da geada termina', E(`!!S.rt654.done`)); clean();
   // 2. farol acendendo
   E(`${U}.start654('c3b',{x:fire405().x+3,y:fire405().y+3}); ${U}.tick654(.5)`);
   ok('mar liso e brilho no farol', E(`S.rt654.props.some(p=>p.k==='calmaria')&&S.rt654.props.some(p=>p.k==='brilho')`));
