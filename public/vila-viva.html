@@ -8258,7 +8258,7 @@ function evSince70(t0,ids,minI){ const L=S&&S.ev||[], set=ids?new Set(ids):null;
 // ===== PARTE 71: a vila durante a ausência (M05) e jornal de retorno (M06) =====
 var loadedAt71, cuDone71, cu71;
 var CU_MIN71=1.5, CU_CAP71=4;
-function cuStart71(){ try{ catchUp71(); }catch(e){ cu71=0; console.error('Vila Viva:',e); } }
+function cuStart71(){ if(CU_MIN71===undefined){ setTimeout(cuStart71,0); return; } /* Parte 895: sem servidor, netInit chama isto antes desta parte do arquivo rodar; espera o arquivo terminar de carregar */ try{ catchUp71(); }catch(e){ cu71=0; console.error('Vila Viva:',e); } }
 // Quando o mundo reabre depois de um tempo parado, a vila segue a rotina por poucos dias (teto), de forma resumida.
 // Ninguém morre de velhice nem foge de fome enquanto está fora, e não nascem incêndios: só comida, estações e o dia a dia.
 function catchUp71(){ if(cuDone71||!S||!loadedAt71) return; cuDone71=1;
