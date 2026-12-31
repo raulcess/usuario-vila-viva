@@ -34589,6 +34589,36 @@ function migrate880(){ if(!S||role==='guest') return 0; if((S.mt880|0)>=MITO880.
   setInterval(()=>{ try{ if(S&&!lobby) migrate880(); }catch(e){} },5000);
   window.__vila.u880={MITO880,txt880,migrate880};
 }catch(e){ try{ console.warn('Parte 880',e); }catch(_){} } })();
+// ===== Parte 881: mitologia própria, a cosmologia — os atos da história ganham nomes novos (O Inverno Fora de Hora, O que a Faísca Lembra, As Torres, Quem Quer o Calor, A Brecha), o anel da Crônica vira a Brecha no céu (sem a cobra), o prólogo e as aberturas de cada ato contam a Estrela de Baixo nos três tons do narrador, e a Crônica ganha a página "O que os mais velhos contam" com a lenda curta da ilha =====
+// Só texto e desenho: as metas, os votos e as marcas da história continuam as mesmas.
+var K881={ato:['Prólogo','Ato I: O Inverno Fora de Hora','Ato II: O que a Faísca Lembra','Ato III: As Torres','Ato IV: Quem Quer o Calor','Ato V: A Brecha'],
+  ring:['Bem aberta','Larga','Pela metade','Estreita','Quase fechada','Um fio de céu'],
+  narr:{
+    0:{serio:'Fundada a vila de {vila}. Seis pioneiros acendem a primeira fogueira sobre uma terra que é morna até no sereno.',bobo:'Seis pessoas, uma fogueira e nenhuma ideia do que estão fazendo. Pelo menos o chão é quentinho. Bem-vindos a {vila}!',drama:'No meio do mar, seis almas acendem uma brasa. E, muito lá embaixo, uma luz antiga se vira no sono.'},
+    1:{serio:'{vila} já tem casas, nomes e rotina. Até que, numa noite de calor, a geada chega sem ser chamada.',bobo:'{vila} cresceu! Agora tem gente o bastante para estranhar geada em pleno verão.',drama:'As primeiras paredes de {vila} se erguem. E, pela primeira vez, o frio de fora encontra o caminho até elas.'},
+    2:{serio:'A faísca da vila guarda lembranças que não são dela. Alguém precisa ouvir.',bobo:'O Guardião sabe mais do que parece. Infelizmente, ele fala igual a uma brasa: pouco e estalando.',drama:'Debaixo do musgo e do mar, uma cidade inteira espera que alguém lembre o seu nome.'},
+    3:{serio:'Mais casas, mais vozes, mais luz. E, no horizonte, o mar começa a devolver o que engoliu.',bobo:'Notícia do dia: tem umas torres saindo do mar. Ninguém sabe se cobra aluguel.',drama:'No meio da noite, a pedra range. O que afundou numa noite vermelha quer ver o céu outra vez.'},
+    4:{serio:'Todo mundo quer o calor da ilha. Cada um com um bom motivo.',bobo:'O Norte quer calor, o céu quer calor, até o dragão quer calor. {vila} só queria um banho morno.',drama:'Entre o gelo do Norte e o fogo da montanha, {vila} aprende que todo calor tem dono.'},
+    5:{serio:'A Brecha no céu se mexe. A vila vai ter de escolher o que a estrela será daqui para a frente.',bobo:'Últimos capítulos: decidir o futuro de uma estrela. Nada demais para quem já domou um farol.',drama:'Uma estrela dorme debaixo de {vila}, e o céu inteiro está chamando por ela.'}},
+  anel:'Um desenho riscado no chão, perto da fogueira, na primeira manhã: um céu de pontinhos com um buraco no meio, e uma estrela desenhada debaixo da ilha.',
+  lenda:'O que os mais velhos contam: numa noite em que o céu ficou vermelho, uma estrela caiu no mar e não apagou. A pedra cresceu em volta dela e virou ilha. Lá no céu ficou um buraco, a Brecha, e por ela desce o frio. Por isso a gente acende fogueira, por isso a gente acende farol.'};
+// pura: o texto da abertura do ato no tom do narrador
+function narr881(a,k){ const T=K881.narr[a]||K881.narr[0]; return T[k]||T.serio; }
+function tone881(){ try{ return narr97(); }catch(e){ return 'serio'; } }
+(function(){ try{
+  ATO403.splice(0,ATO403.length,...K881.ato); RING403.splice(0,RING403.length,...K881.ring);
+  PG403.anel=K881.anel; PG403.lenda881=K881.lenda;
+  for(const a of [0,1]) if(NARR404[a]) Object.assign(NARR404[a],K881.narr[a]);
+  for(let a=0;a<=5;a++){ const id='narr'+a; Object.defineProperty(SC404,id,{value:{t:K881.ato[a],get l(){ return [['narr',narr881(a,tone881())]]; }},writable:true,configurable:true,enumerable:true}); }
+  SC404.p2={t:'A pedra morna',l:[['viz','Engraçado. Ontem não tinha pedra aqui. Tenho certeza.'],['viz','E ela é quente. Até de madrugada. Essa ilha esquenta por baixo, igual fogão de lenha.']]};
+  // o anel vira a Brecha no céu: uma lua mordida que vai fechando
+  hsRingSVG403=function(r){ const gap=[110,85,62,40,20,4][r]||4, R=34, cx=44, cy=44, a0=(-90+gap/2)*Math.PI/180, a1=(270-gap/2)*Math.PI/180; const P=a=>`${(cx+R*Math.cos(a)).toFixed(1)},${(cy+R*Math.sin(a)).toFixed(1)}`;
+    return `<svg class="ring403" viewBox="0 0 88 88" width="88" height="88" role="img" aria-label="A Brecha no céu: ${RING403[r]}"><circle cx="44" cy="44" r="${R}" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"/><path d="M${P(a0)} A${R},${R} 0 1 1 ${P(a1)}" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".9"/><circle cx="44" cy="58" r="5" fill="#ffd27a"/></svg>`; };
+  // a lenda curta entra na Crônica assim que a história começa
+  const hp0=hsPage403; HSEV403.push((t,i)=>{ try{ if(t==='close'&&i===0) hsPage403(hs403(),'lenda881'); }catch(e){} });
+  setInterval(()=>{ try{ if(role!=='guest'&&S&&!lobby&&S.hs403&&S.hs403.c>0) hp0(S.hs403,'lenda881'); }catch(e){} },6000);
+  window.__vila.u881={K881,narr881};
+}catch(e){ try{ console.warn('Parte 881',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
