@@ -34829,6 +34829,26 @@ var SPR882={"saci":{"p":{"o":"#1a1a20","G":"#6a6e78","L":"#a4aab4","D":"#44464e"
   const h0=help772; help772=function(){ const h=h0.apply(this,arguments); try{ return h.replace('<div class="sec">O que entrou depois</div>','<div class="sec">O que entrou depois</div>'+D891('A história nova: A Estrela de Baixo',TX891)); }catch(e){ return h; } };
   window.__vila.u891={TX891,help:()=>help772()};
 }catch(e){ try{ console.warn('Parte 891',e); }catch(_){} } })();
+// ===== Parte 894: a mesma vila aberta em duas abas — a aba aberta por último assume; a outra salva o que tinha, para de salvar e avisa, para uma não apagar o progresso da outra (só jogando sozinho, sem sala de servidor) =====
+(function(){ try{
+  if(typeof BroadcastChannel!=='function') return;
+  const ID894=Math.random().toString(36).slice(2), T0894=Date.now(); let off894=false, again894=false, wait894=true;
+  try{ again894=sessionStorage.getItem('vila-aba894')==='1'; sessionStorage.removeItem('vila-aba894'); }catch(e){}
+  const ch894=new BroadcastChannel('vila-viva-abas:'+KEY);
+  const s0=save; save=function(){ if(off894||wait894) return true; return s0.apply(this,arguments); };
+  function card894(){ if(document.getElementById('aba894')) return; const d=document.createElement('div'); d.id='aba894';
+    d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(8,14,12,.88);padding:18px;font:15px/1.45 system-ui,sans-serif;color:#f3ead8';
+    d.innerHTML='<div style="max-width:360px;background:#1d2a24;border:1px solid #4d6b5a;border-radius:14px;padding:18px 18px 14px;text-align:center"><b style="font-size:17px">A vila foi aberta em outra aba</b><p style="margin:10px 0 14px">Esta aba salvou o que tinha e parou de salvar, para não apagar o progresso da outra.</p><button id="aba894b" style="min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:#e6b450;color:#1b1408;font-weight:700;font-size:15px">Jogar nesta aba</button></div>';
+    document.body.appendChild(d); document.getElementById('aba894b').onclick=()=>{ try{ location.reload(); }catch(e){} }; }
+  function stop894(){ if(off894) return; try{ s0(); }catch(e){} off894=true; card894(); }
+  ch894.onmessage=ev=>{ const m=ev&&ev.data||{}; if(!m||m.id===ID894||!m.solo||NET) return;
+    if(m.k==='oi'){ if(off894) return; try{ s0(); }catch(e){} try{ ch894.postMessage({k:'salvei',id:ID894,to:m.id,solo:true}); }catch(e){} stop894(); }
+    else if(m.k==='salvei'&&m.to===ID894&&!off894){ // a outra aba acabou de salvar: recarrega uma vez para abrir o save mais novo
+      if(!again894&&Date.now()-T0894<30000){ try{ sessionStorage.setItem('vila-aba894','1'); }catch(e){} try{ location.reload(); }catch(e){} } } };
+  // ao abrir, avisa as outras abas e espera um instante sem salvar, para não gravar por cima do que a outra aba está salvando agora
+  setTimeout(()=>{ try{ if(!NET) ch894.postMessage({k:'oi',id:ID894,solo:true}); }catch(e){} },0); setTimeout(()=>{ wait894=false; },600);
+  window.__vila.u894={ID894,ch894,off:()=>off894,stop894};
+}catch(e){ try{ console.warn('Parte 894',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
