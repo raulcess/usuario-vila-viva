@@ -56,9 +56,11 @@ async function readDoc(r,p){ if(r.docs.has(p)) return r.docs.get(p); let v=null;
 function canWrite514(r,id,pe,p){ if(!/^(world|ckpt)\//.test(p)) return true; if(r.host&&r.peers.has(r.host)) return r.host===id; return true; }
 // Parte 818: a presença vem do cliente, mas a hora de entrada (s), o anfitrião (h) e desde quando ele hospeda (ha) quem decide é o servidor.
 // Só um hospeda por vez: quem pede enquanto outro hospeda recebe 'hs' com h:0 e segue o anfitrião. A troca por desempenho continua: o anfitrião larga (h:0) e o próximo pede.
-const PRES_MAX818=4096;
+const PRES_MAX818=4096, HOST_IDLE896=+process.env.HOST_IDLE||10000;
 function pres818(r,id,pe,p){ p=(p&&typeof p==='object'&&!Array.isArray(p))?Object.assign({},p):{}; try{ if(JSON.stringify(p).length>PRES_MAX818){ const q={}; ['r','hc','q','h','c','x','y','f','w','sp','z'].forEach(k=>{ if(k in p&&typeof p[k]!=='object') q[k]=p[k]; }); p=q; } }catch(e){ p={}; }
-  p.s=pe.joinAt; const want=+p.h===1, cur=r.host&&r.peers.get(r.host);
+  p.s=pe.joinAt; const want=+p.h===1; let cur=r.host&&r.peers.get(r.host);
+  // Parte 896: anfitrião calado há HOST_IDLE896 (aba congelada, celular que trocou de app) perde a vez para quem pede
+  if(want&&cur&&r.host!==id&&Date.now()-(cur.lastAct896||cur.joinAt||0)>HOST_IDLE896){ const old=r.host; r.host=null; cur.hostAt=0; if(cur.presence&&typeof cur.presence==='object'){ cur.presence=Object.assign({},cur.presence,{h:0,ha:0}); bcast(r,{t:'pres',peer:old,p:cur.presence},old); } cur.hsSent=0; sendTo(cur.ws,{t:'hs',h:0,ha:0,host:id}); cur=null; }
   if(want&&(!cur||r.host===id)){ if(r.host!==id){ r.host=id; pe.hostAt=Date.now(); } p.h=1; p.ha=pe.hostAt; }
   else { p.h=0; p.ha=0; if(r.host===id) r.host=null; }
   if(want!==(p.h===1)||pe.hsSent!==p.h){ pe.hsSent=p.h; sendTo(pe.ws,{t:'hs',h:p.h,ha:p.ha|0,host:r.host||null}); }
@@ -508,7 +510,7 @@ async function onConn(ws,req,early,col){
   sendTo(ws,{t:'welcome',own:ownMsg(r,pe),self:id,gk,since:pe.joinAt,host:r.host||null,nick,link,admin,peers:[...r.peers].filter(([k])=>k!==id).map(([k,v])=>({peer:k,presence:v.presence,nick:v.nick||null}))});
   bcast(r,{t:'join',peer:id,presence:{},nick},id);
   ws.on('pong',()=>{ pe.alive=true; });
-  const handle=buf=>{ pe.alive=true; STAT.inn+=buf.length; STAT.msgs++; const now=Date.now(); pe.tok=Math.min(RATE*2,pe.tok+(now-pe.tt)/1000*RATE); pe.tt=now; if(pe.tok<1) return; pe.tok--;
+  const handle=buf=>{ pe.alive=true; STAT.inn+=buf.length; STAT.msgs++; const now=Date.now(); pe.lastAct896=now; // Parte 896: hora da última mensagem do jogo (um navegador congelado responde ao ping, mas não manda nada) pe.tok=Math.min(RATE*2,pe.tok+(now-pe.tt)/1000*RATE); pe.tt=now; if(pe.tok<1) return; pe.tok--;
     let m; try{ m=JSON.parse(buf.toString()); }catch(e){ return; } if(!m||typeof m.t!=='string') return;
     if(m.t==='e'&&m.topic==='mod'){ modCmd(r,id,pe,m.data); return; }
     if(m.t==='e'&&m.topic==='cg'){ cgCmd(r,id,pe,m.data); return; }

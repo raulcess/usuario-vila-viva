@@ -34849,6 +34849,23 @@ var SPR882={"saci":{"p":{"o":"#1a1a20","G":"#6a6e78","L":"#a4aab4","D":"#44464e"
   setTimeout(()=>{ try{ if(!NET) ch894.postMessage({k:'oi',id:ID894,solo:true}); }catch(e){} },0); setTimeout(()=>{ wait894=false; },600);
   window.__vila.u894={ID894,ch894,off:()=>off894,stop894};
 }catch(e){ try{ console.warn('Parte 894',e); }catch(_){} } })();
+// ===== Parte 896: vigia do anfitrião — se quem hospeda para de mandar a vila por 12 s (aba congelada, celular que trocou de app), os outros param de esperar por ele e um deles assume; o servidor tira a vez de quem ficou calado =====
+(function(){ try{
+  const IDLE896=12000; let last896=0, stale896=null;
+  const os0=onSt; onSt=function(m){ try{ if(m&&NET&&m.peer===NET.hostPeer){ last896=Date.now(); if(stale896===m.peer) stale896=null; } }catch(e){} return os0.apply(this,arguments); };
+  const bg0=becomeGuest; becomeGuest=function(){ last896=Date.now(); return bg0.apply(this,arguments); };
+  // na eleição, quem ficou calado não conta como anfitrião
+  const el0=elect109; elect109=function(ps){ try{ if(stale896&&Array.isArray(ps)){ const f=ps.filter(p=>p&&p.peer!==stale896); if(f.length) return el0.call(this,f); } }catch(e){} return el0.apply(this,arguments); };
+  function tick896(){ try{
+    if(!NET||!NET.ready||role!=='guest'||!NET.hostPeer||!last896) return;
+    if(Date.now()-last896<IDLE896||stale896===NET.hostPeer) return;
+    stale896=NET.hostPeer; netStatus='Quem hospeda parou de responder. Passando a vila para outra pessoa…'; hudCache='';
+    try{ toast('Quem hospeda a vila parou de responder. Um de vocês vai assumir.'); }catch(e){}
+    last896=Date.now(); try{ elect(); }catch(e){}
+  }catch(e){} }
+  setInterval(tick896,1000);
+  window.__vila.u896={IDLE896,tick896,stale:()=>stale896,setLast:v=>{ last896=v; }};
+}catch(e){ try{ console.warn('Parte 896',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
