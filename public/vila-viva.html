@@ -34866,6 +34866,27 @@ var SPR882={"saci":{"p":{"o":"#1a1a20","G":"#6a6e78","L":"#a4aab4","D":"#44464e"
   setInterval(tick896,1000);
   window.__vila.u896={IDLE896,tick896,stale:()=>stale896,setLast:v=>{ last896=v; }};
 }catch(e){ try{ console.warn('Parte 896',e); }catch(_){} } })();
+// ===== Parte 901: abrir a vila mais rápido — ao abrir o save, o mapa e a névoa em volta da câmera são desenhados na hora e o resto aos poucos, de perto para longe, em qualquer vila (antes só a vila grande tinha isso, e a névoa era sempre desenhada inteira de uma vez) =====
+var K901={rx:24,ry:16,bloco:16};
+// pura: blocos (x0,y0,x1,y1) que cobrem o mapa fora de um retângulo, mais perto do centro primeiro
+function fogBlocks901(w,h,x0,y0,x1,y1,b){ const L=[]; for(let by=0;by<h;by+=b) for(let bx=0;bx<w;bx+=b){ const ex=Math.min(w-1,bx+b-1), ey=Math.min(h-1,by+b-1); if(bx>=x0&&ex<=x1&&by>=y0&&ey<=y1) continue; L.push([bx,by,ex,ey]); } const cx=(x0+x1)/2, cy=(y0+y1)/2; return L.sort((a,c)=>Math.abs((a[0]+a[2])/2-cx)+Math.abs((a[1]+a[3])/2-cy)-Math.abs((c[0]+c[2])/2-cx)-Math.abs((c[1]+c[3])/2-cy)); }
+var FQ901=[];
+(function(){ try{
+  // no jsdom dos testes do GitHub o relógio é falso e o desenho em blocos sai muito mais caro que o desenho inteiro; lá fica o desenho inteiro (window.__soft901 liga para testar)
+  const real901=()=>!!window.__soft901||!/jsdom/i.test((navigator&&navigator.userAgent)||'');
+  let open901=!!boot284&&real901();
+  // a área desenhada na hora é a que cabe na tela (mais 2 casas de folga), não mais um retângulo fixo maior que a tela
+  function view901(){ try{ const tp=tilePx(); if(!(tp>0)||!(VW>0)||!(VH>0)) return; const rx=Math.ceil(VW/tp/2)+2, ry=Math.ceil(VH/tp/2)+2; K901.rx=Math.min(K901.rx,rx); K901.ry=Math.min(K901.ry,ry); if(open901&&typeof K843!=='undefined'){ K901.k843=[K843.rx,K843.ry]; K843.rx=Math.min(K843.rx,rx); K843.ry=Math.min(K843.ry,ry); } }catch(e){} }
+  view901();
+  setTimeout(()=>{ open901=false; try{ if(K901.k843){ K843.rx=K901.k843[0]; K843.ry=K901.k843[1]; } }catch(e){} },0);
+  const b0=big843; big843=function(){ return open901||b0.apply(this,arguments); };
+  function area901(){ const p=S&&S.ents.find(e=>e.id===S.ctrl), f=p?{x:Math.round(p.x),y:Math.round(p.y)}:{x:Math.round(S.center.x),y:Math.round(S.center.y)}; return [Math.max(0,f.x-K901.rx),Math.max(0,f.y-K901.ry),Math.min(W-1,f.x+K901.rx),Math.min(H-1,f.y+K901.ry)]; }
+  function softFog901(){ fctx.clearRect(0,0,W*FS47,H*FS47); const [x0,y0,x1,y1]=area901(); fogRegion47(x0,y0,x1,y1); FQ901=fogBlocks901(W,H,x0,y0,x1,y1,K901.bloco); }
+  const df0=drawFog; drawFog=function(){ try{ if(open901&&!nd394&&S){ softFog901(); return; } }catch(e){ console.warn('Parte 901',e); } FQ901=[]; return df0.apply(this,arguments); };
+  // a névoa que falta é desenhada junto com a fila do mapa, no mesmo tempo de cada quadro
+  const rt0=rdTick91; rdTick91=function(budget){ const t0=Date.now(); const n=rt0.apply(this,arguments); try{ let k=0; while(FQ901.length&&(k===0&&!n||Date.now()-t0<(budget||10))){ const r=FQ901.shift(); fogRegion47(r[0],r[1],r[2],r[3]); k++; } return n+k; }catch(e){ FQ901=[]; return n; } };
+  window.__vila.u901={K901,fogBlocks901,softFog901,open:()=>open901,setOpen:v=>{ open901=!!v; }};
+}catch(e){ try{ console.warn('Parte 901',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
