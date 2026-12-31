@@ -17012,7 +17012,7 @@ var ITEMS381={
   couraca_troll:{n:'Couraça de couro de troll',slot:'roupa',b:{def:4,warm:2},cost:{couro_troll:2,tecido:1},at:'alfaiataria',lvl:3,col:'#7a8ea0'},
   manto_nobre:{n:'Manto de seda nobre',slot:'roupa',b:{warm:2,luck:2,def:1},cost:{manto_seda:1,couro_curtido:1},at:'alfaiataria',lvl:3,col:'#c8c0f0'},
   colar_garra:{n:'Colar com pingente de garra',slot:'amuleto',b:{dmg:1,hunt:2,luck:1},cost:{pingente_garra:1,couro_curtido:1},at:'ferraria',lvl:2},
-  anel_perola_eq:{n:'Anel de pérola encantado',slot:'amuleto',b:{luck:3,fish:1},cost:{anel_perola:1,gema:1},at:'ferraria',lvl:3},
+  anel_perola_eq:{n:'Anel de pérola da garça',slot:'amuleto',b:{luck:3,fish:1},cost:{anel_perola:1,gema:1},at:'ferraria',lvl:3},
   lampiao_oleo:{n:'Lampião a óleo de peixe',slot:'luz',b:{light:2,sight:1},cost:{oleo_peixe:2,garrafa_vidro:1,barras:1},at:'ferraria'}};
 var FEED381={galinheiro:['racao','farinha_osso'],chiqueiro:['racao'],celeiro:['racao']};
 // pura: peso de uma planta da horta
@@ -17837,10 +17837,10 @@ Object.assign(SC404,{
   sx2c:{t:'O Guardião acha os óculos',l:[['guardiao','Achei isto no chão... é de vocês? Tinha um pano junto, com música bordada.'],['tai','Isso é... uma partitura? Bordada? Parece coisa daquela cidade do mural.']]}
 });
 // Caetano: um desenho e uma fala para cada hora do dia
-const CAEB407={name:'Caetano',fem:false,skin:'#c68642',equip:{},items:[],bag:{}};
+const CAEB407={name:'Nuno',fem:false,skin:'#c68642',equip:{},items:[],bag:{}};
 function caeAge407(h){ return h>=6&&h<12?'m':h>=12&&h<19?'t':'n'; }
 function caeEnt407(k){ const a=k||caeAge407(hour()); return Object.assign({},CAEB407,a==='m'?{prof:'crianca',hair:'#b5462a',age:9}:a==='t'?{prof:'pescador',hair:'#b5462a',age:35,bd327:1}:{prof:'pescador',hair:'#eeeae2',age:80,bd327:1}); }
-Object.assign(SPK404,{iolanda:()=>({name:'Iolanda, dos Remeiros',ic:'🗺️'}),marta:()=>({name:'Bilhete de Marta',ic:'📜'}),ilda:()=>({name:'Mestra Ilda',ic:'🧭'}),dalva:()=>({name:'Dalva, aprendiz de Ilda',ic:'📦'}),olavo:()=>({name:'Bilhete do Mestre Olavo',ic:'📜'}),
+Object.assign(SPK404,{iolanda:()=>({name:'Iolanda, dos Remeiros',ic:'🗺️'}),marta:()=>({name:'Bilhete de Marta',ic:'📜'}),ilda:()=>({name:'Mestra Ilda',ic:'🧭'}),dalva:()=>({name:'Dalva, aprendiz de Ilda',ic:'📦'}),olavo:()=>({name:'Bilhete de Marta',ic:'📜'}),
   caem:()=>({e:caeEnt407('m'),title:'menino'}),caet:()=>({e:caeEnt407('t'),title:'homem de barba ruiva'}),caen:()=>({e:caeEnt407('n'),title:'velho de barba branca'})});
 Object.assign(CORD404,{c6:'No fundo da gruta escura\num mural pra decifrar:\numa estrela que caiu\ne uma cidade a brilhar.\nE um bilhete da Marta\npra Nuno poder chorar.',
   c7:'De manhã mostra a cidade,\nde tarde o céu a queimar,\nde noite o caco de Nuno\nsó sabe é cantarolar.\nCada luz guarda um pedaço\ndo que o mar quis afogar.'});
@@ -19229,7 +19229,7 @@ function lmFight428(p,dt){ const D=DG; if(!D||!D.lm417) return; const b=D.mon.fi
 (function(){ try{
   const f0=dgFloor; dgFloor=function(n){ const r=f0.apply(this,arguments); try{ c6Place428(DG); }catch(e){} return r; };
   const t0=dgTarget; dgTarget=function(p){ const D=DG; if(D&&c6On428()){ for(const [x,y] of [[D.px+D.face[0],D.py+D.face[1]],...DIRS.map(([a,b])=>[D.px+a,D.py+b])]){ if(x<0||y<0||x>=D.w||y>=D.h) continue; const o=D.obj.get(y*D.w+x); if(o&&o.c6428) return {k:'c6428',o,x,y,label:o.c6428==='ac'?'Examinar a fogueira acesa no fundo do corredor':'Entrar no salão de colunas'}; } } return t0.apply(this,arguments); };
-  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&c6On428()){ const t=dgTarget(p); if(t&&t.k==='c6428'){ D.obj.delete(t.y*D.w+t.x); D.c6k428=null; if(t.o.c6428==='ac'){ toast('Uma fogueira acesa no fundo do corredor... é o acampamento de Olavo!'); if(role==='guest') reqQ.push(['hs407','ac']); else acHost407(p); } else { toast('Um salão de colunas, com um mosaico no chão.'); if(role==='guest') reqQ.push(['hs407','sal']); else salHost407(p); } setTimeout(()=>{ try{ c6Place428(DG); }catch(e){} },400); return; } } return a0.apply(this,arguments); };
+  const a0=dgAction; dgAction=function(p){ const D=DG; if(D&&c6On428()){ const t=dgTarget(p); if(t&&t.k==='c6428'){ D.obj.delete(t.y*D.w+t.x); D.c6k428=null; if(t.o.c6428==='ac'){ toast('Uma fogueira acesa no fundo do corredor... é o acampamento de Marta!'); if(role==='guest') reqQ.push(['hs407','ac']); else acHost407(p); } else { toast('Um salão de colunas, com um mosaico no chão.'); if(role==='guest') reqQ.push(['hs407','sal']); else salHost407(p); } setTimeout(()=>{ try{ c6Place428(DG); }catch(e){} },400); return; } } return a0.apply(this,arguments); };
   // o tempo deixa de achar as salas quando elas estão no mapa
   const cv0=cave407; cave407=function(){ try{ if(DG&&DG.c6k428){ CAV407.t=performance.now(); CAV407.f=DG.floor; return; } }catch(e){} return cv0.apply(this,arguments); };
   setInterval(()=>{ try{ if(DG) c6Place428(DG); }catch(e){} },1500);
@@ -21102,9 +21102,9 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
     r_hidra:{t:'Muitas cabeças',w:'Pântano das Névoas',i:'(três cabeças sibilam ao mesmo tempo)',f:'(uma cabeça nova nasce)',o:'(as cabeças afundam no brejo)',l:'Corte uma cabeça e nascem duas. Os moradores do brejo dizem que só o fogo fecha a ferida.'},
     r_farao:{t:'Senhor do Sol Velho',w:'Deserto do Sol Velho',i:'Quem acorda o rei paga com areia.',f:'Que a areia engula vocês!',o:'Meu reino... virou pó...',l:'Reinava no deserto quando ainda era floresta. Foi enterrado com todo o ouro e acorda quando alguém mexe nele.'},
     r_tita:{t:'Coração do vulcão',w:'Grande Vulcão',i:'(o chão treme e esquenta)',f:'(a lava sobe pelas rachaduras)',o:'(ele esfria e vira rocha preta)',l:'O Titã de Magma é o vulcão andando. Quando ele dorme, o Grande Vulcão fica quieto.'},
-    lm_corina:{t:'Voz da Maré',w:'Lumiar, a Cidade de Baixo (história)',i:'A maré canta por mim.',f:'Ouçam a última canção de Lumiar!',o:'A canção... para aqui...',l:'Foi a cantora do Farol de Lumiar. Ficou presa no último dia da cidade e canta até hoje para a maré não subir.'},
-    lm_tiburcio:{t:'Martelo da Maré',w:'Lumiar, a Cidade de Baixo (história)',i:'Lumiar não cai de novo!',f:'Este martelo segurou o farol!',o:'O farol... fica com vocês...',l:'Irmão Tibúrcio consertava o Farol de Lumiar. Jurou que a cidade não afundaria, e o martelo dele ainda bate.'},
-    boitata425:{t:'Serpente de fogo',w:'Câmara do Boitatá, no Grande Vulcão (história)',i:'Quem deixou a ilha agitada?',f:'A mata queima comigo!',o:'Cuidem da mata... e eu volto a dormir...',l:'O Boitatá é o guardião da mata em forma de serpente de fogo. Só ataca quando a ilha está agitada.'}
+    lm_corina:{t:'A Agulha',w:'A Cidade por Dentro (história)',i:'Uma agulha basta para costurar o céu.',f:'Acordem ela! Que ela suba!',o:'A linha... arrebentou...',l:'Corina guiava os Costureiros. Queria acordar a estrela de susto para ela subir e acabar com o inverno do Norte.'},
+    lm_tiburcio:{t:'O Dedal',w:'A Cidade por Dentro (história)',i:'O Norte não aguenta mais um inverno!',f:'Este dedal empurra qualquer agulha!',o:'O frio... fica com vocês...',l:'Tibúrcio era o braço forte dos Costureiros. Jurou que o Norte não passaria mais frio, custasse o que custasse.'},
+    boitata425:{t:'Friorento em brasa',w:'A Fornalha Viva, no Grande Vulcão (história)',i:'Quem deixou a ilha agitada?',f:'O calor é meu!',o:'Cuidem da mata... e eu volto a dormir...',l:'Um Friorento que entrou no vulcão atrás de calor e pegou fogo por dentro. Só ataca quando a ilha está agitada.'}
   };
   const TIPS480={};
   // pura: junta uma dica de golpe na lista do chefe (sem repetir)
@@ -27526,7 +27526,7 @@ var RT654={}, EXT654={}, DRAW654={}, AT654={};
   var K656={near:12,days:14,talk:.45,max:8,spread:1};
   const ROLES656={curioso:['Curioso','o mais curioso','a mais curiosa'],corajoso:['Corajoso','o mais corajoso','a mais corajosa'],alegre:['Alegre','o mais alegre','a mais alegre'],calado:['Calado','o mais calado','a mais calada'],trabalhador:['Trabalhador','o que mais trabalha','a que mais trabalha'],romantico:['Romântico','o mais romântico','a mais romântica']};
   // quem fala cada fala de vizinho: [cena, começo da fala, papel]
-  const MAP656=[['p1','Viu isso?','curioso'],['p1','Minha avó','velho'],['p2','Engraçado.','trabalhador'],['p2','Essa ilha é generosa','alegre'],['c2a','Que passinho','crianca'],['m1','É Furta-brasa.','velho'],['c10a','E se ela subir','curioso'],['sx3','Furta-brasa de novo','crianca'],['c16d','Ele olhou','corajoso'],['c16e','Ele olhou','corajoso'],['c16f','Ele olhou','corajoso'],['c21b','São nomes de Lumiar','calado']];
+  const MAP656=[['p1','Viu isso?','curioso'],['p1','Minha avó','velho'],['p2','Engraçado.','trabalhador'],['p2','Essa ilha é generosa','alegre'],['c2a','Que passinho','crianca'],['m1','É Furta-brasa.','velho'],['c10a','E se ela subir','curioso'],['sx3','Furta-brasa de novo','crianca'],['c16d','Ele olhou','corajoso'],['c16e','Ele olhou','corajoso'],['c16f','Ele olhou','corajoso'],['c21b','São nomes da Cidade','calado']];
   const adult656=e=>e&&e.id!==S.ctrl&&!remoteCtrl.has(e.id)&&PROF[e.prof]&&!PROF[e.prof].child&&e.state!=='sleep'&&!e.inHome&&e!==tai405();
   // pura: escolhe o morador do papel (estável: mesmo papel, mesma pessoa, enquanto ela estiver acordada)
   function cast656(role,near){ const p=near||me(); let L=S.ents.filter(adult656);
@@ -34812,6 +34812,16 @@ var SPR882={"saci":{"p":{"o":"#1a1a20","G":"#6a6e78","L":"#a4aab4","D":"#44464e"
   MITO880.v=Math.max(MITO880.v,10);
   window.__vila.u890=1;
 }catch(e){ try{ console.warn('Parte 890',e); }catch(_){} } })();
+// ===== Parte 891: mitologia própria, revisão final — os últimos nomes antigos que sobravam (as lendas de Corina, Tibúrcio e da Fornalha Viva, o Anel de pérola da garça, o acampamento de Marta) e o Guia das novidades ganha uma parte sobre a história nova, A Estrela de Baixo =====
+// Só texto. Nada novo vai para o save.
+(function(){ try{
+  MITO880.L.push(['Anel de pérola encantado','Anel de pérola da garça']);
+  MITO880.v=Math.max(MITO880.v,11);
+  const D891=(t,x)=>`<details style="border-top:1px solid rgba(255,255,255,.08);padding:2px 0"><summary style="font-weight:800;cursor:pointer;padding:9px 0">${t}</summary><div class="hint" style="padding:0 0 10px">${x}</div></details>`;
+  const TX891='A história da vila foi recontada com uma mitologia própria. Debaixo da ilha dorme a Estrela de Baixo e aquece a terra. Pela Brecha no céu desce o Frio, e os Friorentos que rondam a vila são Guardiões de vilas que acabaram. Nuno, Iolanda, os Remeiros e os Costureiros entram no lugar dos antigos, as sete brasas no lugar dos elos, e o fim tem quatro caminhos: A Estrela Dorme, A Estrela Sobe, A Faísca Sobe ou Ninguém Canta. Os doze Contos da Ilha e as falas dos moradores também são novos. O que a vila já fez continua valendo.';
+  const h0=help772; help772=function(){ const h=h0.apply(this,arguments); try{ return h.replace('<div class="sec">O que entrou depois</div>','<div class="sec">O que entrou depois</div>'+D891('A história nova: A Estrela de Baixo',TX891)); }catch(e){ return h; } };
+  window.__vila.u891={TX891,help:()=>help772()};
+}catch(e){ try{ console.warn('Parte 891',e); }catch(_){} } })();
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;
