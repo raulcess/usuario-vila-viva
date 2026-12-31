@@ -21,10 +21,10 @@ require('./_ia586')(process.argv[2]||'public/vila-viva.html',(E,ok,step)=>{
   E(`DG=null; DLG404=null; try{ dlgClose404(); }catch(e){}`);
   // 3) vigília
   E(`const F=S.hs403.f; F.mtp=__vz[0].id; F.mtgBy=__vz[1].id; F.mtg=1; F.cf_adiv=1; F.el4by=__vz[2].id; F.e2='mao'; F.boiLast='mata';`);
-  ok('a Matinta diz quem prometeu e quem pagou', E(`visits420().some(l=>l[0]==='matinta'&&l[1].includes(__vz[0].name)&&l[1].includes(__vz[1].name))`), E(`JSON.stringify(visits420())`));
-  ok('o Curupira conta as árvores em volta das casas', E(`visits420().some(l=>l[0]==='curu'&&/\\d+ árvores/.test(l[1]))`));
-  ok('Seu Lodo pergunta do elo a quem trouxe', E(`visits420().some(l=>l[0]==='lodo'&&l[1].includes(__vz[2].name))`));
-  ok('Corina e os Filhos vêm cantar e o Boitatá conta de novo', E(`(()=>{ const L=visits420(); return L.some(l=>l[0]==='corina')&&L.some(l=>/contando de novo/.test(l[1])); })()`));
+  ok('Nuno lembra quem ficou de vigia e quem montou a isca', E(`visits420().some(l=>l[0]==='tai'&&l[1].includes(__vz[0].name)&&l[1].includes(__vz[1].name))`), E(`JSON.stringify(visits420())`));
+  ok('a Geada Rasteira conta as árvores em volta das casas', E(`visits420().some(l=>l[0]==='curu'&&/\\d+ árvores/.test(l[1]))`));
+  ok('Seu Lodo pergunta da brasa a quem trouxe', E(`visits420().some(l=>l[0]==='lodo'&&l[1].includes(__vz[2].name))`));
+  ok('Corina vem cantar e a Fornalha Viva conta de novo', E(`(()=>{ const L=visits420(); return L.some(l=>l[0]==='corina')&&L.some(l=>/contando de novo/.test(l[1])); })()`));
   // 4) créditos
   E(`const H=S.hs403; H.w={0:[__vz[0].id,__vz[1].id],3:[__vz[2].id],10:[__vz[0].id,__vz[1].id,__vz[2].id,99999]};`);
   ok('os créditos listam quem ajudou em cada capítulo', E(`(()=>{ const L=${U}.credits659(); return L.some(l=>l[1].startsWith(CH403[0].t+': ')&&l[1].includes(__vz[0].name)&&/ e /.test(l[1]))&&L.some(l=>l[1].startsWith(CH403[3].t+': ')); })()`), E(`JSON.stringify(${U}.credits659())`));
