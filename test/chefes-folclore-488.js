@@ -20,7 +20,7 @@ const ia={id:6,kind:'iara',boss:true,x:9,y:5,hp:20,max:20}; C.S.animals.push(ia)
 // Boiúna bote prende
 p.slowT=0; const bo={id:7,kind:'boiuna',boss:true,x:2,y:5,hp:20,max:20}; C.S.animals.push(bo); bo.sk488=0; C.monStep(bo,.1); ok('Boiúna avisa o bote',bo.pd488&&bo.pd488.k==='bote'); C.__now=9000; C.monStep(bo,.1); ok('bote prende no abraço',(p.slowT||0)>C.__now&&bo.x>2);
 // Corpo-seco seca e cura; luz queima
-const cs={id:8,kind:'corpo_seco',boss:true,x:6,y:5,hp:10,max:20}; C.S.animals.push(cs); cs.sk488=0; C.monStep(cs,.1); C.__now=12000; C.monStep(cs,.1); ok('Corpo-seco seca a vida e se cura',cs.hp>10&&fl.includes('+vida: secou!'));
+const cs={id:8,kind:'corpo_seco',boss:true,x:6,y:5,hp:10,max:20}; C.S.animals.push(cs); cs.sk488=0; C.monStep(cs,.1); C.__now=12000; C.monStep(cs,.1); ok('Corpo-seco seca a vida e se cura',cs.hp>10&&fl.includes('+vida: roubou calor!'));
 ok('luz queima o Corpo-seco',MUL.reduce((m,f)=>m*f({a:cs,p}),1)===1.4);
 // aparecer
 C.S.animals=[]; const Mr=Math.random; C.Math=Object.create(Math); Math.random=()=>0; const k=U.try488(true); Math.random=Mr; ok('à noite aparece um chefe do folclore',k==='iara'&&C.S.animals[0].boss&&logs.some(l=>/Iara/.test(l)));
