@@ -1,7 +1,7 @@
 // Parte 483: animação dos chefes. Roda sem navegador. Uso: node test/chefes-animacao-483.js [caminho/vila-viva.html]
 const {load,ok,report}=require('./_prog');
 const drawn=[], bursts=[]; let fx=true;
-const C=load(['483'],{ drawMon:(c,a,X,Y)=>drawn.push([a.kind,X,Y,c.filter||'']), monMax:a=>a.max||20, fxOn63:()=>fx, burst63:(x,y,cols)=>bursts.push(cols[0]), VER214:'482' },process.argv[2]);
+const C=load(['483'],{ drawMon:(c,a,X,Y)=>drawn.push([a.kind,X,Y,c.filter||'']), monMax:a=>a.max||20, fxOn63:()=>fx, burst63:(x,y,cols)=>bursts.push(cols[0]), VER214:'482', pf902:(c,f,X,Y,fn)=>{ c.filter=f; fn(c,X,Y); c.filter=''; } },process.argv[2]);
 const U=C.window.__vila.u483;
 ok('quem anima: chefe, dragão e os grandes do mundo',U.big483({boss:true})&&U.big483({dragon:1})&&U.big483({kind:'grifo'})&&!U.big483({kind:'javali'}));
 ok('preparando golpe',U.prep483({pend481:{}},false)&&U.prep483({pend456:{}},false)&&U.prep483({boss:true},true)&&!U.prep483({boss:true},false));

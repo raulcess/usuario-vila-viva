@@ -1435,7 +1435,7 @@ function checkValve(){ const h=hour();
   if(S.party||h<9||h>16) return;
   if((S.tedio||0)>=100) startParty('estouro');
   else if(S.joy>=82&&S.partyDay!==S.day&&S.day-(S.lastParty||0)>=6&&Math.random()<.02){ S.partyDay=S.day; S.lastParty=S.day; startParty('alegria'); } }
-function humorHTML(){ const T=joyTier(S.joy), td=S.tedio||0, L=leisure(), rel=L.reduce((a,l)=>a+l[0],0), net=tiredRise()-rel;
+function humorHTML(){ const T=joyTier(S.joy), td=Math.round(S.tedio||0), L=leisure(), rel=L.reduce((a,l)=>a+l[0],0), net=tiredRise()-rel;
   let h=`<div class="sec">Humor da vila</div><div class="row"><div class="grow"><b>Felicidade ${S.joy} · ${T[0]}</b>${S.joyT!==S.joy?` <span class="tag">${S.joyT>S.joy?'subindo':'caindo'} para ${S.joyT}</span>`:''}<div class="xpbar"><i style="width:${S.joy}%;background:${S.joy>=50?'#7fbf6a':S.joy>=30?'#e0b040':'#d0503a'}"></i></div><small>${T[1]}</small></div></div>`;
   h+=`<div class="row"><div class="grow"><b>Cansaço ${td}/100</b>${partyOn()?' <span class="tag on">festa agora</span>':''}<div class="xpbar"><i style="width:${td}%;background:${td<60?'#8fb0d0':td<85?'#e0b040':'#d0503a'}"></i></div><small>${net>0?`Sobe uns ${net} por dia`:net<0?`Cai uns ${-net} por dia`:'Estável'}: trabalho, vila cheia, fome e frio cansam${L.length?`; ${L.map(l=>l[1].toLowerCase()).join(', ')} aliviam ${rel}`:'; ainda não há lazer para aliviar'}. Rodadas, o bardo e rodas de conversa na fogueira também ajudam. Em 100, os moradores param tudo e fazem uma festa improvisada.</small></div></div>`;
   const F=S.joyF||[]; h+='<div class="sec">Por que a vila está assim</div>'+(F.length?`<div class="row"><div class="grow" style="line-height:1.7">${F.map(([n,t])=>`<b style="color:${n>0?'#9fd27f':'#f08a6a'};display:inline-block;min-width:34px">${n>0?'+':''}${n}</b>${t}`).join('<br>')}</div></div>`:'<p class="hint">Nada de especial. A base é 45.</p>');
@@ -4055,7 +4055,7 @@ function cadAchHTML(p){ let h=`<p class="hint">Suas conquistas seguem você em q
   h+=`<div class="sec">Título</div><div class="chips">${opts.map(([k,l])=>`<button class="tab" data-title="${k}" aria-selected="${CAD.title===k}">${esc(l)}</button>`).join('')}</div><div class="sec">Conquistas</div>`;
   const ord120=ACH.map(A=>{ const t=CAD.a[A[0]]||0, v=CAD.c[A[0]]||0, done=t>=A[2].length, goal=done?1:A[2][t]; return [A,done?-1:(v>0?1+v/goal:0)]; }).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
   ord120.forEach(A=>{ const t=CAD.a[A[0]]||0, v=CAD.c[A[0]]||0, done=t>=A[2].length, goal=done?A[2][A[2].length-1]:A[2][t], pin=CAD.pin==='a'+A[0];
-    h+=`<div class="row"><div class="grow"><b>${A[1]} <span class="stars">${'★'.repeat(t)}${'☆'.repeat(A[2].length-t)}</span></b><small>${done?'Completa! Todos os títulos ganhos.':`${v}/${goal} · próximo título: ${A[3][t]} (+${ACH_PAY[t]} moedas)`}</small><div class="xpbar"><i style="width:${Math.min(100,v/goal*100)}%"></i></div></div>${done?'':`<button class="small-btn ${pin?'':'ghost'}" data-pin="a${A[0]}">${pin?'Fixado':'Fixar'}</button>`}</div>`; });
+    h+=`<div class="row"><div class="grow"><b>${A[1]} <span class="stars">${'★'.repeat(t)}${'☆'.repeat(A[2].length-t)}</span></b><small>${done?'Completa! Todos os títulos ganhos.':`${Math.floor(v+1e-6)}/${goal} · próximo título: ${A[3][t]} (+${ACH_PAY[t]} moedas)`}</small><div class="xpbar"><i style="width:${Math.min(100,v/goal*100)}%"></i></div></div>${done?'':`<button class="small-btn ${pin?'':'ghost'}" data-pin="a${A[0]}">${pin?'Fixado':'Fixar'}</button>`}</div>`; });
   h+=`<div class="sec">Objetivo na tela</div><div class="row"><div class="grow"><b>Mostrar objetivo</b><small>Um cartão no topo mostra o pedido ou a conquista mais perto de sair.${fine()?' <kbd>C</kbd> abre o caderno.':''}</small></div><button class="small-btn ghost" data-act="goalhide">${CAD.hide?'Mostrar':'Esconder'}</button></div>`;
   return h; }
 function cadAlbumHTML(p){ let h=`<p class="hint">Tudo o que você já encontrou, em qualquer personagem. Completar uma página dá um título e 40 moedas.</p>`;
@@ -6195,6 +6195,10 @@ function drawMon(c,a,X,Y,m,f){ const E=a.v&&varE(a), MX=MONX[a.kind]; if(E&&E.f)
 var FC157=null, FX157=null;
 function filt157(c,flt,X,Y,fn){ if(!FC157){ FC157=document.createElement('canvas'); FC157.width=96; FC157.height=96; FX157=FC157.getContext('2d'); FX157.imageSmoothingEnabled=false; }
   FX157.setTransform(1,0,0,1,0,0); FX157.clearRect(0,0,96,96); FX157.filter='none'; fn(FX157); const sm=c.imageSmoothingEnabled; c.imageSmoothingEnabled=false; c.filter=flt; c.drawImage(FC157,X-32,Y-48); c.filter='none'; c.imageSmoothingEnabled=sm; }
+// Parte 902: o mesmo cuidado para qualquer filtro (piscar ao levar golpe, fúria do chefe, cor trocada): o bicho é desenhado uma vez num quadro à parte, na escala da tela, e o filtro entra uma vez só.
+var PF902={L:[],d:0};
+function pf902(c,flt,X,Y,fn){ let k=1; try{ const t=c.getTransform(); k=Math.max(1,Math.min(5,Math.hypot(t.a,t.b)||1)); }catch(e){} const n=Math.ceil(128*k); let q=PF902.L[PF902.d]; if(!q){ const e=document.createElement('canvas'); q=PF902.L[PF902.d]={e,x:null}; } if(q.e.width!==n){ q.e.width=n; q.e.height=n; q.x=null; } const x=q.x||(q.x=q.e.getContext('2d'));
+  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over'; x.filter='none'; x.clearRect(0,0,n,n); x.imageSmoothingEnabled=false; x.setTransform(k,0,0,k,0,0); PF902.d++; try{ x.save(); fn(x,56,88); x.restore(); }finally{ PF902.d--; } const sm=c.imageSmoothingEnabled; c.imageSmoothingEnabled=false; c.filter=flt; c.drawImage(q.e,X-56,Y-88,n/k,n/k); c.filter='none'; c.imageSmoothingEnabled=sm; }
 // ---------- saqueadores: invasão da vila ----------
 function bandRaid(boss){ if(role==='guest') return; const n=Math.min(10,3+Math.floor(S.day/10)), ang=Math.random()*6.283; let made=0;
   for(let k=0;k<400&&made<n;k++){ const d=30+Math.random()*6, a2=ang+(Math.random()-.5)*.9, x=Math.round(S.center.x+Math.cos(a2)*d), y=Math.round(S.center.y+Math.sin(a2)*d); if(!inb(x,y)||!walk(x,y)||bldAt(x,y)||animalGrid.get(idx(x,y))||S.obj[idx(x,y)]!==O.NONE) continue;
@@ -11442,7 +11446,7 @@ MONX.ls_rei=(c,a,X,Y,m,f)=>{ const R2=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRe
 MONX.ls_corcel=(c,a,X,Y,m,f)=>{ const R2=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(X+(f>0?x:16-x-w),Y+y,w,h); }, t=performance.now()/1000, st=m?Math.round(Math.sin(t*14)):0;
   R2(0,14,16,2,'rgba(0,0,0,.35)'); R2(2,6,11,5,'#1e0e16'); R2(11,2,4,6,'#2a1220'); R2(13,1,3,3,'#2a1220'); R2(15,2,1,1,'#ff4a2a'); R2(10,1,2,3,'#a81a1a'); R2(8,2,2,4,'#c82222'); R2(0,6,3,2,'#a81a1a'); R2(1,8,2,3,'#c82222');
   R2(3,11,2,4+st,'#120810'); R2(6,11,2,4-st,'#120810'); R2(9,11,2,4+st,'#120810'); R2(12,11,2,4-st,'#120810'); if(m){ c.fillStyle='rgba(255,60,40,.4)'; c.fillRect(X+(f>0?-4:16),Y+8,4,1); c.fillRect(X+(f>0?-3:16),Y+11,3,1); } };
-MONX.ls_dragao=(c,a,X,Y,m,f)=>{ c.save(); try{ c.filter='saturate(1.6) brightness(.7)'; MONX.dragao(c,a,X,Y,m,f); }catch(e){} c.restore(); const t=performance.now()/1000; c.fillStyle=`rgba(255,80,40,${(.25+.15*Math.sin(t*5)).toFixed(2)})`; c.fillRect(X+(f>0?14:0),Y+5,3,2); };
+MONX.ls_dragao=(c,a,X,Y,m,f)=>{ c.save(); try{ pf902(c,'saturate(1.6) brightness(.7)',X,Y,(q,x,y)=>MONX.dragao(q,a,x,y,m,f)); }catch(e){} c.restore(); const t=performance.now()/1000; c.fillStyle=`rgba(255,80,40,${(.25+.15*Math.sin(t*5)).toFixed(2)})`; c.fillRect(X+(f>0?14:0),Y+5,3,2); };
 // tesouros exclusivos (só a Lua de Sangue dá; o poder especial só vale durante a Lua)
 const LST188={
   lamina_rubra:{t:'arma',n:'Lâmina Rubra',tier:1,d:'Na Lua de Sangue: +3 de dano.'},
@@ -18636,8 +18640,8 @@ function dir416(){ const H=S.hs403, p=me(); if(!H||!p||!H.st) return ''; const C
 // ===== Parte 417: ato V da história, capítulo 23 — Lumiar, a Cidade de Baixo: uma masmorra de 5 andares feita com o motor das cavernas (Escadarias, Mercado Afogado, Grande Templo, Oficina Velha e Farol de Lumiar), com barra de ar própria que enche nos bolsões (sinos virados), encantados transparentes que contam o último dia, crias da Lua como inimigos, os pilares do templo na ordem da Cantiga para a 3ª frase, as três alavancas do Farol de Lumiar (janela maior com menos gente; o Olho de Fogo acende sem alavanca) e, no último pilar, Corina ou Tibúrcio como chefe humano de duas fases, conforme a escolha II =====
 const P417=1;
 try{ Object.assign(ITEMS,{xale_mare:{n:'Xale da Agulha',slot:'amuleto',b:{def:2,luck:2},rare:true,col:'#2a4a7a'},martelo_mare:{n:'Martelo do Dedal',slot:'arma',b:{dmg:7,def:1},rare:true,col:'#3a2a3a'}}); }catch(e){}
-try{ kin277('lm_corina',{m:{n:'Corina, a Agulha',g:'a',hp:40,dmg:2.6,aggro:7,spd:.6,run:.45,bite:1.5,xp:150,loot:{},sc:1.2,max:0},b:{n:'Corina, a Agulha',a:'a',hp:160,dmg:2.6,loot:{perola:4,gema:6,moedas:150},item:'xale_mare',chance:.3},x:(c,a,X,Y,m,f)=>{ c.save(); try{ c.filter='hue-rotate(190deg) saturate(1.4)'; MONX.cultista(c,a,X,Y,m,f); }catch(e){} c.restore(); }});
-  kin277('lm_tiburcio',{m:{n:'Tibúrcio, o Dedal',g:'o',hp:44,dmg:3,aggro:7,spd:.6,run:.45,bite:1.5,xp:150,loot:{},sc:1.25,max:0},b:{n:'Tibúrcio, o Dedal',a:'o',hp:170,dmg:3,loot:{aco:4,gema:6,moedas:150},item:'martelo_mare',chance:.3},x:(c,a,X,Y,m,f)=>{ c.save(); try{ c.filter='brightness(.7) saturate(1.3)'; MONX.cultista(c,a,X,Y,m,f); }catch(e){} c.restore(); }}); }catch(e){ try{ console.warn('Parte 417 chefes',e); }catch(_){} }
+try{ kin277('lm_corina',{m:{n:'Corina, a Agulha',g:'a',hp:40,dmg:2.6,aggro:7,spd:.6,run:.45,bite:1.5,xp:150,loot:{},sc:1.2,max:0},b:{n:'Corina, a Agulha',a:'a',hp:160,dmg:2.6,loot:{perola:4,gema:6,moedas:150},item:'xale_mare',chance:.3},x:(c,a,X,Y,m,f)=>{ c.save(); try{ pf902(c,'hue-rotate(190deg) saturate(1.4)',X,Y,(q,x,y)=>MONX.cultista(q,a,x,y,m,f)); }catch(e){} c.restore(); }});
+  kin277('lm_tiburcio',{m:{n:'Tibúrcio, o Dedal',g:'o',hp:44,dmg:3,aggro:7,spd:.6,run:.45,bite:1.5,xp:150,loot:{},sc:1.25,max:0},b:{n:'Tibúrcio, o Dedal',a:'o',hp:170,dmg:3,loot:{aco:4,gema:6,moedas:150},item:'martelo_mare',chance:.3},x:(c,a,X,Y,m,f)=>{ c.save(); try{ pf902(c,'brightness(.7) saturate(1.3)',X,Y,(q,x,y)=>MONX.cultista(q,a,x,y,m,f)); }catch(e){} c.restore(); }}); }catch(e){ try{ console.warn('Parte 417 chefes',e); }catch(_){} }
 Object.assign(SPK404,{tiburcio:()=>({name:'Tibúrcio, o Dedal',ic:'🧵'}),vendedora:()=>({name:'Lembrança de uma vendedora',ic:'👻'})});
 const AND417=['Escadarias','Mercado Afogado','Grande Templo','Oficina Velha','Farol da Cidade'];
 const ENC417=[['A lembrança de um varredor','Varre a mesma porta, sem parar. "O céu está bonito hoje. Vermelho por baixo, mas bonito."'],['A lembrança de uma vendedora','Pão quentinho, fresquinho! (olha através de você) Você não é daqui. Ninguém mais é daqui. (volta a gritar) Pão quentinho!'],['A lembrança de uma cantora','Canta a Cantiga baixinho. Nas pausas, olha para os pilares e sorri.'],['A lembrança de um aprendiz','"Mestre Brás mandou abrir mais os tubos. Eu ouvi a pedra gemer. Eu não disse nada."'],['A lembrança de um faroleiro','"Três alavancas, três mãos. Se acender, ela dorme quente."']];
@@ -21310,8 +21314,8 @@ function drawDep449(c,b,X,Y,sn){ R(c,X+3,Y+10,26,20,'#8a5a32'); for(let k=Y+13;k
   const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ if(!big483(a)) return dm0.apply(this,arguments); const now=performance.now(), t=now/1000;
     if(a.ap483==null) a.ap483=now; const ap=(now-a.ap483)/1000, dgTel=!!(DG&&DG.mon&&DG.mon.includes(a)&&DG.tel152&&DG.tel152.length), pr=prep483(a,dgTel), st=(a.st458||0)>now||(a.st481||0)>now||((a.st273||0)>now&&!!DG), fu=fury483(a,maxOf483(a));
     const P=pose483(t,ap,pr,st), fx=fxOn63(); c.save(); c.translate(X+8+P.dx,Y+15); if(P.rot) c.rotate(P.rot); c.scale(P.sx,P.sy); c.translate(-8,-15); if(P.al<1) c.globalAlpha*=P.al;
-    let fl=''; if(pr&&((now/90)|0)%2===0) fl='brightness(1.7)'; if(fu&&fx) fl+=(fl?' ':'')+`drop-shadow(0 0 ${1.5+Math.sin(t*8)}px rgba(255,50,30,.95))`; if(fl) c.filter=fl;
-    try{ dm0.call(this,c,a,0,0,m,f); } finally{ c.restore(); } if(fu&&fx) parts483(a); };
+    let fl=''; if(pr&&((now/90)|0)%2===0) fl='brightness(1.7)'; if(fu&&fx) fl+=(fl?' ':'')+`drop-shadow(0 0 ${1.5+Math.sin(t*8)}px rgba(255,50,30,.95))`; 
+    try{ if(fl) pf902(c,fl,0,0,(q,x,y)=>dm0.call(this,q,a,x,y,m,f)); else dm0.call(this,c,a,0,0,m,f); } finally{ c.restore(); } if(fu&&fx) parts483(a); };
   VER214='483';
   window.__vila.u483={FX483,big483,prep483,fury483,pose483,parts483};
 }catch(e){ console.warn('Parte 483',e) } })();
@@ -32280,8 +32284,8 @@ function tick767(){ const Q=FZ767(); if(!Q.on) return 0; if(S.t>=Q.u) return end
   Q.t=Q.t.filter(t=>{ const p=P.find(e=>{ const [ex,ey]=entPos(e); return Math.hypot(ex-t.x,ey-t.y)<=K767.reach; }); if(!p) return true; const s=Q.sc[p.id]||(Q.sc[p.id]={n:p.name,v:0}); s.v++; got++; try{ if(p.id===S.ctrl) pay791(); }catch(_){} return false; });
   if(got){ fill767(); try{ sfx('coin'); }catch(_){} } return got; }
 function end767(){ const Q=FZ767(), G=GM767[Q.k]; Q.on=0; Q.t=[]; if(!G) return null; const L=Object.entries(Q.sc).map(([id,s])=>({id:+id,n:s.n,v:s.v})).sort((a,b)=>b.v-a.v);
-  if(!L.length){ addLog(`O ${G.n} acabou sem ninguém jogar.`); return null; }
-  const w=L[0], e=entOf(w.id); if(e) try{ titleAdd81(e,'fz767',`Campeão do ${G.n}`.replace('Campeão',e.fem?'Campeã':'Campeão')); }catch(_){}
+  if(!L.length){ addLog(`${/^(Gincana|Caça|Corrida)/.test(G.n)?'A':'O'} ${G.n} acabou sem ninguém jogar.`); return null; }
+  const w=L[0], e=entOf(w.id); if(e) try{ titleAdd81(e,'fz767',`Campeão ${/^(Gincana|Caça|Corrida)/.test(G.n)?'da':'do'} ${G.n}`.replace('Campeão',e.fem?'Campeã':'Campeão')); }catch(_){}
   let rec=''; if(w.v>Q.rec){ rec=Q.rec?` Novo recorde da vila (era ${Q.rec}).`:' É o primeiro recorde da vila.'; Q.rec=w.v; Q.rn=w.n; }
   S.tedio=Math.max(0,(S.tedio||0)-10); try{ computeJoy(); }catch(_){}
   addLog(L.length>1?`${w.n} venceu o ${G.n} com ${w.v} ${w.v===1?G.p:G.ps}. ${L.slice(1,3).map(x=>`${x.n}: ${x.v}`).join(', ')}.${rec}`:`${w.n} pegou ${w.v} ${w.v===1?G.p:G.ps} no ${G.n}.${rec}`);
@@ -34887,6 +34891,16 @@ var FQ901=[];
   const rt0=rdTick91; rdTick91=function(budget){ const t0=Date.now(); const n=rt0.apply(this,arguments); try{ let k=0; while(FQ901.length&&(k===0&&!n||Date.now()-t0<(budget||10))){ const r=FQ901.shift(); fogRegion47(r[0],r[1],r[2],r[3]); k++; } return n+k; }catch(e){ FQ901=[]; return n; } };
   window.__vila.u901={K901,fogBlocks901,softFog901,open:()=>open901,setOpen:v=>{ open901=!!v; }};
 }catch(e){ try{ console.warn('Parte 901',e); }catch(_){} } })();
+// ===== Parte 902: o filtro de brilho entra uma vez por bicho (a luta do Titã caía para menos de 1 quadro por segundo), os avisos de baixo sobem quando há uma conversa aberta e o cansaço da vila aparece sem casas decimais =====
+(function(){ try{
+  const dm0=drawMon; drawMon=function(c,a,X,Y,m,f){ const F=c.filter; if(!F||F==='none') return dm0.apply(this,arguments); pf902(c,F,X,Y,(q,x,y)=>dm0.call(this,q,a,x,y,m,f)); c.filter=F; };
+  // a pilha de avisos (seguir rotina, evento, festa, "Voltar ao grupo") começa acima da conversa aberta; antes a conversa cobria os botões no celular
+  function talk902(){ const d=document.getElementById('dlg404'); if(!d||d.hidden||getComputedStyle(d).visibility==='hidden') return 0; const r=d.getBoundingClientRect(); return r.height>0?Math.round(innerHeight-r.top+8):0; }
+  const b0=base342; base342=function(){ let b=b0.apply(this,arguments); try{ b=Math.max(b,talk902()); }catch(e){} return b; };
+  try{ const st=document.createElement('style'); st.textContent='#sheetBody .grow .tag{max-width:100%;box-sizing:border-box}@media(max-width:520px){#sheetBody .grow .tag{white-space:normal}}'; document.head.appendChild(st); }catch(e){}
+  window.__vila.u902={talk902,pf902};
+}catch(e){ console.warn('Parte 902',e); } })();
+
 // ===== Parte 284: save que falhava ao abrir (torneio em andamento) não vira mais vila nova =====
 // A leitura inicial roda antes de partes posteriores existirem; se ela tropeçar, relê aqui no fim, já com tudo carregado.
 const P284=1;

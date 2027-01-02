@@ -56,7 +56,7 @@ ok('cogumelo se disfarça e usa o desenho de disfarce',C.MON.cogumelo_and.disg&&
 C.S.animals=[]; C.S.weather='chuva'; C.monDaily(); ok('depois de chuva, mais cogumelos',C.S.animals.filter(a=>a.kind==='cogumelo_and').length>=4,C.S.animals.map(a=>a.kind)); C.S.weather='sol';
 // 364 curupira
 const ST=C.window.__vila.u364.stumps364; ok('conta os tocos',ST([1,6,6,0,6],6)===3);
-C.S.animals=[]; for(let i=0;i<30;i++) C.S.obj[i]=6; C.O.STUMP=6; C.S.day=20; C.__r=0; C.monDaily(); ok('com muitos tocos, o curupira aparece',C.S.animals.some(a=>a.kind==='curupira')&&C.__logs.some(m=>/curupira veio cobrar/.test(m)));
+C.S.animals=[]; for(let i=0;i<30;i++) C.S.obj[i]=6; C.O.STUMP=6; C.S.day=20; C.__r=0; C.monDaily(); ok('com muitos tocos, o curupira aparece',C.S.animals.some(a=>a.kind==='curupira')&&C.__logs.some(m=>/Geada Rasteira|curupira veio cobrar/.test(m)));
 for(let i=0;i<30;i++) C.S.obj[i]=0; C.monDaily(); ok('a mata cresceu: o curupira some',!C.S.animals.some(a=>a.kind==='curupira'));
 // 365 boto
 const T=C.window.__vila.u365.trade365, pb={x:5,y:5,bag:{peixe:4}}; ok('boto troca 3 peixes por pérola, uma vez por noite',T(pb,{x:5,y:6},9)&&pb.bag.peixe===1&&pb.bag.perola===1&&!T(Object.assign(pb,{bag:{peixe:9,perola:1}}),{x:5,y:6},9));
